@@ -198,7 +198,6 @@
                         MinWidth="64"
                         VerticalAlignment="Center"
                         AutomationProperties.AutomationId="TxtZoomHudPercent"
-                        AutomationProperties.LiveSetting="Polite"
                         FontSize="13"
                         FontWeight="SemiBold"
                         Foreground="{ThemeResource SmoothZoomHudInkBrush}"

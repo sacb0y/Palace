@@ -17,6 +17,8 @@ public sealed class SmoothZoomHudTests
     [InlineData(2.4f, "240%")]
     [InlineData(32f, "3200%")]
     [InlineData(0.15f, "15%")]
+    [InlineData(0.004f, "1%")] // sub-1% rounds up to glanceable 1%
+    [InlineData(64f, "3200%")] // clamp at MaxZoom 32×
     public void FormatPercent_MatchesSpecReadouts(float zoom, string expected)
     {
         Assert.Equal(expected, SmoothZoomHud.FormatPercent(zoom));
@@ -54,6 +56,7 @@ public sealed class SmoothZoomHudTests
     {
         Assert.Equal(0f, SmoothZoomHud.DrawnGridOpacity(armed: false, zoom: 32f));
         Assert.Equal(0f, SmoothZoomHud.DrawnGridOpacity(armed: true, zoom: 4f));
+        // Ramp endpoints as literals (8× → 0, 10× → 1).
         Assert.Equal(0f, SmoothZoomHud.DrawnGridOpacity(armed: true, zoom: 8f), precision: 3);
         Assert.Equal(0.4f, SmoothZoomHud.DrawnGridOpacity(armed: true, zoom: 8.8f), precision: 2);
         Assert.Equal(1f, SmoothZoomHud.DrawnGridOpacity(armed: true, zoom: 10f));
@@ -79,12 +82,19 @@ public sealed class SmoothZoomHudTests
     [Fact]
     public void Shortcuts_FitActualGridZoom()
     {
-        Assert.True(SmoothZoomHud.RequestsFit(GalleryScale.KeyNumber0));
-        Assert.True(SmoothZoomHud.RequestsActual(GalleryScale.KeyNumber1));
-        Assert.True(SmoothZoomHud.TogglesGrid(controlDown: false, SmoothZoomHud.KeyLetterG));
-        Assert.False(SmoothZoomHud.TogglesGrid(controlDown: true, SmoothZoomHud.KeyLetterG));
-        Assert.True(SmoothZoomHud.ZoomsIn(SmoothZoomHud.KeyOemPlus));
-        Assert.True(SmoothZoomHud.ZoomsOut(SmoothZoomHud.KeyOemMinus));
+        // Digit / numpad / Oem key codes as literals (not self-referential constants).
+        Assert.True(SmoothZoomHud.RequestsFit(48));   // VK_0
+        Assert.True(SmoothZoomHud.RequestsFit(96));   // VK_NUMPAD0
+        Assert.True(SmoothZoomHud.RequestsActual(49)); // VK_1
+        Assert.True(SmoothZoomHud.RequestsActual(97)); // VK_NUMPAD1
+        Assert.True(SmoothZoomHud.TogglesGrid(controlDown: false, 71)); // VK_G
+        Assert.False(SmoothZoomHud.TogglesGrid(controlDown: true, 71));
+        Assert.True(SmoothZoomHud.ZoomsIn(107));  // VK_ADD
+        Assert.True(SmoothZoomHud.ZoomsIn(187));  // VK_OEM_PLUS
+        Assert.True(SmoothZoomHud.ZoomsOut(109)); // VK_SUBTRACT
+        Assert.True(SmoothZoomHud.ZoomsOut(189)); // VK_OEM_MINUS
+        Assert.False(SmoothZoomHud.ZoomsIn(189));
+        Assert.False(SmoothZoomHud.ZoomsOut(187));
     }
 
     [Fact]
@@ -144,7 +154,8 @@ public sealed class SmoothZoomHudTests
         var m = SmoothViewport.Affine2x3.FromZoomPan(1f, 0f, 0f);
         SmoothViewport.PackViewCb(dest, m, 100, 50, zoom: 8f, gridOpacity: 1f);
         Assert.Equal(1f, dest[24]);
-        Assert.Equal(SmoothViewport.GridZoomStart, dest[25]);
-        Assert.Equal(SmoothViewport.GridZoomFull, dest[26]);
+        // Contract literals from HLSL / smooth_image_cb.h (8 → 10), not the named constants.
+        Assert.Equal(8f, dest[25]);
+        Assert.Equal(10f, dest[26]);
     }
 }

@@ -95,6 +95,9 @@ public sealed partial class SmoothPresenterWindow : Window
             AddAccel(root, VirtualKey.G, TogglePixelGrid);
             AddAccel(root, VirtualKey.Add, () => NudgeZoom(inward: true));
             AddAccel(root, VirtualKey.Subtract, () => NudgeZoom(inward: false));
+            // Main keyboard +/− (not only numpad). Do not make ScpSmooth focusable.
+            AddAccel(root, VirtualKey.OemPlus, () => NudgeZoom(inward: true));
+            AddAccel(root, VirtualKey.OemMinus, () => NudgeZoom(inward: false));
         }
     }
 
@@ -797,52 +800,18 @@ public sealed partial class SmoothPresenterWindow : Window
 
     private void ScpSmooth_KeyDown(object sender, KeyRoutedEventArgs e)
     {
-        var keyCode = (int)e.Key;
-        var ctrl = InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Control)
+        // Fit / 1:1 / G / +/- are window KeyboardAccelerators only — no KeyDown
+        // duplicate (would double-toggle G if the panel were ever focused).
+        // Rotate stays here as a belt-and-suspenders path with the R accelerators.
+        if (e.Key != VirtualKey.R)
+        {
+            return;
+        }
+
+        var shift = InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Shift)
             .HasFlag(CoreVirtualKeyStates.Down);
-
-        if (e.Key == VirtualKey.R)
-        {
-            var shift = InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Shift)
-                .HasFlag(CoreVirtualKeyStates.Down);
-            RotateView(clockwise: !shift);
-            e.Handled = true;
-            return;
-        }
-
-        if (SmoothZoomHud.RequestsFit(keyCode))
-        {
-            ApplyFitZoom();
-            e.Handled = true;
-            return;
-        }
-
-        if (SmoothZoomHud.RequestsActual(keyCode))
-        {
-            ApplyActualZoom();
-            e.Handled = true;
-            return;
-        }
-
-        if (SmoothZoomHud.TogglesGrid(ctrl, keyCode))
-        {
-            TogglePixelGrid();
-            e.Handled = true;
-            return;
-        }
-
-        if (SmoothZoomHud.ZoomsIn(keyCode))
-        {
-            NudgeZoom(inward: true);
-            e.Handled = true;
-            return;
-        }
-
-        if (SmoothZoomHud.ZoomsOut(keyCode))
-        {
-            NudgeZoom(inward: false);
-            e.Handled = true;
-        }
+        RotateView(clockwise: !shift);
+        e.Handled = true;
     }
 
     private void ApplyFitZoom()
@@ -1024,8 +993,11 @@ public sealed partial class SmoothPresenterWindow : Window
         }
 
         _lastAnnouncedZoom = _zoom;
-        // LiveSetting=Polite on TxtZoomHudPercent: rewrite Name so Narrator hears the value.
+        // Visual Text updates every tick in SyncZoomHudChrome; LiveSetting + Name
+        // only change at these throttled announce points (gesture end / crossings).
+        AutomationProperties.SetLiveSetting(TxtZoomHudPercent, AutomationLiveSetting.Polite);
         AutomationProperties.SetName(TxtZoomHudPercent, SmoothZoomHud.AnnounceText(_zoom));
+        AutomationProperties.SetLiveSetting(TxtZoomHudPercent, AutomationLiveSetting.Off);
     }
 
     private void RotateView(bool clockwise)
