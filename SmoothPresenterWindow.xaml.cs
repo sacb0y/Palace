@@ -3,6 +3,7 @@ using Microsoft.UI.Dispatching;
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Palace.Helpers;
@@ -22,6 +23,10 @@ namespace Palace;
 /// </summary>
 public sealed partial class SmoothPresenterWindow : Window
 {
+    // Windows.System.VirtualKey has no OemPlus/OemMinus — raw VK codes for accelerators.
+    private const VirtualKey VkOemPlus = (VirtualKey)0xBB;  // VK_OEM_PLUS
+    private const VirtualKey VkOemMinus = (VirtualKey)0xBD; // VK_OEM_MINUS
+
     private SmoothDiligentPresenter? _presenter;
     private SmoothTileSession? _tiles;
     private SmoothWorkingDecode? _workingDecode;
@@ -96,8 +101,8 @@ public sealed partial class SmoothPresenterWindow : Window
             AddAccel(root, VirtualKey.Add, () => NudgeZoom(inward: true));
             AddAccel(root, VirtualKey.Subtract, () => NudgeZoom(inward: false));
             // Main keyboard +/− (not only numpad). Do not make ScpSmooth focusable.
-            AddAccel(root, VirtualKey.OemPlus, () => NudgeZoom(inward: true));
-            AddAccel(root, VirtualKey.OemMinus, () => NudgeZoom(inward: false));
+            AddAccel(root, VkOemPlus, () => NudgeZoom(inward: true));
+            AddAccel(root, VkOemMinus, () => NudgeZoom(inward: false));
         }
     }
 
@@ -993,11 +998,13 @@ public sealed partial class SmoothPresenterWindow : Window
         }
 
         _lastAnnouncedZoom = _zoom;
-        // Visual Text updates every tick in SyncZoomHudChrome; LiveSetting + Name
-        // only change at these throttled announce points (gesture end / crossings).
+        // Visual Text updates every tick in SyncZoomHudChrome. Announce Name +
+        // LiveRegionChanged only here (gesture end / threshold crossings).
         AutomationProperties.SetLiveSetting(TxtZoomHudPercent, AutomationLiveSetting.Polite);
         AutomationProperties.SetName(TxtZoomHudPercent, SmoothZoomHud.AnnounceText(_zoom));
-        AutomationProperties.SetLiveSetting(TxtZoomHudPercent, AutomationLiveSetting.Off);
+        var peer = FrameworkElementAutomationPeer.FromElement(TxtZoomHudPercent)
+            ?? FrameworkElementAutomationPeer.CreatePeerForElement(TxtZoomHudPercent);
+        peer?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
     }
 
     private void RotateView(bool clockwise)
