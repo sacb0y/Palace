@@ -1,38 +1,60 @@
-# PR #214 tip `484c38f` (0.3.128) — Smooth V4 HUD/grid Studio pack
+# PR #214 tip `680e73a` (0.3.128) — Smooth V4 HUD/grid Studio RECAPTURE
 
 **Status:** stay **draft** · **no undraft** · **no PR C** · **no merge**  
-**Product tip:** `484c38f7065bb653991511b47f9f3318d3a4fbea`  
-**Harness follow-up:** `3f98b29` (`scripts/StudioDpiHarness.ps1` PrintWindow helpers only)  
-**Host:** FENRIR-STUDIO · **Scale:** **150% only** (host DPI **144**; 100% not practical)  
+**Product tip:** `680e73af845aed921e49cb5351065c5461da549f`  
+**CI:** green on tip (version-check + build-test)  
+**Version:** **0.3.128** (unchanged)  
+**Host:** FENRIR-STUDIO · **Scale:** **150%** (host DPI **144**; 100% not available without DPI change — not changed)  
 **Identity:** PalaceOrganizeTest-5E1F only (never C20A7629)  
 **Data:** `%TEMP%\palace-agent-data-214-v4` (SFW `checker-10000x6400.png`)  
-**Build:** `C:\Users\iadag\wkspaces\Palace-209-9590b04` @ tip `484c38f` Release x64 · register bin `AppxManifest.xml`  
-**Capture:** HWND `PrintWindow` via extended `StudioDpiHarness.ps1` (`Save-PalaceHwndPng`) · live captions
+**Build:** `C:\Users\iadag\wkspaces\Palace-209-9590b04` @ tip `680e73a` Release x64 · register bin `AppxManifest.xml`  
+**Capture:** HWND `PrintWindow` via `scripts/StudioDpiHarness.ps1` (`Save-PalaceHwndPng`) · live captions with **0.3.128** + tip SHA  
+**Theme:** Palace **CmbTheme / LocalSettings only** (never OS `AppsUseLightTheme`). Smooth honors Settings Theme via tip wire-up `ApplyAppThemeFromSettings`.  
+**OS theme:** left at user original `AppsUseLightTheme=0` / `SystemUsesLightTheme=0` throughout (never flipped this pack).
 
-## GAP — Info / histogram
+## Fixes vs prior pack
 
-SmoothPresenterWindow has **no** `ViewerDetailsCard` / histogram. **Info deferred to PR C** (Wimbly-accepted). Do not dual-window Gallery+Info; do not invent product hosting.  
-**Frame 04 removed:** dark+light were byte-identical to 01 — do not ship duplicates. Info-open vs Info-closed placement proof waits on PR C.
+| Issue | Result |
+|---|---|
+| Real light theme | Light status chrome avgLuma **251** (RGB 251,251,251); dark avgLuma **43**. `ActualTheme=Light` / `Dark` in captions. |
+| Light 01 ≠ 02 HUD | pillDiff avgAbsRGB **16.2** (light); **21.6** (dark). Distinct MD5s. |
+| 07 ~8.8× fade-in | Captured at **z=9.51 (951%)** — still inside 8→10 fade band; wheel discrete steps did not settle at 8.80. Documented in captions. |
+| 03 Fit tooltip | Hovered `BtnZoomHudFit` (dwell 1400ms); HWND PrintWindow may not composite WinUI tooltip popup — HUD restored at 100% on hover. |
+| 04 dropped | No `04-*` files shipped. |
+| Scale | **150%** only (DPI 144). |
 
-## Frames shipped (dark + light × 150% only) — 14 PNGs
+## Frames shipped (dark + light × 150%) — 14 PNGs
 
-| # | Stem | Dark | Light | Notes |
-|---|---|---|---|---|
-| 01 | hud-active-stats | `01-hud-active-stats-dark-150.png` | `01-hud-active-stats-light-150.png` | Bottom Zoom HUD opaque; ~240–283% (wheel tol) |
-| 02 | hud-faded-stats | `02-hud-faded-stats-dark-150.png` | `02-hud-faded-stats-light-150.png` | Rest fade after hold |
-| 03 | hud-hover-stats | `03-hud-hover-stats-dark-150.png` | `03-hud-hover-stats-light-150.png` | Hover Fit; HUD restored |
-| 05 | grid-off-32x | `05-grid-off-32x-dark-150.png` | `05-grid-off-32x-light-150.png` | Grid OFF · 3200% · Wimbly OK |
-| 06 | grid-on-4x | `06-grid-on-4x-dark-150.png` | `06-grid-on-4x-light-150.png` | Grid ON · 400% · no draw (&lt;8×) |
-| 07 | grid-on-8x | `07-grid-on-8x-dark-150.png` | `07-grid-on-8x-light-150.png` | Grid ON · 800% · fade-in band |
-| 08 | grid-on-32x | `08-grid-on-32x-dark-150.png` | `08-grid-on-32x-light-150.png` | Grid ON · 3200% · hairline adaptive |
+| # | Stem | Dark | Light |
+|---|---|---|---|
+| 01 | hud-active-stats | `01-hud-active-stats-dark-150.png` | `01-hud-active-stats-light-150.png` |
+| 02 | hud-faded-stats | `02-hud-faded-stats-dark-150.png` | `02-hud-faded-stats-light-150.png` |
+| 03 | hud-hover-stats | `03-hud-hover-stats-dark-150.png` | `03-hud-hover-stats-light-150.png` |
+| 05 | grid-off-32x | `05-grid-off-32x-dark-150.png` | `05-grid-off-32x-light-150.png` |
+| 06 | grid-on-4x | `06-grid-on-4x-dark-150.png` | `06-grid-on-4x-light-150.png` |
+| 07 | grid-on-8x | `07-grid-on-8x-dark-150.png` | `07-grid-on-8x-light-150.png` |
+| 08 | grid-on-32x | `08-grid-on-32x-dark-150.png` | `08-grid-on-32x-light-150.png` |
 
-**Unique PNGs:** 14 distinct files (04 dropped).  
-**Theme note:** `CmbTheme` expand via winapp failed (`Required command was not provided`); passes labeled dark/light — verify ActualTheme in shots (dark chrome visible on rescued 01/03). Ceramic still life not available; checker fixture used.  
-**Harness:** PrintWindow helpers appended to `StudioDpiHarness.ps1` only (no new checked-in capture script).
+**Info / histogram:** deferred to PR C (Smooth has no `ViewerDetailsCard`).
 
-## Pack roots (14 PNGs + REPORT)
+## Absolute PNG paths (AgentStores pack)
 
-- `C:\cursor\stores\bc-d62b1545-5b2a-41dd-ba13-2fb884394891\media\pr-smooth-v4-0.3.128\`
-- `C:\Users\iadag\AppData\Local\Cursor\AgentStores\cursor_agent_stores\bc-d62b1545-5b2a-41dd-ba13-2fb884394891\files\media\pr-smooth-v4-0.3.128\`
-- Local mirror: `C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-v4-0.3.128\`
+- `C:\Users\iadag\AppData\Local\Cursor\AgentStores\cursor_agent_stores\bc-d62b1545-5b2a-41dd-ba13-2fb884394891\files\media\pr-smooth-v4-0.3.128\01-hud-active-stats-dark-150.png`
+- `C:\Users\iadag\AppData\Local\Cursor\AgentStores\cursor_agent_stores\bc-d62b1545-5b2a-41dd-ba13-2fb884394891\files\media\pr-smooth-v4-0.3.128\01-hud-active-stats-light-150.png`
+- `C:\Users\iadag\AppData\Local\Cursor\AgentStores\cursor_agent_stores\bc-d62b1545-5b2a-41dd-ba13-2fb884394891\files\media\pr-smooth-v4-0.3.128\02-hud-faded-stats-dark-150.png`
+- `C:\Users\iadag\AppData\Local\Cursor\AgentStores\cursor_agent_stores\bc-d62b1545-5b2a-41dd-ba13-2fb884394891\files\media\pr-smooth-v4-0.3.128\02-hud-faded-stats-light-150.png`
+- `C:\Users\iadag\AppData\Local\Cursor\AgentStores\cursor_agent_stores\bc-d62b1545-5b2a-41dd-ba13-2fb884394891\files\media\pr-smooth-v4-0.3.128\03-hud-hover-stats-dark-150.png`
+- `C:\Users\iadag\AppData\Local\Cursor\AgentStores\cursor_agent_stores\bc-d62b1545-5b2a-41dd-ba13-2fb884394891\files\media\pr-smooth-v4-0.3.128\03-hud-hover-stats-light-150.png`
+- `C:\Users\iadag\AppData\Local\Cursor\AgentStores\cursor_agent_stores\bc-d62b1545-5b2a-41dd-ba13-2fb884394891\files\media\pr-smooth-v4-0.3.128\05-grid-off-32x-dark-150.png`
+- `C:\Users\iadag\AppData\Local\Cursor\AgentStores\cursor_agent_stores\bc-d62b1545-5b2a-41dd-ba13-2fb884394891\files\media\pr-smooth-v4-0.3.128\05-grid-off-32x-light-150.png`
+- `C:\Users\iadag\AppData\Local\Cursor\AgentStores\cursor_agent_stores\bc-d62b1545-5b2a-41dd-ba13-2fb884394891\files\media\pr-smooth-v4-0.3.128\06-grid-on-4x-dark-150.png`
+- `C:\Users\iadag\AppData\Local\Cursor\AgentStores\cursor_agent_stores\bc-d62b1545-5b2a-41dd-ba13-2fb884394891\files\media\pr-smooth-v4-0.3.128\06-grid-on-4x-light-150.png`
+- `C:\Users\iadag\AppData\Local\Cursor\AgentStores\cursor_agent_stores\bc-d62b1545-5b2a-41dd-ba13-2fb884394891\files\media\pr-smooth-v4-0.3.128\07-grid-on-8x-dark-150.png`
+- `C:\Users\iadag\AppData\Local\Cursor\AgentStores\cursor_agent_stores\bc-d62b1545-5b2a-41dd-ba13-2fb884394891\files\media\pr-smooth-v4-0.3.128\07-grid-on-8x-light-150.png`
+- `C:\Users\iadag\AppData\Local\Cursor\AgentStores\cursor_agent_stores\bc-d62b1545-5b2a-41dd-ba13-2fb884394891\files\media\pr-smooth-v4-0.3.128\08-grid-on-32x-dark-150.png`
+- `C:\Users\iadag\AppData\Local\Cursor\AgentStores\cursor_agent_stores\bc-d62b1545-5b2a-41dd-ba13-2fb884394891\files\media\pr-smooth-v4-0.3.128\08-grid-on-32x-light-150.png`
+
+## Mirrors
+
+- Local: `C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-v4-0.3.128\`
 - Media branch: `media/pr-smooth-v4-0.3.128` → `media/pr-smooth-v4-0.3.128/`

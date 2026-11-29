@@ -1,0 +1,143 @@
+﻿2026-11-28T19:46:16.0579578-05:00 host=FENRIR-STUDIO tip=680e73af845aed921e49cb5351065c5461da549f version=0.3.128 themeMode=Both
+2026-11-28T19:46:29.1520983-05:00 register install=C:\Users\iadag\wkspaces\Palace-209-9590b04\bin\x64\Release\net10.0-windows10.0.26100.0\win-x64 identity=PalaceOrganizeTest-5E1F ver=0.3.128.0 junction=C:\Users\iadag\AppData\Local\Packages\PalaceOrganizeTest-5E1F_1z32rh13vfry6\LocalState\palace-data -> C:\Users\iadag\AppData\Local\Temp\palace-agent-data-214-v4
+2026-11-28T19:46:44.7520618-05:00 launched pid=34208
+2026-11-28T19:46:51.1766781-05:00 dpi=144 scale=150
+2026-11-28T19:46:51.3252141-05:00 select NavSettings
+2026-11-28T19:46:56.3755224-05:00 CmbTheme focus: Auto-selected HWND 17894392 (foreground) from 2 windows for '34208' ΓÇö pass -w  17894392 to target this window explicitly. Focused cmb-cmbtheme-3a81
+2026-11-28T19:46:57.6351967-05:00 CmbTheme click combo: Γ£à click on cmb-cmbtheme-3a81 at (1737, 400)
+2026-11-28T19:46:58.8253507-05:00 CmbTheme send-keys 'Dark': Auto-selected HWND 17894392 (foreground) from 2 windows for '34208' ΓÇö pass -w  17894392 to target this window explicitly. Γ¥î Target window is not in the foreground ΓÇö refusing to --via send-input to avoid acting on the wrong window. Activate the intended window manually, check for a blocking dialog, then retry.
+2026-11-28T19:47:00.4132454-05:00 CmbTheme enter: Auto-selected HWND 17894392 (foreground) from 3 windows for '34208' ΓÇö pass -w  17894392 to target this window explicitly. Γ£à Sent 1 key action(s) via send-input
+2026-11-28T19:47:01.4064358-05:00 CmbTheme get-value=System
+2026-11-28T19:47:01.9296378-05:00 CmbTheme expand retry: Auto-selected HWND 17894392 (foreground) from 3 windows for '34208' ΓÇö pass -w  17894392 to target this window explicitly. Γ¥î Selector matched 2 elements:   ComboBox "Theme"  -> cmb-cmbtheme-3a81   ComboBox "Theme"  -> cmb-cmbtheme-3a81 Use a slug from 'inspect' to target a specific element.
+2026-11-28T19:47:03.0697687-05:00 CmbTheme search 'Dark': {
+  "matchCount": 11,
+  "hasMore": false,
+  "matches": [
+    {
+      "type": "ListItem",
+      "name": "Dark",
+      "className": "ComboBoxItem",
+      "isEnabled": true,
+      "isOffscreen": false,
+      "x": 1613,
+      "y": 488,
+      "width": 251,
+      "height": 50,
+      "selector": "itm-dark-60d6",
+      "isInvokable": true
+    },
+    {
+      "type": "Text",
+      "name": "Dark",
+      "cla
+2026-11-28T19:47:03.5951537-05:00 CmbTheme click slug=itm-dark-60d6 : Auto-selected HWND 17894392 (foreground) from 3 windows for '34208' ΓÇö pass -w  17894392 to target this window explicitly. Γ£à click on itm-dark-60d6 at (1738, 513)
+2026-11-28T19:47:04.2191947-05:00 CmbTheme select slug=itm-dark-60d6 : Γ¥î No element found matching 'itm-dark-60d6'. The UI may have changed ΓÇö re-run 'winapp ui inspect' or 'winapp ui search' to find current elements. Prefer targeting by AutomationId (set via AutomationProperties.AutomationId in XAML) ΓÇö these survive layout changes.
+2026-11-28T19:47:04.9862846-05:00 CmbTheme get-value(retry)=Dark
+2026-11-28T19:47:05.9025527-05:00 select NavSettings
+2026-11-28T19:47:07.1032770-05:00 select BtnSettingsNav_Viewer
+2026-11-28T19:47:08.5203221-05:00 TglSmoothPresenter=off
+2026-11-28T19:47:09.3581382-05:00 invoke BtnOpenSmoothPresenter
+2026-11-28T19:47:11.0304254-05:00 smooth=11076454
+2026-11-28T19:47:14.0007778-05:00 sample z=1 status=frame 99 1920x1238 total=0.68ms wait=0.00 render=0.56 present=0.12 tiles=tiles idle hud=100%
+2026-11-28T19:47:16.1116811-05:00 sample z=1 status=frame 198 1920x1238 total=0.36ms wait=0.00 render=0.21 present=0.15 tiles=tiles idle hud=100%
+2026-11-28T19:47:17.8950551-05:00 sample z=1 status=frame 280 1920x1238 total=0.38ms wait=0.00 render=0.22 present=0.15 tiles=tiles idle hud=100%
+2026-11-28T19:47:19.6990211-05:00 sample z=1 status=frame 359 1920x1238 total=0.40ms wait=0.00 render=0.22 present=0.17 tiles=tiles idle hud=100%
+2026-11-28T19:47:21.2492199-05:00 sample z=1 status=frame 432 1920x1238 total=0.35ms wait=0.00 render=0.22 present=0.13 tiles=tiles idle hud=100%
+2026-11-28T19:47:22.8144398-05:00 sample z=1 status=frame 498 1920x1238 total=0.37ms wait=0.00 render=0.21 present=0.16 tiles=tiles idle hud=100%
+2026-11-28T19:47:24.7904278-05:00 sample z=1 status=frame 558 1920x1238 total=0.49ms wait=0.00 render=0.16 present=0.33 tiles=V2 tiles 10000x6400 coarse=L3 coarseTiles=6 pool=192 resident=17 cpuTiles=26  firstCoarseMs=0 gpuEvidence=ON fmt=RGBA16F Border=2 ┬╖ pool=192  vramAvail=16109512704 mipCS=yes hud=100%
+2026-11-28T19:47:38.5695789-05:00 zoom hit target=2.4 z=2.55
+2026-11-28T19:47:39.5000165-05:00 hover TxtZoomHudPercent dwell=350: Γ£à Hovered on lbl-txtzoomhudperce-84e7 at (870, 1354) ΓÇö dwelled 350ms
+2026-11-28T19:47:41.0739024-05:00 CAPTURE C:\Users\iadag\AppData\Local\Cursor\AgentStores\cursor_agent_stores\bc-d62b1545-5b2a-41dd-ba13-2fb884394891\files\media\pr-smooth-v4-0.3.128\01-hud-active-stats-dark-150.png bytes=1543312 md5=cded5cd3c20060e1624690024e81c89f
+2026-11-28T19:47:41.9705891-05:00 leave-hud hover status: Γ£à Hovered on lbl-txtsmoothstatus-84d8 at (981, 81) ΓÇö dwelled 150ms
+2026-11-28T19:47:45.0824089-05:00 CAPTURE C:\Users\iadag\AppData\Local\Cursor\AgentStores\cursor_agent_stores\bc-d62b1545-5b2a-41dd-ba13-2fb884394891\files\media\pr-smooth-v4-0.3.128\02-hud-faded-stats-dark-150.png bytes=1551012 md5=9f478b3058738922fe0b8a4d545c29eb
+2026-11-28T19:47:45.3325163-05:00 pillDiff avgAbsRGB=21.5787399325984 samples=52521 activeDark=5455 fadedDark=1463 active=C:\Users\iadag\AppData\Local\Cursor\AgentStores\cursor_agent_stores\bc-d62b1545-5b2a-41dd-ba13-2fb884394891\files\media\pr-smooth-v4-0.3.128\01-hud-active-stats-dark-150.png faded=C:\Users\iadag\AppData\Local\Cursor\AgentStores\cursor_agent_stores\bc-d62b1545-5b2a-41dd-ba13-2fb884394891\files\media\pr-smooth-v4-0.3.128\02-hud-faded-stats-dark-150.png
+2026-11-28T19:47:47.2516092-05:00 hover BtnZoomHudFit dwell=1400: Γ£à Hovered on btn-btnzoomhudfit-84eb at (974, 1354) ΓÇö dwelled 1400ms
+2026-11-28T19:47:48.3596145-05:00 CAPTURE C:\Users\iadag\AppData\Local\Cursor\AgentStores\cursor_agent_stores\bc-d62b1545-5b2a-41dd-ba13-2fb884394891\files\media\pr-smooth-v4-0.3.128\03-hud-hover-stats-dark-150.png bytes=1544101 md5=247b4a6acf28a270b4c934b03ab628fc
+2026-11-28T19:47:49.0274957-05:00 leave-hud hover status: Γ£à Hovered on lbl-txtsmoothstatus-84d8 at (981, 81) ΓÇö dwelled 150ms
+2026-11-28T19:47:49.4026651-05:00 grid BtnSmoothToolbarGrid=off wantOn=False
+2026-11-28T19:47:54.0534975-05:00 zoom hit target=32 z=32
+2026-11-28T19:47:54.2681010-05:00 grid BtnSmoothToolbarGrid=off wantOn=False
+2026-11-28T19:47:55.4530266-05:00 CAPTURE C:\Users\iadag\AppData\Local\Cursor\AgentStores\cursor_agent_stores\bc-d62b1545-5b2a-41dd-ba13-2fb884394891\files\media\pr-smooth-v4-0.3.128\05-grid-off-32x-dark-150.png bytes=198908 md5=f83192487aaf3195fc7ac2dfc3c87002
+2026-11-28T19:47:55.6723730-05:00 grid BtnSmoothToolbarGrid=off wantOn=True
+2026-11-28T19:47:55.6769732-05:00 invoke BtnSmoothToolbarGrid
+2026-11-28T19:48:01.6411202-05:00 zoom hit target=4 z=4
+2026-11-28T19:48:03.0295404-05:00 CAPTURE C:\Users\iadag\AppData\Local\Cursor\AgentStores\cursor_agent_stores\bc-d62b1545-5b2a-41dd-ba13-2fb884394891\files\media\pr-smooth-v4-0.3.128\06-grid-on-4x-dark-150.png bytes=171827 md5=56661beed2fae6d0bda0b872098ac758
+2026-11-28T19:51:54.0381005-05:00 07 zoom check z=9.51 (want ~8.8)
+2026-11-28T19:52:40.8755371-05:00 07 zoom after nudge z=9.51
+2026-11-28T19:52:45.5089351-05:00 CAPTURE C:\Users\iadag\AppData\Local\Cursor\AgentStores\cursor_agent_stores\bc-d62b1545-5b2a-41dd-ba13-2fb884394891\files\media\pr-smooth-v4-0.3.128\07-grid-on-8x-dark-150.png bytes=320343 md5=7016f2a2d8cd6476d16c242e1566b172
+2026-11-28T19:52:54.5148083-05:00 zoom hit target=32 z=32
+2026-11-28T19:52:56.1615592-05:00 CAPTURE C:\Users\iadag\AppData\Local\Cursor\AgentStores\cursor_agent_stores\bc-d62b1545-5b2a-41dd-ba13-2fb884394891\files\media\pr-smooth-v4-0.3.128\08-grid-on-32x-dark-150.png bytes=195662 md5=a42c902b043ffcd8f6080006162ff187
+2026-11-28T19:52:56.2655563-05:00 chromeSample path=01-hud-active-stats-dark-150.png (80,58)=(43,43,43) expect=Dark
+2026-11-28T19:52:56.2902451-05:00 chromeSample path=01-hud-active-stats-dark-150.png (200,70)=(43,43,43) expect=Dark
+2026-11-28T19:52:56.2984212-05:00 chromeSample path=01-hud-active-stats-dark-150.png (400,58)=(43,43,43) expect=Dark
+2026-11-28T19:52:56.3373115-05:00 chromeSample avgLuma=43 expect=Dark
+2026-11-28T19:53:10.7436490-05:00 launched pid=6168
+2026-11-28T19:53:14.2071921-05:00 dpi=144 scale=150
+2026-11-28T19:53:14.2164747-05:00 select NavSettings
+2026-11-28T19:53:19.9968658-05:00 CmbTheme focus: Auto-selected HWND 39911790 (foreground) from 2 windows for '6168' ΓÇö pass -w  39911790 to target this window explicitly. Focused cmb-cmbtheme-5f9b
+2026-11-28T19:53:20.9679702-05:00 CmbTheme click combo: Γ£à click on cmb-cmbtheme-5f9b at (1699, 362)
+2026-11-28T19:53:21.6871497-05:00 CmbTheme send-keys 'Light': Auto-selected HWND 39911790 (foreground) from 2 windows for '6168' ΓÇö pass -w  39911790 to target this window explicitly. Γ¥î Target window is not in the foreground ΓÇö refusing to --via send-input to avoid acting on the wrong window. Activate the intended window manually, check for a blocking dialog, then retry.
+2026-11-28T19:53:22.2171624-05:00 CmbTheme enter: Auto-selected HWND 39911790 (foreground) from 2 windows for '6168' ΓÇö pass -w  39911790 to target this window explicitly. Γ£à Sent 1 key action(s) via send-input
+2026-11-28T19:53:23.0382800-05:00 CmbTheme get-value=Dark
+2026-11-28T19:53:23.4606065-05:00 CmbTheme expand retry: Auto-selected HWND 39911790 (foreground) from 3 windows for '6168' ΓÇö pass -w  39911790 to target this window explicitly. Γ¥î Selector matched 2 elements:   ComboBox "Theme"  -> cmb-cmbtheme-5f9b   ComboBox "Theme"  -> cmb-cmbtheme-5f9b Use a slug from 'inspect' to target a specific element.
+2026-11-28T19:53:24.6366765-05:00 CmbTheme search 'Light': {
+  "matchCount": 8,
+  "hasMore": false,
+  "matches": [
+    {
+      "type": "Button",
+      "name": "Close",
+      "automationId": "Light Dismiss",
+      "className": "ComboBoxLightDismiss",
+      "isEnabled": true,
+      "isOffscreen": false,
+      "x": 125,
+      "y": 115,
+      "width": 2400,
+      "height": 1528,
+      "selector": "btn-lightdismiss-e976",
+      "isInvokable": true
+    },
+    {
+2026-11-28T19:53:25.1711519-05:00 CmbTheme click slug=itm-light-e980 : Auto-selected HWND 39911790 (foreground) from 3 windows for '6168' ΓÇö pass -w  39911790 to target this window explicitly. Γ£à click on itm-light-e980 at (1700, 307)
+2026-11-28T19:53:26.0784416-05:00 CmbTheme select slug=itm-light-e980 : Γ¥î No element found matching 'itm-light-e980'. The UI may have changed ΓÇö re-run 'winapp ui inspect' or 'winapp ui search' to find current elements. Prefer targeting by AutomationId (set via AutomationProperties.AutomationId in XAML) ΓÇö these survive layout changes.
+2026-11-28T19:53:26.8293867-05:00 CmbTheme get-value(retry)=Light
+2026-11-28T19:53:27.7522654-05:00 select NavSettings
+2026-11-28T19:53:28.9543920-05:00 select BtnSettingsNav_Viewer
+2026-11-28T19:53:30.3529789-05:00 TglSmoothPresenter=on
+2026-11-28T19:53:30.3678063-05:00 invoke BtnOpenSmoothPresenter
+2026-11-28T19:53:31.3220099-05:00 smooth=919114
+2026-11-28T19:53:32.7908969-05:00 sample z=1 status=frame 56 1920x1238 total=0.31ms wait=0.00 render=0.16 present=0.14 tiles=tiles idle hud=100%
+2026-11-28T19:53:34.2998032-05:00 sample z=1 status=frame 121 1920x1238 total=0.34ms wait=0.00 render=0.20 present=0.14 tiles=tiles idle hud=100%
+2026-11-28T19:53:35.7066928-05:00 sample z=1 status=frame 177 1920x1238 total=0.47ms wait=0.00 render=0.31 present=0.16 tiles=tiles idle hud=100%
+2026-11-28T19:53:37.0925676-05:00 sample z=1 status=frame 235 1920x1238 total=0.43ms wait=0.00 render=0.25 present=0.18 tiles=tiles idle hud=100%
+2026-11-28T19:53:38.5121131-05:00 sample z=1 status=frame 298 1920x1238 total=0.33ms wait=0.00 render=0.19 present=0.14 tiles=tiles idle hud=100%
+2026-11-28T19:53:39.9114436-05:00 sample z=1 status=frame 359 1920x1238 total=0.36ms wait=0.00 render=0.20 present=0.16 tiles=tiles idle hud=100%
+2026-11-28T19:53:41.4768393-05:00 sample z=1 status=frame 420 1920x1238 total=0.35ms wait=0.00 render=0.20 present=0.15 tiles=tiles idle hud=100%
+2026-11-28T19:53:43.1483958-05:00 sample z=1 status=frame 462 1920x1238 total=0.32ms wait=0.00 render=0.17 present=0.14 tiles=V2 tiles 10000x6400 coarse=L3 coarseTiles=6 pool=192 resident=17 cpuTiles=28  firstCoarseMs=0 gpuEvidence=ON fmt=RGBA16F Border=2 ┬╖ pool=192  vramAvail=16107804672 mipCS=yes hud=100%
+2026-11-28T19:56:52.1258364-05:00 hover TxtZoomHudPercent dwell=350: Γ£à Hovered on lbl-txtzoomhudperce-1e3c at (870, 1354) ΓÇö dwelled 350ms
+2026-11-28T19:56:56.9552070-05:00 CAPTURE C:\Users\iadag\AppData\Local\Cursor\AgentStores\cursor_agent_stores\bc-d62b1545-5b2a-41dd-ba13-2fb884394891\files\media\pr-smooth-v4-0.3.128\01-hud-active-stats-light-150.png bytes=1028620 md5=56be544bf995289eb8fda395713fe064
+2026-11-28T19:56:59.5432227-05:00 leave-hud hover status: Γ£à Hovered on lbl-txtsmoothstatus-1e2d at (981, 81) ΓÇö dwelled 150ms
+2026-11-28T19:57:04.3792668-05:00 CAPTURE C:\Users\iadag\AppData\Local\Cursor\AgentStores\cursor_agent_stores\bc-d62b1545-5b2a-41dd-ba13-2fb884394891\files\media\pr-smooth-v4-0.3.128\02-hud-faded-stats-light-150.png bytes=1032344 md5=39be7a33254160812001798b9e2d9eba
+2026-11-28T19:57:04.9742256-05:00 pillDiff avgAbsRGB=16.2259667561547 samples=52521 activeDark=1389 fadedDark=1316 active=C:\Users\iadag\AppData\Local\Cursor\AgentStores\cursor_agent_stores\bc-d62b1545-5b2a-41dd-ba13-2fb884394891\files\media\pr-smooth-v4-0.3.128\01-hud-active-stats-light-150.png faded=C:\Users\iadag\AppData\Local\Cursor\AgentStores\cursor_agent_stores\bc-d62b1545-5b2a-41dd-ba13-2fb884394891\files\media\pr-smooth-v4-0.3.128\02-hud-faded-stats-light-150.png
+2026-11-28T19:57:11.0176676-05:00 hover BtnZoomHudFit dwell=1400: Γ£à Hovered on btn-btnzoomhudfit-1e40 at (974, 1354) ΓÇö dwelled 1400ms
+2026-11-28T19:57:18.7605545-05:00 CAPTURE C:\Users\iadag\AppData\Local\Cursor\AgentStores\cursor_agent_stores\bc-d62b1545-5b2a-41dd-ba13-2fb884394891\files\media\pr-smooth-v4-0.3.128\03-hud-hover-stats-light-150.png bytes=1029259 md5=7db95c88a00f7ed1a12f19361c70c724
+2026-11-28T19:57:20.3715120-05:00 leave-hud hover status: Γ£à Hovered on lbl-txtsmoothstatus-1e2d at (981, 81) ΓÇö dwelled 150ms
+2026-11-28T19:57:21.2276354-05:00 grid BtnSmoothToolbarGrid=off wantOn=False
+2026-11-28T19:57:29.5530716-05:00 zoom hit target=32 z=32
+2026-11-28T19:57:31.3523422-05:00 grid BtnSmoothToolbarGrid=off wantOn=False
+2026-11-28T19:57:33.8969372-05:00 CAPTURE C:\Users\iadag\AppData\Local\Cursor\AgentStores\cursor_agent_stores\bc-d62b1545-5b2a-41dd-ba13-2fb884394891\files\media\pr-smooth-v4-0.3.128\05-grid-off-32x-light-150.png bytes=198523 md5=a5de77e9450abfbe34f704251a102b70
+2026-11-28T19:57:34.3551893-05:00 grid BtnSmoothToolbarGrid=off wantOn=True
+2026-11-28T19:57:34.5902743-05:00 invoke BtnSmoothToolbarGrid
+2026-11-28T19:57:45.0356744-05:00 zoom hit target=4 z=4
+2026-11-28T19:57:46.6562880-05:00 CAPTURE C:\Users\iadag\AppData\Local\Cursor\AgentStores\cursor_agent_stores\bc-d62b1545-5b2a-41dd-ba13-2fb884394891\files\media\pr-smooth-v4-0.3.128\06-grid-on-4x-light-150.png bytes=173395 md5=75c9e149e3bd9eb5b083833f5c30cf1b
+2026-11-28T20:04:33.7611489-05:00 07 zoom check z=9.51 (want ~8.8)
+2026-11-28T20:05:30.7833359-05:00 07 zoom after nudge z=9.51
+2026-11-28T20:05:34.2332185-05:00 CAPTURE C:\Users\iadag\AppData\Local\Cursor\AgentStores\cursor_agent_stores\bc-d62b1545-5b2a-41dd-ba13-2fb884394891\files\media\pr-smooth-v4-0.3.128\07-grid-on-8x-light-150.png bytes=318668 md5=089b336ee85fc70cf42a555af31036b5
+2026-11-28T20:05:40.9295191-05:00 zoom hit target=32 z=32
+2026-11-28T20:05:43.7208053-05:00 CAPTURE C:\Users\iadag\AppData\Local\Cursor\AgentStores\cursor_agent_stores\bc-d62b1545-5b2a-41dd-ba13-2fb884394891\files\media\pr-smooth-v4-0.3.128\08-grid-on-32x-light-150.png bytes=199350 md5=84b1d09e3956d96d02c35c989fc0bbd5
+2026-11-28T20:05:43.8416740-05:00 chromeSample path=01-hud-active-stats-light-150.png (80,58)=(251,251,251) expect=Light
+2026-11-28T20:05:43.9006093-05:00 chromeSample path=01-hud-active-stats-light-150.png (200,70)=(251,251,251) expect=Light
+2026-11-28T20:05:43.9641074-05:00 chromeSample path=01-hud-active-stats-light-150.png (400,58)=(251,251,251) expect=Light
+2026-11-28T20:05:44.0025623-05:00 chromeSample avgLuma=251 expect=Light
+2026-11-28T20:05:56.3838581-05:00 === DONE ===
