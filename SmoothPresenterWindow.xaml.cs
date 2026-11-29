@@ -9,6 +9,7 @@ using Microsoft.UI.Xaml.Input;
 using Palace.Helpers;
 using Palace.Imaging;
 using Palace.Services;
+using Windows.Storage;
 using CoreVirtualKeyStates = Windows.UI.Core.CoreVirtualKeyStates;
 using DispatcherQueueTimer = Microsoft.UI.Dispatching.DispatcherQueueTimer;
 using VirtualKey = Windows.System.VirtualKey;
@@ -81,6 +82,9 @@ public sealed partial class SmoothPresenterWindow : Window
         Activated += OnActivated;
         if (Content is FrameworkElement rootFe)
         {
+            // Honor Palace Settings Theme (LocalSettings) — this window is separate
+            // from App.Window, so main-shell RequestedTheme alone does not paint it.
+            ApplyAppThemeFromSettings(rootFe);
             rootFe.ActualThemeChanged += (_, _) => ApplyHudTheme();
             ApplyHudTheme();
         }
@@ -130,6 +134,21 @@ public sealed partial class SmoothPresenterWindow : Window
         {
             BrdZoomHud.Opacity = SmoothZoomHud.RestOpacity(light);
         }
+    }
+
+    /// <summary>
+    /// Apply Settings <c>Theme</c> (Light/Dark/System) to this window's content.
+    /// Matches <see cref="ViewModels.SettingsViewModel"/> LocalSettings key.
+    /// </summary>
+    private static void ApplyAppThemeFromSettings(FrameworkElement root)
+    {
+        var stored = ApplicationData.Current.LocalSettings.Values["Theme"] as string;
+        root.RequestedTheme = stored switch
+        {
+            "Light" => ElementTheme.Light,
+            "Dark" => ElementTheme.Dark,
+            _ => ElementTheme.Default
+        };
     }
 
     private void OnActivated(object sender, Microsoft.UI.Xaml.WindowActivatedEventArgs args)
