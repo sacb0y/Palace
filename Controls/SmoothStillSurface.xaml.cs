@@ -344,38 +344,43 @@ public sealed partial class SmoothStillSurface : UserControl
             }
 
             Visibility = Visibility.Visible;
-            // Already SessionLive → paging / Surface change. Else Bind → StartSession.
-            if (_life.SessionLive)
-            {
-                // R9: RestartBoundSessionIfNeeded already claimed this identity on
-                // first open — do not BeginArming+Load again (~2ms PropertyChanged).
-                if (!SmoothStillLoadGate.ShouldStartPropertyChangedLoad(
-                        sessionLive: true,
-                        stillRevision: _gallery.StillRevision,
-                        currentPath: _gallery.CurrentPath,
-                        loadClaimedRevision: _loadClaimedRevision,
-                        loadClaimedPath: _loadClaimedPath))
-                {
-                    SmoothPresenterLog.AppendNote(
-                        CatalogStore.DataDir(),
-                        $"smooth_decode skip_dup_open rev={_gallery.StillRevision} path={Path.GetFileName(_gallery.CurrentPath)}");
-                    return;
-                }
-
-                ClaimLoadIdentity(_gallery.StillRevision, _gallery.CurrentPath);
-                _armingReloadCount = 0;
-                ApplyLifecycle((
-                    SmoothStillLifecycle.BeginArming(_life),
-                    SmoothStillLifecycleEffect.None));
-                var epoch = Interlocked.Increment(ref _bindEpoch);
-                EnsureSession();
-                _ = StartGalleryLoadAsync(epoch);
-            }
-            else
+            // Session dead → Bind → StartSession (Restart claims final StillRevision).
+            if (!_life.SessionLive)
             {
                 ApplyLifecycle(SmoothStillLifecycle.Bind(_life));
+                return;
             }
 
+            // Session live: only StillRevision starts a Working load (paging).
+            // CurrentPath/Surface fire earlier in LoadCurrentAsync and must not
+            // BeginArming — R10 stop-at-source with StillRevision-before-Surface.
+            if (e.PropertyName is not nameof(GalleryViewModel.StillRevision))
+            {
+                return;
+            }
+
+            // Restart already claimed this identity on first open — skip dup.
+            if (!SmoothStillLoadGate.ShouldStartPropertyChangedLoad(
+                    sessionLive: true,
+                    stillRevision: _gallery.StillRevision,
+                    currentPath: _gallery.CurrentPath,
+                    loadClaimedRevision: _loadClaimedRevision,
+                    loadClaimedPath: _loadClaimedPath))
+            {
+                SmoothPresenterLog.AppendNote(
+                    CatalogStore.DataDir(),
+                    $"smooth_decode skip_dup_open rev={_gallery.StillRevision} path={Path.GetFileName(_gallery.CurrentPath)}");
+                return;
+            }
+
+            ClaimLoadIdentity(_gallery.StillRevision, _gallery.CurrentPath);
+            _armingReloadCount = 0;
+            ApplyLifecycle((
+                SmoothStillLifecycle.BeginArming(_life),
+                SmoothStillLifecycleEffect.None));
+            var epoch = Interlocked.Increment(ref _bindEpoch);
+            EnsureSession();
+            _ = StartGalleryLoadAsync(epoch);
             return;
         }
 
@@ -551,19 +556,9 @@ public sealed partial class SmoothStillSurface : UserControl
 
         async Task RunAsync()
         {
-            prevCts?.Cancel();
-            if (prevTask is not null && !prevTask.IsCompleted)
-            {
-                try
-                {
-                    await prevTask.ConfigureAwait(true);
-                }
-                catch
-                {
-                    // prior canceled / faulted
-                }
-            }
-
+            // Per-load CTS only — never _workingDecode.Cancel() here (R9/R10).
+            await SmoothStillLoadSequencer.CancelPriorLoadAsync(prevCts, prevTask)
+                .ConfigureAwait(true);
             prevCts?.Dispose();
             await CancelBuildOnlyAsync().ConfigureAwait(true);
             try
@@ -946,6 +941,8 @@ public sealed partial class SmoothStillSurface : UserControl
 
     private void TearDownSession()
     {
+        // Bump bind epoch first so in-flight cancel is stale (not current-epoch retry).
+        Interlocked.Increment(ref _bindEpoch);
         _loadCts?.Cancel();
         _loadCts?.Dispose();
         _loadCts = null;
@@ -1183,96 +1180,103 @@ public sealed partial class SmoothStillSurface : UserControl
             return (null, true);
         }
 
+        var workingDecode = _workingDecode;
         var name = Path.GetFileName(path);
-        var probeQpc = System.Diagnostics.Stopwatch.GetTimestamp();
-        var size = await SmoothWicStripDecode.TryGetSizeAndOrientationAsync(path, loadToken)
-            .ConfigureAwait(true);
-        LogDecodeStage("size_probe", epoch, probeQpc);
+        (int Width, int Height, int Orientation)? size = null;
+        SmoothWorkingDecodeResult? decoded = null;
+        var fatal = false;
 
-        // R9: stale must bail before SmoothWorkingDecode (would Cancel the current job).
-        if (!SmoothStillLoadGate.ShouldEnterWorkingDecode(epoch, Volatile.Read(ref _bindEpoch))
-            || loadToken.IsCancellationRequested)
+        var stage = await SmoothStillLoadSequencer.RunAsync(
+            epoch,
+            () => Volatile.Read(ref _bindEpoch),
+            async ct =>
+            {
+                var probeQpc = System.Diagnostics.Stopwatch.GetTimestamp();
+                size = await SmoothWicStripDecode.TryGetSizeAndOrientationAsync(path, ct)
+                    .ConfigureAwait(true);
+                LogDecodeStage("size_probe", epoch, probeQpc);
+            },
+            async ct =>
+            {
+                var decodeQpc = System.Diagnostics.Stopwatch.GetTimestamp();
+                if (size is { } s)
+                {
+                    var route = SmoothWorkingDecode.ClassifyFileRoute(path, s.Width, s.Height);
+                    switch (route)
+                    {
+                        case SmoothWorkingDecode.WorkingRoute.Strip:
+                            // Tiles stay storage-oriented (IgnoreExif); probe EXIF so
+                            // fit/pan/R compose via ExifOrient oriented size (Doktor).
+                            _exifOrientation = s.Orientation is >= 1 and <= 8 ? s.Orientation : 1;
+                            RaiseTiles($"strip decode WIC {s.Width}x{s.Height} {name} (≥64MP) orient={_exifOrientation}…");
+                            SmoothPresenterLog.AppendNote(
+                                CatalogStore.DataDir(),
+                                $"strip-file begin {name} {s.Width}x{s.Height} orient={_exifOrientation}");
+                            var peakBefore = Environment.WorkingSet;
+                            decoded = await SmoothWicStripDecode.DecodeFileStripAsync(
+                                workingDecode, path, ct).ConfigureAwait(true);
+                            var peakAfter = Environment.WorkingSet;
+                            LogDecodeStage("working_decode", epoch, decodeQpc);
+                            SmoothPresenterLog.AppendNote(
+                                CatalogStore.DataDir(),
+                                $"strip-file end {name} peakPrivateBytes={Math.Max(peakBefore, peakAfter)} "
+                                + $"budgetFloatBytes={(long)s.Width * s.Height * 8}");
+                            if (decoded is null)
+                            {
+                                RaiseTiles("WIC strip decode failed: " + name);
+                                fatal = true;
+                            }
+
+                            return;
+
+                        case SmoothWorkingDecode.WorkingRoute.UnsupportedOverBudget:
+                            RaiseTiles("Working decode strip not available for over-budget format: " + name);
+                            fatal = true;
+                            return;
+
+                        case SmoothWorkingDecode.WorkingRoute.WithinBudget:
+                        default:
+                            break;
+                    }
+                }
+
+                RaiseTiles("DecodePathAsync " + name + "…");
+                decoded = await workingDecode.DecodePathAsync(
+                    path,
+                    SmoothSourceLoad.LoaderForPath(path),
+                    ct).ConfigureAwait(true);
+                LogDecodeStage("working_decode", epoch, decodeQpc);
+                if (decoded is null)
+                {
+                    if (!SmoothWorkingDecode.IsStripCapablePath(path))
+                    {
+                        RaiseTiles("Working decode strip not available for over-budget format: " + name);
+                    }
+                    else
+                    {
+                        RaiseTiles("Working decode failed or over the 64MP float budget: " + name);
+                    }
+
+                    fatal = true;
+                }
+            },
+            loadToken).ConfigureAwait(true);
+
+        if (stage is SmoothStillLoadSequencer.StageResult.StaleAfterProbe
+            or SmoothStillLoadSequencer.StageResult.Canceled)
         {
-            LogDecodeExit(
-                "stale_after_size_probe",
-                epoch,
-                $"canceled={loadToken.IsCancellationRequested}");
+            if (stage == SmoothStillLoadSequencer.StageResult.StaleAfterProbe)
+            {
+                LogDecodeExit(
+                    "stale_after_size_probe",
+                    epoch,
+                    $"canceled={loadToken.IsCancellationRequested}");
+            }
+
             return (null, false);
         }
 
-        var decodeQpc = System.Diagnostics.Stopwatch.GetTimestamp();
-        if (size is { } s)
-        {
-            var route = SmoothWorkingDecode.ClassifyFileRoute(path, s.Width, s.Height);
-            switch (route)
-            {
-                case SmoothWorkingDecode.WorkingRoute.Strip:
-                    // Tiles stay storage-oriented (IgnoreExif); probe EXIF so
-                    // fit/pan/R compose via ExifOrient oriented size (Doktor).
-                    _exifOrientation = s.Orientation is >= 1 and <= 8 ? s.Orientation : 1;
-                    RaiseTiles($"strip decode WIC {s.Width}x{s.Height} {name} (≥64MP) orient={_exifOrientation}…");
-                    // Same CatalogStore.DataDir() as ImageStats / DisplayTarget notes
-                    // (Wimbly: not raw PALACE_DATA_DIR env — Studio scrapes one log).
-                    SmoothPresenterLog.AppendNote(
-                        CatalogStore.DataDir(),
-                        $"strip-file begin {name} {s.Width}x{s.Height} orient={_exifOrientation}");
-                    var peakBefore = Environment.WorkingSet;
-                    var strip = await SmoothWicStripDecode.DecodeFileStripAsync(
-                        _workingDecode, path, loadToken).ConfigureAwait(true);
-                    var peakAfter = Environment.WorkingSet;
-                    LogDecodeStage("working_decode", epoch, decodeQpc);
-                    SmoothPresenterLog.AppendNote(
-                        CatalogStore.DataDir(),
-                        $"strip-file end {name} peakPrivateBytes={Math.Max(peakBefore, peakAfter)} "
-                        + $"budgetFloatBytes={(long)s.Width * s.Height * 8}");
-                    if (strip is null)
-                    {
-                        RaiseTiles("WIC strip decode failed: " + name);
-                        return (null, true);
-                    }
-
-                    return (strip, false);
-
-                case SmoothWorkingDecode.WorkingRoute.UnsupportedOverBudget:
-                    RaiseTiles("Working decode strip not available for over-budget format: " + name);
-                    return (null, true);
-
-                case SmoothWorkingDecode.WorkingRoute.WithinBudget:
-                default:
-                    break;
-            }
-        }
-        else if (!SmoothWorkingDecode.IsStripCapablePath(path))
-        {
-            // Non-WIC formats: probe via full load path; DecodeCore null = over budget.
-        }
-        else
-        {
-            // Strip-capable but size probe failed — try full path; may still error.
-        }
-
-        RaiseTiles("DecodePathAsync " + name + "…");
-        var result = await _workingDecode.DecodePathAsync(
-            path,
-            SmoothSourceLoad.LoaderForPath(path),
-            loadToken).ConfigureAwait(true);
-        LogDecodeStage("working_decode", epoch, decodeQpc);
-        if (result is null)
-        {
-            // Over-budget non-strip (or decode failure).
-            if (!SmoothWorkingDecode.IsStripCapablePath(path))
-            {
-                RaiseTiles("Working decode strip not available for over-budget format: " + name);
-            }
-            else
-            {
-                RaiseTiles("Working decode failed or over the 64MP float budget: " + name);
-            }
-
-            return (null, true);
-        }
-
-        return (result, false);
+        return (decoded, fatal);
     }
 
     private Task ApplyWorkingResultAsync(SmoothWorkingDecodeResult result)
@@ -1384,7 +1388,9 @@ public sealed partial class SmoothStillSurface : UserControl
 
     private void MarkPoolPrepFailed(string? dataDir)
     {
-        _life = SmoothStillLifecycle.MarkFailed(_life);
+        ApplyLifecycle((
+            SmoothStillLifecycle.MarkFailed(_life),
+            SmoothStillLifecycleEffect.None));
         SmoothPresenterLog.AppendNote(
             dataDir,
             $"smooth_pool MarkFailed reason=pool phase={_life.ViewportPhase} status={_presenter?.TileStatus}");
@@ -1400,7 +1406,9 @@ public sealed partial class SmoothStillSurface : UserControl
             return;
         }
 
-        _life = SmoothStillLifecycle.MarkFailed(_life);
+        ApplyLifecycle((
+            SmoothStillLifecycle.MarkFailed(_life),
+            SmoothStillLifecycleEffect.None));
         SmoothPresenterLog.AppendNote(
             dataDir,
             $"smooth_pool MarkFailed reason=decode:{reason} phase={_life.ViewportPhase}");
@@ -1817,7 +1825,9 @@ public sealed partial class SmoothStillSurface : UserControl
             }
 
             _ = presenter.Tick();
-            _life = SmoothStillLifecycle.MarkArmed(_life);
+            ApplyLifecycle((
+                SmoothStillLifecycle.MarkArmed(_life),
+                SmoothStillLifecycleEffect.None));
             SmoothPresenterLog.AppendNote(
                 CatalogStore.DataDir(),
                 $"smooth_life MarkArmed phase={_life.ViewportPhase} path={_sourcePath}");

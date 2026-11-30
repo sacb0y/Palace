@@ -1438,6 +1438,11 @@ public partial class GalleryViewModel : ObservableObject
                 : onlineOnly
                     ? "Online-only file. Opening downloads it."
                     : "";
+            // Wimbly R10: bump StillRevision BEFORE Surface/IsImage/IsVideo.
+            // Those fire GalleryWindow.UpdateMedia → Smooth Bind → Restart, which
+            // claims StillRevision+path. The old end-of-block StillRevision++ ran
+            // after that claim (rev 0→1) and started a second Working decode.
+            StillRevision++;
             Surface = AssetKindRegistry.ResolveSurface(
                 item.Kind,
                 playableVideo,
@@ -1483,7 +1488,6 @@ public partial class GalleryViewModel : ObservableObject
                 ViewerSettings.KeepZoomBetweenImages,
                 ViewerSettings.DefaultZoomMode);
             SetHdrForcesDisplayFit(probe.CanPresentHdr);
-            StillRevision++;
         });
 
         if (!apiOnly && onDisk && onlineOnly)
