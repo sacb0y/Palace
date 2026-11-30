@@ -1,0 +1,32 @@
+2026-11-30T03:41:40.1258948-05:00 junction C:\Users\iadag\AppData\Local\Packages\PalaceOrganizeTest-5E1F_1z32rh13vfry6\LocalState\palace-data -> C:\Users\iadag\AppData\Local\Temp\palace-agent-data-215-prc
+2026-11-30T03:41:42.1556426-05:00 tip=f7139f398c2595de3961560c10b1e733e23e47e1 host=FENRIR-STUDIO identity=5E1F
+2026-11-30T03:41:42.1662996-05:00 === PHASE A: persist Smooth ON ===
+2026-11-30T03:42:03.7727053-05:00 phaseA pid=31088
+2026-11-30T03:42:04.9265280-05:00 select NavSettings -w 16320236
+2026-11-30T03:42:05.9662050-05:00 select BtnSettingsNav_Viewer -w 16320236
+2026-11-30T03:42:07.1454369-05:00 phaseA pre-toggle Smooth=off
+2026-11-30T03:42:07.1526382-05:00 TOGGLE#1 TglSmoothPresenter toggle-on -w 16320236 *** ALLOWED ONLY IN PHASE A PERSIST ***
+2026-11-30T03:42:08.5949161-05:00 phaseA persisted Smooth=on (must be On)
+2026-11-30T03:42:12.7083862-05:00 phaseA process killed; LocalSettings should hold ViewerSmoothPresenter=true
+2026-11-30T03:42:12.7212528-05:00 === PHASE B: first-open still, ZERO TglSmoothPresenter toggles ===
+2026-11-30T03:42:35.7295949-05:00 phaseB pid=37960 togglesSoFar=1
+2026-11-30T03:42:36.6076305-05:00 select NavSettings -w 20447980
+2026-11-30T03:42:37.6063116-05:00 select BtnSettingsNav_Viewer -w 20447980
+2026-11-30T03:42:38.6016922-05:00 phaseB persisted Smooth readback=on (NO toggle issued)
+2026-11-30T03:42:38.6307559-05:00 select NavLibrary -w 20447980
+2026-11-30T03:42:40.0077854-05:00 folder-select tri-palacesfw215prc-db44
+2026-11-30T03:42:42.6611241-05:00 open still-207 itm-still207png-db1c
+2026-11-30T03:42:46.2741637-05:00 gallery=20776358
+2026-11-30T03:42:46.2784876-05:00 phaseB gallery open complete; waiting for Smooth arm (expect FAIL / HUD absent)
+2026-11-30T03:42:47.6007351-05:00 phaseB wait 0 hudPresent=True hud=297% toggles=1
+2026-11-30T03:42:47.6109283-05:00 UNEXPECTED: Smooth armed without toggle hud=297%
+2026-11-30T03:42:49.1911296-05:00 uia dump -> C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r5-first-open\uia-gallery-search.json
+2026-11-30T03:42:49.5014500-05:00 shot C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r5-first-open\first-open-still-hwnd.png
+2026-11-30T03:42:49.8253450-05:00 snapshot phaseB-after-wait -> C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r5-first-open\phaseB-after-wait-20261130-034249
+2026-11-30T03:42:54.7729123-05:00 warn/notes count=9398 -> C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r5-first-open\WARN-and-notes.txt
+2026-11-30T03:42:54.8132254-05:00 frame tail -> C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r5-first-open\smooth-presenter-frames.tail.txt
+2026-11-30T03:42:54.8154692-05:00 VERDICT: NOT REPRO: Smooth armed without toggle — unexpected on this tip.
+2026-11-30T03:42:54.8224697-05:00 phaseB toggle count delta=0 (must be 0)
+2026-11-30T03:42:54.8317158-05:00 invoke BtnGalleryWindowClose -w 20776358
+2026-11-30T03:43:05.9904074-05:00 diag -> C:\cursor\stores\bc-d62b1545-5b2a-41dd-ba13-2fb884394891\internal\smooth-viewer\r5-first-open-diag.md
+2026-11-30T03:43:05.9944072-05:00 === R5 FIRST-OPEN DIAG DONE ===

@@ -1,0 +1,199 @@
+2026-11-30T04:03:14.8345313-05:00 delete old 08-gif-to-still-smooth-hud-dark-150.png
+2026-11-30T04:03:14.8505272-05:00 delete old 08-gif-to-still-smooth-hud-dark-150.png.caption.txt
+2026-11-30T04:03:14.9518699-05:00 seeded keepers=4 tip=efa867c313f6f5a9cc1e4d9e3f593c53a0d42135 version=0.3.129
+2026-11-30T04:03:15.2035160-05:00 junction ok C:\Users\iadag\AppData\Local\Packages\PalaceOrganizeTest-5E1F_1z32rh13vfry6\LocalState\palace-data -> C:\Users\iadag\AppData\Local\Temp\palace-agent-data-215-prc
+2026-11-30T04:03:17.2357274-05:00 === PHASE A: persist Smooth ON then kill ===
+2026-11-30T04:03:40.3102136-05:00 phaseA pid=7872
+2026-11-30T04:03:41.3719618-05:00 select NavSettings -w 5833194
+2026-11-30T04:03:42.3759878-05:00 select BtnSettingsNav_Viewer -w 5833194
+2026-11-30T04:03:43.5868275-05:00 phaseA Smooth pre=off
+2026-11-30T04:03:43.5960141-05:00 SMOOTH-TOGGLE#1 phase=A toggle-on -w 5833194
+2026-11-30T04:03:45.1358541-05:00 phaseA Smooth persisted=on
+2026-11-30T04:03:49.2821985-05:00 phaseA killed; LocalSettings should hold ViewerSmoothPresenter=true
+2026-11-30T04:03:49.2864742-05:00 === PHASE B: relaunch, READ Smooth ON, zero Smooth toggles ===
+2026-11-30T04:04:12.4872426-05:00 phaseB pid=39088 smoothTogglesSoFar=1
+2026-11-30T04:04:13.3704190-05:00 select NavSettings -w 16582380
+2026-11-30T04:04:14.3022925-05:00 select BtnSettingsNav_Viewer -w 16582380
+2026-11-30T04:04:15.3567994-05:00 phaseB Smooth readback=on (NO toggle)
+2026-11-30T04:04:15.3619762-05:00 === 07 FIRST-OPEN arm proof on checker-10000x6400 (zero Smooth toggles) ===
+2026-11-30T04:04:15.3811980-05:00 select NavLibrary -w 16582380
+2026-11-30T04:04:16.7296386-05:00 folder-select tri-palacesfw215prc-992a
+2026-11-30T04:04:19.6830992-05:00 open checker-10000x6400 itm-checker10000x64-9903
+2026-11-30T04:04:23.3897278-05:00 gallery=17564474
+2026-11-30T04:04:27.0111957-05:00 wait-hud-any 0 got=
+2026-11-30T04:04:28.3462271-05:00 wait-hud-any 1 got=
+2026-11-30T04:04:29.8628794-05:00 wait-hud-any 2 got=
+2026-11-30T04:04:31.4291851-05:00 wait-hud-any 3 got=
+2026-11-30T04:04:33.5554864-05:00 wait-hud-any 4 got=
+2026-11-30T04:04:35.1582277-05:00 wait-hud-any 5 got=
+2026-11-30T04:04:37.3987865-05:00 wait-hud-any 6 got=
+2026-11-30T04:04:39.4296894-05:00 wait-hud-any 7 got=
+2026-11-30T04:04:41.3495723-05:00 wait-hud-any 8 got=
+2026-11-30T04:04:43.4992112-05:00 wait-hud-any 9 got=19%
+2026-11-30T04:04:43.5114018-05:00 07 first-open armed (no Smooth toggle)=19%
+2026-11-30T04:04:43.9780600-05:00 Info hit BrdViewerDetailsCard
+2026-11-30T04:04:44.2329227-05:00 Info want=False present=True tog=on try=0
+2026-11-30T04:04:44.2378474-05:00 toggle BtnGalleryWindowImageInfo toggle-off -w 17564474
+2026-11-30T04:04:48.6282815-05:00 Info want=False present=False tog=off try=1
+2026-11-30T04:04:48.6372226-05:00 invoke BtnGalleryWindowScaleFit -w 17564474
+2026-11-30T04:04:48.9664654-05:00 toggle BtnZoomHudFit toggle-on -w 17564474
+2026-11-30T04:04:50.1242122-05:00 invoke BtnGalleryWindowNext -w 17564474
+2026-11-30T04:04:50.5567369-05:00 invoke BtnGalleryWindowPrev -w 17564474
+2026-11-30T04:04:50.9641260-05:00 invoke BtnGalleryWindowNext -w 17564474
+2026-11-30T04:04:51.9471599-05:00 invoke BtnGalleryWindowPrev -w 17564474
+2026-11-30T04:04:52.4691577-05:00 invoke BtnGalleryWindowNext -w 17564474
+2026-11-30T04:04:54.0073048-05:00 invoke BtnGalleryWindowPrev -w 17564474
+2026-11-30T04:04:54.5957556-05:00 invoke BtnGalleryWindowNext -w 17564474
+2026-11-30T04:04:55.9149261-05:00 invoke BtnGalleryWindowPrev -w 17564474
+2026-11-30T04:04:56.4074318-05:00 invoke BtnGalleryWindowNext -w 17564474
+2026-11-30T04:04:57.8393699-05:00 invoke BtnGalleryWindowPrev -w 17564474
+2026-11-30T04:04:58.2920737-05:00 invoke BtnGalleryWindowNext -w 17564474
+2026-11-30T04:04:59.4918614-05:00 invoke BtnGalleryWindowPrev -w 17564474
+2026-11-30T04:05:02.2453971-05:00 settle title=  Name: still-207.png ttl-gallerytitlebar-a30d: 1 properties
+2026-11-30T04:05:02.2504167-05:00 invoke BtnGalleryWindowPrev -w 17564474
+2026-11-30T04:05:03.2062303-05:00 settle title=  Name: gif-207.gif ttl-gallerytitlebar-a30d: 1 properties
+2026-11-30T04:05:03.2107461-05:00 invoke BtnGalleryWindowPrev -w 17564474
+2026-11-30T04:05:04.1428723-05:00 settle title=  Name: video-207.mp4 ttl-gallerytitlebar-a30d: 1 properties
+2026-11-30T04:05:04.1495472-05:00 invoke BtnGalleryWindowPrev -w 17564474
+2026-11-30T04:05:05.6420090-05:00 settle title=  Name: flat-67-135-203-640x360.png ttl-gallerytitlebar-a30d: 1 properties
+2026-11-30T04:05:05.6460954-05:00 invoke BtnGalleryWindowPrev -w 17564474
+2026-11-30T04:05:06.7248473-05:00 settle title=  Name: flat-67-135-203-640x360.png ttl-gallerytitlebar-a30d: 1 properties
+2026-11-30T04:05:06.7292560-05:00 invoke BtnGalleryWindowPrev -w 17564474
+2026-11-30T04:05:07.7598790-05:00 settle title=  Name: flat-67-135-203-640x360.png ttl-gallerytitlebar-a30d: 1 properties
+2026-11-30T04:05:07.7685321-05:00 invoke BtnGalleryWindowPrev -w 17564474
+2026-11-30T04:05:08.7265065-05:00 settle title=  Name: flat-67-135-203-640x360.png ttl-gallerytitlebar-a30d: 1 properties
+2026-11-30T04:05:08.7300172-05:00 invoke BtnGalleryWindowPrev -w 17564474
+2026-11-30T04:05:09.6710463-05:00 settle title=  Name: flat-67-135-203-640x360.png ttl-gallerytitlebar-a30d: 1 properties
+2026-11-30T04:05:09.6746592-05:00 invoke BtnGalleryWindowPrev -w 17564474
+2026-11-30T04:05:10.4111021-05:00 invoke BtnGalleryWindowScaleFit -w 17564474
+2026-11-30T04:05:11.9913304-05:00 07 stable 0 297%
+2026-11-30T04:05:13.9533537-05:00 Info want=True present=False tog=off try=0
+2026-11-30T04:05:13.9600716-05:00 toggle BtnGalleryWindowImageInfo toggle-on -w 17564474
+2026-11-30T04:05:15.4230395-05:00 Info hit BrdViewerDetailsCard
+2026-11-30T04:05:15.9074008-05:00 Info hit BrdViewerDetailsCard
+2026-11-30T04:05:16.1872803-05:00 Info want=True present=True tog=on try=1
+2026-11-30T04:05:18.7745553-05:00 hover -w 17564474: G£à Hovered on lbl-txtzoomhudperce-a357 at (962, 1312) GÇö dwelled 400ms
+2026-11-30T04:05:20.2344822-05:00 CAPTURE C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\07-smooth-on-rapid-page-dark-150.png bytes=128666 md5=9a011243a249376845a563cdf08e69b6 hud=297%
+2026-11-30T04:05:20.2437137-05:00 === 01 Fit Info CLOSED ===
+2026-11-30T04:05:20.7068862-05:00 Info hit BrdViewerDetailsCard
+2026-11-30T04:05:20.9923025-05:00 Info want=False present=True tog=on try=0
+2026-11-30T04:05:21.0002417-05:00 toggle BtnGalleryWindowImageInfo toggle-off -w 17564474
+2026-11-30T04:05:25.6653978-05:00 Info want=False present=False tog=off try=1
+2026-11-30T04:05:25.6784830-05:00 invoke BtnGalleryWindowScaleFit -w 17564474
+2026-11-30T04:05:26.0739361-05:00 toggle BtnZoomHudFit toggle-on -w 17564474
+2026-11-30T04:05:27.7950638-05:00 wait-hud-any 0 got=297%
+2026-11-30T04:05:28.7394981-05:00 hover -w 17564474: G£à Hovered on lbl-txtzoomhudperce-a357 at (962, 1312) GÇö dwelled 400ms
+2026-11-30T04:05:29.7261052-05:00 CAPTURE C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\01-smooth-on-fit-info-closed-dark-150.png bytes=56545 md5=a44358988fce2887515a68bd8c311784 hud=297%
+2026-11-30T04:05:29.7316551-05:00 === 02 Fit Info OPEN + histogram ===
+2026-11-30T04:05:31.2828315-05:00 Info want=True present=False tog=off try=0
+2026-11-30T04:05:31.2901550-05:00 toggle BtnGalleryWindowImageInfo toggle-on -w 17564474
+2026-11-30T04:05:32.5769124-05:00 Info hit BrdViewerDetailsCard
+2026-11-30T04:05:32.9569947-05:00 Info hit BrdViewerDetailsCard
+2026-11-30T04:05:33.1796810-05:00 Info want=True present=True tog=on try=1
+2026-11-30T04:05:35.7645324-05:00 hover -w 17564474: G£à Hovered on lbl-txtzoomhudperce-a357 at (962, 1312) GÇö dwelled 400ms
+2026-11-30T04:13:33.6259963-05:00 === SURGICAL R5 start tip=efa867c313f6f5a9cc1e4d9e3f593c53a0d42135 ===
+2026-11-30T04:13:34.0725921-05:00 seeded keepers=4 tip=efa867c313f6f5a9cc1e4d9e3f593c53a0d42135 version=0.3.129 surgical=1
+2026-11-30T04:13:34.4563944-05:00 junction ok C:\Users\iadag\AppData\Local\Packages\PalaceOrganizeTest-5E1F_1z32rh13vfry6\LocalState\palace-data -> C:\Users\iadag\AppData\Local\Temp\palace-agent-data-215-prc
+2026-11-30T04:13:36.6675969-05:00 === SURGICAL: relaunch 5E1F; READ Smooth ON; zero TglSmoothPresenter toggles ===
+2026-11-30T04:13:58.3440610-05:00 surgical pid=6164
+2026-11-30T04:13:59.5451640-05:00 select NavSettings -w 13107294
+2026-11-30T04:14:00.7362590-05:00 select BtnSettingsNav_Viewer -w 13107294
+2026-11-30T04:14:02.0185318-05:00 surgical Smooth readback=on (NO toggle)
+2026-11-30T04:14:02.0235422-05:00 === 07 FIRST-OPEN arm proof on checker-10000x6400 (STAY ON CHECKER; no Next/Prev) ===
+2026-11-30T04:14:02.0527661-05:00 select NavLibrary -w 13107294
+2026-11-30T04:14:03.8143289-05:00 folder-select tri-palacesfw215prc-c4be
+2026-11-30T04:14:07.0049811-05:00 open checker-10000x6400 itm-checker10000x64-c497
+2026-11-30T04:14:11.7661730-05:00 gallery=5571532
+2026-11-30T04:14:16.1224397-05:00 wait-hud-any 0 got=
+2026-11-30T04:14:18.2454674-05:00 wait-hud-any 1 got=
+2026-11-30T04:14:20.1853153-05:00 wait-hud-any 2 got=
+2026-11-30T04:14:22.1854940-05:00 wait-hud-any 3 got=
+2026-11-30T04:14:24.2222842-05:00 wait-hud-any 4 got=
+2026-11-30T04:14:26.3288951-05:00 wait-hud-any 5 got=
+2026-11-30T04:14:28.3376495-05:00 wait-hud-any 6 got=
+2026-11-30T04:14:30.2426219-05:00 wait-hud-any 7 got=
+2026-11-30T04:14:32.0305347-05:00 wait-hud-any 8 got=
+2026-11-30T04:14:34.7934058-05:00 wait-hud-any 9 got=
+2026-11-30T04:14:37.0939895-05:00 wait-hud-any 10 got=
+2026-11-30T04:14:39.4051197-05:00 wait-hud-any 11 got=
+2026-11-30T04:14:42.0973714-05:00 wait-hud-any 12 got=
+2026-11-30T04:14:43.5378518-05:00 wait-hud-any 13 got=19%
+2026-11-30T04:14:43.6065303-05:00 07 first-open armed (no Smooth toggle)=19%
+2026-11-30T04:14:44.1528100-05:00 assert-checker title=  Name: checker-10000x6400.png ttl-gallerytitlebar-5133: 1 properties
+2026-11-30T04:14:44.1648570-05:00 invoke BtnGalleryWindowScaleFit -w 5571532
+2026-11-30T04:14:44.8178438-05:00 toggle BtnZoomHudFit toggle-on -w 5571532
+2026-11-30T04:14:46.8933112-05:00 assert-checker title=  Name: checker-10000x6400.png ttl-gallerytitlebar-5133: 1 properties
+2026-11-30T04:14:47.8071463-05:00 Info hit BrdViewerDetailsCard
+2026-11-30T04:14:48.5332243-05:00 Info want=True present=True tog=on try=0
+2026-11-30T04:14:50.5690629-05:00 assert-checker title=  Name: checker-10000x6400.png ttl-gallerytitlebar-5133: 1 properties
+2026-11-30T04:14:51.9377396-05:00 hover -w 5571532: ? Hovered on lbl-txtzoomhudperce-517d at (924, 1274) — dwelled 400ms
+2026-11-30T04:14:53.5479688-05:00 CAPTURE C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\07-smooth-on-rapid-page-dark-150.png bytes=217267 md5=25b00b2d9caeabe26e54cce96867d057 hud=19%
+2026-11-30T04:14:53.5587176-05:00 === 01 Fit Info CLOSED (still on checker) ===
+2026-11-30T04:14:53.8941413-05:00 assert-checker title=  Name: checker-10000x6400.png ttl-gallerytitlebar-5133: 1 properties
+2026-11-30T04:14:54.5220092-05:00 Info hit BrdViewerDetailsCard
+2026-11-30T04:14:54.8470383-05:00 Info want=False present=True tog=on try=0
+2026-11-30T04:14:54.8546010-05:00 toggle BtnGalleryWindowImageInfo toggle-off -w 5571532
+2026-11-30T04:15:00.1121715-05:00 Info want=False present=False tog=off try=1
+2026-11-30T04:15:00.1478238-05:00 invoke BtnGalleryWindowScaleFit -w 5571532
+2026-11-30T04:15:01.1141085-05:00 toggle BtnZoomHudFit toggle-on -w 5571532
+2026-11-30T04:15:02.9578334-05:00 assert-checker title=  Name: checker-10000x6400.png ttl-gallerytitlebar-5133: 1 properties
+2026-11-30T04:15:03.4045370-05:00 wait-hud-any 0 got=19%
+2026-11-30T04:15:04.4566707-05:00 hover -w 5571532: ? Hovered on lbl-txtzoomhudperce-517d at (924, 1274) — dwelled 400ms
+2026-11-30T04:15:05.7202805-05:00 CAPTURE C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\01-smooth-on-fit-info-closed-dark-150.png bytes=135509 md5=8dced826093ced6980e506257356b477 hud=19%
+2026-11-30T04:15:05.7349324-05:00 === 02 Fit Info OPEN + histogram (still on checker) ===
+2026-11-30T04:15:06.2273114-05:00 assert-checker title=  Name: checker-10000x6400.png ttl-gallerytitlebar-5133: 1 properties
+2026-11-30T04:15:09.3874774-05:00 Info want=True present=False tog=off try=0
+2026-11-30T04:15:09.5857935-05:00 toggle BtnGalleryWindowImageInfo toggle-on -w 5571532
+2026-11-30T04:15:11.8646562-05:00 Info hit BrdViewerDetailsCard
+2026-11-30T04:15:12.7691077-05:00 Info hit BrdViewerDetailsCard
+2026-11-30T04:15:13.2493601-05:00 Info want=True present=True tog=on try=1
+2026-11-30T04:15:15.3238883-05:00 assert-checker title=  Name: checker-10000x6400.png ttl-gallerytitlebar-5133: 1 properties
+2026-11-30T04:15:16.7523456-05:00 hover -w 5571532: ? Hovered on lbl-txtzoomhudperce-517d at (924, 1274) — dwelled 400ms
+2026-11-30T04:15:18.2546154-05:00 CAPTURE C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\02-smooth-on-fit-info-open-dark-150.png bytes=217910 md5=b1358022778e78db2beb2ff8456f7951 hud=19%
+2026-11-30T04:15:18.2595975-05:00 === 03b Actual then ~12x grid ON (still on checker) ===
+2026-11-30T04:15:18.7608120-05:00 assert-checker title=  Name: checker-10000x6400.png ttl-gallerytitlebar-5133: 1 properties
+2026-11-30T04:15:19.4304308-05:00 Info hit BrdViewerDetailsCard
+2026-11-30T04:15:19.8185278-05:00 Info want=False present=True tog=on try=0
+2026-11-30T04:15:19.8263688-05:00 toggle BtnGalleryWindowImageInfo toggle-off -w 5571532
+2026-11-30T04:15:27.3663232-05:00 Info want=False present=False tog=off try=1
+2026-11-30T04:15:27.3794319-05:00 invoke BtnGalleryWindowScaleActual -w 5571532
+2026-11-30T04:15:27.9689854-05:00 toggle BtnZoomHudActual toggle-on -w 5571532
+2026-11-30T04:15:30.1292410-05:00 wait-hud target=100+/-15 got=100%
+2026-11-30T04:15:30.1530180-05:00 actual=100%
+2026-11-30T04:15:30.5949040-05:00 grid=off wantOn=True
+2026-11-30T04:15:30.6014769-05:00 toggle BtnZoomHudGrid toggle-on -w 5571532
+2026-11-30T04:15:32.3351988-05:00 zoom i=0 cur=100 want=1200
+2026-11-30T04:15:33.8657255-05:00 zoom i=1 cur=141 want=1200
+2026-11-30T04:15:35.4085511-05:00 zoom i=2 cur=200 want=1200
+2026-11-30T04:15:36.7933003-05:00 zoom i=3 cur=283 want=1200
+2026-11-30T04:15:38.1481423-05:00 zoom i=4 cur=400 want=1200
+2026-11-30T04:15:39.7097895-05:00 zoom i=5 cur=476 want=1200
+2026-11-30T04:15:41.3864543-05:00 zoom i=6 cur=566 want=1200
+2026-11-30T04:15:43.0630815-05:00 zoom i=7 cur=673 want=1200
+2026-11-30T04:15:44.6585660-05:00 zoom i=8 cur=800 want=1200
+2026-11-30T04:15:46.2457975-05:00 zoom i=9 cur=951 want=1200
+2026-11-30T04:15:47.6189584-05:00 zoom i=10 cur=1131 want=1200
+2026-11-30T04:15:47.6247124-05:00 zoom12x=1131
+2026-11-30T04:15:48.0214247-05:00 grid=on wantOn=True
+2026-11-30T04:15:48.6953257-05:00 assert-checker title=  Name: checker-10000x6400.png ttl-gallerytitlebar-5133: 1 properties
+2026-11-30T04:15:50.8421726-05:00 hover -w 5571532: ? Hovered on lbl-txtzoomhudperce-517d at (924, 1274) — dwelled 400ms
+2026-11-30T04:15:52.0758322-05:00 CAPTURE C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\03b-smooth-on-12x-grid-dark-150.png bytes=284321 md5=d4760c64867f79737b1c080a6a0cc94d hud=1131%
+2026-11-30T04:15:52.0815658-05:00 invoke BtnGalleryWindowClose -w 5571532
+2026-11-30T04:15:54.7494331-05:00 === 08 flat-67-135-203 direct still (NOT gif path) ===
+2026-11-30T04:15:54.7552235-05:00 select NavLibrary -w 13107294
+2026-11-30T04:15:56.3697090-05:00 folder-select tri-palacesfw215prc-c4be
+2026-11-30T04:15:58.8821537-05:00 invoke BtnScan -w 13107294
+2026-11-30T04:16:02.0304389-05:00 open flat-67-135-203 itm-flat67135203640-c498
+2026-11-30T04:16:07.1174203-05:00 gallery=44898486
+2026-11-30T04:16:10.7646931-05:00 wait-hud-any 0 got=297%
+2026-11-30T04:16:10.8040067-05:00 08 flat still hud=297% (no Smooth toggle)
+2026-11-30T04:16:11.9742009-05:00 hover -w 44898486: ? Hovered on lbl-txtzoomhudperce-ddb4 at (1000, 1350) — dwelled 400ms
+2026-11-30T04:16:13.5847858-05:00 CAPTURE C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\08-flat-still-smooth-hud-dark-150.png bytes=57185 md5=8876fb3c5873367c8c8a6f2e4cdcc94a hud=297%
+2026-11-30T04:16:13.7831980-05:00 08 sample RGB=67,135,204 delta=(0,0,1) vs flat 67,135,203
+2026-11-30T04:16:13.8503554-05:00 invoke BtnGalleryWindowClose -w 44898486
+2026-11-30T04:16:14.7032921-05:00 SURGICAL Smooth toggles delta=0 confirmed
+2026-11-30T04:16:15.6388949-05:00 logs-r5 copied=106 into C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r5
+2026-11-30T04:16:15.8419228-05:00 SAMPLES_ROUND5.json written
+2026-11-30T04:16:16.1203574-05:00 REPORT.md written
+2026-11-30T04:16:16.8551577-05:00 synced PackDir -> StorePackDir + CursorStoreDir
+2026-11-30T04:16:28.1033026-05:00 === ROUND5 SURGICAL DONE ===

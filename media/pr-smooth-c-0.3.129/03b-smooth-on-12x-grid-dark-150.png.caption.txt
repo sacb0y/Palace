@@ -1,1 +1,1 @@
-﻿STATUS=[gallery] HUD%=[1131%] InfoBtn=[off] version=0.3.129 tip=6fb4485129ddf2ab268cfc0cafbc2c99fa010979 HWND-PrintWindow 5E1F theme=dark ActualTheme=Dark scale=150% smoothLocalSettings=ON Smooth ON ~12x with grid ON (grid fade full; not 8x).
+﻿STATUS=[gallery] HUD%=[1131%] InfoBtn=[off] version=0.3.129 tip=efa867c313f6f5a9cc1e4d9e3f593c53a0d42135 HWND-PrintWindow 5E1F theme=dark ActualTheme=Dark scale=150% smoothLocalSettings=ON R5 SURGICAL tip efa867c; Smooth ON ~12x grid ON; ScrStill wheel; still on checker; zero Smooth toggles.

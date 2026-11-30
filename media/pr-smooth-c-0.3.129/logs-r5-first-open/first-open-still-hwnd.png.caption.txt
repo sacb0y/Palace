@@ -1,0 +1,1 @@
+﻿R5 first-open diag tip=f7139f398c2595de3961560c10b1e733e23e47e1 SmoothPersisted=ON togglesPhaseB=0 hudPresent=True hudArmed=True

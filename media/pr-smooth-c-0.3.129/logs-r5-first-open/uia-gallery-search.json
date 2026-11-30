@@ -1,0 +1,7 @@
+﻿{
+    "SrfSmoothStill":  "{\n  \"matchCount\": 0,\n  \"hasMore\": false,\n  \"matches\": []\n}",
+    "ImgGalleryWindowContent":  "{\n  \"matchCount\": 0,\n  \"hasMore\": false,\n  \"matches\": []\n}",
+    "ScrStill":  "{\n  \"matchCount\": 1,\n  \"hasMore\": false,\n  \"matches\": [\n    {\n      \"type\": \"Pane\",\n      \"automationId\": \"ScrStill\",\n      \"className\": \"ScrollViewer\",\n      \"isEnabled\": true,\n      \"isOffscreen\": false,\n      \"x\": 163,\n      \"y\": 201,\n      \"width\": 1898,\n      \"height\": 1200,\n      \"selector\": \"ScrStill\",\n      \"isInvokable\": false\n    }\n  ]\n}",
+    "TxtZoomHudPercent":  "{\n  \"matchCount\": 1,\n  \"hasMore\": false,\n  \"matches\": [\n    {\n      \"type\": \"Text\",\n      \"name\": \"297%\",\n      \"automationId\": \"TxtZoomHudPercent\",\n      \"className\": \"TextBlock\",\n      \"isEnabled\": true,\n      \"isOffscreen\": false,\n      \"x\": 952,\n      \"y\": 1337,\n      \"width\": 96,\n      \"height\": 26,\n      \"selector\": \"TxtZoomHudPercent\",\n      \"isInvokable\": false\n    }\n  ]\n}",
+    "BrdZoomHud":  "{\n  \"matchCount\": 0,\n  \"hasMore\": false,\n  \"matches\": []\n}"
+}

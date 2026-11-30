@@ -1,0 +1,34 @@
+﻿{
+    "tip":  "efa867c313f6f5a9cc1e4d9e3f593c53a0d42135",
+    "version":  "0.3.129",
+    "host":  "FENRIR-STUDIO",
+    "identity":  "PalaceOrganizeTest-5E1F",
+    "mode":  "surgical",
+    "firstOpenHud":  "19%",
+    "phaseBSmoothToggles":  0,
+    "samples":  {
+                    "08":  {
+                               "stem":  "flat-still-smooth-hud",
+                               "file":  "08-flat-still-smooth-hud-dark-150.png",
+                               "R":  67,
+                               "G":  135,
+                               "B":  204,
+                               "N":  625,
+                               "Cx":  960,
+                               "Cy":  630,
+                               "W":  1920,
+                               "H":  1260,
+                               "target":  [
+                                              67,
+                                              135,
+                                              203
+                                          ],
+                               "delta":  [
+                                             0,
+                                             0,
+                                             1
+                                         ],
+                               "nearFlat":  true
+                           }
+                }
+}

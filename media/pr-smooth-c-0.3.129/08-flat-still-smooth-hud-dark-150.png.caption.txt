@@ -1,0 +1,1 @@
+﻿STATUS=[gallery] HUD%=[297%] InfoBtn=[off] version=0.3.129 tip=efa867c313f6f5a9cc1e4d9e3f593c53a0d42135 HWND-PrintWindow 5E1F theme=dark ActualTheme=Dark scale=150% smoothLocalSettings=ON R5 SURGICAL tip efa867c; direct open flat-67-135-203 NOT gif path; Smooth ON; sample center vs 67,135,203; zero Smooth toggles.
