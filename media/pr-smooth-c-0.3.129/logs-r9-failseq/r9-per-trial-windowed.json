@@ -1,0 +1,57 @@
+﻿[
+    {
+        "Trial":  1,
+        "Pass":  true,
+        "Reasons":  "1xcanceled",
+        "CEC":  0,
+        "Stale":  1,
+        "WD":  0,
+        "Begins":  3,
+        "Exits":  1,
+        "Lines":  10
+    },
+    {
+        "Trial":  2,
+        "Pass":  true,
+        "Reasons":  "1xcanceled",
+        "CEC":  0,
+        "Stale":  1,
+        "WD":  0,
+        "Begins":  3,
+        "Exits":  1,
+        "Lines":  10
+    },
+    {
+        "Trial":  3,
+        "Pass":  true,
+        "Reasons":  "",
+        "CEC":  0,
+        "Stale":  0,
+        "WD":  0,
+        "Begins":  2,
+        "Exits":  0,
+        "Lines":  8
+    },
+    {
+        "Trial":  4,
+        "Pass":  true,
+        "Reasons":  "",
+        "CEC":  0,
+        "Stale":  0,
+        "WD":  0,
+        "Begins":  2,
+        "Exits":  0,
+        "Lines":  8
+    },
+    {
+        "Trial":  5,
+        "Pass":  true,
+        "Reasons":  "",
+        "CEC":  0,
+        "Stale":  0,
+        "WD":  0,
+        "Begins":  2,
+        "Exits":  0,
+        "Lines":  8
+    }
+]

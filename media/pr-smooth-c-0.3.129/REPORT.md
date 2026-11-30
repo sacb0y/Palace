@@ -1,42 +1,50 @@
-﻿# PR #215 tip `564f84a` (0.3.129) - round8 dark-only Smooth GalleryWindow Studio pack
+# PR #215 tip `0c8b946` (0.3.129) - round9 dark-only Smooth GalleryWindow Studio pack
 
 **Status:** stay **draft** / **no undraft** / **no merge**
-**Product tip:** `564f84aa15efe904040f324de49c44bf67fa315e`
-**Media tip:** `1c9a5036e5bb46b113d9919a8151eed2d7d6921d` on `media/pr-smooth-c-0.3.129`
+**Product tip:** `0c8b94612fc2c391ff524a93a99196e2ab7b23d5`
 **Version:** **0.3.129**
-**Host:** FENRIR-STUDIO / **Scale:** **150%**
+**Host:** FENRIR-STUDIO / **Scale:** **150%** / America/New_York
 **Identity:** PalaceOrganizeTest-5E1F only
-**Build:** `Palace-215-564f84a` tip `564f84a` Release x64
-**Capture:** HWND PrintWindow / Phase A Smooth ON; Phase B zero Smooth toggles for 09/10; Phase C Smooth OFF for 04
-**Theme:** Dark-only. OS theme unchanged.
-**round8:** Fail-seq ≥5×≥90s checker+flat **separate** (`logs-r8-failseq`). Pack remade **04 / 09 / 10**. Keepers: 01/02/03a/03b/05/06/07/08.
-**Frames remade R8:** 04 (`smooth-off-legacy-still`), 09 (`mid-arm-preview`), 10 (`armed`).
-**Fail-seq:** 5/5 flats ARMED HUD 297% RGB 67,135,204.
-**Decode exits if stall:** `canceled`, `stale_after_decode`; watchdog `reload=1 stallMs=20013`.
+**Capture:** HWND PrintWindow / live captions / `-w` on folder-select + open
+**Theme:** dark-only (Palace CmbTheme)
+**R9 remades:** 01, 02, 03a, 03b, 07, 08, 09 (MidArm caption, not legacy), 10
+**Keepers:** 04, 05, 06
 **First-open HUD:** 19%
-**History kept:** `logs-r6/`, `logs-r7-failseq/` (prior rounds).
+**Phase B Smooth toggles:** 0
 
-## Frames remade
+## R9 failseq (windowed)
 
-| File | Bytes | MD5 | Note |
-|---|---:|---|---|
-| `04-smooth-off-legacy-still-dark-150.png` | 86068 | `0bbd443491cffaf745512c50e445bb86` | R8 Smooth OFF legacy; center RGB 67,135,203 |
-| `09-mid-arm-preview-dark-150.png` | 1032186 | `6cfb09a9f7d6aef7df473cd680be0c9f` | R8 mid-arm t=12.44s; mean RGB ~162,161,160 |
-| `10-armed-dark-150.png` | 136425 | `d14749d485cc3d71ce914a7079f5bc04` | R8 armed HUD 19%; mean RGB ~163,161,159 |
+Pass rule: zero watchdog reloads + zero current-epoch canceled (stale cancel OK).
 
-## Captions
+| Trial | Pass | Exit reasons | CEC | Stale | WD reload |
+|------:|:----:|--------------|----:|------:|----------:|
+| 1 | PASS | 1xcanceled (stale) | 0 | 1 | 0 |
+| 2 | PASS | 1xcanceled (stale) | 0 | 1 | 0 |
+| 3 | PASS | (none) | 0 | 0 | 0 |
+| 4 | PASS | (none) | 0 | 0 | 0 |
+| 5 | PASS | (none) | 0 | 0 | 0 |
+| **session** | **PASS** | 2xcanceled (stale) | 0 | 2 | 0 |
 
-### 04-smooth-off-legacy-still-dark-150.png
+Flat verdict all trials: ARMED HUD=297% RGB~67,135,204
+
+## Key MD5s
+
+- `01-smooth-on-fit-info-closed-dark-150.png` `b5fe1a755751057d8360866c4f379c90`
+- `02-smooth-on-fit-info-open-dark-150.png` `381ade7fd58c63df989ed0be11176500`
+- `03a-smooth-on-1to1-100-dark-150.png` `b49b648e248020dea7869e2e44b1c128`
+- `03b-smooth-on-12x-grid-dark-150.png` `4aee534aa52108a8a5dd29bfc1888e30`
+- `07-first-open-arm-dark-150.png` `381ade7fd58c63df989ed0be11176500`
+- `08-flat-still-smooth-hud-dark-150.png` `ac3a7ce399adc82d3a22e8c89faecd00`
+- `09-mid-arm-preview-dark-150.png` `906c324a9e42358be304801f027d9d41`
+- `10-armed-dark-150.png` `b5fe1a755751057d8360866c4f379c90`
+
+## 09 caption (MidArm)
+
 ```
-STATUS=[gallery] HUD=absent (legacy) InfoBtn=[off] version=0.3.129 tip=564f84aa15efe904040f324de49c44bf67fa315e HWND-PrintWindow 5E1F theme=dark ActualTheme=Dark scale=150% smoothLocalSettings=OFF R8 tip 564f84a; Smooth OFF legacy still on flat-67-135-203; HUD absent.
+STATUS=[gallery] HUD=mid-arm (preview under Smooth; not legacy) InfoBtn=[on] version=0.3.129 tip=0c8b94612fc2c391ff524a93a99196e2ab7b23d5 HWND-PrintWindow 5E1F theme=dark ActualTheme=Dark scale=150% smoothLocalSettings=ON tip 0c8b946 MID-ARM preview under Smooth while Arming; checker-10000x6400; time-since-open=3.86s; RGB=162,161,160; markArmedSeen=False; midOk=True; zero Smooth toggles Phase B.
 ```
 
-### 09-mid-arm-preview-dark-150.png
-```
-STATUS=[gallery] HUD=absent (legacy) InfoBtn=[on] version=0.3.129 tip=564f84aa15efe904040f324de49c44bf67fa315e HWND-PrintWindow 5E1F theme=dark ActualTheme=Dark scale=150% smoothLocalSettings=ON tip 564f84a MID-ARM preview under Smooth while Arming; checker-10000x6400; time-since-open=12.44s; RGB=162,161,160; markArmedSeen=False; midOk=True; zero Smooth toggles Phase B.
-```
+## Paths
 
-### 10-armed-dark-150.png
-```
-STATUS=[gallery] HUD%=[19%] InfoBtn=[off] version=0.3.129 tip=564f84aa15efe904040f324de49c44bf67fa315e HWND-PrintWindow 5E1F theme=dark ActualTheme=Dark scale=150% smoothLocalSettings=ON tip 564f84a ARMED Smooth viewport; checker-10000x6400; HUD%=19%; after MarkArmed/present-before-show; zero Smooth toggles Phase B.
-```
+- Pack: `media/pr-smooth-c-0.3.129`
+- Failseq: `logs-r9-failseq/`

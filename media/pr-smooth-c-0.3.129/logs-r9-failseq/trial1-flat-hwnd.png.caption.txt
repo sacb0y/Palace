@@ -1,0 +1,1 @@
+﻿R9 failseq trial=1 flat tip=0c8b94612fc2c391ff524a93a99196e2ab7b23d5 Smooth=on HUD=297% armed=True HWND-PrintWindow diag-only

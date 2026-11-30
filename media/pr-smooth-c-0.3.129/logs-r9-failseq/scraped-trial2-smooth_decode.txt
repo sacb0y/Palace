@@ -1,0 +1,48 @@
+﻿smooth-presenter-frames.log: 2026-11-30T13:06:25.9858224+00:00 note=smooth_decode begin path=checker-10000x6400.png epoch=3 currentEpoch=3
+smooth-presenter-frames.log: 2026-11-30T13:06:26.0121851+00:00 note=smooth_decode begin path=checker-10000x6400.png epoch=4 currentEpoch=4
+smooth-presenter-frames.log: 2026-11-30T13:06:26.6595742+00:00 note=smooth_decode exit reason=canceled epoch=3 currentEpoch=4
+smooth-presenter-frames.log: 2026-11-30T13:08:18.5957776+00:00 note=smooth_decode begin path=flat-67-135-203-640x360.png epoch=3 currentEpoch=3
+smooth-presenter-frames.log: 2026-11-30T13:08:18.5986348+00:00 note=smooth_decode begin path=flat-67-135-203-640x360.png epoch=4 currentEpoch=4
+smooth-presenter-frames.log: 2026-11-30T13:08:18.6082286+00:00 note=smooth_decode exit reason=canceled epoch=3 currentEpoch=4
+smooth-presenter-frames.log: 2026-11-30T13:08:35.3840616+00:00 note=smooth_decode begin path=checker-10000x6400.png epoch=4 currentEpoch=4
+smooth-presenter-frames.log: 2026-11-30T13:10:26.5806177+00:00 note=smooth_decode begin path=flat-67-135-203-640x360.png epoch=4 currentEpoch=4
+smooth-presenter-frames.log: 2026-11-30T13:10:44.0547216+00:00 note=smooth_decode begin path=checker-10000x6400.png epoch=3 currentEpoch=3
+smooth-presenter-frames.log: 2026-11-30T13:10:44.0567626+00:00 note=smooth_decode begin path=checker-10000x6400.png epoch=4 currentEpoch=4
+smooth-presenter-frames.log: 2026-11-30T13:10:44.0605345+00:00 note=smooth_decode exit reason=canceled epoch=4 currentEpoch=4
+smooth-presenter-frames.log: 2026-11-30T13:11:01.9852364+00:00 note=smooth_decode exit reason=stale_after_decode epoch=3 currentEpoch=4 fatal=False decodedNull=False
+smooth-presenter-frames.log: 2026-11-30T13:11:04.0696436+00:00 note=smooth_decode watchdog reload=1 stallMs=20013
+smooth-presenter-frames.log: 2026-11-30T13:11:04.0714915+00:00 note=smooth_decode begin path=checker-10000x6400.png epoch=5 currentEpoch=5
+smooth-presenter-frames.log: 2026-11-30T13:12:33.1019452+00:00 note=smooth_decode begin path=flat-67-135-203-640x360.png epoch=4 currentEpoch=4
+smooth-presenter-frames.log: 2026-11-30T13:12:50.0145864+00:00 note=smooth_decode begin path=checker-10000x6400.png epoch=3 currentEpoch=3
+smooth-presenter-frames.log: 2026-11-30T13:12:50.0168091+00:00 note=smooth_decode begin path=checker-10000x6400.png epoch=4 currentEpoch=4
+smooth-presenter-frames.log: 2026-11-30T13:12:50.0420299+00:00 note=smooth_decode exit reason=canceled epoch=3 currentEpoch=4
+smooth-presenter-frames.log: 2026-11-30T13:14:41.2483548+00:00 note=smooth_decode begin path=flat-67-135-203-640x360.png epoch=4 currentEpoch=4
+smooth-presenter-frames.log: 2026-11-30T13:14:58.9168058+00:00 note=smooth_decode begin path=checker-10000x6400.png epoch=3 currentEpoch=3
+smooth-presenter-frames.log: 2026-11-30T13:14:58.9187402+00:00 note=smooth_decode begin path=checker-10000x6400.png epoch=4 currentEpoch=4
+smooth-presenter-frames.log: 2026-11-30T13:14:59.8265491+00:00 note=smooth_decode exit reason=canceled epoch=3 currentEpoch=4
+smooth-presenter-frames.log: 2026-11-30T13:16:51.4769294+00:00 note=smooth_decode begin path=flat-67-135-203-640x360.png epoch=3 currentEpoch=3
+smooth-presenter-frames.log: 2026-11-30T13:16:51.4806944+00:00 note=smooth_decode begin path=flat-67-135-203-640x360.png epoch=4 currentEpoch=4
+smooth-presenter-frames.log: 2026-11-30T13:16:51.4862916+00:00 note=smooth_decode exit reason=canceled epoch=3 currentEpoch=4
+smooth-presenter-frames.log: 2026-11-30T13:29:15.0493347+00:00 note=smooth_decode begin path=checker-10000x6400.png epoch=3 currentEpoch=3
+smooth-presenter-frames.log: 2026-11-30T13:29:15.0657674+00:00 note=smooth_decode begin path=checker-10000x6400.png epoch=4 currentEpoch=4
+smooth-presenter-frames.log: 2026-11-30T13:29:15.4275303+00:00 note=smooth_decode exit reason=canceled epoch=3 currentEpoch=4
+smooth-presenter-frames.log: 2026-11-30T14:17:54.9419256+00:00 note=smooth_decode begin path=checker-10000x6400.png epoch=3 currentEpoch=3
+smooth-presenter-frames.log: 2026-11-30T14:17:54.9646670+00:00 note=smooth_decode exit reason=canceled epoch=3 currentEpoch=4
+smooth-presenter-frames.log: 2026-11-30T14:17:54.9661303+00:00 note=smooth_decode begin path=checker-10000x6400.png epoch=4 currentEpoch=4
+smooth-presenter-frames.log: 2026-11-30T14:17:55.3196378+00:00 note=smooth_decode stage=size_probe ms=353.0 epoch=4
+smooth-presenter-frames.log: 2026-11-30T14:18:06.7804938+00:00 note=smooth_decode stage=working_decode ms=11460.1 epoch=4
+smooth-presenter-frames.log: 2026-11-30T14:18:07.4295963+00:00 note=smooth_decode stage=apply_working ms=647.7 epoch=4
+smooth-presenter-frames.log: 2026-11-30T14:19:44.6474221+00:00 note=smooth_decode begin path=flat-67-135-203-640x360.png epoch=3 currentEpoch=3
+smooth-presenter-frames.log: 2026-11-30T14:19:44.6884217+00:00 note=smooth_decode stage=size_probe ms=40.5 epoch=3
+smooth-presenter-frames.log: 2026-11-30T14:19:44.7469230+00:00 note=smooth_decode stage=working_decode ms=57.2 epoch=3
+smooth-presenter-frames.log: 2026-11-30T14:19:45.5569985+00:00 note=smooth_decode stage=apply_working ms=808.9 epoch=3
+smooth-presenter-frames.log: 2026-11-30T14:19:58.9319228+00:00 note=smooth_decode begin path=checker-10000x6400.png epoch=3 currentEpoch=3
+smooth-presenter-frames.log: 2026-11-30T14:19:58.9607025+00:00 note=smooth_decode stage=size_probe ms=28.2 epoch=3
+smooth-presenter-frames.log: 2026-11-30T14:20:09.8661038+00:00 note=smooth_decode stage=working_decode ms=10904.7 epoch=3
+smooth-presenter-frames.log: 2026-11-30T14:20:10.6345318+00:00 note=smooth_decode stage=apply_working ms=767.0 epoch=3
+smooth-presenter-frames.log: 2026-11-30T14:21:46.7110964+00:00 note=smooth_decode begin path=flat-67-135-203-640x360.png epoch=3 currentEpoch=3
+smooth-presenter-frames.log: 2026-11-30T14:21:46.7175113+00:00 note=smooth_decode exit reason=canceled epoch=3 currentEpoch=4
+smooth-presenter-frames.log: 2026-11-30T14:21:46.7190266+00:00 note=smooth_decode begin path=flat-67-135-203-640x360.png epoch=4 currentEpoch=4
+smooth-presenter-frames.log: 2026-11-30T14:21:46.7257423+00:00 note=smooth_decode stage=size_probe ms=6.2 epoch=4
+smooth-presenter-frames.log: 2026-11-30T14:21:46.8405701+00:00 note=smooth_decode stage=working_decode ms=114.2 epoch=4
+smooth-presenter-frames.log: 2026-11-30T14:21:47.4261957+00:00 note=smooth_decode stage=apply_working ms=584.6 epoch=4

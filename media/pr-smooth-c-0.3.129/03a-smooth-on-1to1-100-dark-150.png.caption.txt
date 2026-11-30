@@ -1,1 +1,1 @@
-﻿STATUS=[gallery] HUD%=[100%] InfoBtn=[on] version=0.3.129 tip=6fb4485129ddf2ab268cfc0cafbc2c99fa010979 HWND-PrintWindow 5E1F theme=dark ActualTheme=Dark scale=150% smoothLocalSettings=ON Smooth ON 1:1 at ~100%.
+﻿STATUS=[gallery] HUD%=[100%] InfoBtn=[off] version=0.3.129 tip=0c8b94612fc2c391ff524a93a99196e2ab7b23d5 HWND-PrintWindow 5E1F theme=dark ActualTheme=Dark scale=150% smoothLocalSettings=ON R9 tip 0c8b946; Smooth ON 1:1 at ~100%; still on checker; zero Smooth toggles.

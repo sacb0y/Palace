@@ -1,0 +1,75 @@
+﻿{
+    "tip":  "0c8b94612fc2c391ff524a93a99196e2ab7b23d5",
+    "version":  "0.3.129",
+    "host":  "FENRIR-STUDIO",
+    "identity":  "PalaceOrganizeTest-5E1F",
+    "mode":  "round9",
+    "firstOpenHud":  "19%",
+    "phaseASmooth":  "on",
+    "phaseBSmooth":  "on",
+    "phaseBSmoothToggles":  0,
+    "framesRemade":  [
+                         "01-smooth-on-fit-info-closed",
+                         "02-smooth-on-fit-info-open",
+                         "03b-smooth-on-12x-grid",
+                         "07-first-open-arm",
+                         "08-flat-still-smooth-hud",
+                         "09-mid-arm-preview",
+                         "10-armed"
+                     ],
+    "keepersUntouched":  [
+                             "03a",
+                             "04",
+                             "05",
+                             "06"
+                         ],
+    "samples":  {
+                    "08":  {
+                               "stem":  "flat-still-smooth-hud",
+                               "file":  "08-flat-still-smooth-hud-dark-150.png",
+                               "R":  67,
+                               "G":  135,
+                               "B":  204,
+                               "N":  625,
+                               "Cx":  960,
+                               "Cy":  630,
+                               "W":  1920,
+                               "H":  1260,
+                               "target":  [
+                                              67,
+                                              135,
+                                              203
+                                          ],
+                               "delta":  [
+                                             0,
+                                             0,
+                                             1
+                                         ],
+                               "nearFlat":  true,
+                               "infoOpen":  true
+                           },
+                    "07":  {
+                               "stem":  "first-open-arm",
+                               "file":  "07-first-open-arm-dark-150.png",
+                               "firstOpenHud":  "19%",
+                               "captureHud":  "19%",
+                               "infoOpen":  true,
+                               "md5":  "381ade7fd58c63df989ed0be11176500"
+                           },
+                    "09":  {
+                               "stem":  "mid-arm-preview",
+                               "timeSinceOpenSec":  3.86,
+                               "R":  162,
+                               "G":  161,
+                               "B":  160,
+                               "markArmedAtCapture":  false,
+                               "md5":  "906c324a9e42358be304801f027d9d41"
+                           },
+                    "10":  {
+                               "stem":  "armed",
+                               "file":  "10-armed-dark-150.png",
+                               "hud":  "19%",
+                               "md5":  "b5fe1a755751057d8360866c4f379c90"
+                           }
+                }
+}
