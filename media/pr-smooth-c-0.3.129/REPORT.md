@@ -2,7 +2,7 @@
 
 **Status:** stay **draft** / **no undraft** / **no merge**
 **Product tip:** `fae70e4c1bc643603ddda4cfd1b1cd28cd1cdedd`
-**Media tip:** `0348ece1f9ad040c64375796d530186a14c5c803` (pack `241ec95d8b1f19509555f6f3ba07d5bb2b054641`) on `media/pr-smooth-c-0.3.129`
+**Media tip:** `05d62557488cea80b3924139ca8574772e529100` (pack `241ec95d8b1f19509555f6f3ba07d5bb2b054641`) on `media/pr-smooth-c-0.3.129`
 **Version:** **0.3.129**
 **Host:** FENRIR-STUDIO / **Scale:** **150%**
 **Identity:** PalaceOrganizeTest-5E1F only (never C20A7629)
@@ -80,7 +80,7 @@
 - `C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129`
 - `C:\Users\iadag\AppData\Local\Cursor\AgentStores\cursor_agent_stores\bc-d62b1545-5b2a-41dd-ba13-2fb884394891\files\media\pr-smooth-c-0.3.129`
 - `C:\Users\iadag\cursor\stores\bc-d62b1545-5b2a-41dd-ba13-2fb884394891\media\pr-smooth-c-0.3.129`
-- Media branch: `media/pr-smooth-c-0.3.129` tip `0348ece` / pack `241ec95`
+- Media branch: `media/pr-smooth-c-0.3.129` tip `05d6255` / pack `241ec95`
 - Logs R7 fail-seq: `...\logs-r7-failseq` (SUMMARY + scraped-*-smooth_pool)
 - Logs R6 archive: `...\logs-r6`
 
