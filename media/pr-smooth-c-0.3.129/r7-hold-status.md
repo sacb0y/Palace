@@ -1,8 +1,8 @@
-﻿# R7 hold — tip `fae70e4` pushed; await CI-green kickoff
+﻿# HOLD — indicator tip (after R7)
 
-- **Product tip:** `fae70e4c1bc643603ddda4cfd1b1cd28cd1cdedd`
-- **Prior scrape:** `r7-trial2-pool-scrape.md` (c562a45 trial2: 0 hits for old UI-only needles)
-- **New log channel on this tip:** `smooth_pool prep_result … status=` (scrapable; use on R7 fail-seq)
-- **HOLD full pack** until CI-green kickoff.
-- Expected R7 shape: ≥5 trials, ≥90s, no touch until MarkArmed; scrape `smooth_pool prep_result`.
-- Updated: 2026-11-30 06:18:26 America/New_York
+- **R7 tip done:** `fae70e4c1bc643603ddda4cfd1b1cd28cd1cdedd`
+- **Media SHA:** `241ec95d8b1f19509555f6f3ba07d5bb2b054641` on `media/pr-smooth-c-0.3.129`
+- **Fail-seq:** 5 trials x >=90s no-touch until MarkArmed; `logs-r7-failseq` + `smooth_pool prep_result`
+- **Pack:** 01/02/03b/07/08/09/10
+- **HOLD:** do not start indicator frames until kicked: pill appear, zoom/pan mid-load, swap keep-view, fail/Retry
+- Updated: 2026-11-30 07:12:38 America/New_York
