@@ -1,0 +1,8 @@
+﻿smooth-presenter-frames.log: 2026-11-30T15:17:23.8098125+00:00 note=smooth_decode begin path=checker-10000x6400.png epoch=4 currentEpoch=4
+smooth-presenter-frames.log: 2026-11-30T15:17:24.1588154+00:00 note=smooth_decode stage=size_probe ms=346.3 epoch=4
+smooth-presenter-frames.log: 2026-11-30T15:17:35.5349928+00:00 note=smooth_decode stage=working_decode ms=11373.6 epoch=4
+smooth-presenter-frames.log: 2026-11-30T15:17:36.4302087+00:00 note=smooth_decode stage=apply_working ms=891.9 epoch=4
+smooth-presenter-frames.log: 2026-11-30T15:19:12.5206670+00:00 note=smooth_decode begin path=flat-67-135-203-640x360.png epoch=4 currentEpoch=4
+smooth-presenter-frames.log: 2026-11-30T15:19:12.5673396+00:00 note=smooth_decode stage=size_probe ms=46.2 epoch=4
+smooth-presenter-frames.log: 2026-11-30T15:19:12.6271239+00:00 note=smooth_decode stage=working_decode ms=59.0 epoch=4
+smooth-presenter-frames.log: 2026-11-30T15:19:13.3330927+00:00 note=smooth_decode stage=apply_working ms=704.6 epoch=4

@@ -1,0 +1,56 @@
+﻿smooth-presenter-frames.log: 2026-11-30T15:17:24.1409747+00:00 note=smooth_pool host_started status=frame 1 1899x1200 total=2.58ms wait=0.00 render=1.93 present=0.65
+smooth-presenter-frames.log: 2026-11-30T15:17:35.5377984+00:00 note=smooth_pool decode_done 10000x6400 path=checker-10000x6400.png
+smooth-presenter-frames.log: 2026-11-30T15:17:35.5411659+00:00 note=smooth_pool apply_working hostStarted=True presenter=True
+smooth-presenter-frames.log: 2026-11-30T15:17:36.4264729+00:00 note=smooth_pool prep_result ok=True status=pool=192 vramAvail=16035215360 mipCS=yes
+smooth-presenter-frames.log: 2026-11-30T15:17:36.4290193+00:00 note=smooth_pool pyramid_start 10000x6400
+smooth-presenter-frames.log: 2026-11-30T15:17:41.4245741+00:00 note=smooth_pool pyramid_done
+smooth-presenter-frames.log: 2026-11-30T15:17:41.6713882+00:00 note=smooth_life MarkArmed phase=Armed path=C:\Users\iadag\AppData\Local\Temp\palace-sfw-215-prc\checker-10000x6400.png
+smooth-presenter-frames.log: 2026-11-30T15:19:12.5197721+00:00 note=smooth_pool host_started status=frame 1 1899x1200 total=1.43ms wait=0.00 render=0.87 present=0.56
+smooth-presenter-frames.log: 2026-11-30T15:19:12.6280407+00:00 note=smooth_pool decode_done 640x360 path=flat-67-135-203-640x360.png
+smooth-presenter-frames.log: 2026-11-30T15:19:12.6285467+00:00 note=smooth_pool apply_working hostStarted=True presenter=True
+smooth-presenter-frames.log: 2026-11-30T15:19:13.3311006+00:00 note=smooth_pool prep_result ok=True status=pool=192 vramAvail=16058968064 mipCS=yes
+smooth-presenter-frames.log: 2026-11-30T15:19:13.3325165+00:00 note=smooth_pool pyramid_start 640x360
+smooth-presenter-frames.log: 2026-11-30T15:19:13.3759320+00:00 note=smooth_pool pyramid_done
+smooth-presenter-frames.log: 2026-11-30T15:19:13.5833556+00:00 note=smooth_life MarkArmed phase=Armed path=C:\Users\iadag\AppData\Local\Temp\palace-sfw-215-prc\flat-67-135-203-640x360.png
+smooth-presenter-frames.log: 2026-11-30T15:19:27.1926531+00:00 note=smooth_pool host_started status=frame 1 1899x1200 total=1.25ms wait=0.00 render=0.75 present=0.50
+smooth-presenter-frames.log: 2026-11-30T15:19:40.3727424+00:00 note=smooth_pool decode_done 10000x6400 path=checker-10000x6400.png
+smooth-presenter-frames.log: 2026-11-30T15:19:40.3732581+00:00 note=smooth_pool apply_working hostStarted=True presenter=True
+smooth-presenter-frames.log: 2026-11-30T15:19:41.1305832+00:00 note=smooth_pool prep_result ok=True status=pool=192 vramAvail=16075286528 mipCS=yes
+smooth-presenter-frames.log: 2026-11-30T15:19:41.1316859+00:00 note=smooth_pool pyramid_start 10000x6400
+smooth-presenter-frames.log: 2026-11-30T15:19:45.3424338+00:00 note=smooth_pool pyramid_done
+smooth-presenter-frames.log: 2026-11-30T15:19:45.5101086+00:00 note=smooth_life MarkArmed phase=Armed path=C:\Users\iadag\AppData\Local\Temp\palace-sfw-215-prc\checker-10000x6400.png
+smooth-presenter-frames.log: 2026-11-30T15:21:16.7398072+00:00 note=smooth_pool host_started status=frame 1 1899x1200 total=1.77ms wait=0.00 render=0.99 present=0.78
+smooth-presenter-frames.log: 2026-11-30T15:21:16.7561452+00:00 note=smooth_pool decode_done 640x360 path=flat-67-135-203-640x360.png
+smooth-presenter-frames.log: 2026-11-30T15:21:16.7574057+00:00 note=smooth_pool apply_working hostStarted=True presenter=True
+smooth-presenter-frames.log: 2026-11-30T15:21:17.9933791+00:00 note=smooth_pool prep_result ok=True status=pool=192 vramAvail=16088164352 mipCS=yes
+smooth-presenter-frames.log: 2026-11-30T15:21:17.9949558+00:00 note=smooth_pool pyramid_start 640x360
+smooth-presenter-frames.log: 2026-11-30T15:21:18.0057536+00:00 note=smooth_pool pyramid_done
+smooth-presenter-frames.log: 2026-11-30T15:21:18.2212793+00:00 note=smooth_life MarkArmed phase=Armed path=C:\Users\iadag\AppData\Local\Temp\palace-sfw-215-prc\flat-67-135-203-640x360.png
+smooth-presenter-frames.log: 2026-11-30T15:21:33.2355947+00:00 note=smooth_pool host_started status=frame 1 1899x1200 total=1.62ms wait=0.00 render=1.14 present=0.48
+smooth-presenter-frames.log: 2026-11-30T15:21:46.7176664+00:00 note=smooth_pool decode_done 10000x6400 path=checker-10000x6400.png
+smooth-presenter-frames.log: 2026-11-30T15:21:46.7181917+00:00 note=smooth_pool apply_working hostStarted=True presenter=True
+smooth-presenter-frames.log: 2026-11-30T15:21:47.7700393+00:00 note=smooth_pool prep_result ok=True status=pool=192 vramAvail=16062515200 mipCS=yes
+smooth-presenter-frames.log: 2026-11-30T15:21:47.7711859+00:00 note=smooth_pool pyramid_start 10000x6400
+smooth-presenter-frames.log: 2026-11-30T15:21:52.8657151+00:00 note=smooth_pool pyramid_done
+smooth-presenter-frames.log: 2026-11-30T15:21:53.1177431+00:00 note=smooth_life MarkArmed phase=Armed path=C:\Users\iadag\AppData\Local\Temp\palace-sfw-215-prc\checker-10000x6400.png
+smooth-presenter-frames.log: 2026-11-30T15:23:19.1669523+00:00 note=smooth_pool host_started status=frame 1 1899x1200 total=0.95ms wait=0.00 render=0.55 present=0.40
+smooth-presenter-frames.log: 2026-11-30T15:23:19.2542912+00:00 note=smooth_pool decode_done 640x360 path=flat-67-135-203-640x360.png
+smooth-presenter-frames.log: 2026-11-30T15:23:19.2552205+00:00 note=smooth_pool apply_working hostStarted=True presenter=True
+smooth-presenter-frames.log: 2026-11-30T15:23:19.9312201+00:00 note=smooth_pool prep_result ok=True status=pool=192 vramAvail=16082962432 mipCS=yes
+smooth-presenter-frames.log: 2026-11-30T15:23:19.9323451+00:00 note=smooth_pool pyramid_start 640x360
+smooth-presenter-frames.log: 2026-11-30T15:23:19.9642269+00:00 note=smooth_pool pyramid_done
+smooth-presenter-frames.log: 2026-11-30T15:23:20.1460900+00:00 note=smooth_life MarkArmed phase=Armed path=C:\Users\iadag\AppData\Local\Temp\palace-sfw-215-prc\flat-67-135-203-640x360.png
+smooth-presenter-frames.log: 2026-11-30T15:23:33.0453543+00:00 note=smooth_pool host_started status=frame 1 1899x1200 total=1.81ms wait=0.00 render=1.20 present=0.60
+smooth-presenter-frames.log: 2026-11-30T15:23:44.2578052+00:00 note=smooth_pool decode_done 10000x6400 path=checker-10000x6400.png
+smooth-presenter-frames.log: 2026-11-30T15:23:44.2584285+00:00 note=smooth_pool apply_working hostStarted=True presenter=True
+smooth-presenter-frames.log: 2026-11-30T15:23:45.1368445+00:00 note=smooth_pool prep_result ok=True status=pool=192 vramAvail=16042993664 mipCS=yes
+smooth-presenter-frames.log: 2026-11-30T15:23:45.1384507+00:00 note=smooth_pool pyramid_start 10000x6400
+smooth-presenter-frames.log: 2026-11-30T15:23:50.7195571+00:00 note=smooth_pool pyramid_done
+smooth-presenter-frames.log: 2026-11-30T15:23:50.8843499+00:00 note=smooth_life MarkArmed phase=Armed path=C:\Users\iadag\AppData\Local\Temp\palace-sfw-215-prc\checker-10000x6400.png
+smooth-presenter-frames.log: 2026-11-30T15:25:21.2001998+00:00 note=smooth_pool host_started status=frame 1 1899x1200 total=0.98ms wait=0.00 render=0.63 present=0.36
+smooth-presenter-frames.log: 2026-11-30T15:25:21.2911339+00:00 note=smooth_pool decode_done 640x360 path=flat-67-135-203-640x360.png
+smooth-presenter-frames.log: 2026-11-30T15:25:21.2916084+00:00 note=smooth_pool apply_working hostStarted=True presenter=True
+smooth-presenter-frames.log: 2026-11-30T15:25:21.9048554+00:00 note=smooth_pool prep_result ok=True status=pool=192 vramAvail=16083417088 mipCS=yes
+smooth-presenter-frames.log: 2026-11-30T15:25:21.9059645+00:00 note=smooth_pool pyramid_start 640x360
+smooth-presenter-frames.log: 2026-11-30T15:25:21.9394441+00:00 note=smooth_pool pyramid_done
+smooth-presenter-frames.log: 2026-11-30T15:25:22.1033225+00:00 note=smooth_life MarkArmed phase=Armed path=C:\Users\iadag\AppData\Local\Temp\palace-sfw-215-prc\flat-67-135-203-640x360.png

@@ -1,0 +1,24 @@
+﻿smooth-presenter-frames.log: 2026-11-30T15:17:23.7841161+00:00 note=smooth_life Restart gallery sessionLive=True phase=Arming presenter=False path=C:\Users\iadag\AppData\Local\Temp\palace-sfw-215-prc\checker-10000x6400.png
+smooth-presenter-frames.log: 2026-11-30T15:17:41.6713882+00:00 note=smooth_life MarkArmed phase=Armed path=C:\Users\iadag\AppData\Local\Temp\palace-sfw-215-prc\checker-10000x6400.png
+smooth-presenter-frames.log: 2026-11-30T15:18:57.7605731+00:00 note=smooth_life Unloaded galleryBound=False sessionLive=False phase=Idle presenter=False
+smooth-presenter-frames.log: 2026-11-30T15:19:12.4399858+00:00 note=smooth_life Restart gallery sessionLive=True phase=Arming presenter=False path=C:\Users\iadag\AppData\Local\Temp\palace-sfw-215-prc\flat-67-135-203-640x360.png
+smooth-presenter-frames.log: 2026-11-30T15:19:13.5833556+00:00 note=smooth_life MarkArmed phase=Armed path=C:\Users\iadag\AppData\Local\Temp\palace-sfw-215-prc\flat-67-135-203-640x360.png
+smooth-presenter-frames.log: 2026-11-30T15:19:14.6780137+00:00 note=smooth_life Unloaded galleryBound=False sessionLive=False phase=Idle presenter=False
+smooth-presenter-frames.log: 2026-11-30T15:19:27.1022387+00:00 note=smooth_life Restart gallery sessionLive=True phase=Arming presenter=False path=C:\Users\iadag\AppData\Local\Temp\palace-sfw-215-prc\checker-10000x6400.png
+smooth-presenter-frames.log: 2026-11-30T15:19:45.5101086+00:00 note=smooth_life MarkArmed phase=Armed path=C:\Users\iadag\AppData\Local\Temp\palace-sfw-215-prc\checker-10000x6400.png
+smooth-presenter-frames.log: 2026-11-30T15:21:00.8391420+00:00 note=smooth_life Unloaded galleryBound=False sessionLive=False phase=Idle presenter=False
+smooth-presenter-frames.log: 2026-11-30T15:21:16.5397316+00:00 note=smooth_life Restart gallery sessionLive=True phase=Arming presenter=False path=C:\Users\iadag\AppData\Local\Temp\palace-sfw-215-prc\flat-67-135-203-640x360.png
+smooth-presenter-frames.log: 2026-11-30T15:21:18.2212793+00:00 note=smooth_life MarkArmed phase=Armed path=C:\Users\iadag\AppData\Local\Temp\palace-sfw-215-prc\flat-67-135-203-640x360.png
+smooth-presenter-frames.log: 2026-11-30T15:21:19.4126577+00:00 note=smooth_life Unloaded galleryBound=False sessionLive=False phase=Idle presenter=False
+smooth-presenter-frames.log: 2026-11-30T15:21:33.0561141+00:00 note=smooth_life Restart gallery sessionLive=True phase=Arming presenter=False path=C:\Users\iadag\AppData\Local\Temp\palace-sfw-215-prc\checker-10000x6400.png
+smooth-presenter-frames.log: 2026-11-30T15:21:53.1177431+00:00 note=smooth_life MarkArmed phase=Armed path=C:\Users\iadag\AppData\Local\Temp\palace-sfw-215-prc\checker-10000x6400.png
+smooth-presenter-frames.log: 2026-11-30T15:23:05.1286256+00:00 note=smooth_life Unloaded galleryBound=False sessionLive=False phase=Idle presenter=False
+smooth-presenter-frames.log: 2026-11-30T15:23:19.0979042+00:00 note=smooth_life Restart gallery sessionLive=True phase=Arming presenter=False path=C:\Users\iadag\AppData\Local\Temp\palace-sfw-215-prc\flat-67-135-203-640x360.png
+smooth-presenter-frames.log: 2026-11-30T15:23:20.1460900+00:00 note=smooth_life MarkArmed phase=Armed path=C:\Users\iadag\AppData\Local\Temp\palace-sfw-215-prc\flat-67-135-203-640x360.png
+smooth-presenter-frames.log: 2026-11-30T15:23:21.0269130+00:00 note=smooth_life Unloaded galleryBound=False sessionLive=False phase=Idle presenter=False
+smooth-presenter-frames.log: 2026-11-30T15:23:32.9244205+00:00 note=smooth_life Restart gallery sessionLive=True phase=Arming presenter=False path=C:\Users\iadag\AppData\Local\Temp\palace-sfw-215-prc\checker-10000x6400.png
+smooth-presenter-frames.log: 2026-11-30T15:23:50.8843499+00:00 note=smooth_life MarkArmed phase=Armed path=C:\Users\iadag\AppData\Local\Temp\palace-sfw-215-prc\checker-10000x6400.png
+smooth-presenter-frames.log: 2026-11-30T15:25:07.2459774+00:00 note=smooth_life Unloaded galleryBound=False sessionLive=False phase=Idle presenter=False
+smooth-presenter-frames.log: 2026-11-30T15:25:21.1256119+00:00 note=smooth_life Restart gallery sessionLive=True phase=Arming presenter=False path=C:\Users\iadag\AppData\Local\Temp\palace-sfw-215-prc\flat-67-135-203-640x360.png
+smooth-presenter-frames.log: 2026-11-30T15:25:22.1033225+00:00 note=smooth_life MarkArmed phase=Armed path=C:\Users\iadag\AppData\Local\Temp\palace-sfw-215-prc\flat-67-135-203-640x360.png
+smooth-presenter-frames.log: 2026-11-30T15:25:23.0757881+00:00 note=smooth_life Unloaded galleryBound=False sessionLive=False phase=Idle presenter=False
