@@ -5,21 +5,21 @@
 **Version:** **0.3.129**
 **Host:** FENRIR-STUDIO / **Scale:** **150%** (host DPI, display scale not changed)
 **Identity:** PalaceOrganizeTest-5E1F only (never C20A7629)
-**Data:** `C:\Users\iadag\AppData\Local\Temp\palace-agent-data-215-prc` (SFW junction from `C:\Users\iadag\AppData\Local\Temp\palace-sfw-215-prc`)
+**Data:** temp `palace-agent-data-215-prc` + SFW `palace-sfw-215-prc`
 **Build:** `C:\Users\iadag\wkspaces\Palace-215-1b23642` tip `1b23642` Release x64 / register bin AppxManifest.xml
-**Native DLL:** reused V4 palace_smooth.dll (MD5 713BB0EE9E975CF4C9D1E8E275B49E83); Native/smooth unchanged vs V4 tip 680e73a
-**Capture:** HWND PrintWindow via scripts/StudioDpiHarness.ps1 (Save-PalaceHwndPng); live captions
-**Theme:** Palace CmbTheme/LocalSettings only (never OS AppsUseLightTheme). OS left at Apps=0 Sys=0.
-**Product default:** ViewerSettings.DefaultSmoothPresenter=false unchanged in code; test LocalSettings toggled ON only for Smooth evidence frames.
+**Native DLL:** reused V4 palace_smooth.dll (Native/smooth unchanged vs V4 tip 680e73a)
+**Capture:** HWND PrintWindow via scripts/StudioDpiHarness.ps1; live captions; unique MD5s
+**Theme:** Palace CmbTheme/LocalSettings only (never OS AppsUseLightTheme). OS left Apps=0 Sys=0.
+**Product default:** ViewerSettings.DefaultSmoothPresenter=false unchanged; test LocalSettings ON only for Smooth frames.
 
 ## Parity checklist
 
 | Check | Result |
 |---|---|
-| hud-info-dark | PASS dy=0.100000000000001 dx=10 fromBottomClosed=62.7 open=62.6 |
 | gallery-smooth-on-dark | PASS frame 01 captured |
-| legacy-still-off-dark | PASS frame 04 captured |
+| hud-info-dark | PASS dy=0.100000000000001 dx=10 fromBottomClosed=62.7 open=62.6 |
 | legacy-gif-dark | PASS frame 05 captured |
+| legacy-still-off-dark | PASS frame 04 captured |
 | legacy-video-dark | PASS frame 06 captured |
 
 ## Frames (12 PNGs)
@@ -42,8 +42,9 @@
 ## Absolute pack paths
 
 - `C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129`
-- `C:\Users\iadag\AppData\Local\Cursor\AgentStores\cursor_agent_stores\bc-d62b1545-5b2a-41dd-ba13-2fb884394891\files\media\pr-smooth-c-0.3.129` (AgentStores mirror)
-- Media branch: `media/pr-smooth-c-0.3.129` -> `media/pr-smooth-c-0.3.129/`
+- `C:\Users\iadag\AppData\Local\Cursor\AgentStores\cursor_agent_stores\bc-d62b1545-5b2a-41dd-ba13-2fb884394891\files\media\pr-smooth-c-0.3.129`
+- `C:\cursor\stores\bc-d62b1545-5b2a-41dd-ba13-2fb884394891\media\pr-smooth-c-0.3.129`
+- Media branch: `media/pr-smooth-c-0.3.129`
 
 ## Captions
 
