@@ -103,8 +103,7 @@
                 ManipulationStarted="ScpSmooth_ManipulationStarted"
                 ManipulationDelta="ScpSmooth_ManipulationDelta"
                 ManipulationCompleted="ScpSmooth_ManipulationCompleted"
-                ManipulationInertiaStarting="ScpSmooth_ManipulationInertiaStarting"
-                KeyDown="ScpSmooth_KeyDown" />
+                ManipulationInertiaStarting="ScpSmooth_ManipulationInertiaStarting" />
 
             <!-- Top-left toolbar: Fit / 1:1 / Grid (always-easy hit when HUD is faint). -->
             <Border

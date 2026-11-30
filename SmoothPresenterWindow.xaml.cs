@@ -142,13 +142,22 @@ public sealed partial class SmoothPresenterWindow : Window
     /// </summary>
     private static void ApplyAppThemeFromSettings(FrameworkElement root)
     {
-        var stored = ApplicationData.Current.LocalSettings.Values["Theme"] as string;
-        root.RequestedTheme = stored switch
+        try
         {
-            "Light" => ElementTheme.Light,
-            "Dark" => ElementTheme.Dark,
-            _ => ElementTheme.Default
-        };
+            var stored = ApplicationData.Current.LocalSettings.Values["Theme"] as string;
+            root.RequestedTheme = stored switch
+            {
+                "Light" => ElementTheme.Light,
+                "Dark" => ElementTheme.Dark,
+                _ => ElementTheme.Default
+            };
+        }
+        catch (Exception ex)
+        {
+            // Same pattern as App accent apply — missing ApplicationData must not throw.
+            ErrorReporter.LogOnly("Smooth theme", ex);
+            root.RequestedTheme = ElementTheme.Default;
+        }
     }
 
     private void OnActivated(object sender, Microsoft.UI.Xaml.WindowActivatedEventArgs args)
@@ -822,22 +831,6 @@ public sealed partial class SmoothPresenterWindow : Window
         _transformDirty = false;
     }
 
-    private void ScpSmooth_KeyDown(object sender, KeyRoutedEventArgs e)
-    {
-        // Fit / 1:1 / G / +/- are window KeyboardAccelerators only — no KeyDown
-        // duplicate (would double-toggle G if the panel were ever focused).
-        // Rotate stays here as a belt-and-suspenders path with the R accelerators.
-        if (e.Key != VirtualKey.R)
-        {
-            return;
-        }
-
-        var shift = InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Shift)
-            .HasFlag(CoreVirtualKeyStates.Down);
-        RotateView(clockwise: !shift);
-        e.Handled = true;
-    }
-
     private void ApplyFitZoom()
     {
         if (_presenter is null || !_hostStarted)
@@ -1017,13 +1010,14 @@ public sealed partial class SmoothPresenterWindow : Window
         }
 
         _lastAnnouncedZoom = _zoom;
-        // Visual Text updates every tick in SyncZoomHudChrome. Announce Name +
-        // LiveRegionChanged only here (gesture end / threshold crossings).
+        // Visual Text updates every tick in SyncZoomHudChrome. Polite only for
+        // this raise, then Off so tick Text changes do not chatter Narrator.
         AutomationProperties.SetLiveSetting(TxtZoomHudPercent, AutomationLiveSetting.Polite);
         AutomationProperties.SetName(TxtZoomHudPercent, SmoothZoomHud.AnnounceText(_zoom));
         var peer = FrameworkElementAutomationPeer.FromElement(TxtZoomHudPercent)
             ?? FrameworkElementAutomationPeer.CreatePeerForElement(TxtZoomHudPercent);
         peer?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+        AutomationProperties.SetLiveSetting(TxtZoomHudPercent, AutomationLiveSetting.Off);
     }
 
     private void RotateView(bool clockwise)
