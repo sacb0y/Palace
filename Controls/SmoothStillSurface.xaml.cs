@@ -1,0 +1,2456 @@
+using System.ComponentModel;
+using System.Globalization;
+using System.Runtime.InteropServices.WindowsRuntime;
+using Microsoft.UI.Dispatching;
+using Microsoft.UI.Input;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Imaging;
+using Palace.Helpers;
+using Palace.Imaging;
+using Palace.Models;
+using Palace.Services;
+using Palace.ViewModels;
+using CoreVirtualKeyStates = Windows.UI.Core.CoreVirtualKeyStates;
+using DispatcherQueueTimer = Microsoft.UI.Dispatching.DispatcherQueueTimer;
+using VirtualKey = Windows.System.VirtualKey;
+
+namespace Palace.Controls;
+
+/// <summary>
+/// In-window Smooth still stage for GalleryWindow (PR C). Binds a gallery still
+/// path to <see cref="SmoothSwapChainHost"/> + Diligent still presenter.
+/// Zoom HUD stays bottom-center so Info open/close does not jump it.
+/// </summary>
+public sealed partial class SmoothStillSurface : UserControl
+{
+    private SmoothDiligentPresenter? _presenter;
+    private SmoothTileSession? _tiles;
+    private SmoothWorkingDecode? _workingDecode;
+    private SmoothWorkingDecodeResult? _working;
+    private DispatcherQueueTimer? _timer;
+    private CancellationTokenSource? _buildCts;
+    private Task? _buildTask;
+    private bool _hostStarted;
+    private SmoothTilePoolPrepMachine _poolPrep = SmoothTilePoolPrepMachine.Reset;
+    private int _deviceLostRetryCount;
+    private long _nextRecreateDueQpc;
+    private bool _gpuUnavailable;
+    /// <summary>Non-zero = that bind epoch's Working decode is in flight.</summary>
+    private int _decodeInFlightEpoch;
+    private long _armingWatchSinceQpc;
+    private int _armingReloadCount;
+    private int _loadClaimedRevision = int.MinValue;
+    private string? _loadClaimedPath;
+    private CancellationTokenSource? _loadCts;
+    private Task? _loadTask;
+    private SmoothStillLifecycleState _life = SmoothStillLifecycle.Idle;
+
+    private float _zoom = 1f;
+    private float _tx;
+    private float _ty;
+    private float _targetZoom = 1f;
+    private float _fitZoom = 1f;
+    private bool _panning;
+    private bool _pinching;
+    private uint? _panPointerId;
+    private float _lastPanX;
+    private float _lastPanY;
+    private bool _transformDirty;
+    private bool _panSnapApplied = true;
+    private float _panelDevW = 1f;
+    private float _panelDevH = 1f;
+    private int _exifOrientation = 1;
+    private int _storedW = 1;
+    private int _storedH = 1;
+    private string? _sourcePath;
+    private long _lastEaseQpc;
+
+    private readonly SmoothZoomHudFade _hudFade = new();
+    private bool _pixelGridArmed;
+    private float _lastAnnouncedZoom = float.NaN;
+    private float _zoomAtGestureStart = 1f;
+    private bool _hudPointerOver;
+    private bool _hudFocusWithin;
+    private long _lastHudQpc;
+
+    private GalleryViewModel? _gallery;
+    private int _bindEpoch;
+    private int _histEpoch;
+    private CancellationTokenSource? _histCts;
+    private bool _debugMode;
+    private bool _showDebugToolbar;
+
+    /// <summary>Debug / status line for the SmoothPresenterWindow shell.</summary>
+    public event Action<string>? StatusChanged;
+
+    public event Action<string>? TilesChanged;
+
+    private SwapChainPanel ScpSmooth => HostSmooth.Panel;
+
+    /// <summary>True while a GalleryViewModel is bound (not debug-only).</summary>
+    public bool IsGalleryBound => _gallery is not null;
+
+    /// <summary>
+    /// Lifecycle phase (Idle / Arming / Armed / Failed) for a future loading
+    /// indicator over the arm preview — no indicator UI until Gooey.
+    /// </summary>
+    public SmoothStillViewportPhase SmoothPhase => _life.ViewportPhase;
+
+    public bool IsSmoothArming => _life.IsArming;
+
+    public bool IsSmoothArmed => _life.IsArmed;
+
+    public bool IsSmoothFailed => _life.IsFailed;
+
+    /// <summary>Show Fit/1:1/Grid debug toolbar (SmoothPresenterWindow only).</summary>
+    public bool ShowDebugToolbar
+    {
+        get => _showDebugToolbar;
+        set
+        {
+            _showDebugToolbar = value;
+            if (BrdSmoothToolbar is not null)
+            {
+                BrdSmoothToolbar.Visibility = value ? Visibility.Visible : Visibility.Collapsed;
+            }
+        }
+    }
+
+    public SmoothStillSurface()
+    {
+        InitializeComponent();
+        Loaded += SmoothStillSurface_Loaded;
+        Unloaded += SmoothStillSurface_Unloaded;
+        ActualThemeChanged += (_, _) => ApplyHudTheme();
+        if (BrdSmoothToolbar is not null)
+        {
+            BrdSmoothToolbar.Visibility = _showDebugToolbar ? Visibility.Visible : Visibility.Collapsed;
+        }
+    }
+
+    private void SmoothStillSurface_Loaded(object sender, RoutedEventArgs e)
+    {
+        HookSmoothPanel();
+        ApplyHudTheme();
+        if (BrdSmoothToolbar is not null)
+        {
+            BrdSmoothToolbar.Visibility = _showDebugToolbar ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        // Unloaded TearDown leaves gallery bound; Bind-before-Loaded defers Start
+        // until here (persisted Smooth ON first-open / Unloaded→Loaded).
+        ApplyLifecycle(SmoothStillLifecycle.Loaded(_life));
+    }
+
+    private void SmoothStillSurface_Unloaded(object sender, RoutedEventArgs e)
+    {
+        UnhookSmoothPanel();
+        SmoothPresenterLog.AppendNote(
+            CatalogStore.DataDir(),
+            $"smooth_life Unloaded galleryBound={_life.GalleryBound} sessionLive={_life.SessionLive} phase={_life.ViewportPhase} presenter={_presenter is not null}");
+        ApplyLifecycle(SmoothStillLifecycle.Unloaded(_life));
+    }
+
+    /// <summary>
+    /// Apply a pure lifecycle transition; StartSession re-arms presenter + decode.
+    /// </summary>
+    private void ApplyLifecycle((SmoothStillLifecycleState Next, SmoothStillLifecycleEffect Effect) step)
+    {
+        _life = step.Next;
+        switch (step.Effect)
+        {
+            case SmoothStillLifecycleEffect.StartSession:
+                RestartBoundSessionIfNeeded();
+                break;
+            case SmoothStillLifecycleEffect.TearDownSession:
+                TearDownSession();
+                break;
+            case SmoothStillLifecycleEffect.None:
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Bind / debug start can run after WinUI Loaded; drive PanelLoaded through
+    /// the lifecycle SM (may StartSession when gallery is already bound).
+    /// </summary>
+    private void SyncPanelLoadedFromControl()
+    {
+        if (IsLoaded && !_life.PanelLoaded)
+        {
+            ApplyLifecycle(SmoothStillLifecycle.Loaded(_life));
+        }
+    }
+
+    /// <summary>
+    /// Start / restart presenter + decode when lifecycle says StartSession
+    /// (Loaded after Bind-before-Loaded, Unloaded→Loaded, or Bind while loaded).
+    /// </summary>
+    /// <summary>
+    /// StartSession effect only — lifecycle already set SessionLive + Arming.
+    /// </summary>
+    private void RestartBoundSessionIfNeeded()
+    {
+        var dataDir = CatalogStore.DataDir();
+        if (_debugMode)
+        {
+            SmoothPresenterLog.AppendNote(
+                dataDir,
+                $"smooth_life Restart debug sessionLive={_life.SessionLive} phase={_life.ViewportPhase} presenter={_presenter is not null}");
+            EnsureSession();
+            var epoch = Interlocked.Increment(ref _bindEpoch);
+            var sourceDir = Environment.GetEnvironmentVariable("PALACE_DATA_DIR");
+            _ = StartDebugDecodeAsync(epoch, string.IsNullOrWhiteSpace(sourceDir) ? null : sourceDir);
+            return;
+        }
+
+        if (_gallery is null
+            || !SmoothStillGate.ShouldHostStill(
+                ViewerSettings.SmoothPresenterEnabled,
+                _gallery.Surface,
+                _gallery.CurrentKind))
+        {
+            SmoothPresenterLog.AppendNote(
+                dataDir,
+                $"smooth_life Restart skipped galleryNull={_gallery is null} presenter={_presenter is not null}");
+            ApplyLifecycle(SmoothStillLifecycle.Suspend(_life));
+            return;
+        }
+
+        SmoothPresenterLog.AppendNote(
+            dataDir,
+            $"smooth_life Restart gallery sessionLive={_life.SessionLive} phase={_life.ViewportPhase} presenter={_presenter is not null} path={_gallery.CurrentPath}");
+        _armingReloadCount = 0;
+        ClaimLoadIdentity(_gallery.StillRevision, _gallery.CurrentPath);
+        EnsureSession();
+        // R11: Surface→Bind during LoadCurrentAsync must not begin Working —
+        // wait for end-of-block settled StillRevision. Unloaded→Loaded revive
+        // already has StillChromeSettled and starts here.
+        if (!GalleryStillSettledSignal.MayRestartBeginLoad(_gallery.StillChromeSettled))
+        {
+            SmoothPresenterLog.AppendNote(
+                dataDir,
+                $"smooth_decode defer_until_settled rev={_gallery.StillRevision} path={Path.GetFileName(_gallery.CurrentPath)}");
+            return;
+        }
+
+        var restartEpoch = Interlocked.Increment(ref _bindEpoch);
+        _ = StartGalleryLoadAsync(restartEpoch);
+    }
+
+    private void ClaimLoadIdentity(int stillRevision, string? path)
+    {
+        _loadClaimedRevision = stillRevision;
+        _loadClaimedPath = path;
+    }
+
+    /// <summary>
+    /// Bind the current gallery still. Null or non-image clears the stage.
+    /// GIF stays on legacy <see cref="GalleryStillSurface"/>.
+    /// Same-gallery rebind is a no-op — <see cref="GalleryViewModel.StillRevision"/>
+    /// drives paging via <see cref="Gallery_PropertyChanged"/>.
+    /// Bind before Loaded defers EnsureSession until Loaded (state machine).
+    /// </summary>
+    public void Bind(GalleryViewModel? gallery)
+    {
+        SyncPanelLoadedFromControl();
+        if (gallery is null)
+        {
+            if (_gallery is not null)
+            {
+                _gallery.PropertyChanged -= Gallery_PropertyChanged;
+            }
+
+            _gallery = null;
+            _debugMode = false;
+            Interlocked.Increment(ref _bindEpoch);
+            ApplyLifecycle(SmoothStillLifecycle.BindClear(_life));
+            Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        if (!SmoothStillGate.ShouldHostStill(
+                ViewerSettings.SmoothPresenterEnabled,
+                gallery.Surface,
+                gallery.CurrentKind))
+        {
+            if (_gallery is not null)
+            {
+                _gallery.PropertyChanged -= Gallery_PropertyChanged;
+            }
+
+            _gallery = null;
+            Interlocked.Increment(ref _bindEpoch);
+            ApplyLifecycle(SmoothStillLifecycle.BindClear(_life));
+            Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        if (ReferenceEquals(_gallery, gallery))
+        {
+            Visibility = Visibility.Visible;
+            // Same gallery after Unloaded TearDown — lifecycle restarts if dead.
+            ApplyLifecycle(SmoothStillLifecycle.Bind(_life));
+            return;
+        }
+
+        if (_gallery is not null)
+        {
+            _gallery.PropertyChanged -= Gallery_PropertyChanged;
+        }
+
+        _gallery = gallery;
+        _debugMode = false;
+        Interlocked.Increment(ref _bindEpoch);
+        Visibility = Visibility.Visible;
+        gallery.PropertyChanged += Gallery_PropertyChanged;
+        ApplyHudTheme(); // GalleryWindow: force dark Zoom HUD (Isiac 2026-11-30)
+        ApplyLifecycle(SmoothStillLifecycle.Bind(_life));
+    }
+
+    /// <summary>Debug window: load from <c>PALACE_DATA_DIR</c> (or synthetic strip).</summary>
+    public void StartDebugFromDataDir()
+    {
+        _debugMode = true;
+        if (_gallery is not null)
+        {
+            _gallery.PropertyChanged -= Gallery_PropertyChanged;
+            _gallery = null;
+        }
+
+        Visibility = Visibility.Visible;
+        BrdZoomHud.RequestedTheme = ElementTheme.Default; // follow SmoothPresenterWindow theme
+        SyncArmedStageChrome(); // debug keeps host visible (test pattern OK while loading)
+        ApplyHudTheme();
+        // Clear any gallery session, sync PanelLoaded, Bind via SM (debug hosts as bound).
+        ApplyLifecycle(SmoothStillLifecycle.BindClear(_life));
+        SyncPanelLoadedFromControl();
+        ApplyLifecycle(SmoothStillLifecycle.Bind(_life));
+    }
+
+    public void RefreshHudTheme() => ApplyHudTheme();
+
+    private void Gallery_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        // StillRevision covers paging; skip CurrentKind (fires with it → double decode).
+        if (e.PropertyName is nameof(GalleryViewModel.StillRevision)
+            or nameof(GalleryViewModel.CurrentPath)
+            or nameof(GalleryViewModel.Surface))
+        {
+            if (_gallery is null
+                || !SmoothStillGate.ShouldHostStill(
+                    ViewerSettings.SmoothPresenterEnabled,
+                    _gallery.Surface,
+                    _gallery.CurrentKind))
+            {
+                Interlocked.Increment(ref _bindEpoch);
+                ApplyLifecycle(SmoothStillLifecycle.Suspend(_life));
+                Visibility = Visibility.Collapsed;
+                return;
+            }
+
+            Visibility = Visibility.Visible;
+            // Session dead → Bind → StartSession (Restart claims final StillRevision).
+            if (!_life.SessionLive)
+            {
+                ApplyLifecycle(SmoothStillLifecycle.Bind(_life));
+                return;
+            }
+
+            // Session live: only StillRevision starts a Working load (paging).
+            // CurrentPath/Surface fire earlier in LoadCurrentAsync and must not
+            // BeginArming — R10 stop-at-source with StillRevision-before-Surface.
+            if (e.PropertyName is not nameof(GalleryViewModel.StillRevision))
+            {
+                return;
+            }
+
+            // Restart already claimed this identity on first open — skip dup.
+            if (!SmoothStillLoadGate.ShouldStartPropertyChangedLoad(
+                    sessionLive: true,
+                    stillRevision: _gallery.StillRevision,
+                    currentPath: _gallery.CurrentPath,
+                    loadClaimedRevision: _loadClaimedRevision,
+                    loadClaimedPath: _loadClaimedPath))
+            {
+                SmoothPresenterLog.AppendNote(
+                    CatalogStore.DataDir(),
+                    $"smooth_decode skip_dup_open rev={_gallery.StillRevision} path={Path.GetFileName(_gallery.CurrentPath)}");
+                return;
+            }
+
+            ClaimLoadIdentity(_gallery.StillRevision, _gallery.CurrentPath);
+            _armingReloadCount = 0;
+            ApplyLifecycle((
+                SmoothStillLifecycle.BeginArming(_life),
+                SmoothStillLifecycleEffect.None));
+            var epoch = Interlocked.Increment(ref _bindEpoch);
+            EnsureSession();
+            _ = StartGalleryLoadAsync(epoch);
+            return;
+        }
+
+        if (e.PropertyName is nameof(GalleryViewModel.Scaling)
+            or nameof(GalleryViewModel.DisplayScaling))
+        {
+            ApplyGalleryScaling();
+        }
+    }
+
+    /// <summary>Gallery toolbar Fit / 1:1 / Fill → Smooth viewport + HUD sync.</summary>
+    public void ApplyGalleryScaling()
+    {
+        if (_gallery is null || _presenter is null || !_presenter.IsViewportArmed)
+        {
+            return;
+        }
+
+        switch (_gallery.DisplayScaling)
+        {
+            case ImageScaling.Actual:
+                ApplyActualZoom();
+                break;
+            case ImageScaling.Fill:
+                ApplyCoverZoom();
+                break;
+            default:
+                ApplyFitZoom();
+                break;
+        }
+
+        SyncZoomHudChrome();
+    }
+
+    private void RaiseStatus(string text) => StatusChanged?.Invoke(text);
+
+    private void RaiseTiles(string text) => TilesChanged?.Invoke(text);
+
+    private void ApplyHudTheme()
+    {
+        // GalleryWindow: always dark HUD (forced-dark stage + Info card). Light
+        // rest opacity only when debug host follows Palace light theme.
+        var light = _debugMode && ActualTheme == ElementTheme.Light;
+        if (!_debugMode)
+        {
+            BrdZoomHud.RequestedTheme = ElementTheme.Dark;
+        }
+
+        _hudFade.SetTheme(isLightTheme: light);
+        if (_hudFade.IsResting)
+        {
+            BrdZoomHud.Opacity = SmoothZoomHud.RestOpacity(light);
+        }
+    }
+
+    private bool _panelHooked;
+
+    private void HookSmoothPanel()
+    {
+        if (_panelHooked)
+        {
+            return;
+        }
+
+        _panelHooked = true;
+        var panel = ScpSmooth;
+        panel.CompositionScaleChanged += ScpSmooth_CompositionScaleChanged;
+        panel.SizeChanged += ScpSmooth_SizeChanged;
+        panel.PointerWheelChanged += ScpSmooth_PointerWheelChanged;
+        panel.PointerPressed += ScpSmooth_PointerPressed;
+        panel.PointerMoved += ScpSmooth_PointerMoved;
+        panel.PointerReleased += ScpSmooth_PointerReleased;
+        panel.PointerCanceled += ScpSmooth_PointerReleased;
+        panel.PointerCaptureLost += ScpSmooth_PointerReleased;
+        panel.ManipulationStarted += ScpSmooth_ManipulationStarted;
+        panel.ManipulationDelta += ScpSmooth_ManipulationDelta;
+        panel.ManipulationCompleted += ScpSmooth_ManipulationCompleted;
+        panel.ManipulationInertiaStarting += ScpSmooth_ManipulationInertiaStarting;
+    }
+
+    private void EnsureSession()
+    {
+        // SessionLive is lifecycle ownership; presenter null means hardware not up yet.
+        if (_presenter is not null)
+        {
+            return;
+        }
+
+        SmoothSourceAppLoad.Register();
+        var dataDir = CatalogStore.DataDir();
+        _workingDecode = new SmoothWorkingDecode();
+        _presenter = new SmoothDiligentPresenter(HostSmooth, dataDir);
+        TryStartWhenPanelSized();
+
+        _timer = DispatcherQueue.CreateTimer();
+        _timer.Interval = TimeSpan.FromMilliseconds(16);
+        _timer.Tick += (_, _) =>
+        {
+            if (_presenter is null)
+            {
+                return;
+            }
+
+            if (!_hostStarted)
+            {
+                TryStartWhenPanelSized();
+                RaiseStatus(_presenter.Status);
+                return;
+            }
+
+            TryRetryTilePoolPrep();
+            TickArmingWatchdog();
+
+            TickTransformEase();
+            TickZoomHud();
+
+            if (_gpuUnavailable)
+            {
+                RaiseStatus(SmoothDeviceLostRecreatePolicy.ExhaustedMessage);
+                return;
+            }
+
+            if (_presenter.Lifecycle.NeedsRecreate)
+            {
+                HandleNeedsRecreate();
+            }
+            else if (_debugMode || _presenter.IsViewportArmed)
+            {
+                if (_transformDirty)
+                {
+                    _presenter.SetViewportTransform(_zoom, _tx, _ty);
+                    _transformDirty = false;
+                }
+
+                _ = _presenter.Tick();
+            }
+            // Gallery unarmed: skip RenderFrame (native draws HDR test pattern).
+
+            RaiseStatus(_presenter.Status);
+            if (_poolPrep.PoolReady && _tiles is not null && !_gpuUnavailable)
+            {
+                RaiseTiles(TilesStatusLine() + " · " + _presenter.TileStatus);
+            }
+        };
+        _timer.Start();
+    }
+
+    private void LogDecodeExit(string reason, int epoch, string? detail = null)
+    {
+        var cur = Volatile.Read(ref _bindEpoch);
+        var msg = $"smooth_decode exit reason={reason} epoch={epoch} currentEpoch={cur}";
+        if (!string.IsNullOrEmpty(detail))
+        {
+            msg += " " + detail;
+        }
+
+        SmoothPresenterLog.AppendNote(CatalogStore.DataDir(), msg);
+    }
+
+    /// <summary>
+    /// Starts a gallery Working load under a per-load CTS. Cancels the prior
+    /// load task (incl. size probe) without a shared bool in-flight flag.
+    /// </summary>
+    private Task StartGalleryLoadAsync(int epoch)
+    {
+        var cts = new CancellationTokenSource();
+        var prevCts = _loadCts;
+        var prevTask = _loadTask;
+        _loadCts = cts;
+        var task = RunAsync();
+        _loadTask = task;
+        return task;
+
+        async Task RunAsync()
+        {
+            // Per-load CTS only — never _workingDecode.Cancel() here (R9/R10).
+            await SmoothStillLoadSequencer.CancelPriorLoadAsync(prevCts, prevTask)
+                .ConfigureAwait(true);
+            prevCts?.Dispose();
+            await CancelBuildOnlyAsync().ConfigureAwait(true);
+            try
+            {
+                await LoadGalleryPathCoreAsync(epoch, cts.Token).ConfigureAwait(true);
+            }
+            finally
+            {
+                ClearDecodeInFlight(epoch);
+            }
+        }
+    }
+
+    private void SetDecodeInFlight(int epoch) =>
+        Interlocked.Exchange(ref _decodeInFlightEpoch, epoch);
+
+    private void ClearDecodeInFlight(int epoch) =>
+        Interlocked.CompareExchange(ref _decodeInFlightEpoch, 0, epoch);
+
+    private bool IsDecodeInFlightForCurrent()
+    {
+        var inflight = Volatile.Read(ref _decodeInFlightEpoch);
+        return inflight != 0 && inflight == Volatile.Read(ref _bindEpoch);
+    }
+
+    private void LogDecodeStage(string stage, int epoch, long startQpc)
+    {
+        var ms = (System.Diagnostics.Stopwatch.GetTimestamp() - startQpc) * 1000.0
+            / System.Diagnostics.Stopwatch.Frequency;
+        SmoothPresenterLog.AppendNote(
+            CatalogStore.DataDir(),
+            $"smooth_decode stage={stage} ms={ms.ToString("F1", CultureInfo.InvariantCulture)} epoch={epoch}");
+    }
+
+    private async Task LoadGalleryPathCoreAsync(int epoch, CancellationToken loadToken)
+    {
+        var dataDir = CatalogStore.DataDir();
+        if (_workingDecode is null || _gallery?.CurrentPath is null)
+        {
+            LogDecodeExit(
+                "no_decode_or_path",
+                epoch,
+                $"workingDecode={_workingDecode is not null} pathNull={_gallery?.CurrentPath is null}");
+            return;
+        }
+
+        if (epoch != _bindEpoch || _gallery is null || loadToken.IsCancellationRequested)
+        {
+            LogDecodeExit(
+                "stale_after_cancel",
+                epoch,
+                $"galleryNull={_gallery is null} canceled={loadToken.IsCancellationRequested}");
+            return;
+        }
+
+        ApplyLifecycle((
+            SmoothStillLifecycle.BeginArming(_life),
+            SmoothStillLifecycleEffect.None));
+        ClearArmPreview();
+        UnarmViewport();
+        _tiles = null;
+        _poolPrep = SmoothTilePoolPrepMachine.Reset;
+        _working = null;
+        _armingWatchSinceQpc = System.Diagnostics.Stopwatch.GetTimestamp();
+
+        RaiseTiles("decoding Working…");
+        _sourcePath = _gallery.CurrentPath;
+        if (_sourcePath is null)
+        {
+            LogDecodeExit("path_null_after_arming", epoch);
+            MarkDecodeFailed(dataDir, "path_null");
+            return;
+        }
+
+        // One reduced Fit Scrgb decode → arm preview + Info hist (parallel with Working).
+        QueueArmPreviewAndAnalysis();
+
+        SmoothPresenterLog.AppendNote(
+            dataDir,
+            $"smooth_decode begin path={Path.GetFileName(_sourcePath)} epoch={epoch} currentEpoch={_bindEpoch}");
+        SetDecodeInFlight(epoch);
+        try
+        {
+            var (decoded, fatal) = await DecodeFileSourceAsync(
+                _sourcePath, epoch, loadToken).ConfigureAwait(true);
+            if (epoch != _bindEpoch || loadToken.IsCancellationRequested || fatal)
+            {
+                LogDecodeExit(
+                    fatal ? "decode_fatal" : "stale_after_decode",
+                    epoch,
+                    $"fatal={fatal} decodedNull={decoded is null} canceled={loadToken.IsCancellationRequested}");
+                if (fatal && epoch == _bindEpoch && !loadToken.IsCancellationRequested)
+                {
+                    MarkDecodeFailed(dataDir, "decode_fatal");
+                }
+
+                return;
+            }
+
+            if (decoded is null)
+            {
+                RaiseTiles("Working decode failed: " + Path.GetFileName(_sourcePath));
+                SmoothPresenterLog.AppendNote(
+                    dataDir,
+                    "smooth_pool decode_done failed path=" + Path.GetFileName(_sourcePath));
+                LogDecodeExit("decode_null", epoch);
+                MarkDecodeFailed(dataDir, "decode_null");
+                return;
+            }
+
+            SmoothPresenterLog.AppendNote(
+                dataDir,
+                $"smooth_pool decode_done {decoded.Width}x{decoded.Height} path={Path.GetFileName(_sourcePath)}");
+            var applyQpc = System.Diagnostics.Stopwatch.GetTimestamp();
+            await ApplyWorkingResultAsync(decoded).ConfigureAwait(true);
+            LogDecodeStage("apply_working", epoch, applyQpc);
+            _armingWatchSinceQpc = 0;
+            _armingReloadCount = 0;
+        }
+        catch (OperationCanceledException)
+        {
+            // TearDown / newer load bumps bind epoch before cancel — stale exit.
+            // Watchdog covers true stalls; no current-epoch retry path.
+            LogDecodeExit("canceled", epoch);
+        }
+        catch (Exception ex)
+        {
+            RaiseTiles("Working decode error: " + ex.Message);
+            LogDecodeExit("exception", epoch, ex.GetType().Name + ":" + ex.Message);
+            if (epoch == _bindEpoch)
+            {
+                MarkDecodeFailed(dataDir, "exception");
+            }
+        }
+        finally
+        {
+            ClearDecodeInFlight(epoch);
+        }
+    }
+
+    private async Task StartDebugDecodeAsync(int epoch, string? sourceDir)
+    {
+        await CancelPriorLoadAndBuildAsync().ConfigureAwait(true);
+        UnarmViewport();
+        _tiles = null;
+        _poolPrep = SmoothTilePoolPrepMachine.Reset;
+        _working = null;
+        _armingWatchSinceQpc = System.Diagnostics.Stopwatch.GetTimestamp();
+        RaiseTiles("decoding Working…");
+        SetDecodeInFlight(epoch);
+        var cts = new CancellationTokenSource();
+        _loadCts?.Cancel();
+        _loadCts?.Dispose();
+        _loadCts = cts;
+        try
+        {
+            SmoothWorkingDecodeResult? result = null;
+            _exifOrientation = 1;
+            _sourcePath = sourceDir is null ? null : FindSmoothSource(sourceDir);
+            if (_sourcePath is not null)
+            {
+                var (decoded, fatal) = await DecodeFileSourceAsync(
+                    _sourcePath, epoch, cts.Token).ConfigureAwait(true);
+                if (epoch != _bindEpoch || fatal)
+                {
+                    LogDecodeExit(
+                        fatal ? "debug_decode_fatal" : "debug_stale_after_decode",
+                        epoch);
+                    return;
+                }
+
+                result = decoded;
+            }
+
+            if (result is null && epoch == _bindEpoch)
+            {
+                const int w = 10000;
+                const int h = 7000;
+                result = await _workingDecode!.DecodeStripToRgba16FAsync(
+                    w,
+                    h,
+                    (x, y) =>
+                    {
+                        var u = x / (float)Math.Max(1, w - 1);
+                        var v = y / (float)Math.Max(1, h - 1);
+                        var cell = ((x / 64) + (y / 64)) & 1;
+                        var baseC = cell == 0 ? 0.2f : 0.55f;
+                        return (baseC + 0.3f * u, baseC * 0.8f + 0.2f * v, 0.25f + 0.4f * (1f - u) * v, 1f);
+                    },
+                    cts.Token).ConfigureAwait(true);
+            }
+
+            if (epoch != _bindEpoch || result is null)
+            {
+                if (result is null)
+                {
+                    RaiseTiles("Working decode failed");
+                    LogDecodeExit("debug_decode_null", epoch);
+                }
+                else
+                {
+                    LogDecodeExit("debug_stale_before_apply", epoch);
+                }
+
+                return;
+            }
+
+            var applyQpc = System.Diagnostics.Stopwatch.GetTimestamp();
+            await ApplyWorkingResultAsync(result).ConfigureAwait(true);
+            LogDecodeStage("apply_working", epoch, applyQpc);
+            _armingWatchSinceQpc = 0;
+            _armingReloadCount = 0;
+        }
+        catch (OperationCanceledException)
+        {
+            LogDecodeExit("debug_canceled", epoch);
+        }
+        catch (Exception ex)
+        {
+            RaiseTiles("Working decode error: " + ex.Message);
+            LogDecodeExit("debug_exception", epoch, ex.GetType().Name);
+        }
+        finally
+        {
+            ClearDecodeInFlight(epoch);
+        }
+    }
+
+    private static string? FindSmoothSource(string dataDir)
+    {
+        if (!Directory.Exists(dataDir))
+        {
+            return null;
+        }
+
+        foreach (var ext in new[] { "*.png", "*.jpg", "*.jpeg", "*.jxl", "*.avif", "*.exr", "*.hdr", "*.bmp", "*.tif" })
+        {
+            foreach (var path in Directory.EnumerateFiles(dataDir, ext))
+            {
+                if (SmoothTileDecodeGate.MayDecodePath(path))
+                {
+                    return path;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Cancel pyramid build only. Working decode is owned by the per-load CTS —
+    /// do not call <c>_workingDecode.Cancel()</c> here (stale would kill current).
+    /// See <see cref="SmoothStillCancelBuildPolicy.CancelsSharedWorkingDecode"/>.
+    /// </summary>
+    private async Task CancelBuildOnlyAsync()
+    {
+        // Policy lock: keep CancelsSharedWorkingDecode false — no _workingDecode.Cancel().
+        if (SmoothStillCancelBuildPolicy.CancelsSharedWorkingDecode)
+        {
+            _workingDecode?.Cancel();
+        }
+
+        _buildCts?.Cancel();
+        var task = _buildTask;
+        if (task is not null && !task.IsCompleted)
+        {
+            try
+            {
+                await task.ConfigureAwait(true);
+            }
+            catch
+            {
+                // cancelled / faulted — continue
+            }
+        }
+
+        _buildTask = null;
+        if (_presenter is not null)
+        {
+            _presenter.PyramidBuildRunning = false;
+        }
+    }
+
+    /// <summary>Tear-down / debug restart: cancel load (incl. size probe) + build + decoder.</summary>
+    private async Task CancelPriorLoadAndBuildAsync()
+    {
+        _loadCts?.Cancel();
+        var load = _loadTask;
+        if (load is not null && !load.IsCompleted)
+        {
+            try
+            {
+                await load.ConfigureAwait(true);
+            }
+            catch
+            {
+                // cancelled / faulted
+            }
+        }
+
+        _loadTask = null;
+        await CancelBuildOnlyAsync().ConfigureAwait(true);
+        _workingDecode?.Cancel();
+    }
+
+    private void UnarmViewport()
+    {
+        _presenter?.DisarmViewport();
+        SyncArmedStageChrome();
+    }
+
+    /// <summary>
+    /// Gallery: opacity-0 swap-chain + hide Zoom HUD until V2 is armed; low-res
+    /// ImgArmPreview shows under the host while arming. Host stays Visible so
+    /// the panel can size. Debug window keeps host opaque.
+    /// </summary>
+    private void SyncArmedStageChrome()
+    {
+        var armed = _presenter?.IsViewportArmed == true;
+        if (_debugMode)
+        {
+            HostSmooth.Opacity = 1;
+            BrdZoomHud.Visibility = Visibility.Visible;
+            SetArmPreviewVisible(false);
+        }
+        else
+        {
+            HostSmooth.Opacity = armed ? 1 : 0;
+            BrdZoomHud.Visibility = armed ? Visibility.Visible : Visibility.Collapsed;
+            SetArmPreviewVisible(
+                !armed && ImgArmPreview.Source is not null && _life.ShowsArmPreview);
+        }
+
+        if (!armed)
+        {
+            TxtZoomHudPercent.Text = "—";
+            BtnZoomHudFit.IsChecked = false;
+            BtnZoomHudActual.IsChecked = false;
+        }
+    }
+
+    private void SetArmPreviewVisible(bool visible)
+    {
+        if (ImgArmPreview is null)
+        {
+            return;
+        }
+
+        ImgArmPreview.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void ClearArmPreview()
+    {
+        if (ImgArmPreview is null)
+        {
+            return;
+        }
+
+        ImgArmPreview.Source = null;
+        ImgArmPreview.Visibility = Visibility.Collapsed;
+    }
+
+    private void TearDownSession()
+    {
+        // Bump bind epoch first so in-flight cancel is stale (not current-epoch retry).
+        Interlocked.Increment(ref _bindEpoch);
+        _loadCts?.Cancel();
+        _loadCts?.Dispose();
+        _loadCts = null;
+        _loadTask = null;
+        _buildCts?.Cancel();
+        _workingDecode?.Cancel();
+        _buildTask = null;
+        _histCts?.Cancel();
+        _histCts = null;
+        Interlocked.Increment(ref _histEpoch);
+        _gallery?.ClearHistogram();
+        ClearArmPreview();
+        _timer?.Stop();
+        _timer = null;
+        _presenter?.Dispose();
+        _presenter = null;
+        _tiles = null;
+        _working = null;
+        _workingDecode = null;
+        _hostStarted = false;
+        _poolPrep = SmoothTilePoolPrepMachine.Reset;
+        Interlocked.Exchange(ref _decodeInFlightEpoch, 0);
+        _armingWatchSinceQpc = 0;
+        _armingReloadCount = 0;
+        _loadClaimedRevision = int.MinValue;
+        _loadClaimedPath = null;
+        _gpuUnavailable = false;
+        _deviceLostRetryCount = 0;
+        ClearGestureStateAfterDeviceLost();
+        SyncArmedStageChrome();
+    }
+
+    /// <summary>
+    /// One reduced Fit Scrgb decode for arm preview + Info hist (never Working
+    /// floats). Cancelled on paging via <see cref="_histCts"/> / hist epoch.
+    /// </summary>
+    private void QueueArmPreviewAndAnalysis()
+    {
+        var gallery = _gallery;
+        if (gallery is null)
+        {
+            return;
+        }
+
+        var item = gallery.Current;
+        var path = gallery.CurrentPath;
+        var original = item is not null
+            && path is not null
+            && string.Equals(path, item.Path, StringComparison.OrdinalIgnoreCase);
+        var onlineOnly = item is null
+            || GalleryMedia.IsLiveOnlineOnly(
+                item.IsOnlineOnly,
+                CloudFile.IsOnlineOnly(item.Path),
+                AssetItemMapper.IsApiOnly(item),
+                GalleryMedia.CanShowPreview(item.Path));
+        var buildHist = GalleryHistogram.ShouldBuild(
+            gallery.IsImage,
+            onlineOnly,
+            item is not null && AssetItemMapper.IsApiOnly(item),
+            item?.IsOrphan ?? true,
+            original);
+
+        if (path is null || !CloudFile.Exists(path) || CloudFile.IsOnlineOnly(path))
+        {
+            Interlocked.Increment(ref _histEpoch);
+            _histCts?.Cancel();
+            gallery.ClearHistogram();
+            return;
+        }
+
+        if (!buildHist)
+        {
+            gallery.ClearHistogram();
+        }
+
+        var epoch = Interlocked.Increment(ref _histEpoch);
+        var probe = gallery.CurrentProbe;
+        var hdr = probe.CanPresentHdr;
+        var filePath = path;
+        var analysisProbe = hdr ? probe : GalleryHistogram.SdrDecodeProbe(probe);
+        // Reduced-size Fit into the panel (legacy QueueFileHistogram) — never full ≥64MP.
+        var (dipW, dipH, sx, sy) = PanelMetrics();
+        if (dipW < 2 || dipH < 2)
+        {
+            dipW = ActualWidth > 1 ? ActualWidth : 1920;
+            dipH = ActualHeight > 1 ? ActualHeight : 1080;
+        }
+
+        var viewPxW = Math.Max(1, (int)Math.Round(dipW * sx));
+        var viewPxH = Math.Max(1, (int)Math.Round(dipH * sy));
+        _histCts?.Cancel();
+        _histCts = new CancellationTokenSource();
+        var token = _histCts.Token;
+        _ = Task.Run(async () =>
+        {
+            float[]? scrgb = null;
+            var fw = 0;
+            var fh = 0;
+            HdrAnalysisResult bins = HdrAnalysisResult.Empty;
+            byte[]? bgra = null;
+            try
+            {
+                var loaded = await HdrWicDecode.TryLoadAsync(
+                    filePath,
+                    analysisProbe,
+                    viewportPixelWidth: viewPxW,
+                    viewportPixelHeight: viewPxH,
+                    scaling: ImageScaling.Fit,
+                    token,
+                    buildWorking: false).ConfigureAwait(false);
+                var frame = loaded.Frame;
+                if (frame is not null)
+                {
+                    scrgb = frame.ScrgbRgba;
+                    fw = frame.Width;
+                    fh = frame.Height;
+                    bins = GalleryHistogramDecode.AnalyzeScrgb(scrgb, fw, fh, analysisProbe);
+                    // Absolute scRGB (1.0 = 80 nits) — matches armed present path;
+                    // ToneMap.ScrgbToBgra8 alone reads too bright vs Smooth (R8 09/10).
+                    var mapped = ImagingThumbToneMap.FromScrgb(
+                        scrgb,
+                        fw,
+                        fh,
+                        maxSide: Math.Max(fw, fh),
+                        metadataPeakNits: null,
+                        token,
+                        absoluteScrgb: true);
+                    bgra = mapped.Bgra;
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
+            catch
+            {
+                bins = HdrAnalysisResult.Empty;
+                bgra = null;
+            }
+
+            _ = DispatcherQueue.TryEnqueue(() =>
+            {
+                if (epoch != Volatile.Read(ref _histEpoch) || !ReferenceEquals(_gallery, gallery))
+                {
+                    return;
+                }
+
+                if (buildHist)
+                {
+                    gallery.SetAnalysis(bins);
+                }
+
+                if (bgra is null || fw <= 0 || fh <= 0 || !_life.ShowsArmPreview)
+                {
+                    return;
+                }
+
+                try
+                {
+                    var bmp = new WriteableBitmap(fw, fh);
+                    using (var stream = bmp.PixelBuffer.AsStream())
+                    {
+                        stream.Write(bgra, 0, bgra.Length);
+                    }
+
+                    bmp.Invalidate();
+                    ImgArmPreview.Source = bmp;
+                    ImgArmPreview.Stretch = Stretch.Uniform;
+                    SetArmPreviewVisible(true);
+                }
+                catch
+                {
+                    ClearArmPreview();
+                }
+            });
+        }, token);
+    }
+
+    private void UnhookSmoothPanel()
+    {
+        if (!_panelHooked)
+        {
+            return;
+        }
+
+        _panelHooked = false;
+        var panel = ScpSmooth;
+        panel.CompositionScaleChanged -= ScpSmooth_CompositionScaleChanged;
+        panel.SizeChanged -= ScpSmooth_SizeChanged;
+        panel.PointerWheelChanged -= ScpSmooth_PointerWheelChanged;
+        panel.PointerPressed -= ScpSmooth_PointerPressed;
+        panel.PointerMoved -= ScpSmooth_PointerMoved;
+        panel.PointerReleased -= ScpSmooth_PointerReleased;
+        panel.PointerCanceled -= ScpSmooth_PointerReleased;
+        panel.PointerCaptureLost -= ScpSmooth_PointerReleased;
+        panel.ManipulationStarted -= ScpSmooth_ManipulationStarted;
+        panel.ManipulationDelta -= ScpSmooth_ManipulationDelta;
+        panel.ManipulationCompleted -= ScpSmooth_ManipulationCompleted;
+        panel.ManipulationInertiaStarting -= ScpSmooth_ManipulationInertiaStarting;
+    }
+
+    private void ApplyCoverZoom()
+    {
+        if (_presenter is null || !_presenter.IsViewportArmed)
+        {
+            return;
+        }
+
+        var (dipW, dipH, sx, sy) = PanelMetrics();
+        var panelW = (float)(dipW * sx);
+        var panelH = (float)(dipH * sy);
+        var cover = SmoothViewportArmPolicy.CoverCentered(
+            panelW,
+            panelH,
+            _presenter.OrientedWidth,
+            _presenter.OrientedHeight);
+        _fitZoom = cover.FitZoom;
+        _zoom = cover.Zoom;
+        _targetZoom = cover.Zoom;
+        _tx = cover.Tx;
+        _ty = cover.Ty;
+        _transformDirty = true;
+        _panSnapApplied = false;
+        NotifyHudActivity(gestureEnded: true);
+        SyncZoomHudChrome();
+    }
+
+    private async Task<(SmoothWorkingDecodeResult? Result, bool Fatal)> DecodeFileSourceAsync(
+        string path,
+        int epoch,
+        CancellationToken loadToken)
+    {
+        if (_workingDecode is null)
+        {
+            return (null, true);
+        }
+
+        var workingDecode = _workingDecode;
+        var name = Path.GetFileName(path);
+        (int Width, int Height, int Orientation)? size = null;
+        SmoothWorkingDecodeResult? decoded = null;
+        var fatal = false;
+
+        var stage = await SmoothStillLoadSequencer.RunAsync(
+            epoch,
+            () => Volatile.Read(ref _bindEpoch),
+            async ct =>
+            {
+                var probeQpc = System.Diagnostics.Stopwatch.GetTimestamp();
+                size = await SmoothWicStripDecode.TryGetSizeAndOrientationAsync(path, ct)
+                    .ConfigureAwait(true);
+                LogDecodeStage("size_probe", epoch, probeQpc);
+            },
+            async ct =>
+            {
+                var decodeQpc = System.Diagnostics.Stopwatch.GetTimestamp();
+                if (size is { } s)
+                {
+                    var route = SmoothWorkingDecode.ClassifyFileRoute(path, s.Width, s.Height);
+                    switch (route)
+                    {
+                        case SmoothWorkingDecode.WorkingRoute.Strip:
+                            // Tiles stay storage-oriented (IgnoreExif); probe EXIF so
+                            // fit/pan/R compose via ExifOrient oriented size (Doktor).
+                            _exifOrientation = s.Orientation is >= 1 and <= 8 ? s.Orientation : 1;
+                            RaiseTiles($"strip decode WIC {s.Width}x{s.Height} {name} (≥64MP) orient={_exifOrientation}…");
+                            SmoothPresenterLog.AppendNote(
+                                CatalogStore.DataDir(),
+                                $"strip-file begin {name} {s.Width}x{s.Height} orient={_exifOrientation}");
+                            var peakBefore = Environment.WorkingSet;
+                            decoded = await SmoothWicStripDecode.DecodeFileStripAsync(
+                                workingDecode, path, ct).ConfigureAwait(true);
+                            var peakAfter = Environment.WorkingSet;
+                            LogDecodeStage("working_decode", epoch, decodeQpc);
+                            SmoothPresenterLog.AppendNote(
+                                CatalogStore.DataDir(),
+                                $"strip-file end {name} peakPrivateBytes={Math.Max(peakBefore, peakAfter)} "
+                                + $"budgetFloatBytes={(long)s.Width * s.Height * 8}");
+                            if (decoded is null)
+                            {
+                                RaiseTiles("WIC strip decode failed: " + name);
+                                fatal = true;
+                            }
+
+                            return;
+
+                        case SmoothWorkingDecode.WorkingRoute.UnsupportedOverBudget:
+                            RaiseTiles("Working decode strip not available for over-budget format: " + name);
+                            fatal = true;
+                            return;
+
+                        case SmoothWorkingDecode.WorkingRoute.WithinBudget:
+                        default:
+                            break;
+                    }
+                }
+
+                RaiseTiles("DecodePathAsync " + name + "…");
+                decoded = await workingDecode.DecodePathAsync(
+                    path,
+                    SmoothSourceLoad.LoaderForPath(path),
+                    ct).ConfigureAwait(true);
+                LogDecodeStage("working_decode", epoch, decodeQpc);
+                if (decoded is null)
+                {
+                    if (!SmoothWorkingDecode.IsStripCapablePath(path))
+                    {
+                        RaiseTiles("Working decode strip not available for over-budget format: " + name);
+                    }
+                    else
+                    {
+                        RaiseTiles("Working decode failed or over the 64MP float budget: " + name);
+                    }
+
+                    fatal = true;
+                }
+            },
+            loadToken).ConfigureAwait(true);
+
+        if (stage is SmoothStillLoadSequencer.StageResult.StaleAfterProbe
+            or SmoothStillLoadSequencer.StageResult.StaleAfterDecode
+            or SmoothStillLoadSequencer.StageResult.Canceled)
+        {
+            if (stage == SmoothStillLoadSequencer.StageResult.StaleAfterProbe)
+            {
+                LogDecodeExit(
+                    "stale_after_size_probe",
+                    epoch,
+                    $"canceled={loadToken.IsCancellationRequested}");
+            }
+            else if (stage == SmoothStillLoadSequencer.StageResult.StaleAfterDecode)
+            {
+                LogDecodeExit(
+                    "stale_after_working_decode",
+                    epoch,
+                    $"canceled={loadToken.IsCancellationRequested}");
+            }
+
+            return (null, false);
+        }
+
+        return (decoded, fatal);
+    }
+
+    private Task ApplyWorkingResultAsync(SmoothWorkingDecodeResult result)
+    {
+        _working = result;
+        _storedW = result.Width;
+        _storedH = result.Height;
+        // Always a new tile session per image (Wimbly: same-size reuse kept old build).
+        _tiles = new SmoothTileSession(result.Width, result.Height);
+        _poolPrep = SmoothTilePoolPrepMachine.Reset;
+        var dataDir = CatalogStore.DataDir();
+        var ticksPerMs = SmoothTilePoolPrepMachine.QpcTicksPerMs(
+            System.Diagnostics.Stopwatch.Frequency);
+        SmoothPresenterLog.AppendNote(
+            dataDir,
+            $"smooth_pool apply_working hostStarted={_hostStarted} presenter={_presenter is not null}");
+        if (_presenter is null)
+        {
+            SmoothPresenterLog.AppendNote(dataDir, "smooth_pool prep_skip no_presenter");
+        }
+        else if (!_hostStarted)
+        {
+            // Working arrived before TryStart — timer will prep after host_started.
+            SmoothPresenterLog.AppendNote(
+                dataDir,
+                "smooth_pool prep_skip waiting_host_start (timer will TryPrepareV1TilePool)");
+        }
+        else
+        {
+            var now = System.Diagnostics.Stopwatch.GetTimestamp();
+            var ok = _presenter.TryPrepareV1TilePool(_tiles);
+            // status= carries tile pool failed / no host / tile pool device lost for Studio scrape.
+            SmoothPresenterLog.AppendNote(
+                dataDir,
+                $"smooth_pool prep_result ok={ok} status={_presenter.TileStatus}");
+            _poolPrep = _poolPrep.AfterAttempt(ok, now, ticksPerMs);
+            if (_poolPrep.PoolReady)
+            {
+                // ready
+            }
+            else if (_poolPrep.IsExhausted)
+            {
+                MarkPoolPrepFailed(dataDir);
+            }
+            else
+            {
+                SmoothPresenterLog.AppendNote(
+                    dataDir,
+                    $"smooth_pool prep_backoff ms={SmoothTilePoolPrepPolicy.BackoffMs(_poolPrep.FailCount - 1)} failCount={_poolPrep.FailCount}");
+            }
+        }
+
+        ApplyOrientationToPresenter();
+        SmoothPresenterLog.AppendImageStats(dataDir, result.Stats);
+        RaiseTiles($"Working {result.Width}x{result.Height} gen={result.Generation} orient={_exifOrientation} — building pyramid…");
+        if (_poolPrep.PoolReady)
+        {
+            StartBackgroundPyramid();
+        }
+
+        return Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// Timer: retry TryPrepareV1TilePool with backoff while host+working+tiles
+    /// are ready but pool is not. Exhausted → Failed (preview stays).
+    /// </summary>
+    private void TryRetryTilePoolPrep()
+    {
+        var canPrep = _presenter is not null
+            && _hostStarted
+            && _working is not null
+            && _tiles is not null
+            && !_gpuUnavailable
+            && !_life.IsFailed
+            && !_life.IsArmed;
+        var now = System.Diagnostics.Stopwatch.GetTimestamp();
+        if (!_poolPrep.ShouldAttempt(now, canPrep))
+        {
+            return;
+        }
+
+        var dataDir = CatalogStore.DataDir();
+        var ok = _presenter!.TryPrepareV1TilePool(_tiles!);
+        var ticksPerMs = SmoothTilePoolPrepMachine.QpcTicksPerMs(
+            System.Diagnostics.Stopwatch.Frequency);
+        _poolPrep = _poolPrep.AfterAttempt(ok, now, ticksPerMs);
+        SmoothPresenterLog.AppendNote(
+            dataDir,
+            $"smooth_pool retry failCount={_poolPrep.FailCount} ok={ok} status={_presenter.TileStatus}");
+        if (_poolPrep.PoolReady)
+        {
+            RaiseTiles("pool ready — building pyramid (bg)…");
+            StartBackgroundPyramid();
+            return;
+        }
+
+        if (_poolPrep.IsExhausted)
+        {
+            MarkPoolPrepFailed(dataDir);
+            return;
+        }
+
+        var backoff = SmoothTilePoolPrepPolicy.BackoffMs(_poolPrep.FailCount - 1);
+        RaiseTiles(
+            $"tile pool retry {_poolPrep.FailCount}/{SmoothTilePoolPrepPolicy.MaxAttempts} "
+            + $"in {backoff}ms · {_presenter.TileStatus}");
+    }
+
+    private void MarkPoolPrepFailed(string? dataDir)
+    {
+        ApplyLifecycle((
+            SmoothStillLifecycle.MarkFailed(_life),
+            SmoothStillLifecycleEffect.None));
+        SmoothPresenterLog.AppendNote(
+            dataDir,
+            $"smooth_pool MarkFailed reason=pool phase={_life.ViewportPhase} status={_presenter?.TileStatus}");
+        RaiseTiles(SmoothTilePoolPrepPolicy.FailedMessage);
+        RaiseStatus(SmoothTilePoolPrepPolicy.FailedMessage);
+        SyncArmedStageChrome();
+    }
+
+    private void MarkDecodeFailed(string? dataDir, string reason)
+    {
+        if (_life.IsFailed || _life.IsArmed || !_life.SessionLive)
+        {
+            return;
+        }
+
+        ApplyLifecycle((
+            SmoothStillLifecycle.MarkFailed(_life),
+            SmoothStillLifecycleEffect.None));
+        SmoothPresenterLog.AppendNote(
+            dataDir,
+            $"smooth_pool MarkFailed reason=decode:{reason} phase={_life.ViewportPhase}");
+        RaiseTiles(SmoothTilePoolPrepPolicy.DecodeFailedMessage);
+        RaiseStatus(SmoothTilePoolPrepPolicy.DecodeFailedMessage);
+        SyncArmedStageChrome();
+    }
+
+    /// <summary>
+    /// Safety net only: Arming with no Working and no current-epoch decode in
+    /// flight for StallMs → reload once, then MarkFailed.
+    /// </summary>
+    private void TickArmingWatchdog()
+    {
+        var decodeInFlight = IsDecodeInFlightForCurrent();
+        if (_debugMode
+            || !_life.IsArming
+            || decodeInFlight
+            || _working is not null
+            || _armingWatchSinceQpc == 0)
+        {
+            return;
+        }
+
+        var now = System.Diagnostics.Stopwatch.GetTimestamp();
+        var elapsedMs = (now - _armingWatchSinceQpc) * 1000.0
+            / System.Diagnostics.Stopwatch.Frequency;
+        var dataDir = CatalogStore.DataDir();
+        if (SmoothArmingWatchdog.ShouldReload(
+                _life.IsArming,
+                decodeInFlight,
+                _working is not null,
+                elapsedMs,
+                _armingReloadCount))
+        {
+            _armingReloadCount++;
+            _armingWatchSinceQpc = now;
+            SmoothPresenterLog.AppendNote(
+                dataDir,
+                $"smooth_decode watchdog reload={_armingReloadCount} stallMs={elapsedMs:F0}");
+            var epoch = Interlocked.Increment(ref _bindEpoch);
+            _ = StartGalleryLoadAsync(epoch);
+            return;
+        }
+
+        if (SmoothArmingWatchdog.ShouldFail(
+                _life.IsArming,
+                decodeInFlight,
+                _working is not null,
+                elapsedMs,
+                _armingReloadCount))
+        {
+            SmoothPresenterLog.AppendNote(
+                dataDir,
+                $"smooth_decode watchdog fail stallMs={elapsedMs:F0} reloads={_armingReloadCount}");
+            _armingWatchSinceQpc = 0;
+            MarkDecodeFailed(dataDir, "watchdog");
+        }
+    }
+
+    private void ApplyOrientationToPresenter()
+    {
+        if (_presenter is null)
+        {
+            return;
+        }
+
+        var orient = SmoothViewport.ExifOrient.FromExif(_exifOrientation, _storedW, _storedH);
+        _presenter.SetOrientation(orient);
+    }
+
+    private void HandleNeedsRecreate()
+    {
+        if (_presenter is null || _gpuUnavailable)
+        {
+            return;
+        }
+
+        var now = System.Diagnostics.Stopwatch.GetTimestamp();
+        if (now < _nextRecreateDueQpc)
+        {
+            RaiseStatus(_presenter.Status);
+            return;
+        }
+
+        _buildCts?.Cancel();
+        _workingDecode?.Cancel();
+        if (_buildTask is not null && !_buildTask.IsCompleted)
+        {
+            RaiseTiles("device lost — waiting for build cancel…");
+            return;
+        }
+
+        _buildTask = null;
+        _poolPrep = SmoothTilePoolPrepMachine.Reset;
+        _presenter.PyramidBuildRunning = false;
+
+        var m = PanelMetrics();
+        if (m.DipW < 2 || m.DipH < 2)
+        {
+            return;
+        }
+
+        if (_presenter.TryRecreateAfterDeviceLost(m.DipW, m.DipH, m.Sx, m.Sy, _tiles))
+        {
+            _deviceLostRetryCount = 0;
+            _nextRecreateDueQpc = 0;
+            _poolPrep = SmoothTilePoolPrepMachine.Ready;
+            // Mid-drag / mid-pinch state cannot survive Host recreate — otherwise
+            // `_panning` stays true and PointerPressed (~939) swallows later clicks.
+            ClearGestureStateAfterDeviceLost();
+            // Pyramid is image-scoped. GPU recreate re-uploads coarse + re-arms;
+            // do not rebuild CPU pyramid when it already finished.
+            if (_working is not null && _tiles is not null)
+            {
+                if (SmoothViewportArmPolicy.MustRebuildPyramidAfterGpuRecreate(_tiles.PyramidBuilt))
+                {
+                    StartBackgroundPyramid();
+                }
+                else
+                {
+                    // Finalize+Arm only after successful recreate (PyramidBuilt → no rebuild).
+                    _presenter.FinalizeV1CoarseUploads(_tiles);
+                    ArmV2Viewport(_tiles, _presenter, _working);
+                }
+            }
+
+            RaiseTiles(TilesStatusLine() + " · " + _presenter.TileStatus);
+            return;
+        }
+
+        _deviceLostRetryCount++;
+        var after = SmoothDeviceLostRecreatePolicy.AfterFailedAttempt(_deviceLostRetryCount);
+        if (!after.KeepRetrying)
+        {
+            _gpuUnavailable = true;
+            var exhausted = after.ExhaustedStatus ?? SmoothDeviceLostRecreatePolicy.ExhaustedMessage;
+            RaiseStatus(exhausted);
+            RaiseTiles(exhausted);
+            return;
+        }
+
+        var freq = System.Diagnostics.Stopwatch.Frequency;
+        _nextRecreateDueQpc = now + (long)(after.NextBackoffMs / 1000.0 * freq);
+        RaiseStatus($"device lost — retry {_deviceLostRetryCount}/{SmoothDeviceLostRecreatePolicy.MaxAttempts} " +
+            $"in {after.NextBackoffMs}ms");
+        RaiseTiles(TilesStatusLine() + " · " + _presenter.TileStatus);
+    }
+
+    private string TilesStatusLine() =>
+        _tiles?.StatusLine(SmoothDiligentPresenter.GpuEvidenceEnabled) ?? "";
+
+    private void TryStartWhenPanelSized()
+    {
+        if (_presenter is null || _hostStarted)
+        {
+            return;
+        }
+
+        var (dipW, dipH, sx, sy) = PanelMetrics();
+        if (dipW < 2 || dipH < 2)
+        {
+            RaiseStatus("waiting for panel size…");
+            return;
+        }
+
+        if (!_presenter.TryStart(dipW, dipH, sx, sy))
+        {
+            RaiseStatus(_presenter.Status);
+            return;
+        }
+
+        _hostStarted = true;
+        var dataDir = CatalogStore.DataDir();
+        SmoothPresenterLog.AppendNote(
+            dataDir,
+            $"smooth_pool host_started status={_presenter.Status}");
+        RaiseStatus(_presenter.Status);
+
+        if (_tiles is not null)
+        {
+            var now = System.Diagnostics.Stopwatch.GetTimestamp();
+            var ticksPerMs = SmoothTilePoolPrepMachine.QpcTicksPerMs(
+                System.Diagnostics.Stopwatch.Frequency);
+            var ok = _presenter.TryPrepareV1TilePool(_tiles);
+            _poolPrep = SmoothTilePoolPrepMachine.Reset.AfterAttempt(ok, now, ticksPerMs);
+            SmoothPresenterLog.AppendNote(
+                dataDir,
+                $"smooth_pool prep_on_start ok={ok} status={_presenter.TileStatus} working={_working is not null}");
+            if (_poolPrep.PoolReady)
+            {
+                if (_working is not null)
+                {
+                    RaiseTiles("pool ready — building pyramid (bg)…");
+                    StartBackgroundPyramid();
+                }
+                else
+                {
+                    RaiseTiles("pool ready — waiting for Working decode…");
+                }
+            }
+            else if (_poolPrep.IsExhausted)
+            {
+                MarkPoolPrepFailed(dataDir);
+            }
+            else
+            {
+                var backoff = SmoothTilePoolPrepPolicy.BackoffMs(_poolPrep.FailCount - 1);
+                SmoothPresenterLog.AppendNote(
+                    dataDir,
+                    $"smooth_pool prep_backoff ms={backoff} failCount={_poolPrep.FailCount}");
+                RaiseTiles(_presenter.TileStatus);
+            }
+        }
+    }
+
+    private void StartBackgroundPyramid()
+    {
+        if (_tiles is null || _presenter is null || !_poolPrep.PoolReady || _working is null)
+        {
+            return;
+        }
+
+        if (_buildTask is not null && !_buildTask.IsCompleted)
+        {
+            // LoadGalleryPathAsync awaits cancel first — do not start a second build.
+            return;
+        }
+
+        SmoothPresenterLog.AppendNote(
+            CatalogStore.DataDir(),
+            $"smooth_pool pyramid_start { _working.Width}x{_working.Height}");
+        _buildCts?.Cancel();
+        _buildCts?.Dispose();
+        _buildCts = new CancellationTokenSource();
+        var cts = _buildCts;
+        var session = _tiles;
+        var presenter = _presenter;
+        var working = _working;
+        var dq = DispatcherQueue;
+        presenter.PyramidBuildRunning = true;
+
+        Action<SmoothGpuMipRequest> gpuMip = req =>
+        {
+            if (cts.IsCancellationRequested)
+            {
+                return;
+            }
+
+            var done = new ManualResetEventSlim(false);
+            Exception? error = null;
+            if (!dq.TryEnqueue(() =>
+                {
+                    try
+                    {
+                        presenter.ExecuteGpuMip(req);
+                    }
+                    catch (Exception ex)
+                    {
+                        error = ex;
+                    }
+                    finally
+                    {
+                        done.Set();
+                    }
+                }))
+            {
+                done.Dispose();
+                return;
+            }
+
+            try
+            {
+                done.Wait(cts.Token);
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+
+            done.Dispose();
+            if (error is not null)
+            {
+                throw error;
+            }
+        };
+
+        Action afterLevel = () =>
+        {
+            if (cts.IsCancellationRequested)
+            {
+                return;
+            }
+
+            var done = new ManualResetEventSlim(false);
+            if (!dq.TryEnqueue(() =>
+                {
+                    try
+                    {
+                        presenter.FlushGpu();
+                    }
+                    finally
+                    {
+                        done.Set();
+                    }
+                }))
+            {
+                done.Dispose();
+                return;
+            }
+
+            try
+            {
+                done.Wait(cts.Token);
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+
+            done.Dispose();
+        };
+
+        var build = session.BuildFromWorkingAsync(working, cts.Token, gpuMip, afterLevel);
+        _buildTask = build;
+        _ = build.ContinueWith(
+            t =>
+            {
+                dq.TryEnqueue(() =>
+                {
+                    presenter.PyramidBuildRunning = false;
+                    if (cts.IsCancellationRequested || !ReferenceEquals(_tiles, session))
+                    {
+                        return;
+                    }
+
+                    if (t.IsFaulted)
+                    {
+                        SmoothPresenterLog.AppendNote(
+                            CatalogStore.DataDir(),
+                            "smooth_pool pyramid_failed " + (t.Exception?.GetBaseException().Message ?? "error"));
+                        RaiseTiles("tile build failed: " + (t.Exception?.GetBaseException().Message ?? "error"));
+                        return;
+                    }
+
+                    if (t.IsCanceled)
+                    {
+                        return;
+                    }
+
+                    SmoothPresenterLog.AppendNote(
+                        CatalogStore.DataDir(),
+                        "smooth_pool pyramid_done");
+                    presenter.FinalizeV1CoarseUploads(session);
+                    ArmV2Viewport(session, presenter, working);
+                    RaiseTiles(session.StatusLine(SmoothDiligentPresenter.GpuEvidenceEnabled)
+                        + " · " + presenter.TileStatus);
+                });
+            },
+            CancellationToken.None,
+            TaskContinuationOptions.None,
+            TaskScheduler.Default);
+    }
+
+    private void ArmV2Viewport(
+        SmoothTileSession session,
+        SmoothDiligentPresenter presenter,
+        SmoothWorkingDecodeResult working)
+    {
+        if (!ViewerSettings.SmoothPresenterEnabled)
+        {
+            return;
+        }
+
+        ApplyOrientationToPresenter();
+        // Baseline fit before arm; gallery DisplayScaling applied after TryArmV2Viewport.
+        ApplyFitTransformFromPanel();
+
+        // DisplayTarget from Windows HDR probe. Peak unknown → DisplayForPresent
+        // 10000-nit default (gallery). SDR → Sdr203. Raw CCD white logged only.
+        var windowsHdr = DisplayHdr.TryWindowsHdrEnabled(null);
+        var sdrWhiteRaw = DisplayHdr.TrySdrWhiteLevelNits(null);
+        var display = SmoothToneGpu.ResolveDisplayTarget(
+            displayIsHdr: windowsHdr,
+            displayPeakNits: 0f);
+        // Studio scrapes: resolved DisplayTarget + raw CCD / Windows HDR.
+        SmoothPresenterLog.AppendNote(
+            CatalogStore.DataDir(),
+            "DisplayTarget"
+            + " IsHdrOutput=" + display.IsHdrOutput
+            + " PeakNits=" + display.PeakNits.ToString(CultureInfo.InvariantCulture)
+            + " SdrWhiteNits=" + display.SdrWhiteNits.ToString(CultureInfo.InvariantCulture)
+            + " PeakNormalized=" + display.PeakNormalized.ToString(CultureInfo.InvariantCulture)
+            + " rawSdrWhiteLevel=" + sdrWhiteRaw.ToString(CultureInfo.InvariantCulture)
+            + " rawWindowsHdr=" + (windowsHdr?.ToString() ?? "null"));
+        var packed = SmoothToneGpu.FromStats(working.Stats, display);
+        _ = presenter.TryArmV2Viewport(_zoom, _tx, _ty, packed.ToneCb, packed.LutSamples);
+        if (_gallery is not null)
+        {
+            ApplyGalleryScaling();
+        }
+        else
+        {
+            SyncZoomHudChrome();
+        }
+
+        // Gallery: one present while Opacity still 0, then reveal (no one-frame flash).
+        if (!_debugMode && presenter.IsViewportArmed)
+        {
+            if (_transformDirty)
+            {
+                presenter.SetViewportTransform(_zoom, _tx, _ty);
+                _transformDirty = false;
+            }
+
+            _ = presenter.Tick();
+            ApplyLifecycle((
+                SmoothStillLifecycle.MarkArmed(_life),
+                SmoothStillLifecycleEffect.None));
+            SmoothPresenterLog.AppendNote(
+                CatalogStore.DataDir(),
+                $"smooth_life MarkArmed phase={_life.ViewportPhase} path={_sourcePath}");
+        }
+
+        SyncArmedStageChrome();
+    }
+
+    /// <summary>
+    /// Oriented fit + centered pan → <see cref="SmoothDiligentPresenter.SetViewportTransform"/>.
+    /// Never re-arms tone/LUT.
+    /// </summary>
+    private void ApplyFitTransformFromPanel()
+    {
+        if (_presenter is null)
+        {
+            return;
+        }
+
+        ApplyOrientationToPresenter();
+        var orient = SmoothViewport.ExifOrient.FromExif(_exifOrientation, _storedW, _storedH);
+        var (dipW, dipH, sx, sy) = PanelMetrics();
+        var panelW = (float)(dipW * sx);
+        var panelH = (float)(dipH * sy);
+        var fit = SmoothViewportArmPolicy.FitCentered(
+            panelW, panelH, orient.OrientedWidth, orient.OrientedHeight);
+        _fitZoom = fit.FitZoom;
+        _zoom = fit.Zoom;
+        _targetZoom = fit.Zoom;
+        _tx = fit.Tx;
+        _ty = fit.Ty;
+        _panelDevW = panelW;
+        _panelDevH = panelH;
+        _presenter.SetViewportTransform(_zoom, _tx, _ty);
+        _transformDirty = false;
+    }
+
+    /// <summary>
+    /// SizeChanged while armed: refit only when at fit; else keep zoom/pan about
+    /// the image point under the old panel center (Wimbly blocker on tip 8356b5d).
+    /// </summary>
+    private void ApplyPanelResizeTransform(float newPanelW, float newPanelH)
+    {
+        if (_presenter is null)
+        {
+            return;
+        }
+
+        ApplyOrientationToPresenter();
+        var orient = SmoothViewport.ExifOrient.FromExif(_exifOrientation, _storedW, _storedH);
+        var next = SmoothViewportArmPolicy.AfterPanelResize(
+            _panelDevW,
+            _panelDevH,
+            newPanelW,
+            newPanelH,
+            _zoom,
+            _targetZoom,
+            _tx,
+            _ty,
+            _fitZoom,
+            orient.OrientedWidth,
+            orient.OrientedHeight);
+        _fitZoom = next.FitZoom;
+        _zoom = next.Zoom;
+        _targetZoom = next.Zoom;
+        _tx = next.Tx;
+        _ty = next.Ty;
+        _panelDevW = newPanelW;
+        _panelDevH = newPanelH;
+        _presenter.SetViewportTransform(_zoom, _tx, _ty);
+        _transformDirty = false;
+    }
+
+    public void ApplyFitZoom()
+    {
+        if (_presenter is null || !_hostStarted)
+        {
+            return;
+        }
+
+        MarkHudGestureStart();
+        ApplyFitTransformFromPanel();
+        NotifyHudActivity(gestureEnded: true);
+        SyncZoomHudChrome();
+    }
+
+    public void ApplyActualZoom()
+    {
+        if (_presenter is null || !_hostStarted)
+        {
+            return;
+        }
+
+        MarkHudGestureStart();
+        var (_, _, sx, sy) = PanelMetrics();
+        var panelW = (float)(ScpSmooth.ActualWidth * sx);
+        var panelH = (float)(ScpSmooth.ActualHeight * sy);
+        var aboutX = panelW * 0.5f;
+        var aboutY = panelH * 0.5f;
+        var next = SmoothViewport.ZoomAbout(_zoom, _tx, _ty, SmoothZoomHud.ActualZoom, aboutX, aboutY);
+        _zoom = next.Zoom;
+        _targetZoom = next.Zoom;
+        _tx = next.Tx;
+        _ty = next.Ty;
+        _presenter.SetViewportTransform(_zoom, _tx, _ty);
+        _transformDirty = false;
+        _panSnapApplied = false;
+        NotifyHudActivity(gestureEnded: true);
+        SyncZoomHudChrome();
+    }
+
+    public void TogglePixelGrid()
+    {
+        _pixelGridArmed = !_pixelGridArmed;
+        _presenter?.SetPixelGridArmed(_pixelGridArmed);
+        SyncZoomHudChrome();
+        _hudFade.NotifyActivity();
+    }
+
+    public void NudgeZoom(bool inward)
+    {
+        if (_presenter is null || !_hostStarted)
+        {
+            return;
+        }
+
+        MarkHudGestureStart();
+        var (_, _, sx, sy) = PanelMetrics();
+        _lastPanX = (float)(ScpSmooth.ActualWidth * sx * 0.5);
+        _lastPanY = (float)(ScpSmooth.ActualHeight * sy * 0.5);
+        var factor = SmoothViewport.WheelZoomFactor(inward ? 1 : -1, fine: false);
+        _targetZoom = SmoothViewport.ClampZoom(_targetZoom * factor, _fitZoom);
+        SmoothPresenterLog.MarkWheelInput(_targetZoom);
+        _panSnapApplied = false;
+        NotifyHudActivity(gestureEnded: false);
+    }
+
+    private void BtnSmoothFit_Click(object sender, RoutedEventArgs e) => ApplyFitZoom();
+
+    private void BtnSmoothActual_Click(object sender, RoutedEventArgs e) => ApplyActualZoom();
+
+    private void BtnSmoothGrid_Click(object sender, RoutedEventArgs e) => TogglePixelGrid();
+
+    private void BrdZoomHud_PointerEntered(object sender, PointerRoutedEventArgs e)
+    {
+        _hudPointerOver = true;
+        UpdateHudPointerOrFocus();
+    }
+
+    private void BrdZoomHud_PointerExited(object sender, PointerRoutedEventArgs e)
+    {
+        _hudPointerOver = false;
+        UpdateHudPointerOrFocus();
+    }
+
+    private void BrdZoomHud_GotFocus(object sender, RoutedEventArgs e)
+    {
+        _hudFocusWithin = true;
+        UpdateHudPointerOrFocus();
+    }
+
+    private void BrdZoomHud_LostFocus(object sender, RoutedEventArgs e)
+    {
+        _hudFocusWithin = false;
+        UpdateHudPointerOrFocus();
+    }
+
+    private void HudButton_GotFocus(object sender, RoutedEventArgs e)
+    {
+        _hudFocusWithin = true;
+        UpdateHudPointerOrFocus();
+    }
+
+    private void HudButton_LostFocus(object sender, RoutedEventArgs e)
+    {
+        // Focus may move to another HUD button — defer; next GotFocus restores.
+        _hudFocusWithin = BtnZoomHudFit.FocusState != FocusState.Unfocused
+            || BtnZoomHudActual.FocusState != FocusState.Unfocused
+            || BtnZoomHudGrid.FocusState != FocusState.Unfocused;
+        UpdateHudPointerOrFocus();
+    }
+
+    private void UpdateHudPointerOrFocus() =>
+        _hudFade.SetPointerOrFocus(_hudPointerOver || _hudFocusWithin);
+
+    private void MarkHudGestureStart() => _zoomAtGestureStart = _zoom;
+
+    private void NotifyHudActivity(bool gestureEnded)
+    {
+        _hudFade.NotifyActivity();
+        MaybeAnnounceZoom(gestureEnded);
+        SyncZoomHudChrome();
+    }
+
+    private void TickZoomHud()
+    {
+        var now = System.Diagnostics.Stopwatch.GetTimestamp();
+        float dt;
+        if (_lastHudQpc == 0)
+        {
+            dt = 1f / 60f;
+        }
+        else
+        {
+            dt = SmoothViewport.ClampFrameDt(
+                (float)((now - _lastHudQpc) / (double)System.Diagnostics.Stopwatch.Frequency));
+        }
+
+        _lastHudQpc = now;
+
+        // When ease is still running, treat as activity so the pill stays full.
+        if (!SmoothViewport.IsEaseSettled(_zoom, _targetZoom) || _panning || _pinching)
+        {
+            _hudFade.NotifyActivity();
+        }
+
+        BrdZoomHud.Opacity = _hudFade.Tick(dt);
+        SyncZoomHudChrome();
+    }
+
+    private void SyncZoomHudChrome()
+    {
+        if (_presenter is null || !_presenter.IsViewportArmed)
+        {
+            SyncArmedStageChrome();
+            return;
+        }
+
+        var displayZoom = _zoom;
+        TxtZoomHudPercent.Text = SmoothZoomHud.FormatPercent(displayZoom);
+
+        var atFit = SmoothZoomHud.IsAtFit(displayZoom, _fitZoom);
+        var atActual = SmoothZoomHud.IsAtActual(displayZoom);
+        BtnZoomHudFit.IsChecked = atFit;
+        BtnZoomHudActual.IsChecked = atActual;
+        BtnZoomHudGrid.IsChecked = _pixelGridArmed;
+        if (BtnSmoothToolbarFit is not null)
+        {
+            BtnSmoothToolbarFit.IsChecked = atFit;
+            BtnSmoothToolbarActual.IsChecked = atActual;
+            BtnSmoothToolbarGrid.IsChecked = _pixelGridArmed;
+        }
+
+        var gridTip = SmoothZoomHud.GridTooltip(displayZoom);
+        ToolTipService.SetToolTip(BtnZoomHudGrid, gridTip);
+
+        var dim = SmoothZoomHud.IsGridIconDimmed(displayZoom);
+        IcnZoomHudGrid.Opacity = dim && _pixelGridArmed ? 0.45 : (dim ? 0.55 : 1.0);
+        BtnZoomHudGrid.Opacity = dim ? 0.65 : 1.0;
+    }
+
+    private void MaybeAnnounceZoom(bool gestureEnded)
+    {
+        var prev = float.IsNaN(_lastAnnouncedZoom) ? _zoomAtGestureStart : _lastAnnouncedZoom;
+        if (!SmoothZoomHud.ShouldAnnounce(prev, _zoom, _fitZoom, gestureEnded))
+        {
+            return;
+        }
+
+        _lastAnnouncedZoom = _zoom;
+        // Visual Text updates every tick in SyncZoomHudChrome. Polite only for
+        // this raise; defer Off so LiveRegionChanged is not cleared same-call.
+        AutomationProperties.SetLiveSetting(TxtZoomHudPercent, AutomationLiveSetting.Polite);
+        AutomationProperties.SetName(TxtZoomHudPercent, SmoothZoomHud.AnnounceText(_zoom));
+        var peer = FrameworkElementAutomationPeer.FromElement(TxtZoomHudPercent)
+            ?? FrameworkElementAutomationPeer.CreatePeerForElement(TxtZoomHudPercent);
+        peer?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+        DispatcherQueue.TryEnqueue(
+            DispatcherQueuePriority.Low,
+            () => AutomationProperties.SetLiveSetting(TxtZoomHudPercent, AutomationLiveSetting.Off));
+    }
+
+    public void RotateView(bool clockwise)
+    {
+        _exifOrientation = SmoothViewport.ExifOrient.Rotate90(_exifOrientation, clockwise);
+        // Before arm / during build: store orientation only. ArmV2Viewport at build
+        // completion applies SetOrientation + fit. Never re-arm tone/LUT on rotate.
+        if (_presenter is null
+            || !SmoothViewportArmPolicy.MayApplyRotateTransform(
+                _presenter.IsViewportArmed,
+                _presenter.PyramidBuildRunning))
+        {
+            return;
+        }
+
+        ApplyFitTransformFromPanel();
+    }
+
+    private void TickTransformEase()
+    {
+        var now = System.Diagnostics.Stopwatch.GetTimestamp();
+        var freq = System.Diagnostics.Stopwatch.Frequency;
+        float dtSeconds;
+        if (_lastEaseQpc == 0)
+        {
+            dtSeconds = 1f / 60f;
+        }
+        else
+        {
+            dtSeconds = (float)((now - _lastEaseQpc) / (double)freq);
+        }
+
+        _lastEaseQpc = now;
+        dtSeconds = SmoothViewport.ClampFrameDt(dtSeconds);
+
+        if (SmoothViewport.IsEaseSettled(_zoom, _targetZoom))
+        {
+            if (_zoom != _targetZoom)
+            {
+                _zoom = _targetZoom;
+                _transformDirty = true;
+            }
+
+            TrySnapPanAtRest();
+            return;
+        }
+
+        _panSnapApplied = false;
+        var eased = SmoothViewport.EaseZoom(_zoom, _targetZoom, dtSeconds);
+        if (MathF.Abs(eased - _targetZoom) < 1e-3f)
+        {
+            eased = _targetZoom;
+        }
+
+        // Ease toward target about last cursor (device px).
+        var about = SmoothViewport.ZoomAbout(
+            _zoom, _tx, _ty, eased, _lastPanX, _lastPanY);
+        _zoom = about.Zoom;
+        _tx = about.Tx;
+        _ty = about.Ty;
+        _transformDirty = true;
+    }
+
+    /// <summary>
+    /// Round pan T to whole device px only when input is at rest (ease settled,
+    /// no active pan/pinch). Allowed at any zoom including z≥4 at rest.
+    /// </summary>
+    private void TrySnapPanAtRest()
+    {
+        if (_panSnapApplied || _panning || _pinching)
+        {
+            return;
+        }
+
+        if (!SmoothViewport.IsEaseSettled(_zoom, _targetZoom))
+        {
+            return;
+        }
+
+        var (stx, sty) = SmoothViewport.SnapPanTranslation(_tx, _ty);
+        if (stx != _tx || sty != _ty)
+        {
+            _tx = stx;
+            _ty = sty;
+            _transformDirty = true;
+        }
+
+        _panSnapApplied = true;
+    }
+
+    private void ScpSmooth_PointerWheelChanged(object sender, PointerRoutedEventArgs e)
+    {
+        if (_presenter is null || !_hostStarted)
+        {
+            return;
+        }
+
+        var pt = e.GetCurrentPoint(ScpSmooth);
+        var (_, _, sx, sy) = PanelMetrics();
+        // Always sample the *current* mouse point before changing the target.
+        // Pinch/manip never writes _lastPan (Isiac two-finger fly-off) — a stale
+        // pan/pinch point must not anchor the post-pinch wheel ease.
+        _lastPanX = (float)(pt.Position.X * sx);
+        _lastPanY = (float)(pt.Position.Y * sy);
+
+        var delta = pt.Properties.MouseWheelDelta;
+        // WinUI: 120 per notch. Negative = zoom out.
+        var notches = delta == 0 ? 0 : delta / 120;
+        if (notches == 0 && delta != 0)
+        {
+            notches = delta > 0 ? 1 : -1;
+        }
+
+        var ctrl = InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Control)
+            .HasFlag(CoreVirtualKeyStates.Down);
+        var factor = SmoothViewport.WheelZoomFactor(notches, fine: ctrl);
+        // Only move the target — EaseZoom / ZoomAbout run on the timer (no skip).
+        MarkHudGestureStart();
+        _targetZoom = SmoothViewport.ClampZoom(_targetZoom * factor, _fitZoom);
+        // Present-path latency (PALACE_SMOOTH_FRAME_LOG only): QPC → first Present.
+        SmoothPresenterLog.MarkWheelInput(_targetZoom);
+        _panSnapApplied = false;
+        NotifyHudActivity(gestureEnded: false);
+        e.Handled = true;
+    }
+
+    private void ScpSmooth_ManipulationStarted(object sender, ManipulationStartedRoutedEventArgs e)
+    {
+        // WinUI also fires Translate manip for Mouse past the drag threshold.
+        // Only Touch owns manipulation; Mouse/Pen stay on pointer pan so a
+        // click-drag past slop does not EndPointerPanClean mid-drag.
+        if (e.PointerDeviceType != PointerDeviceType.Touch)
+        {
+            return;
+        }
+
+        // Touch pinch/pan owns the gesture — drop any Mouse/Pen pointer pan.
+        EndPointerPanClean();
+        _pinching = true;
+        _panSnapApplied = false;
+        e.Handled = true;
+    }
+
+    private void ScpSmooth_ManipulationDelta(object sender, ManipulationDeltaRoutedEventArgs e)
+    {
+        // Touch only (incl. 2→1 finger: remaining contact keeps panning here).
+        if (e.PointerDeviceType != PointerDeviceType.Touch
+            || _presenter is null
+            || !_hostStarted
+            || e.IsInertial)
+        {
+            return;
+        }
+
+        var (_, _, sx, sy) = PanelMetrics();
+        var cx = (float)(e.Position.X * sx);
+        var cy = (float)(e.Position.Y * sy);
+        var scale = e.Delta.Scale <= 0 ? 1f : (float)e.Delta.Scale;
+        var dx = (float)(e.Delta.Translation.X * sx);
+        var dy = (float)(e.Delta.Translation.Y * sy);
+        // Scale about centroid, then T += Translation×scale. Do not touch _lastPan
+        // (pointer pan is Mouse/Pen only — Isiac two-finger fly-off).
+        var next = SmoothViewport.ManipulationScaleTranslate(
+            _zoom, _tx, _ty, scale, cx, cy, dx, dy, _fitZoom);
+        MarkHudGestureStart();
+        _zoom = next.Zoom;
+        _targetZoom = next.Zoom;
+        _tx = next.Tx;
+        _ty = next.Ty;
+        _transformDirty = true;
+        _panSnapApplied = false;
+        NotifyHudActivity(gestureEnded: false);
+        e.Handled = true;
+    }
+
+    private void ScpSmooth_ManipulationCompleted(object sender, ManipulationCompletedRoutedEventArgs e)
+    {
+        if (e.PointerDeviceType != PointerDeviceType.Touch)
+        {
+            return;
+        }
+
+        _pinching = false;
+        TrySnapPanAtRest();
+        NotifyHudActivity(gestureEnded: true);
+        e.Handled = true;
+    }
+
+    private void ScpSmooth_ManipulationInertiaStarting(object sender, ManipulationInertiaStartingRoutedEventArgs e)
+    {
+        if (e.PointerDeviceType != PointerDeviceType.Touch)
+        {
+            return;
+        }
+
+        // No inertia — pinch/pan 1:1 ends on finger lift.
+        e.Handled = true;
+    }
+
+    private void ScpSmooth_PointerPressed(object sender, PointerRoutedEventArgs e)
+    {
+        var device = e.Pointer.PointerDeviceType;
+        var isMouseOrPen = device is PointerDeviceType.Mouse or PointerDeviceType.Pen;
+        var pt = e.GetCurrentPoint(ScpSmooth);
+        if (!SmoothViewport.AllowsPointerPanBegin(isMouseOrPen, pt.Properties.IsLeftButtonPressed))
+        {
+            return;
+        }
+
+        // Already panning another pointer — ignore second (no tx/ty).
+        if (_panning)
+        {
+            return;
+        }
+
+        _panning = true;
+        _panPointerId = e.Pointer.PointerId;
+        _panSnapApplied = false;
+        var (_, _, sx, sy) = PanelMetrics();
+        _lastPanX = (float)(pt.Position.X * sx);
+        _lastPanY = (float)(pt.Position.Y * sy);
+        ScpSmooth.CapturePointer(e.Pointer);
+        e.Handled = true;
+    }
+
+    private void ScpSmooth_PointerMoved(object sender, PointerRoutedEventArgs e)
+    {
+        if (_presenter is null
+            || !SmoothViewport.IsActivePointerPan(_panning, _panPointerId, e.Pointer.PointerId))
+        {
+            return;
+        }
+
+        var pt = e.GetCurrentPoint(ScpSmooth);
+        var (_, _, sx, sy) = PanelMetrics();
+        var x = (float)(pt.Position.X * sx);
+        var y = (float)(pt.Position.Y * sy);
+        _tx += x - _lastPanX;
+        _ty += y - _lastPanY;
+        _lastPanX = x;
+        _lastPanY = y;
+        _transformDirty = true;
+        NotifyHudActivity(gestureEnded: false);
+        e.Handled = true;
+    }
+
+    private void ScpSmooth_PointerReleased(object sender, PointerRoutedEventArgs e)
+    {
+        // CaptureLost / Canceled / Released — only our captured Mouse/Pen id.
+        if (!SmoothViewport.IsActivePointerPan(_panning, _panPointerId, e.Pointer.PointerId))
+        {
+            return;
+        }
+
+        EndPointerPanClean();
+        TrySnapPanAtRest();
+        NotifyHudActivity(gestureEnded: true);
+        e.Handled = true;
+    }
+
+    /// <summary>Clear Mouse/Pen pan state without touching zoom (manip may own next).</summary>
+    private void EndPointerPanClean()
+    {
+        if (!_panning && _panPointerId is null)
+        {
+            return;
+        }
+
+        _panning = false;
+        _panPointerId = null;
+        ScpSmooth.ReleasePointerCaptures();
+    }
+
+    /// <summary>
+    /// After GPU Host recreate: drop pan/pinch so a lost mid-drag cannot leave
+    /// <c>_panning</c> true (PointerPressed then ignores later clicks).
+    /// </summary>
+    private void ClearGestureStateAfterDeviceLost()
+    {
+        EndPointerPanClean();
+        _pinching = false;
+    }
+
+    private void ScpSmooth_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (_presenter is null)
+        {
+            return;
+        }
+
+        var (dipW, dipH, sx, sy) = PanelMetrics();
+        if (dipW < 2 || dipH < 2)
+        {
+            return;
+        }
+
+        if (!_hostStarted)
+        {
+            TryStartWhenPanelSized();
+            return;
+        }
+
+        // ResizeBuffers only — never StartBackgroundPyramid (image-scoped).
+        _presenter.Resize(dipW, dipH, sx, sy);
+        if (_presenter.IsViewportArmed)
+        {
+            ApplyPanelResizeTransform((float)(dipW * sx), (float)(dipH * sy));
+        }
+
+        RaiseStatus(_presenter.Status);
+    }
+
+    private void ScpSmooth_CompositionScaleChanged(SwapChainPanel sender, object args)
+    {
+        if (_presenter is null || !_hostStarted)
+        {
+            return;
+        }
+
+        var (dipW, dipH, sx, sy) = PanelMetrics();
+        if (dipW < 2 || dipH < 2)
+        {
+            return;
+        }
+
+        // ResizeBuffers + preserve zoom/pan (or refit if at fit) — never rebuild pyramid.
+        _presenter.Resize(dipW, dipH, sx, sy);
+        if (_presenter.IsViewportArmed)
+        {
+            ApplyPanelResizeTransform((float)(dipW * sx), (float)(dipH * sy));
+        }
+
+        RaiseStatus(_presenter.Status);
+    }
+
+    private (double DipW, double DipH, float Sx, float Sy) PanelMetrics()
+    {
+        var dipW = ScpSmooth.ActualWidth;
+        var dipH = ScpSmooth.ActualHeight;
+
+        var sx = ScpSmooth.CompositionScaleX;
+        var sy = ScpSmooth.CompositionScaleY;
+        if (sx <= 0)
+        {
+            sx = (float)(XamlRoot?.RasterizationScale ?? 1.0);
+        }
+
+        if (sy <= 0)
+        {
+            sy = sx;
+        }
+
+        return (dipW, dipH, sx, sy);
+    }
+}

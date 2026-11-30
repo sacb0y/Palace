@@ -178,4 +178,36 @@ public sealed class SmoothViewportArmPolicyTests
         Assert.Equal(SmoothDeviceLostRecreatePolicy.ExhaustedMessage, done.ExhaustedStatus);
         Assert.Equal("GPU unavailable — reopen viewer", done.ExhaustedStatus);
     }
+
+    [Fact]
+    public void TilePoolPrepBackoff_MatchesDeviceLostCurveThenFailedMessage()
+    {
+        Assert.Equal(5, SmoothTilePoolPrepPolicy.MaxAttempts);
+        Assert.Equal(250, SmoothTilePoolPrepPolicy.BackoffMs(0));
+        Assert.Equal(1000, SmoothTilePoolPrepPolicy.BackoffMs(1));
+        Assert.Equal(2000, SmoothTilePoolPrepPolicy.BackoffMs(2));
+        for (var n = 1; n <= 4; n++)
+        {
+            Assert.True(SmoothTilePoolPrepPolicy.ShouldRetry(n));
+            var keep = SmoothTilePoolPrepPolicy.AfterFailedAttempt(n);
+            Assert.True(keep.KeepRetrying);
+            Assert.Null(keep.FailedStatus);
+        }
+
+        var done = SmoothTilePoolPrepPolicy.AfterFailedAttempt(5);
+        Assert.False(done.KeepRetrying);
+        Assert.Equal(SmoothTilePoolPrepPolicy.FailedMessage, done.FailedStatus);
+    }
+
+    [Fact]
+    public void CoverCentered_ZoomAtLeastFit()
+    {
+        var fit = SmoothViewportArmPolicy.FitCentered(800, 600, 400, 400);
+        var cover = SmoothViewportArmPolicy.CoverCentered(800, 600, 400, 400);
+        Assert.Equal(2f, cover.Zoom);
+        Assert.Equal(fit.FitZoom, cover.FitZoom);
+        Assert.Equal(0f, cover.Tx);
+        Assert.Equal(-100f, cover.Ty);
+    }
+
 }

@@ -37,6 +37,12 @@ public sealed partial class GalleryWindow : Window
     private GalleryStillSurface SrfWindowStill => SrfViewer.Still;
     private MediaPlayerElement MpeGallery => SrfViewer.Player;
 
+    private bool UsesSmoothStill =>
+        SmoothStillGate.ShouldHostStill(
+            ViewerSettings.SmoothPresenterEnabled,
+            Gallery.Surface,
+            Gallery.CurrentKind);
+
     public GalleryWindow(GalleryViewModel gallery)
     {
         Gallery = gallery;
@@ -69,11 +75,22 @@ public sealed partial class GalleryWindow : Window
 
         Gallery.PropertyChanged += (_, e) =>
         {
+            // Skip CurrentKind — it fires with StillRevision and double-fired UpdateMedia.
             if (e.PropertyName is nameof(GalleryViewModel.StillRevision)
                 or nameof(GalleryViewModel.IsVideo)
                 or nameof(GalleryViewModel.IsImage)
                 or nameof(GalleryViewModel.Surface))
             {
+                // Smooth owns still→still paging only when already bound. GIF→still
+                // with Smooth ON must RebindStillSurfaces (UsesSmoothStill flips true
+                // while SrfSmoothStill is still unbound).
+                if (UsesSmoothStill
+                    && e.PropertyName is nameof(GalleryViewModel.StillRevision)
+                    && SrfSmoothStill.IsGalleryBound)
+                {
+                    return;
+                }
+
                 UpdateMedia();
             }
 
@@ -83,14 +100,18 @@ public sealed partial class GalleryWindow : Window
             }
         };
 
+        ViewerSettings.Changed += OnViewerSettingsChanged;
+
         OpenWindows.Add(this);
         Closed += (_, _) =>
         {
             OpenWindows.Remove(this);
+            ViewerSettings.Changed -= OnViewerSettingsChanged;
             Gallery.StopGifPlayback();
             SrfWindowStill.ReviewSwipeCommitted -= OnWindowStillSwipe;
             SrfWindowStill.ChipCrossFadeRequested -= OnWindowChipCrossFade;
             SrfWindowStill.Bind(null);
+            SrfSmoothStill.Bind(null);
             MpeGallery.Source = null;
             VolGallery.VolumeChanged -= GalleryVolume_Changed;
         };
@@ -273,11 +294,48 @@ public sealed partial class GalleryWindow : Window
     }
 
     private int _mediaEpoch;
+    private bool _boundSmoothPresenter = ViewerSettings.SmoothPresenterEnabled;
+
+    private void OnViewerSettingsChanged(object? sender, EventArgs e)
+    {
+        // Only remount still surfaces when the Smooth toggle itself flips.
+        // Other ViewerSettings changes must not recreate video / MediaPlayer.
+        var smooth = ViewerSettings.SmoothPresenterEnabled;
+        if (smooth == _boundSmoothPresenter)
+        {
+            return;
+        }
+
+        _boundSmoothPresenter = smooth;
+        RebindStillSurfaces();
+    }
+
+    private void RebindStillSurfaces()
+    {
+        if (UsesSmoothStill)
+        {
+            SrfWindowStill.Bind(null);
+            SrfSmoothStill.Bind(Gallery);
+        }
+        else
+        {
+            SrfSmoothStill.Bind(null);
+            SrfWindowStill.Bind(
+                SmoothStillGate.ShouldBindLegacyStill(
+                    ViewerSettings.SmoothPresenterEnabled,
+                    Gallery.Surface,
+                    Gallery.CurrentKind)
+                    ? Gallery
+                    : null);
+        }
+    }
 
     private async void UpdateMedia()
     {
         var epoch = Interlocked.Increment(ref _mediaEpoch);
-        SrfWindowStill.Bind(Gallery.IsImage ? Gallery : null);
+        _boundSmoothPresenter = ViewerSettings.SmoothPresenterEnabled;
+        RebindStillSurfaces();
+
         if (Gallery.IsVideo && Gallery.CurrentPath is not null)
         {
             var wasMaximized = ViewerMediaElement.IsPresenterMaximized(AppWindow);

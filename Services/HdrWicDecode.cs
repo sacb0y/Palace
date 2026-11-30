@@ -1027,7 +1027,8 @@ internal static class HdrWicDecode
         {
             transform.ScaledWidth = (uint)scaleW;
             transform.ScaledHeight = (uint)scaleH;
-            transform.InterpolationMode = BitmapInterpolationMode.Linear;
+            // Fant matches thumb path — Linear aliased hist/preview on photo-like stills.
+            transform.InterpolationMode = BitmapInterpolationMode.Fant;
         }
 
         return transform;
@@ -1154,6 +1155,7 @@ internal static class HdrWicDecode
 
         if (willScale)
         {
+            // Float fallback when WIC did not Fant-scale (managed / rebuild paths).
             rgba = HdrPixels.BoxScaleScrgb(rgba!, width, height, decodeW, decodeH);
             width = decodeW;
             height = decodeH;
@@ -1691,7 +1693,8 @@ internal static class HdrWicDecode
         {
             transform.ScaledWidth = (uint)scaleW;
             transform.ScaledHeight = (uint)scaleH;
-            transform.InterpolationMode = BitmapInterpolationMode.Linear;
+            // Fant for reduced Fit present / Smooth arm preview + Info hist.
+            transform.InterpolationMode = BitmapInterpolationMode.Fant;
         }
 
         if (preferYuv)

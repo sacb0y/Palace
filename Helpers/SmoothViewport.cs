@@ -203,6 +203,17 @@ public static class SmoothViewport
         return MathF.Min(panelW / imgW, panelH / imgH);
     }
 
+    /// <summary>Cover (Fill) zoom — image covers the panel; overflow pans.</summary>
+    public static float CoverZoom(float panelW, float panelH, float imgW, float imgH)
+    {
+        if (panelW <= 0 || panelH <= 0 || imgW <= 0 || imgH <= 0)
+        {
+            return 1f;
+        }
+
+        return MathF.Max(panelW / imgW, panelH / imgH);
+    }
+
     /// <summary>Zoom about cursor <paramref name="cx"/>,<paramref name="cy"/> (device px).</summary>
     public static (float Zoom, float Tx, float Ty) ZoomAbout(
         float zoom,
