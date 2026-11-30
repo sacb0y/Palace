@@ -1011,13 +1011,15 @@ public sealed partial class SmoothPresenterWindow : Window
 
         _lastAnnouncedZoom = _zoom;
         // Visual Text updates every tick in SyncZoomHudChrome. Polite only for
-        // this raise, then Off so tick Text changes do not chatter Narrator.
+        // this raise; defer Off so LiveRegionChanged is not cleared same-call.
         AutomationProperties.SetLiveSetting(TxtZoomHudPercent, AutomationLiveSetting.Polite);
         AutomationProperties.SetName(TxtZoomHudPercent, SmoothZoomHud.AnnounceText(_zoom));
         var peer = FrameworkElementAutomationPeer.FromElement(TxtZoomHudPercent)
             ?? FrameworkElementAutomationPeer.CreatePeerForElement(TxtZoomHudPercent);
         peer?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
-        AutomationProperties.SetLiveSetting(TxtZoomHudPercent, AutomationLiveSetting.Off);
+        DispatcherQueue.TryEnqueue(
+            DispatcherQueuePriority.Low,
+            () => AutomationProperties.SetLiveSetting(TxtZoomHudPercent, AutomationLiveSetting.Off));
     }
 
     private void RotateView(bool clockwise)
