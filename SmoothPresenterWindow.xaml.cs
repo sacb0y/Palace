@@ -2,11 +2,14 @@ using System.Globalization;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Palace.Helpers;
 using Palace.Imaging;
 using Palace.Services;
+using Windows.Storage;
 using CoreVirtualKeyStates = Windows.UI.Core.CoreVirtualKeyStates;
 using DispatcherQueueTimer = Microsoft.UI.Dispatching.DispatcherQueueTimer;
 using VirtualKey = Windows.System.VirtualKey;
@@ -21,6 +24,10 @@ namespace Palace;
 /// </summary>
 public sealed partial class SmoothPresenterWindow : Window
 {
+    // Windows.System.VirtualKey has no OemPlus/OemMinus — raw VK codes for accelerators.
+    private const VirtualKey VkOemPlus = (VirtualKey)0xBB;  // VK_OEM_PLUS
+    private const VirtualKey VkOemMinus = (VirtualKey)0xBD; // VK_OEM_MINUS
+
     private SmoothDiligentPresenter? _presenter;
     private SmoothTileSession? _tiles;
     private SmoothWorkingDecode? _workingDecode;
@@ -58,22 +65,98 @@ public sealed partial class SmoothPresenterWindow : Window
     private string? _sourcePath;
     private long _lastEaseQpc;
 
+    // V4 Zoom HUD + pixel grid (behind ViewerSmoothPresenter; off by default).
+    private readonly SmoothZoomHudFade _hudFade = new();
+    private bool _pixelGridArmed;
+    private float _lastAnnouncedZoom = float.NaN;
+    private float _zoomAtGestureStart = 1f;
+    private bool _hudPointerOver;
+    private bool _hudFocusWithin;
+    private long _lastHudQpc;
+
     public SmoothPresenterWindow()
     {
         InitializeComponent();
         ExtendsContentIntoTitleBar = false;
         Closed += OnClosed;
         Activated += OnActivated;
+        if (Content is FrameworkElement rootFe)
+        {
+            // Honor Palace Settings Theme (LocalSettings) — this window is separate
+            // from App.Window, so main-shell RequestedTheme alone does not paint it.
+            ApplyAppThemeFromSettings(rootFe);
+            rootFe.ActualThemeChanged += (_, _) => ApplyHudTheme();
+            ApplyHudTheme();
+        }
+
         // SwapChainPanel is not focusable, so its KeyDown never fires; window-scoped
-        // accelerators make R / Shift+R rotate reachable.
+        // accelerators make R / Shift+R / 0 / 1 / G / +/- reachable.
         if (Content is UIElement root)
         {
-            var cw = new KeyboardAccelerator { Key = VirtualKey.R };
-            cw.Invoked += (_, a) => { RotateView(clockwise: true); a.Handled = true; };
-            var ccw = new KeyboardAccelerator { Key = VirtualKey.R, Modifiers = VirtualKeyModifiers.Shift };
-            ccw.Invoked += (_, a) => { RotateView(clockwise: false); a.Handled = true; };
-            root.KeyboardAccelerators.Add(cw);
-            root.KeyboardAccelerators.Add(ccw);
+            AddAccel(root, VirtualKey.R, () => RotateView(clockwise: true));
+            AddAccel(root, VirtualKey.R, () => RotateView(clockwise: false), VirtualKeyModifiers.Shift);
+            AddAccel(root, VirtualKey.Number0, ApplyFitZoom);
+            AddAccel(root, VirtualKey.Number0, ApplyFitZoom, VirtualKeyModifiers.Control);
+            AddAccel(root, VirtualKey.NumberPad0, ApplyFitZoom);
+            AddAccel(root, VirtualKey.Number1, ApplyActualZoom);
+            AddAccel(root, VirtualKey.Number1, ApplyActualZoom, VirtualKeyModifiers.Control);
+            AddAccel(root, VirtualKey.NumberPad1, ApplyActualZoom);
+            AddAccel(root, VirtualKey.G, TogglePixelGrid);
+            AddAccel(root, VirtualKey.Add, () => NudgeZoom(inward: true));
+            AddAccel(root, VirtualKey.Subtract, () => NudgeZoom(inward: false));
+            // Main keyboard +/− (not only numpad). Do not make ScpSmooth focusable.
+            AddAccel(root, VkOemPlus, () => NudgeZoom(inward: true));
+            AddAccel(root, VkOemMinus, () => NudgeZoom(inward: false));
+        }
+    }
+
+    private static void AddAccel(
+        UIElement root,
+        VirtualKey key,
+        Action action,
+        VirtualKeyModifiers modifiers = VirtualKeyModifiers.None)
+    {
+        var accel = new KeyboardAccelerator { Key = key, Modifiers = modifiers };
+        accel.Invoked += (_, a) =>
+        {
+            action();
+            a.Handled = true;
+        };
+        root.KeyboardAccelerators.Add(accel);
+    }
+
+    private void ApplyHudTheme()
+    {
+        var light = Content is FrameworkElement fe
+            && fe.ActualTheme == ElementTheme.Light;
+        _hudFade.SetTheme(isLightTheme: light);
+        if (_hudFade.IsResting)
+        {
+            BrdZoomHud.Opacity = SmoothZoomHud.RestOpacity(light);
+        }
+    }
+
+    /// <summary>
+    /// Apply Settings <c>Theme</c> (Light/Dark/System) to this window's content.
+    /// Matches <see cref="ViewModels.SettingsViewModel"/> LocalSettings key.
+    /// </summary>
+    private static void ApplyAppThemeFromSettings(FrameworkElement root)
+    {
+        try
+        {
+            var stored = ApplicationData.Current.LocalSettings.Values["Theme"] as string;
+            root.RequestedTheme = stored switch
+            {
+                "Light" => ElementTheme.Light,
+                "Dark" => ElementTheme.Dark,
+                _ => ElementTheme.Default
+            };
+        }
+        catch (Exception ex)
+        {
+            // Same pattern as App accent apply — missing ApplicationData must not throw.
+            ErrorReporter.LogOnly("Smooth theme", ex);
+            root.RequestedTheme = ElementTheme.Default;
         }
     }
 
@@ -120,6 +203,7 @@ public sealed partial class SmoothPresenterWindow : Window
             }
 
             TickTransformEase();
+            TickZoomHud();
 
             if (_gpuUnavailable)
             {
@@ -747,17 +831,195 @@ public sealed partial class SmoothPresenterWindow : Window
         _transformDirty = false;
     }
 
-    private void ScpSmooth_KeyDown(object sender, KeyRoutedEventArgs e)
+    private void ApplyFitZoom()
     {
-        if (e.Key != VirtualKey.R)
+        if (_presenter is null || !_hostStarted)
         {
             return;
         }
 
-        var shift = InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Shift)
-            .HasFlag(CoreVirtualKeyStates.Down);
-        RotateView(clockwise: !shift);
-        e.Handled = true;
+        MarkHudGestureStart();
+        ApplyFitTransformFromPanel();
+        NotifyHudActivity(gestureEnded: true);
+        SyncZoomHudChrome();
+    }
+
+    private void ApplyActualZoom()
+    {
+        if (_presenter is null || !_hostStarted)
+        {
+            return;
+        }
+
+        MarkHudGestureStart();
+        var (_, _, sx, sy) = PanelMetrics();
+        var panelW = (float)(ScpSmooth.ActualWidth * sx);
+        var panelH = (float)(ScpSmooth.ActualHeight * sy);
+        var aboutX = panelW * 0.5f;
+        var aboutY = panelH * 0.5f;
+        var next = SmoothViewport.ZoomAbout(_zoom, _tx, _ty, SmoothZoomHud.ActualZoom, aboutX, aboutY);
+        _zoom = next.Zoom;
+        _targetZoom = next.Zoom;
+        _tx = next.Tx;
+        _ty = next.Ty;
+        _presenter.SetViewportTransform(_zoom, _tx, _ty);
+        _transformDirty = false;
+        _panSnapApplied = false;
+        NotifyHudActivity(gestureEnded: true);
+        SyncZoomHudChrome();
+    }
+
+    private void TogglePixelGrid()
+    {
+        _pixelGridArmed = !_pixelGridArmed;
+        _presenter?.SetPixelGridArmed(_pixelGridArmed);
+        SyncZoomHudChrome();
+        _hudFade.NotifyActivity();
+    }
+
+    private void NudgeZoom(bool inward)
+    {
+        if (_presenter is null || !_hostStarted)
+        {
+            return;
+        }
+
+        MarkHudGestureStart();
+        var (_, _, sx, sy) = PanelMetrics();
+        _lastPanX = (float)(ScpSmooth.ActualWidth * sx * 0.5);
+        _lastPanY = (float)(ScpSmooth.ActualHeight * sy * 0.5);
+        var factor = SmoothViewport.WheelZoomFactor(inward ? 1 : -1, fine: false);
+        _targetZoom = SmoothViewport.ClampZoom(_targetZoom * factor, _fitZoom);
+        SmoothPresenterLog.MarkWheelInput(_targetZoom);
+        _panSnapApplied = false;
+        NotifyHudActivity(gestureEnded: false);
+    }
+
+    private void BtnSmoothFit_Click(object sender, RoutedEventArgs e) => ApplyFitZoom();
+
+    private void BtnSmoothActual_Click(object sender, RoutedEventArgs e) => ApplyActualZoom();
+
+    private void BtnSmoothGrid_Click(object sender, RoutedEventArgs e) => TogglePixelGrid();
+
+    private void BrdZoomHud_PointerEntered(object sender, PointerRoutedEventArgs e)
+    {
+        _hudPointerOver = true;
+        UpdateHudPointerOrFocus();
+    }
+
+    private void BrdZoomHud_PointerExited(object sender, PointerRoutedEventArgs e)
+    {
+        _hudPointerOver = false;
+        UpdateHudPointerOrFocus();
+    }
+
+    private void BrdZoomHud_GotFocus(object sender, RoutedEventArgs e)
+    {
+        _hudFocusWithin = true;
+        UpdateHudPointerOrFocus();
+    }
+
+    private void BrdZoomHud_LostFocus(object sender, RoutedEventArgs e)
+    {
+        _hudFocusWithin = false;
+        UpdateHudPointerOrFocus();
+    }
+
+    private void HudButton_GotFocus(object sender, RoutedEventArgs e)
+    {
+        _hudFocusWithin = true;
+        UpdateHudPointerOrFocus();
+    }
+
+    private void HudButton_LostFocus(object sender, RoutedEventArgs e)
+    {
+        // Focus may move to another HUD button — defer; next GotFocus restores.
+        _hudFocusWithin = BtnZoomHudFit.FocusState != FocusState.Unfocused
+            || BtnZoomHudActual.FocusState != FocusState.Unfocused
+            || BtnZoomHudGrid.FocusState != FocusState.Unfocused;
+        UpdateHudPointerOrFocus();
+    }
+
+    private void UpdateHudPointerOrFocus() =>
+        _hudFade.SetPointerOrFocus(_hudPointerOver || _hudFocusWithin);
+
+    private void MarkHudGestureStart() => _zoomAtGestureStart = _zoom;
+
+    private void NotifyHudActivity(bool gestureEnded)
+    {
+        _hudFade.NotifyActivity();
+        MaybeAnnounceZoom(gestureEnded);
+        SyncZoomHudChrome();
+    }
+
+    private void TickZoomHud()
+    {
+        var now = System.Diagnostics.Stopwatch.GetTimestamp();
+        float dt;
+        if (_lastHudQpc == 0)
+        {
+            dt = 1f / 60f;
+        }
+        else
+        {
+            dt = SmoothViewport.ClampFrameDt(
+                (float)((now - _lastHudQpc) / (double)System.Diagnostics.Stopwatch.Frequency));
+        }
+
+        _lastHudQpc = now;
+
+        // When ease is still running, treat as activity so the pill stays full.
+        if (!SmoothViewport.IsEaseSettled(_zoom, _targetZoom) || _panning || _pinching)
+        {
+            _hudFade.NotifyActivity();
+        }
+
+        BrdZoomHud.Opacity = _hudFade.Tick(dt);
+        SyncZoomHudChrome();
+    }
+
+    private void SyncZoomHudChrome()
+    {
+        var displayZoom = _zoom;
+        TxtZoomHudPercent.Text = SmoothZoomHud.FormatPercent(displayZoom);
+
+        var atFit = SmoothZoomHud.IsAtFit(displayZoom, _fitZoom);
+        var atActual = SmoothZoomHud.IsAtActual(displayZoom);
+        BtnSmoothToolbarFit.IsChecked = atFit;
+        BtnZoomHudFit.IsChecked = atFit;
+        BtnSmoothToolbarActual.IsChecked = atActual;
+        BtnZoomHudActual.IsChecked = atActual;
+        BtnSmoothToolbarGrid.IsChecked = _pixelGridArmed;
+        BtnZoomHudGrid.IsChecked = _pixelGridArmed;
+
+        var gridTip = SmoothZoomHud.GridTooltip(displayZoom);
+        ToolTipService.SetToolTip(BtnSmoothToolbarGrid, gridTip);
+        ToolTipService.SetToolTip(BtnZoomHudGrid, gridTip);
+
+        var dim = SmoothZoomHud.IsGridIconDimmed(displayZoom);
+        IcnZoomHudGrid.Opacity = dim && _pixelGridArmed ? 0.45 : (dim ? 0.55 : 1.0);
+        BtnZoomHudGrid.Opacity = dim ? 0.65 : 1.0;
+    }
+
+    private void MaybeAnnounceZoom(bool gestureEnded)
+    {
+        var prev = float.IsNaN(_lastAnnouncedZoom) ? _zoomAtGestureStart : _lastAnnouncedZoom;
+        if (!SmoothZoomHud.ShouldAnnounce(prev, _zoom, _fitZoom, gestureEnded))
+        {
+            return;
+        }
+
+        _lastAnnouncedZoom = _zoom;
+        // Visual Text updates every tick in SyncZoomHudChrome. Polite only for
+        // this raise; defer Off so LiveRegionChanged is not cleared same-call.
+        AutomationProperties.SetLiveSetting(TxtZoomHudPercent, AutomationLiveSetting.Polite);
+        AutomationProperties.SetName(TxtZoomHudPercent, SmoothZoomHud.AnnounceText(_zoom));
+        var peer = FrameworkElementAutomationPeer.FromElement(TxtZoomHudPercent)
+            ?? FrameworkElementAutomationPeer.CreatePeerForElement(TxtZoomHudPercent);
+        peer?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+        DispatcherQueue.TryEnqueue(
+            DispatcherQueuePriority.Low,
+            () => AutomationProperties.SetLiveSetting(TxtZoomHudPercent, AutomationLiveSetting.Off));
     }
 
     private void RotateView(bool clockwise)
@@ -875,10 +1137,12 @@ public sealed partial class SmoothPresenterWindow : Window
             .HasFlag(CoreVirtualKeyStates.Down);
         var factor = SmoothViewport.WheelZoomFactor(notches, fine: ctrl);
         // Only move the target — EaseZoom / ZoomAbout run on the timer (no skip).
+        MarkHudGestureStart();
         _targetZoom = SmoothViewport.ClampZoom(_targetZoom * factor, _fitZoom);
         // Present-path latency (PALACE_SMOOTH_FRAME_LOG only): QPC → first Present.
         SmoothPresenterLog.MarkWheelInput(_targetZoom);
         _panSnapApplied = false;
+        NotifyHudActivity(gestureEnded: false);
         e.Handled = true;
     }
 
@@ -920,12 +1184,14 @@ public sealed partial class SmoothPresenterWindow : Window
         // (pointer pan is Mouse/Pen only — Isiac two-finger fly-off).
         var next = SmoothViewport.ManipulationScaleTranslate(
             _zoom, _tx, _ty, scale, cx, cy, dx, dy, _fitZoom);
+        MarkHudGestureStart();
         _zoom = next.Zoom;
         _targetZoom = next.Zoom;
         _tx = next.Tx;
         _ty = next.Ty;
         _transformDirty = true;
         _panSnapApplied = false;
+        NotifyHudActivity(gestureEnded: false);
         e.Handled = true;
     }
 
@@ -938,6 +1204,7 @@ public sealed partial class SmoothPresenterWindow : Window
 
         _pinching = false;
         TrySnapPanAtRest();
+        NotifyHudActivity(gestureEnded: true);
         e.Handled = true;
     }
 
@@ -995,6 +1262,7 @@ public sealed partial class SmoothPresenterWindow : Window
         _lastPanX = x;
         _lastPanY = y;
         _transformDirty = true;
+        NotifyHudActivity(gestureEnded: false);
         e.Handled = true;
     }
 
@@ -1008,6 +1276,7 @@ public sealed partial class SmoothPresenterWindow : Window
 
         EndPointerPanClean();
         TrySnapPanAtRest();
+        NotifyHudActivity(gestureEnded: true);
         e.Handled = true;
     }
 

@@ -771,3 +771,102 @@ function Test-PalaceUiTestIdentity {
     }
     return $pkg
 }
+
+function Ensure-PalacePrintWindowType {
+    if ('PalacePrintWindow' -as [type]) { return }
+    Add-Type @"
+using System;
+using System.Runtime.InteropServices;
+using System.Drawing;
+using System.Drawing.Imaging;
+public static class PalacePrintWindow {
+  [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hWnd, out RECT r);
+  [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr hWnd, IntPtr hdcBlt, uint nFlags);
+  public const uint PW_RENDERFULLCONTENT = 0x00000002;
+  public struct RECT { public int Left, Top, Right, Bottom; }
+  public static void CaptureHwnd(IntPtr hwnd, string path) {
+    RECT r;
+    if (!GetWindowRect(hwnd, out r)) throw new Exception("GetWindowRect failed");
+    int w = r.Right - r.Left; int h = r.Bottom - r.Top;
+    if (w < 2 || h < 2) throw new Exception("bad window size " + w + "x" + h);
+    using (var bmp = new Bitmap(w, h, PixelFormat.Format32bppArgb))
+    using (var g = Graphics.FromImage(bmp)) {
+      IntPtr hdc = g.GetHdc();
+      try {
+        if (!PrintWindow(hwnd, hdc, PW_RENDERFULLCONTENT))
+          throw new Exception("PrintWindow failed");
+      } finally { g.ReleaseHdc(hdc); }
+      bmp.Save(path, ImageFormat.Png);
+    }
+  }
+}
+"@ -ReferencedAssemblies System.Drawing.dll
+}
+
+function Get-PalaceFileMd5 {
+    param([Parameter(Mandatory)][string]$Path)
+    $md5 = [Security.Cryptography.MD5]::Create()
+    try {
+        $fs = [IO.File]::OpenRead($Path)
+        try {
+            return (($md5.ComputeHash($fs) | ForEach-Object { $_.ToString('x2') }) -join '')
+        } finally { $fs.Dispose() }
+    } finally { $md5.Dispose() }
+}
+
+function Save-PalaceHwndPng {
+    <#
+    .SYNOPSIS
+    HWND PrintWindow capture with live caption written beside the PNG.
+    Does not SetForegroundWindow / steal focus. Caption must be sampled at
+    the same instant as PrintWindow (pass -Caption from status/tiles reads).
+    #>
+    param(
+        [Parameter(Mandatory)][IntPtr]$Hwnd,
+        [Parameter(Mandatory)][string]$OutPath,
+        [Parameter(Mandatory)][string]$Caption,
+        [hashtable]$Md5Seen = $null,
+        [switch]$AllowDuplicateMd5
+    )
+    Assert-PalaceDpiOpsHostAllowed
+    Ensure-PalacePrintWindowType
+    $dir = Split-Path -Parent $OutPath
+    if ($dir -and -not (Test-Path -LiteralPath $dir)) {
+        New-Item -ItemType Directory -Force -Path $dir | Out-Null
+    }
+    if ((Test-Path -LiteralPath $OutPath) -and $null -ne $Md5Seen) {
+        $keys = @($Md5Seen.Keys | Where-Object { $Md5Seen[$_] -eq $OutPath })
+        foreach ($k in $keys) { $Md5Seen.Remove($k) }
+    }
+    [PalacePrintWindow]::CaptureHwnd($Hwnd, $OutPath)
+    $fi = Get-Item -LiteralPath $OutPath
+    $hash = Get-PalaceFileMd5 -Path $OutPath
+    if ($null -ne $Md5Seen) {
+        if ($Md5Seen.ContainsKey($hash)) {
+            $msg = "duplicate md5=$hash path=$OutPath also=$($Md5Seen[$hash])"
+            if (-not $AllowDuplicateMd5) { throw $msg }
+            Write-Warning $msg
+        } else {
+            $Md5Seen[$hash] = $OutPath
+        }
+    }
+    $capPath = $OutPath + '.caption.txt'
+    Set-Content -LiteralPath $capPath -Value $Caption -Encoding UTF8
+    return [pscustomobject]@{
+        Path = $OutPath
+        CaptionPath = $capPath
+        Md5 = $hash
+        Bytes = [long]$fi.Length
+    }
+}
+
+function Get-PalaceSmoothHwnd {
+    param([Parameter(Mandatory)][int]$AppPid)
+    $raw = winapp ui list-windows -a $AppPid --json 2>$null
+    $windows = $raw | ConvertFrom-Json
+    $smooth = @($windows) | Where-Object {
+        $_.hwnd -and $_.title -and ($_.title -match 'Smooth|Presenter')
+    } | Select-Object -First 1
+    if (-not $smooth) { throw "No Smooth presenter HWND for PID $AppPid" }
+    return [IntPtr][int64]$smooth.hwnd
+}
