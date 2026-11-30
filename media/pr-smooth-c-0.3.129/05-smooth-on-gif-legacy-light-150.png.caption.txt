@@ -1,1 +1,0 @@
-﻿STATUS=[gallery] HUD=absent (legacy) InfoBtn=[on] version=0.3.129 tip=832df5db0eb75d9e40f5e97a8e19e7ab71394a90 HWND-PrintWindow 5E1F theme=light ActualTheme=Light scale=150% smoothLocalSettings=ON GIF with Smooth ON stays legacy stage.

@@ -1,15 +1,15 @@
-﻿2026-11-30T00:35:38.3680107-05:00 host=FENRIR-STUDIO tip=832df5db0eb75d9e40f5e97a8e19e7ab71394a90 version=0.3.129 themeMode=Both osApps=0 osSys=0 wimbly-redo
-2026-11-30T00:35:41.8176152-05:00 register install=C:\Users\iadag\wkspaces\Palace-215-832df5d\bin\x64\Release\net10.0-windows10.0.26100.0\win-x64 identity=PalaceOrganizeTest-5E1F ver=0.3.129.0 junction=C:\Users\iadag\AppData\Local\Packages\PalaceOrganizeTest-5E1F_1z32rh13vfry6\LocalState\palace-data -> C:\Users\iadag\AppData\Local\Temp\palace-agent-data-215-prc
-2026-11-30T00:35:42.0019988-05:00 catalog ready assets=5
-2026-11-30T00:35:55.1222441-05:00 launched pid=29036
-2026-11-30T00:35:58.4561790-05:00 dpi=144 scale=150
-2026-11-30T00:35:59.5074271-05:00 select NavSettings
-2026-11-30T00:36:02.3794031-05:00 CmbTheme focus: Auto-selected HWND 10356290 (foreground) from 2 windows for '29036' ΓÇö pass -w  10356290 to target this window explicitly. Focused cmb-cmbtheme-ca7f
-2026-11-30T00:36:03.1792862-05:00 CmbTheme click combo: Γ£à click on cmb-cmbtheme-ca7f at (1918, 258)
-2026-11-30T00:36:03.8443764-05:00 CmbTheme send-keys 'Dark': Auto-selected HWND 10356290 (foreground) from 2 windows for '29036' ΓÇö pass -w  10356290 to target this window explicitly. Γ¥î Target window is not in the foreground ΓÇö refusing to --via send-input to avoid acting on the wrong window. Activate the intended window manually, check for a blocking dialog, then retry.
-2026-11-30T00:36:04.4004007-05:00 CmbTheme enter: Auto-selected HWND 10356290 (foreground) from 2 windows for '29036' ΓÇö pass -w  10356290 to target this window explicitly. Γ£à Sent 1 key action(s) via send-input
-2026-11-30T00:36:05.2080373-05:00 CmbTheme get-value=System
-2026-11-30T00:36:06.5886415-05:00 CmbTheme search 'Dark': {
+﻿2026-11-30T01:21:01.9765944-05:00 host=FENRIR-STUDIO tip=6fb4485129ddf2ab268cfc0cafbc2c99fa010979 version=0.3.129 themeMode=Dark osApps=0 osSys=0 wimbly-r3-dark-only
+2026-11-30T01:21:05.1364236-05:00 register install=C:\Users\iadag\wkspaces\Palace-215-6fb4485\bin\x64\Release\net10.0-windows10.0.26100.0\win-x64 identity=PalaceOrganizeTest-5E1F ver=0.3.129.0 junction=C:\Users\iadag\AppData\Local\Packages\PalaceOrganizeTest-5E1F_1z32rh13vfry6\LocalState\palace-data -> C:\Users\iadag\AppData\Local\Temp\palace-agent-data-215-prc
+2026-11-30T01:21:05.4458539-05:00 catalog ready assets=5
+2026-11-30T01:21:17.5294532-05:00 launched pid=12116
+2026-11-30T01:21:20.9830517-05:00 dpi=144 scale=150
+2026-11-30T01:21:22.0472592-05:00 select NavSettings
+2026-11-30T01:21:24.9709923-05:00 CmbTheme focus: Auto-selected HWND 8258322 (foreground) from 2 windows for '12116' ΓÇö pass -w  8258322 to target this window explicitly. Focused cmb-cmbtheme-c62b
+2026-11-30T01:21:25.8327685-05:00 CmbTheme click combo: Γ£à click on cmb-cmbtheme-c62b at (1918, 258)
+2026-11-30T01:21:26.5369477-05:00 CmbTheme send-keys 'Dark': Auto-selected HWND 8258322 (foreground) from 2 windows for '12116' ΓÇö pass -w  8258322 to target this window explicitly. Γ¥î Target window is not in the foreground ΓÇö refusing to --via send-input to avoid acting on the wrong window. Activate the intended window manually, check for a blocking dialog, then retry.
+2026-11-30T01:21:27.1742431-05:00 CmbTheme enter: Auto-selected HWND 8258322 (foreground) from 2 windows for '12116' ΓÇö pass -w  8258322 to target this window explicitly. Γ£à Sent 1 key action(s) via send-input
+2026-11-30T01:21:28.0658588-05:00 CmbTheme get-value=System
+2026-11-30T01:21:29.4324101-05:00 CmbTheme search 'Dark': {
   "matchCount": 11,
   "hasMore": false,
   "matches": [
@@ -24,15 +24,15 @@
       "width": 251,
       "height": 50,
       "selector": "itm-dark-
-2026-11-30T00:36:07.7492106-05:00 CmbTheme get-value(retry)=Dark
-2026-11-30T00:36:08.6719457-05:00 assets=5
-2026-11-30T00:36:08.6925208-05:00 select NavSettings
-2026-11-30T00:36:09.6757735-05:00 select BtnSettingsNav_Viewer
-2026-11-30T00:36:10.9532222-05:00 TglSmoothPresenter=off wantOn=True
-2026-11-30T00:36:12.0792672-05:00 TglSmoothPresenter after=on
-2026-11-30T00:36:12.0792672-05:00 select NavLibrary
-2026-11-30T00:36:13.5685118-05:00 select NavLibrary
-2026-11-30T00:36:15.9645978-05:00 tile search 'palace-sfw-215-prc': {
+2026-11-30T01:21:30.6300105-05:00 CmbTheme get-value(retry)=Dark
+2026-11-30T01:21:31.5561996-05:00 assets=5
+2026-11-30T01:21:31.5725334-05:00 select NavSettings
+2026-11-30T01:21:32.5677934-05:00 select BtnSettingsNav_Viewer
+2026-11-30T01:21:33.8003731-05:00 TglSmoothPresenter=off wantOn=True
+2026-11-30T01:21:34.8623916-05:00 TglSmoothPresenter after=on
+2026-11-30T01:21:34.8653894-05:00 select NavLibrary
+2026-11-30T01:21:36.3804154-05:00 select NavLibrary
+2026-11-30T01:21:38.8577314-05:00 tile search 'palace-sfw-215-prc': {
   "matchCount": 2,
   "hasMore": false,
   "matches": [
@@ -47,7 +47,7 @@
       "width": 292,
       "height": 42,
       "selector": "tri-palaces
-2026-11-30T00:36:18.6235776-05:00 tile search 'checker-10000x6400': {
+2026-11-30T01:21:41.6263819-05:00 tile search 'checker-10000x6400': {
   "matchCount": 1,
   "hasMore": false,
   "matches": [
@@ -62,72 +62,72 @@
       "width": 415,
       "height": 266,
       "selector": "itm-checker100
-2026-11-30T00:36:18.6376492-05:00 open tile checker-10000x6400.png sel=itm-checker10000x64-c9a3
-2026-11-30T00:36:19.8319859-05:00 tile right-click: Γ£à right-click on itm-checker10000x64-c9a3 at (954, 462)
-2026-11-30T00:36:21.7434943-05:00 Open in new window click: Auto-selected HWND 10356290 (foreground) from 2 windows for '29036' ΓÇö pass -w  10356290 to target this window explicitly. Γ£à click on mnu-mnuopeninnewwin-ad73 at (1115, 541)
-2026-11-30T00:36:23.9558226-05:00 windows: 16581356:checker-10000x6400.png | 10356290:Palace 0.3.129
-2026-11-30T00:36:24.2619818-05:00 gallery hwnd=16581356 title=checker-10000x6400.png
-2026-11-30T00:36:28.7860263-05:00 Info wantOpen=False present=False toggle=on try=0
-2026-11-30T00:36:29.0548206-05:00 Info final present=False wantOpen=False
-2026-11-30T00:36:29.4703645-05:00 invoke BtnGalleryWindowScaleFit
-2026-11-30T00:36:30.6697054-05:00 invoke BtnZoomHudFit
-2026-11-30T00:36:32.3909711-05:00 fit-retry 0 hud=100
-2026-11-30T00:36:32.3965287-05:00 invoke BtnGalleryWindowScaleFit
-2026-11-30T00:36:33.6131579-05:00 invoke BtnZoomHudFit
-2026-11-30T00:36:35.8121580-05:00 fit-retry 1 hud=100
-2026-11-30T00:36:35.8165964-05:00 invoke BtnGalleryWindowScaleFit
-2026-11-30T00:36:37.1057586-05:00 invoke BtnZoomHudFit
-2026-11-30T00:36:38.8775547-05:00 fit-retry 2 hud=19
-2026-11-30T00:36:39.1240208-05:00 wait-hud target=19+/-25 got=19%
-2026-11-30T00:36:39.1303653-05:00 fit readout=19%
-2026-11-30T00:36:40.0197070-05:00 hover HUD: Γ£à Hovered on lbl-txtzoomhudperce-6f3a at (1000, 1350) ΓÇö dwelled 350ms
-2026-11-30T00:36:41.1098811-05:00 CAPTURE C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\01-smooth-on-fit-info-closed-dark-150.png bytes=216375 md5=3c995ff400ae0c4c5abf7e33e75d8575 hud=19%
-2026-11-30T00:36:41.5927464-05:00 Info wantOpen=True present=False toggle=on try=0
-2026-11-30T00:36:41.5978013-05:00 invoke BtnGalleryWindowImageInfo
-2026-11-30T00:36:44.3821658-05:00 Info hotkey i sent
-2026-11-30T00:36:45.5097059-05:00 Info wantOpen=True present=False toggle=on try=1
-2026-11-30T00:36:45.5137221-05:00 invoke BtnGalleryWindowImageInfo
-2026-11-30T00:36:48.2483241-05:00 Info hotkey i sent
-2026-11-30T00:36:49.3256282-05:00 Info wantOpen=True present=False toggle=on try=2
-2026-11-30T00:36:49.3340033-05:00 invoke BtnGalleryWindowImageInfo
-2026-11-30T00:36:51.9583486-05:00 Info hotkey i sent
-2026-11-30T00:36:53.0753055-05:00 Info wantOpen=True present=False toggle=on try=3
-2026-11-30T00:36:53.0753055-05:00 invoke BtnGalleryWindowImageInfo
-2026-11-30T00:36:55.7623917-05:00 Info hotkey i sent
-2026-11-30T00:36:56.6230850-05:00 Info final present=False wantOpen=True
-2026-11-30T00:36:56.6293318-05:00 Info OPEN failed (panel absent)
-2026-11-30T00:36:58.1796799-05:00 expand histogram
-2026-11-30T00:36:58.4752014-05:00 expand gamut
-2026-11-30T00:36:59.4104658-05:00 info-open HUD=19% (compare to fit=19%)
-2026-11-30T00:37:00.2619721-05:00 hover HUD: Γ£à Hovered on lbl-txtzoomhudperce-6f3a at (1000, 1350) ΓÇö dwelled 350ms
-2026-11-30T00:37:01.0229882-05:00 CAPTURE C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\02-smooth-on-fit-info-open-dark-150.png bytes=217923 md5=5f9a8f622f2b94b30986928f51f02fe2 hud=19%
-2026-11-30T00:37:01.5616056-05:00 hudBand closed={"Ok":true,"N":7180,"LightN":56,"DarkN":7124,"CentroidY":1197.4,"CentroidX":959.1,"H":1260,"W":1920,"FromBottom":62.6} open={"Ok":true,"N":7180,"LightN":56,"DarkN":7124,"CentroidY":1197.4,"CentroidX":959.1,"H":1260,"W":1920,"FromBottom":62.6}
-2026-11-30T00:37:02.0098476-05:00 Info wantOpen=False present=False toggle=on try=0
-2026-11-30T00:37:02.2762954-05:00 Info final present=False wantOpen=False
-2026-11-30T00:37:02.6946882-05:00 invoke BtnGalleryWindowScaleActual
-2026-11-30T00:37:03.4426428-05:00 invoke BtnZoomHudActual
-2026-11-30T00:37:05.2270647-05:00 wait-hud target=100+/-8 got=100%
-2026-11-30T00:37:06.0951330-05:00 hover HUD: Γ£à Hovered on lbl-txtzoomhudperce-6f3a at (1000, 1350) ΓÇö dwelled 350ms
-2026-11-30T00:37:06.6478058-05:00 CAPTURE C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\03a-smooth-on-1to1-100-dark-150.png bytes=196506 md5=e64616fef9ed19400c7c77d676d6dcee hud=100%
-2026-11-30T00:37:06.9163028-05:00 grid BtnZoomHudGrid=off wantOn=True
-2026-11-30T00:37:06.9196461-05:00 invoke BtnZoomHudGrid
-2026-11-30T00:37:09.2354034-05:00 zoom hit target=800 got=799
-2026-11-30T00:37:09.4437057-05:00 zoom hit target=800 got=800
-2026-11-30T00:37:09.4501769-05:00 zoom8x got=800
-2026-11-30T00:37:10.3164496-05:00 hover HUD: Γ£à Hovered on lbl-txtzoomhudperce-6f3a at (1000, 1350) ΓÇö dwelled 350ms
-2026-11-30T00:37:10.8823835-05:00 CAPTURE C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\03b-smooth-on-8x-grid-dark-150.png bytes=505366 md5=3faf657595329b208a3435dfcb0d7568 hud=800%
-2026-11-30T00:37:10.8922913-05:00 invoke BtnGalleryWindowNext
-2026-11-30T00:37:12.0149203-05:00 invoke BtnGalleryWindowPrev
-2026-11-30T00:37:14.1324084-05:00 hover HUD: Γ£à Hovered on lbl-txtzoomhudperce-6f3a at (1000, 1350) ΓÇö dwelled 350ms
-2026-11-30T00:37:14.6856883-05:00 CAPTURE C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\07-smooth-on-rapid-page-dark-150.png bytes=710246 md5=6c3bbad3331df89de0628f13867ce6b5 hud=800%
-2026-11-30T00:37:14.6915807-05:00 invoke BtnGalleryWindowClose
-2026-11-30T00:37:16.5989896-05:00 select NavSettings
-2026-11-30T00:37:17.6308880-05:00 select BtnSettingsNav_Viewer
-2026-11-30T00:37:18.8529707-05:00 TglSmoothPresenter=on wantOn=False
-2026-11-30T00:37:19.9493396-05:00 TglSmoothPresenter after=off
-2026-11-30T00:37:19.9538599-05:00 select NavLibrary
-2026-11-30T00:37:20.9649226-05:00 select NavLibrary
-2026-11-30T00:37:23.5005439-05:00 tile search 'palace-sfw-215-prc': {
+2026-11-30T01:21:41.6338760-05:00 open tile checker-10000x6400.png sel=itm-checker10000x64-c54f
+2026-11-30T01:21:42.9241323-05:00 tile right-click: Γ£à right-click on itm-checker10000x64-c54f at (954, 462)
+2026-11-30T01:21:44.8078728-05:00 Open in new window click: Auto-selected HWND 8258322 (foreground) from 2 windows for '12116' ΓÇö pass -w  8258322 to target this window explicitly. Γ£à click on mnu-mnuopeninnewwin-cb13 at (1115, 541)
+2026-11-30T01:21:47.0405042-05:00 windows: 20646546:checker-10000x6400.png | 8258322:Palace 0.3.129
+2026-11-30T01:21:47.3380224-05:00 gallery hwnd=20646546 title=checker-10000x6400.png
+2026-11-30T01:21:51.8008227-05:00 Info wantOpen=False present=False toggle=on try=0
+2026-11-30T01:21:52.0621855-05:00 Info final present=False wantOpen=False
+2026-11-30T01:21:52.4813400-05:00 invoke BtnGalleryWindowScaleFit
+2026-11-30T01:21:53.7183975-05:00 invoke BtnZoomHudFit
+2026-11-30T01:21:55.6931097-05:00 fit-retry 0 hud=-1
+2026-11-30T01:21:55.6975706-05:00 invoke BtnGalleryWindowScaleFit
+2026-11-30T01:21:56.8733159-05:00 invoke BtnZoomHudFit
+2026-11-30T01:21:59.8153100-05:00 fit-retry 1 hud=-1
+2026-11-30T01:21:59.8203226-05:00 invoke BtnGalleryWindowScaleFit
+2026-11-30T01:22:01.0631679-05:00 invoke BtnZoomHudFit
+2026-11-30T01:22:03.1225494-05:00 fit-retry 2 hud=19
+2026-11-30T01:22:03.3587957-05:00 wait-hud target=19+/-25 got=19%
+2026-11-30T01:22:03.3640235-05:00 fit readout=19%
+2026-11-30T01:22:04.2275240-05:00 hover HUD: Γ£à Hovered on lbl-txtzoomhudperce-dc0b at (924, 1274) ΓÇö dwelled 350ms
+2026-11-30T01:22:05.3927053-05:00 CAPTURE C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\01-smooth-on-fit-info-closed-dark-150.png bytes=225583 md5=a53919dd1e8113e93e1f0f573c332e60 hud=19%
+2026-11-30T01:22:05.8448305-05:00 Info wantOpen=True present=False toggle=on try=0
+2026-11-30T01:22:05.8483006-05:00 invoke BtnGalleryWindowImageInfo
+2026-11-30T01:22:08.4831014-05:00 Info hotkey i sent
+2026-11-30T01:22:09.5345416-05:00 Info wantOpen=True present=False toggle=on try=1
+2026-11-30T01:22:09.5388142-05:00 invoke BtnGalleryWindowImageInfo
+2026-11-30T01:22:12.1729226-05:00 Info hotkey i sent
+2026-11-30T01:22:13.2536099-05:00 Info wantOpen=True present=False toggle=on try=2
+2026-11-30T01:22:13.2580849-05:00 invoke BtnGalleryWindowImageInfo
+2026-11-30T01:22:15.9946783-05:00 Info hotkey i sent
+2026-11-30T01:22:17.0648470-05:00 Info wantOpen=True present=False toggle=on try=3
+2026-11-30T01:22:17.0740599-05:00 invoke BtnGalleryWindowImageInfo
+2026-11-30T01:22:19.9277840-05:00 Info hotkey i sent
+2026-11-30T01:22:20.7957394-05:00 Info final present=False wantOpen=True
+2026-11-30T01:22:20.7981192-05:00 Info OPEN failed (panel absent)
+2026-11-30T01:22:22.2807205-05:00 expand histogram
+2026-11-30T01:22:22.5232825-05:00 expand gamut
+2026-11-30T01:22:23.4315534-05:00 info-open HUD=19% (compare to fit=19%)
+2026-11-30T01:22:24.2476988-05:00 hover HUD: Γ£à Hovered on lbl-txtzoomhudperce-dc0b at (924, 1274) ΓÇö dwelled 350ms
+2026-11-30T01:22:25.0656908-05:00 CAPTURE C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\02-smooth-on-fit-info-open-dark-150.png bytes=227214 md5=773f4f54156ce98373e3236c0ca87b91 hud=19%
+2026-11-30T01:22:25.5109995-05:00 hudBand closed={"Ok":true,"N":7180,"LightN":56,"DarkN":7124,"CentroidY":1197.4,"CentroidX":959.1,"H":1260,"W":1920,"FromBottom":62.6} open={"Ok":true,"N":7180,"LightN":56,"DarkN":7124,"CentroidY":1197.4,"CentroidX":959.1,"H":1260,"W":1920,"FromBottom":62.6}
+2026-11-30T01:22:25.9484002-05:00 Info wantOpen=False present=False toggle=on try=0
+2026-11-30T01:22:26.1975292-05:00 Info final present=False wantOpen=False
+2026-11-30T01:22:26.6173978-05:00 invoke BtnGalleryWindowScaleActual
+2026-11-30T01:22:27.3316928-05:00 invoke BtnZoomHudActual
+2026-11-30T01:22:29.1028466-05:00 wait-hud target=100+/-8 got=100%
+2026-11-30T01:22:29.9369973-05:00 hover HUD: Γ£à Hovered on lbl-txtzoomhudperce-dc0b at (924, 1274) ΓÇö dwelled 350ms
+2026-11-30T01:22:30.4469669-05:00 CAPTURE C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\03a-smooth-on-1to1-100-dark-150.png bytes=205279 md5=ebea8f24721a923f31cafbc0b05f1807 hud=100%
+2026-11-30T01:22:30.6499603-05:00 grid BtnZoomHudGrid=off wantOn=True
+2026-11-30T01:22:30.6554739-05:00 invoke BtnZoomHudGrid
+2026-11-30T01:22:32.9167356-05:00 zoom hit target=800 got=798
+2026-11-30T01:22:33.1063259-05:00 zoom hit target=800 got=800
+2026-11-30T01:22:33.1101037-05:00 zoom8x got=800
+2026-11-30T01:22:33.9809188-05:00 hover HUD: Γ£à Hovered on lbl-txtzoomhudperce-dc0b at (924, 1274) ΓÇö dwelled 350ms
+2026-11-30T01:22:34.4743645-05:00 CAPTURE C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\03b-smooth-on-8x-grid-dark-150.png bytes=514277 md5=0c77bbd38e62a5e76c9426196ac6b4b1 hud=800%
+2026-11-30T01:22:34.4793719-05:00 invoke BtnGalleryWindowNext
+2026-11-30T01:22:35.5939603-05:00 invoke BtnGalleryWindowPrev
+2026-11-30T01:22:37.0999478-05:00 hover HUD: Γ¥î No element found matching 'TxtZoomHudPercent'. The UI may have changed ΓÇö re-run 'winapp ui inspect' or 'winapp ui search' to find current elements. Prefer targeting by AutomationId (set via AutomationProperties.AutomationId in XAML) ΓÇö these survive layout changes.
+2026-11-30T01:22:37.8866128-05:00 CAPTURE C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\07-smooth-on-rapid-page-dark-150.png bytes=63821 md5=906cea7560e4e8e2e3c0819271d17ce6 hud=unread
+2026-11-30T01:22:37.8946425-05:00 invoke BtnGalleryWindowClose
+2026-11-30T01:22:39.7776359-05:00 select NavSettings
+2026-11-30T01:22:40.7858391-05:00 select BtnSettingsNav_Viewer
+2026-11-30T01:22:41.9485775-05:00 TglSmoothPresenter=on wantOn=False
+2026-11-30T01:22:42.9870943-05:00 TglSmoothPresenter after=off
+2026-11-30T01:22:42.9894028-05:00 select NavLibrary
+2026-11-30T01:22:43.9612274-05:00 select NavLibrary
+2026-11-30T01:22:46.4699683-05:00 tile search 'palace-sfw-215-prc': {
   "matchCount": 5,
   "hasMore": false,
   "matches": [
@@ -142,7 +142,7 @@
       "width": 292,
       "height": 42,
       "selector": "tri-palaces
-2026-11-30T00:37:26.1372433-05:00 tile search 'still-207': {
+2026-11-30T01:22:49.0465268-05:00 tile search 'still-207': {
   "matchCount": 1,
   "hasMore": false,
   "matches": [
@@ -156,22 +156,22 @@
       "y": 607,
       "width": 373,
       "height": 210,
-      "selector": "itm-still207png-c9a6",
-2026-11-30T00:37:26.1428583-05:00 open tile still-207.png sel=itm-still207png-c9a6
-2026-11-30T00:37:27.3833674-05:00 tile right-click: Γ£à right-click on itm-still207png-c9a6 at (1225, 712)
-2026-11-30T00:37:29.1773633-05:00 Open in new window click: Auto-selected HWND 10356290 (foreground) from 2 windows for '29036' ΓÇö pass -w  10356290 to target this window explicitly. Γ£à click on mnu-mnuopeninnewwin-c43b at (1386, 792)
-2026-11-30T00:37:31.3609705-05:00 windows: 30675366:still-207.png | 10356290:Palace 0.3.129
-2026-11-30T00:37:31.6312403-05:00 gallery hwnd=30675366 title=still-207.png
-2026-11-30T00:37:33.6382560-05:00 invoke BtnGalleryWindowScaleFit
-2026-11-30T00:37:35.9704195-05:00 CAPTURE C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\04-smooth-off-legacy-still-dark-150.png bytes=156960 md5=c084d34879154d6d5a38441b2290f4b4 hud=absent (legacy)
-2026-11-30T00:37:35.9755923-05:00 invoke BtnGalleryWindowClose
-2026-11-30T00:37:37.2527365-05:00 select NavSettings
-2026-11-30T00:37:38.2761876-05:00 select BtnSettingsNav_Viewer
-2026-11-30T00:37:39.5373758-05:00 TglSmoothPresenter=off wantOn=True
-2026-11-30T00:37:40.6552691-05:00 TglSmoothPresenter after=on
-2026-11-30T00:37:40.6552691-05:00 select NavLibrary
-2026-11-30T00:37:41.6887245-05:00 select NavLibrary
-2026-11-30T00:37:44.1880025-05:00 tile search 'palace-sfw-215-prc': {
+      "selector": "itm-still207png-c552",
+2026-11-30T01:22:49.0510506-05:00 open tile still-207.png sel=itm-still207png-c552
+2026-11-30T01:22:50.2719758-05:00 tile right-click: Γ£à right-click on itm-still207png-c552 at (1225, 712)
+2026-11-30T01:22:52.1727537-05:00 Open in new window click: Auto-selected HWND 8258322 (foreground) from 2 windows for '12116' ΓÇö pass -w  8258322 to target this window explicitly. Γ£à click on mnu-mnuopeninnewwin-26a6 at (1386, 792)
+2026-11-30T01:22:54.3925072-05:00 windows: 12518986:still-207.png | 8258322:Palace 0.3.129
+2026-11-30T01:22:54.6913301-05:00 gallery hwnd=12518986 title=still-207.png
+2026-11-30T01:22:56.7078469-05:00 invoke BtnGalleryWindowScaleFit
+2026-11-30T01:22:59.0596703-05:00 CAPTURE C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\04-smooth-off-legacy-still-dark-150.png bytes=156757 md5=b544266c8ab18e91f7ebd397c8d92cab hud=absent (legacy)
+2026-11-30T01:22:59.0656670-05:00 invoke BtnGalleryWindowClose
+2026-11-30T01:23:00.3761920-05:00 select NavSettings
+2026-11-30T01:23:01.4516457-05:00 select BtnSettingsNav_Viewer
+2026-11-30T01:23:02.6890050-05:00 TglSmoothPresenter=off wantOn=True
+2026-11-30T01:23:03.7604211-05:00 TglSmoothPresenter after=on
+2026-11-30T01:23:03.7635098-05:00 select NavLibrary
+2026-11-30T01:23:04.7483205-05:00 select NavLibrary
+2026-11-30T01:23:07.2982249-05:00 tile search 'palace-sfw-215-prc': {
   "matchCount": 5,
   "hasMore": false,
   "matches": [
@@ -186,7 +186,7 @@
       "width": 292,
       "height": 42,
       "selector": "tri-palaces
-2026-11-30T00:37:46.7894866-05:00 tile search 'gif-207': {
+2026-11-30T01:23:09.9527453-05:00 tile search 'gif-207': {
   "matchCount": 1,
   "hasMore": false,
   "matches": [
@@ -200,18 +200,18 @@
       "y": 607,
       "width": 280,
       "height": 210,
-      "selector": "itm-gif207gif-c9a5",
+      "selector": "itm-gif207gif-c551",
     
-2026-11-30T00:37:46.7938021-05:00 open tile gif-207.gif sel=itm-gif207gif-c9a5
-2026-11-30T00:37:48.0402831-05:00 tile right-click: Γ£à right-click on itm-gif207gif-c9a5 at (887, 712)
-2026-11-30T00:37:49.8394593-05:00 Open in new window click: Auto-selected HWND 10356290 (foreground) from 2 windows for '29036' ΓÇö pass -w  10356290 to target this window explicitly. Γ£à click on mnu-mnuopeninnewwin-b767 at (1047, 792)
-2026-11-30T00:37:52.0273188-05:00 windows: 9110182:gif-207.gif | 10356290:Palace 0.3.129
-2026-11-30T00:37:52.3412573-05:00 gallery hwnd=9110182 title=gif-207.gif
-2026-11-30T00:37:54.9393228-05:00 gif HUD probe raw='' (expect empty)
-2026-11-30T00:37:55.9299859-05:00 CAPTURE C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\05-smooth-on-gif-legacy-dark-150.png bytes=356114 md5=d7beb0c20b54304632b8a24dd04f86d0 hud=absent (legacy)
-2026-11-30T00:37:55.9320010-05:00 invoke BtnGalleryWindowClose
-2026-11-30T00:37:57.2773627-05:00 select NavLibrary
-2026-11-30T00:37:59.7714104-05:00 tile search 'palace-sfw-215-prc': {
+2026-11-30T01:23:09.9569949-05:00 open tile gif-207.gif sel=itm-gif207gif-c551
+2026-11-30T01:23:11.1649519-05:00 tile right-click: Γ£à right-click on itm-gif207gif-c551 at (887, 712)
+2026-11-30T01:23:12.9854395-05:00 Open in new window click: Auto-selected HWND 8258322 (foreground) from 2 windows for '12116' ΓÇö pass -w  8258322 to target this window explicitly. Γ£à click on mnu-mnuopeninnewwin-6110 at (1047, 792)
+2026-11-30T01:23:15.1881170-05:00 windows: 17826772:gif-207.gif | 8258322:Palace 0.3.129
+2026-11-30T01:23:15.4768500-05:00 gallery hwnd=17826772 title=gif-207.gif
+2026-11-30T01:23:18.0319712-05:00 gif HUD probe raw='' (expect empty)
+2026-11-30T01:23:18.9116340-05:00 CAPTURE C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\05-smooth-on-gif-legacy-dark-150.png bytes=343065 md5=57791e3987fe2715f3c22b3d501247fa hud=absent (legacy)
+2026-11-30T01:23:18.9204804-05:00 invoke BtnGalleryWindowClose
+2026-11-30T01:23:20.2339223-05:00 select NavLibrary
+2026-11-30T01:23:22.7634348-05:00 tile search 'palace-sfw-215-prc': {
   "matchCount": 5,
   "hasMore": false,
   "matches": [
@@ -226,7 +226,7 @@
       "width": 292,
       "height": 42,
       "selector": "tri-palaces
-2026-11-30T00:38:02.4855141-05:00 tile search 'video-207': {
+2026-11-30T01:23:25.3295962-05:00 tile search 'video-207': {
   "matchCount": 1,
   "hasMore": false,
   "matches": [
@@ -240,265 +240,14 @@
       "y": 329,
       "width": 389,
       "height": 266,
-      "selector": "itm-video207mp4-c9a4",
-2026-11-30T00:38:02.4884651-05:00 open tile video-207.mp4 sel=itm-video207mp4-c9a4
-2026-11-30T00:38:03.7657260-05:00 tile right-click: Γ£à right-click on itm-video207mp4-c9a4 at (1368, 462)
-2026-11-30T00:38:05.6698571-05:00 Open in new window click: Auto-selected HWND 10356290 (foreground) from 2 windows for '29036' ΓÇö pass -w  10356290 to target this window explicitly. Γ£à click on mnu-mnuopeninnewwin-7179 at (1529, 541)
-2026-11-30T00:38:07.8570402-05:00 windows: 13960388:video-207.mp4 | 10356290:Palace 0.3.129
-2026-11-30T00:38:08.1294081-05:00 gallery hwnd=13960388 title=video-207.mp4
-2026-11-30T00:38:10.7789547-05:00 video HUD probe raw='' (expect empty)
-2026-11-30T00:38:11.5815045-05:00 CAPTURE C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\06-smooth-on-video-legacy-dark-150.png bytes=455729 md5=1a38eba647019227935d5fe0d309ddda hud=absent (legacy)
-2026-11-30T00:38:11.5824534-05:00 invoke BtnGalleryWindowClose
-2026-11-30T00:38:26.4870424-05:00 launched pid=34752
-2026-11-30T00:38:29.7710772-05:00 dpi=144 scale=150
-2026-11-30T00:38:30.6543909-05:00 select NavSettings
-2026-11-30T00:38:33.4963423-05:00 CmbTheme focus: Auto-selected HWND 16450982 (foreground) from 2 windows for '34752' ΓÇö pass -w  16450982 to target this window explicitly. Focused cmb-cmbtheme-7089
-2026-11-30T00:38:34.3342138-05:00 CmbTheme click combo: Γ£à click on cmb-cmbtheme-7089 at (1918, 258)
-2026-11-30T00:38:35.0414117-05:00 CmbTheme send-keys 'Light': Auto-selected HWND 16450982 (foreground) from 2 windows for '34752' ΓÇö pass -w  16450982 to target this window explicitly. Γ¥î Target window is not in the foreground ΓÇö refusing to --via send-input to avoid acting on the wrong window. Activate the intended window manually, check for a blocking dialog, then retry.
-2026-11-30T00:38:35.5854689-05:00 CmbTheme enter: Auto-selected HWND 16450982 (foreground) from 2 windows for '34752' ΓÇö pass -w  16450982 to target this window explicitly. Γ£à Sent 1 key action(s) via send-input
-2026-11-30T00:38:36.3985371-05:00 CmbTheme get-value=Dark
-2026-11-30T00:38:37.7396732-05:00 CmbTheme search 'Light': {
-  "matchCount": 8,
-  "hasMore": false,
-  "matches": [
-    {
-      "type": "Button",
-      "name": "Close",
-      "automationId": "Light Dismiss",
-      "className": "ComboBoxLightDismiss",
-      "isEnabled": true,
-      "isOffscreen": false,
-      "x": 21,
-      "y": 11,
-      "width": 2400,
-     
-2026-11-30T00:38:38.8230309-05:00 CmbTheme get-value(retry)=Light
-2026-11-30T00:38:39.7410611-05:00 assets=5
-2026-11-30T00:38:39.7500362-05:00 select NavSettings
-2026-11-30T00:38:40.7893669-05:00 select BtnSettingsNav_Viewer
-2026-11-30T00:38:42.0123564-05:00 TglSmoothPresenter=on wantOn=True
-2026-11-30T00:38:42.2153245-05:00 TglSmoothPresenter after=on
-2026-11-30T00:38:42.2153245-05:00 select NavLibrary
-2026-11-30T00:38:43.7399542-05:00 select NavLibrary
-2026-11-30T00:38:46.1246120-05:00 tile search 'palace-sfw-215-prc': {
-  "matchCount": 2,
-  "hasMore": false,
-  "matches": [
-    {
-      "type": "TreeItem",
-      "name": "palace-sfw-215-prc, 4 items",
-      "className": "Microsoft.UI.Xaml.Controls.TreeViewItem",
-      "isEnabled": true,
-      "isOffscreen": false,
-      "x": 419,
-      "y": 365,
-      "width": 292,
-      "height": 42,
-      "selector": "tri-palaces
-2026-11-30T00:38:48.7238659-05:00 tile search 'checker-10000x6400': {
-  "matchCount": 1,
-  "hasMore": false,
-  "matches": [
-    {
-      "type": "ListItem",
-      "name": "checker-10000x6400.png",
-      "className": "Microsoft.UI.Xaml.Controls.ItemContainer",
-      "isEnabled": true,
-      "isOffscreen": false,
-      "x": 747,
-      "y": 329,
-      "width": 415,
-      "height": 266,
-      "selector": "itm-checker100
-2026-11-30T00:38:48.7238659-05:00 open tile checker-10000x6400.png sel=itm-checker10000x64-6f61
-2026-11-30T00:38:49.8641132-05:00 tile right-click: Γ£à right-click on itm-checker10000x64-6f61 at (954, 462)
-2026-11-30T00:38:51.6262625-05:00 Open in new window click: Auto-selected HWND 16450982 (foreground) from 2 windows for '34752' ΓÇö pass -w  16450982 to target this window explicitly. Γ£à click on mnu-mnuopeninnewwin-bed4 at (1115, 541)
-2026-11-30T00:38:53.8307090-05:00 windows: 12324142:checker-10000x6400.png | 16450982:Palace 0.3.129
-2026-11-30T00:38:54.1646291-05:00 gallery hwnd=12324142 title=checker-10000x6400.png
-2026-11-30T00:38:58.7340902-05:00 Info wantOpen=False present=False toggle=on try=0
-2026-11-30T00:38:59.0855633-05:00 Info final present=False wantOpen=False
-2026-11-30T00:38:59.4979754-05:00 invoke BtnGalleryWindowScaleFit
-2026-11-30T00:39:00.7442662-05:00 invoke BtnZoomHudFit
-2026-11-30T00:39:02.5043140-05:00 fit-retry 0 hud=100
-2026-11-30T00:39:02.5053389-05:00 invoke BtnGalleryWindowScaleFit
-2026-11-30T00:39:03.7333786-05:00 invoke BtnZoomHudFit
-2026-11-30T00:39:06.3042045-05:00 fit-retry 1 hud=100
-2026-11-30T00:39:06.3080459-05:00 invoke BtnGalleryWindowScaleFit
-2026-11-30T00:39:07.7109470-05:00 invoke BtnZoomHudFit
-2026-11-30T00:39:09.5854932-05:00 fit-retry 2 hud=100
-2026-11-30T00:39:09.5928917-05:00 invoke BtnGalleryWindowScaleFit
-2026-11-30T00:39:11.0003319-05:00 invoke BtnZoomHudFit
-2026-11-30T00:39:12.6942533-05:00 fit-retry 3 hud=19
-2026-11-30T00:39:12.9239296-05:00 wait-hud target=19+/-25 got=19%
-2026-11-30T00:39:12.9239296-05:00 fit readout=19%
-2026-11-30T00:39:13.7938259-05:00 hover HUD: Γ£à Hovered on lbl-txtzoomhudperce-b5a7 at (1190, 1540) ΓÇö dwelled 350ms
-2026-11-30T00:39:14.6903716-05:00 CAPTURE C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\01-smooth-on-fit-info-closed-light-150.png bytes=228998 md5=01bdd382916963e5f938fba48a0b1e18 hud=19%
-2026-11-30T00:39:15.1688816-05:00 Info wantOpen=True present=False toggle=on try=0
-2026-11-30T00:39:15.1850994-05:00 invoke BtnGalleryWindowImageInfo
-2026-11-30T00:39:17.8705424-05:00 Info hotkey i sent
-2026-11-30T00:39:18.9748873-05:00 Info wantOpen=True present=False toggle=on try=1
-2026-11-30T00:39:18.9748873-05:00 invoke BtnGalleryWindowImageInfo
-2026-11-30T00:39:21.6943915-05:00 Info hotkey i sent
-2026-11-30T00:39:22.7525620-05:00 Info wantOpen=True present=False toggle=on try=2
-2026-11-30T00:39:22.7555601-05:00 invoke BtnGalleryWindowImageInfo
-2026-11-30T00:39:25.5491555-05:00 Info hotkey i sent
-2026-11-30T00:39:26.6439126-05:00 Info wantOpen=True present=False toggle=on try=3
-2026-11-30T00:39:26.6459185-05:00 invoke BtnGalleryWindowImageInfo
-2026-11-30T00:39:29.3214684-05:00 Info hotkey i sent
-2026-11-30T00:39:30.1966871-05:00 Info final present=False wantOpen=True
-2026-11-30T00:39:30.2061845-05:00 Info OPEN failed (panel absent)
-2026-11-30T00:39:31.7297424-05:00 expand histogram
-2026-11-30T00:39:32.0321120-05:00 expand gamut
-2026-11-30T00:39:32.9592308-05:00 info-open HUD=19% (compare to fit=19%)
-2026-11-30T00:39:33.7727277-05:00 hover HUD: Γ£à Hovered on lbl-txtzoomhudperce-b5a7 at (1190, 1540) ΓÇö dwelled 350ms
-2026-11-30T00:39:34.5555184-05:00 CAPTURE C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\02-smooth-on-fit-info-open-light-150.png bytes=230225 md5=fae5839b3daba54120397b6fa098a64d hud=19%
-2026-11-30T00:39:34.8441996-05:00 hudBand closed={"Ok":false,"N":0,"CentroidY":-1,"CentroidX":-1,"H":1260,"W":1920,"LightN":0,"DarkN":0} open={"Ok":false,"N":0,"CentroidY":-1,"CentroidX":-1,"H":1260,"W":1920,"LightN":0,"DarkN":0}
-2026-11-30T00:39:35.3291669-05:00 Info wantOpen=False present=False toggle=on try=0
-2026-11-30T00:39:35.6074090-05:00 Info final present=False wantOpen=False
-2026-11-30T00:39:36.0233718-05:00 invoke BtnGalleryWindowScaleActual
-2026-11-30T00:39:36.7687325-05:00 invoke BtnZoomHudActual
-2026-11-30T00:39:38.5781889-05:00 wait-hud target=100+/-8 got=100%
-2026-11-30T00:39:39.4266009-05:00 hover HUD: Γ£à Hovered on lbl-txtzoomhudperce-b5a7 at (1190, 1540) ΓÇö dwelled 350ms
-2026-11-30T00:39:39.9624018-05:00 CAPTURE C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\03a-smooth-on-1to1-100-light-150.png bytes=209931 md5=b1e9f5187fc9cbc9e2072366df87d6bb hud=100%
-2026-11-30T00:39:40.1941572-05:00 grid BtnZoomHudGrid=off wantOn=True
-2026-11-30T00:39:40.1941572-05:00 invoke BtnZoomHudGrid
-2026-11-30T00:39:42.4395197-05:00 zoom hit target=800 got=797
-2026-11-30T00:39:42.6618974-05:00 zoom hit target=800 got=800
-2026-11-30T00:39:42.6637943-05:00 zoom8x got=800
-2026-11-30T00:39:43.5662317-05:00 hover HUD: Γ£à Hovered on lbl-txtzoomhudperce-b5a7 at (1190, 1540) ΓÇö dwelled 350ms
-2026-11-30T00:39:44.0682843-05:00 CAPTURE C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\03b-smooth-on-8x-grid-light-150.png bytes=518112 md5=850264fa86baa5d4e65a8a708a1805ac hud=800%
-2026-11-30T00:39:44.0764685-05:00 invoke BtnGalleryWindowNext
-2026-11-30T00:39:45.1766795-05:00 invoke BtnGalleryWindowPrev
-2026-11-30T00:39:47.2723339-05:00 hover HUD: Γ£à Hovered on lbl-txtzoomhudperce-b5a7 at (1190, 1540) ΓÇö dwelled 350ms
-2026-11-30T00:39:47.9136952-05:00 CAPTURE C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\07-smooth-on-rapid-page-light-150.png bytes=721356 md5=bb0c5228e857f68938cb521a2970951d hud=800%
-2026-11-30T00:39:47.9177079-05:00 invoke BtnGalleryWindowClose
-2026-11-30T00:39:49.9124697-05:00 select NavSettings
-2026-11-30T00:39:50.9634543-05:00 select BtnSettingsNav_Viewer
-2026-11-30T00:39:52.1975433-05:00 TglSmoothPresenter=on wantOn=False
-2026-11-30T00:39:53.2941174-05:00 TglSmoothPresenter after=off
-2026-11-30T00:39:53.2970420-05:00 select NavLibrary
-2026-11-30T00:39:54.3287597-05:00 select NavLibrary
-2026-11-30T00:39:56.9272654-05:00 tile search 'palace-sfw-215-prc': {
-  "matchCount": 5,
-  "hasMore": false,
-  "matches": [
-    {
-      "type": "TreeItem",
-      "name": "palace-sfw-215-prc, 4 items",
-      "className": "Microsoft.UI.Xaml.Controls.TreeViewItem",
-      "isEnabled": true,
-      "isOffscreen": false,
-      "x": 419,
-      "y": 365,
-      "width": 292,
-      "height": 42,
-      "selector": "tri-palaces
-2026-11-30T00:39:59.6416732-05:00 tile search 'still-207': {
-  "matchCount": 1,
-  "hasMore": false,
-  "matches": [
-    {
-      "type": "ListItem",
-      "name": "still-207.png",
-      "className": "Microsoft.UI.Xaml.Controls.ItemContainer",
-      "isEnabled": true,
-      "isOffscreen": false,
-      "x": 1039,
-      "y": 607,
-      "width": 373,
-      "height": 210,
-      "selector": "itm-still207png-6f64",
-2026-11-30T00:39:59.6478047-05:00 open tile still-207.png sel=itm-still207png-6f64
-2026-11-30T00:40:00.9555501-05:00 tile right-click: Γ£à right-click on itm-still207png-6f64 at (1225, 712)
-2026-11-30T00:40:02.9025265-05:00 Open in new window click: Auto-selected HWND 16450982 (foreground) from 2 windows for '34752' ΓÇö pass -w  16450982 to target this window explicitly. Γ£à click on mnu-mnuopeninnewwin-8634 at (1386, 792)
-2026-11-30T00:40:05.0674717-05:00 windows: 18747050:still-207.png | 16450982:Palace 0.3.129
-2026-11-30T00:40:05.3820712-05:00 gallery hwnd=18747050 title=still-207.png
-2026-11-30T00:40:07.3955449-05:00 invoke BtnGalleryWindowScaleFit
-2026-11-30T00:40:09.7674870-05:00 CAPTURE C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\04-smooth-off-legacy-still-light-150.png bytes=155185 md5=28be02516ecec3b7670f1fd6d9e931ef hud=absent (legacy)
-2026-11-30T00:40:09.7843336-05:00 invoke BtnGalleryWindowClose
-2026-11-30T00:40:11.0834249-05:00 select NavSettings
-2026-11-30T00:40:12.1349470-05:00 select BtnSettingsNav_Viewer
-2026-11-30T00:40:13.3360756-05:00 TglSmoothPresenter=off wantOn=True
-2026-11-30T00:40:14.4038417-05:00 TglSmoothPresenter after=on
-2026-11-30T00:40:14.4201242-05:00 select NavLibrary
-2026-11-30T00:40:15.4349439-05:00 select NavLibrary
-2026-11-30T00:40:17.9248156-05:00 tile search 'palace-sfw-215-prc': {
-  "matchCount": 5,
-  "hasMore": false,
-  "matches": [
-    {
-      "type": "TreeItem",
-      "name": "palace-sfw-215-prc, 4 items",
-      "className": "Microsoft.UI.Xaml.Controls.TreeViewItem",
-      "isEnabled": true,
-      "isOffscreen": false,
-      "x": 419,
-      "y": 365,
-      "width": 292,
-      "height": 42,
-      "selector": "tri-palaces
-2026-11-30T00:40:20.5215811-05:00 tile search 'gif-207': {
-  "matchCount": 1,
-  "hasMore": false,
-  "matches": [
-    {
-      "type": "ListItem",
-      "name": "gif-207.gif",
-      "className": "Microsoft.UI.Xaml.Controls.ItemContainer",
-      "isEnabled": true,
-      "isOffscreen": false,
-      "x": 747,
-      "y": 607,
-      "width": 280,
-      "height": 210,
-      "selector": "itm-gif207gif-6f63",
-    
-2026-11-30T00:40:20.5215811-05:00 open tile gif-207.gif sel=itm-gif207gif-6f63
-2026-11-30T00:40:21.7198628-05:00 tile right-click: Γ£à right-click on itm-gif207gif-6f63 at (887, 712)
-2026-11-30T00:40:23.5050739-05:00 Open in new window click: Auto-selected HWND 16450982 (foreground) from 2 windows for '34752' ΓÇö pass -w  16450982 to target this window explicitly. Γ£à click on mnu-mnuopeninnewwin-b766 at (1047, 792)
-2026-11-30T00:40:25.6884635-05:00 windows: 9634470:gif-207.gif | 16450982:Palace 0.3.129
-2026-11-30T00:40:26.0309130-05:00 gallery hwnd=9634470 title=gif-207.gif
-2026-11-30T00:40:28.6398888-05:00 gif HUD probe raw='' (expect empty)
-2026-11-30T00:40:29.4444414-05:00 CAPTURE C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\05-smooth-on-gif-legacy-light-150.png bytes=345145 md5=5bc1f74c5f5810279312fd9b971fb1b9 hud=absent (legacy)
-2026-11-30T00:40:29.4496015-05:00 invoke BtnGalleryWindowClose
-2026-11-30T00:40:30.6706266-05:00 select NavLibrary
-2026-11-30T00:40:33.2764102-05:00 tile search 'palace-sfw-215-prc': {
-  "matchCount": 5,
-  "hasMore": false,
-  "matches": [
-    {
-      "type": "TreeItem",
-      "name": "palace-sfw-215-prc, 4 items",
-      "className": "Microsoft.UI.Xaml.Controls.TreeViewItem",
-      "isEnabled": true,
-      "isOffscreen": false,
-      "x": 419,
-      "y": 365,
-      "width": 292,
-      "height": 42,
-      "selector": "tri-palaces
-2026-11-30T00:40:35.8751094-05:00 tile search 'video-207': {
-  "matchCount": 1,
-  "hasMore": false,
-  "matches": [
-    {
-      "type": "ListItem",
-      "name": "video-207.mp4",
-      "className": "Microsoft.UI.Xaml.Controls.ItemContainer",
-      "isEnabled": true,
-      "isOffscreen": false,
-      "x": 1174,
-      "y": 329,
-      "width": 389,
-      "height": 266,
-      "selector": "itm-video207mp4-6f62",
-2026-11-30T00:40:35.8751094-05:00 open tile video-207.mp4 sel=itm-video207mp4-6f62
-2026-11-30T00:40:37.1847217-05:00 tile right-click: Γ£à right-click on itm-video207mp4-6f62 at (1368, 462)
-2026-11-30T00:40:39.0225812-05:00 Open in new window click: Auto-selected HWND 16450982 (foreground) from 2 windows for '34752' ΓÇö pass -w  16450982 to target this window explicitly. Γ£à click on mnu-mnuopeninnewwin-794e at (1529, 541)
-2026-11-30T00:40:41.1932585-05:00 windows: 11275080:video-207.mp4 | 16450982:Palace 0.3.129
-2026-11-30T00:40:41.5240721-05:00 gallery hwnd=11275080 title=video-207.mp4
-2026-11-30T00:40:44.1134657-05:00 video HUD probe raw='' (expect empty)
-2026-11-30T00:40:45.0814985-05:00 CAPTURE C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\06-smooth-on-video-legacy-light-150.png bytes=431789 md5=043f9901188ab9fc4669bd10a3de79b4 hud=absent (legacy)
-2026-11-30T00:40:45.0952986-05:00 invoke BtnGalleryWindowClose
-2026-11-30T00:40:47.2858799-05:00 REPORT written
-2026-11-30T00:40:59.1494642-05:00 === DONE ===
+      "selector": "itm-video207mp4-c550",
+2026-11-30T01:23:25.3359335-05:00 open tile video-207.mp4 sel=itm-video207mp4-c550
+2026-11-30T01:23:26.6016170-05:00 tile right-click: Γ£à right-click on itm-video207mp4-c550 at (1368, 462)
+2026-11-30T01:23:28.5640176-05:00 Open in new window click: Auto-selected HWND 8258322 (foreground) from 2 windows for '12116' ΓÇö pass -w  8258322 to target this window explicitly. Γ£à click on mnu-mnuopeninnewwin-0506 at (1529, 541)
+2026-11-30T01:23:30.7573742-05:00 windows: 8983376:video-207.mp4 | 8258322:Palace 0.3.129
+2026-11-30T01:23:31.0659403-05:00 gallery hwnd=8983376 title=video-207.mp4
+2026-11-30T01:23:33.5889727-05:00 video HUD probe raw='' (expect empty)
+2026-11-30T01:23:34.4365079-05:00 CAPTURE C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\06-smooth-on-video-legacy-dark-150.png bytes=441713 md5=2ef0ef085b49153fdf04d7c5bc61855d hud=absent (legacy)
+2026-11-30T01:23:34.4420155-05:00 invoke BtnGalleryWindowClose
+2026-11-30T01:23:36.6057650-05:00 REPORT written
+2026-11-30T01:23:48.2783979-05:00 === DONE ===
