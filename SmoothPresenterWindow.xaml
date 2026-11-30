@@ -3,6 +3,7 @@
     x:Class="Palace.SmoothPresenterWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Palace.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:ic="using:FluentIcons.WinUI"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -88,22 +89,8 @@
                 TextWrapping="WrapWholeWords" />
         </StackPanel>
         <Grid Grid.Row="1">
-            <SwapChainPanel
-                x:Name="ScpSmooth"
-                AutomationProperties.AutomationId="ScpSmooth"
-                ManipulationMode="TranslateX,TranslateY,Scale"
-                CompositionScaleChanged="ScpSmooth_CompositionScaleChanged"
-                SizeChanged="ScpSmooth_SizeChanged"
-                PointerWheelChanged="ScpSmooth_PointerWheelChanged"
-                PointerPressed="ScpSmooth_PointerPressed"
-                PointerMoved="ScpSmooth_PointerMoved"
-                PointerReleased="ScpSmooth_PointerReleased"
-                PointerCanceled="ScpSmooth_PointerReleased"
-                PointerCaptureLost="ScpSmooth_PointerReleased"
-                ManipulationStarted="ScpSmooth_ManipulationStarted"
-                ManipulationDelta="ScpSmooth_ManipulationDelta"
-                ManipulationCompleted="ScpSmooth_ManipulationCompleted"
-                ManipulationInertiaStarting="ScpSmooth_ManipulationInertiaStarting" />
+            <!-- Thin debug shell: reusable SmoothSwapChainHost owns panel + Diligent lifecycle. -->
+            <controls:SmoothSwapChainHost x:Name="HostSmooth" />
 
             <!-- Top-left toolbar: Fit / 1:1 / Grid (always-easy hit when HUD is faint). -->
             <Border

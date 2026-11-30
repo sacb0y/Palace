@@ -178,4 +178,13 @@ public sealed class SmoothViewportArmPolicyTests
         Assert.Equal(SmoothDeviceLostRecreatePolicy.ExhaustedMessage, done.ExhaustedStatus);
         Assert.Equal("GPU unavailable — reopen viewer", done.ExhaustedStatus);
     }
+    [Fact]
+    public void CoverCentered_ZoomAtLeastFit()
+    {
+        var fit = SmoothViewportArmPolicy.FitCentered(800, 600, 400, 400);
+        var cover = SmoothViewportArmPolicy.CoverCentered(800, 600, 400, 400);
+        Assert.True(cover.Zoom >= fit.Zoom);
+        Assert.Equal(fit.FitZoom, cover.FitZoom);
+    }
+
 }

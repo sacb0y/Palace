@@ -213,4 +213,12 @@ public sealed class SmoothViewportTests
         // Raw scaleDelta would over-pan — prove we did not use 64.
         Assert.NotEqual(about.Tx + (10f * 64f), tx);
     }
+    [Fact]
+    public void CoverZoom_CoversPanel()
+    {
+        Assert.Equal(2f, SmoothViewport.CoverZoom(200, 100, 100, 100));
+        Assert.Equal(2f, SmoothViewport.CoverZoom(100, 200, 100, 100));
+        Assert.Equal(1f, SmoothViewport.CoverZoom(0, 100, 100, 100));
+    }
+
 }

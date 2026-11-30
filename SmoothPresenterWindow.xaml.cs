@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Palace.Controls;
 using Palace.Helpers;
 using Palace.Imaging;
 using Palace.Services;
@@ -74,9 +75,13 @@ public sealed partial class SmoothPresenterWindow : Window
     private bool _hudFocusWithin;
     private long _lastHudQpc;
 
+    /// <summary>Panel owned by <see cref="HostSmooth"/> — input handlers attach here.</summary>
+    private SwapChainPanel ScpSmooth => HostSmooth.Panel;
+
     public SmoothPresenterWindow()
     {
         InitializeComponent();
+        HookSmoothPanel();
         ExtendsContentIntoTitleBar = false;
         Closed += OnClosed;
         Activated += OnActivated;
@@ -160,6 +165,24 @@ public sealed partial class SmoothPresenterWindow : Window
         }
     }
 
+
+    private void HookSmoothPanel()
+    {
+        var panel = ScpSmooth;
+        panel.CompositionScaleChanged += ScpSmooth_CompositionScaleChanged;
+        panel.SizeChanged += ScpSmooth_SizeChanged;
+        panel.PointerWheelChanged += ScpSmooth_PointerWheelChanged;
+        panel.PointerPressed += ScpSmooth_PointerPressed;
+        panel.PointerMoved += ScpSmooth_PointerMoved;
+        panel.PointerReleased += ScpSmooth_PointerReleased;
+        panel.PointerCanceled += ScpSmooth_PointerReleased;
+        panel.PointerCaptureLost += ScpSmooth_PointerReleased;
+        panel.ManipulationStarted += ScpSmooth_ManipulationStarted;
+        panel.ManipulationDelta += ScpSmooth_ManipulationDelta;
+        panel.ManipulationCompleted += ScpSmooth_ManipulationCompleted;
+        panel.ManipulationInertiaStarting += ScpSmooth_ManipulationInertiaStarting;
+    }
+
     private void OnActivated(object sender, Microsoft.UI.Xaml.WindowActivatedEventArgs args)
     {
         if (_activated || args.WindowActivationState == WindowActivationState.Deactivated)
@@ -182,7 +205,7 @@ public sealed partial class SmoothPresenterWindow : Window
         _workingDecode = new SmoothWorkingDecode();
         TxtSmoothTiles.Text = "decoding Working…";
 
-        _presenter = new SmoothDiligentPresenter(ScpSmooth, dataDir);
+        _presenter = new SmoothDiligentPresenter(HostSmooth, dataDir);
         TryStartWhenPanelSized();
         _ = StartWorkingDecodeAsync(string.IsNullOrWhiteSpace(sourceDir) ? null : sourceDir);
 
@@ -1394,6 +1417,7 @@ public sealed partial class SmoothPresenterWindow : Window
 
         _presenter?.Dispose();
         _presenter = null;
+        HostSmooth.Dispose();
         _hostStarted = false;
         _poolReady = false;
     }

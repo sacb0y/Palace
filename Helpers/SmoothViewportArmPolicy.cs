@@ -77,6 +77,34 @@ public static class SmoothViewportArmPolicy
     }
 
     /// <summary>
+    /// Cover (Fill) zoom + centered pan — image covers the usable rect; overflow pans.
+    /// <see cref="FitResult.FitZoom"/> still reports contain-fit for clamp/min.
+    /// </summary>
+    public static FitResult CoverCentered(
+        float panelW,
+        float panelH,
+        int orientedWidth,
+        int orientedHeight,
+        float insetLeft = 0f,
+        float insetTop = 0f,
+        float insetRight = 0f,
+        float insetBottom = 0f)
+    {
+        var usableW = MathF.Max(0f, panelW - insetLeft - insetRight);
+        var usableH = MathF.Max(0f, panelH - insetTop - insetBottom);
+        var fit = SmoothViewport.FitZoom(usableW, usableH, orientedWidth, orientedHeight);
+        var cover = SmoothViewport.CoverZoom(usableW, usableH, orientedWidth, orientedHeight);
+        var zoom = SmoothViewport.ClampZoom(cover, fit);
+        var drawnW = orientedWidth * zoom;
+        var drawnH = orientedHeight * zoom;
+        var (mx0, mx1) = SplitSymmetricMargin(usableW - drawnW);
+        var (my0, my1) = SplitSymmetricMargin(usableH - drawnH);
+        var tx = insetLeft + mx0;
+        var ty = insetTop + my0;
+        return new FitResult(zoom, tx, ty, fit, mx0, mx1, my0, my1);
+    }
+
+    /// <summary>
     /// Panel SizeChanged while armed: if still at fit (live or target zoom), refit+center.
     /// Else keep zoom (clamped to new fit/min) and keep the oriented image point that was
     /// under the old panel center under the new panel center — never throw away user pan/zoom.
