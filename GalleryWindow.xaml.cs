@@ -75,12 +75,19 @@ public sealed partial class GalleryWindow : Window
 
         Gallery.PropertyChanged += (_, e) =>
         {
+            // Skip CurrentKind — it fires with StillRevision and double-fired UpdateMedia.
             if (e.PropertyName is nameof(GalleryViewModel.StillRevision)
                 or nameof(GalleryViewModel.IsVideo)
                 or nameof(GalleryViewModel.IsImage)
-                or nameof(GalleryViewModel.Surface)
-                or nameof(GalleryViewModel.CurrentKind))
+                or nameof(GalleryViewModel.Surface))
             {
+                // Smooth surface owns still paging via StillRevision; avoid a second Bind/decode.
+                if (UsesSmoothStill
+                    && e.PropertyName is nameof(GalleryViewModel.StillRevision))
+                {
+                    return;
+                }
+
                 UpdateMedia();
             }
 
@@ -284,12 +291,24 @@ public sealed partial class GalleryWindow : Window
     }
 
     private int _mediaEpoch;
+    private bool _boundSmoothPresenter = ViewerSettings.SmoothPresenterEnabled;
 
-    private void OnViewerSettingsChanged(object? sender, EventArgs e) => UpdateMedia();
-
-    private async void UpdateMedia()
+    private void OnViewerSettingsChanged(object? sender, EventArgs e)
     {
-        var epoch = Interlocked.Increment(ref _mediaEpoch);
+        // Only remount still surfaces when the Smooth toggle itself flips.
+        // Other ViewerSettings changes must not recreate video / MediaPlayer.
+        var smooth = ViewerSettings.SmoothPresenterEnabled;
+        if (smooth == _boundSmoothPresenter)
+        {
+            return;
+        }
+
+        _boundSmoothPresenter = smooth;
+        RebindStillSurfaces();
+    }
+
+    private void RebindStillSurfaces()
+    {
         if (UsesSmoothStill)
         {
             SrfWindowStill.Bind(null);
@@ -306,6 +325,13 @@ public sealed partial class GalleryWindow : Window
                     ? Gallery
                     : null);
         }
+    }
+
+    private async void UpdateMedia()
+    {
+        var epoch = Interlocked.Increment(ref _mediaEpoch);
+        _boundSmoothPresenter = ViewerSettings.SmoothPresenterEnabled;
+        RebindStillSurfaces();
 
         if (Gallery.IsVideo && Gallery.CurrentPath is not null)
         {

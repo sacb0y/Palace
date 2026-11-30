@@ -97,11 +97,23 @@ public static class SmoothViewportArmPolicy
         var zoom = SmoothViewport.ClampZoom(cover, fit);
         var drawnW = orientedWidth * zoom;
         var drawnH = orientedHeight * zoom;
-        var (mx0, mx1) = SplitSymmetricMargin(usableW - drawnW);
-        var (my0, my1) = SplitSymmetricMargin(usableH - drawnH);
+        // Cover overflows at least one axis — allow negative margins so the crop stays centered.
+        var (mx0, mx1) = SplitCenteredMargin(usableW - drawnW);
+        var (my0, my1) = SplitCenteredMargin(usableH - drawnH);
         var tx = insetLeft + mx0;
         var ty = insetTop + my0;
         return new FitResult(zoom, tx, ty, fit, mx0, mx1, my0, my1);
+    }
+
+    /// <summary>
+    /// Like <see cref="SplitSymmetricMargin"/> but keeps negative spare (cover crop)
+    /// so overflow stays visually centered instead of top-left pinned.
+    /// </summary>
+    public static (float Leading, float Trailing) SplitCenteredMargin(float spare)
+    {
+        var leading = MathF.Floor(spare * 0.5f);
+        var trailing = spare - leading;
+        return (leading, trailing);
     }
 
     /// <summary>

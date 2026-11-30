@@ -183,8 +183,10 @@ public sealed class SmoothViewportArmPolicyTests
     {
         var fit = SmoothViewportArmPolicy.FitCentered(800, 600, 400, 400);
         var cover = SmoothViewportArmPolicy.CoverCentered(800, 600, 400, 400);
-        Assert.True(cover.Zoom >= fit.Zoom);
+        Assert.Equal(2f, cover.Zoom);
         Assert.Equal(fit.FitZoom, cover.FitZoom);
+        Assert.Equal(0f, cover.Tx);
+        Assert.Equal(-100f, cover.Ty);
     }
 
 }

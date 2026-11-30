@@ -494,6 +494,22 @@ internal sealed class SmoothDiligentPresenter : IDisposable
         return _viewportArmed;
     }
 
+    /// <summary>
+    /// Disable the V2 pass so a prior pyramid cannot paint under a new still
+    /// while decode/build runs. Safe while a pyramid build is cancelling.
+    /// </summary>
+    public void DisarmViewport()
+    {
+        if (_disposed || _host == 0)
+        {
+            _viewportArmed = false;
+            return;
+        }
+
+        _ = SmoothPresenterNative.ViewportEnable(_host, false);
+        _viewportArmed = false;
+    }
+
     public void SetViewportTransform(float zoom, float tx, float ty)
     {
         _zoom = zoom;
