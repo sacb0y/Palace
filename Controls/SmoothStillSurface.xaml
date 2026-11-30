@@ -66,8 +66,10 @@
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <Grid x:Name="GrdSmoothStillRoot">
-        <controls:SmoothSwapChainHost x:Name="HostSmooth" />
+    <Grid x:Name="GrdSmoothStillRoot" Background="Black">
+        <!-- Opacity 0 until V2 armed in Gallery (skip Tick too) — dark stage, no test pattern.
+             Keep Visible so SwapChainPanel still sizes for TryStart. -->
+        <controls:SmoothSwapChainHost x:Name="HostSmooth" Opacity="0" />
 
         <!-- Debug-only toolbar (SmoothPresenterWindow). Collapsed in GalleryWindow. -->
         <Border

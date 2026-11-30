@@ -81,9 +81,12 @@ public sealed partial class GalleryWindow : Window
                 or nameof(GalleryViewModel.IsImage)
                 or nameof(GalleryViewModel.Surface))
             {
-                // Smooth surface owns still paging via StillRevision; avoid a second Bind/decode.
+                // Smooth owns still→still paging only when already bound. GIF→still
+                // with Smooth ON must RebindStillSurfaces (UsesSmoothStill flips true
+                // while SrfSmoothStill is still unbound).
                 if (UsesSmoothStill
-                    && e.PropertyName is nameof(GalleryViewModel.StillRevision))
+                    && e.PropertyName is nameof(GalleryViewModel.StillRevision)
+                    && SrfSmoothStill.IsGalleryBound)
                 {
                     return;
                 }

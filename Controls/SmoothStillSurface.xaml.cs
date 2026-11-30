@@ -81,6 +81,9 @@ public sealed partial class SmoothStillSurface : UserControl
 
     private SwapChainPanel ScpSmooth => HostSmooth.Panel;
 
+    /// <summary>True while a GalleryViewModel is bound (not debug-only).</summary>
+    public bool IsGalleryBound => _gallery is not null;
+
     /// <summary>Show Fit/1:1/Grid debug toolbar (SmoothPresenterWindow only).</summary>
     public bool ShowDebugToolbar
     {
@@ -195,6 +198,7 @@ public sealed partial class SmoothStillSurface : UserControl
         }
 
         Visibility = Visibility.Visible;
+        SyncArmedStageChrome(); // debug keeps host visible (test pattern OK while loading)
         EnsureSession();
         var epoch = Interlocked.Increment(ref _bindEpoch);
         var sourceDir = Environment.GetEnvironmentVariable("PALACE_DATA_DIR");
@@ -340,7 +344,7 @@ public sealed partial class SmoothStillSurface : UserControl
             {
                 HandleNeedsRecreate();
             }
-            else
+            else if (_debugMode || _presenter.IsViewportArmed)
             {
                 if (_transformDirty)
                 {
@@ -350,6 +354,7 @@ public sealed partial class SmoothStillSurface : UserControl
 
                 _ = _presenter.Tick();
             }
+            // Gallery unarmed: skip RenderFrame (native draws HDR test pattern).
 
             RaiseStatus(_presenter.Status);
             if (_poolReady && _tiles is not null && !_gpuUnavailable)
@@ -369,6 +374,11 @@ public sealed partial class SmoothStillSurface : UserControl
         }
 
         await CancelBuildAndDecodeAsync();
+        if (epoch != _bindEpoch || _gallery is null)
+        {
+            return;
+        }
+
         UnarmViewport();
         _tiles = null;
         _poolReady = false;
@@ -376,6 +386,11 @@ public sealed partial class SmoothStillSurface : UserControl
 
         RaiseTiles("decoding Working…");
         _sourcePath = _gallery.CurrentPath;
+        if (_sourcePath is null)
+        {
+            return;
+        }
+
         try
         {
             var (decoded, fatal) = await DecodeFileSourceAsync(_sourcePath);
@@ -512,6 +527,34 @@ public sealed partial class SmoothStillSurface : UserControl
     private void UnarmViewport()
     {
         _presenter?.DisarmViewport();
+        SyncArmedStageChrome();
+    }
+
+    /// <summary>
+    /// Gallery: opacity-0 swap-chain + hide Zoom HUD until V2 is armed (dark
+    /// stage; skip Tick so native test pattern never presents). Host stays
+    /// Visible so the panel can size. Debug window keeps host opaque.
+    /// </summary>
+    private void SyncArmedStageChrome()
+    {
+        var armed = _presenter?.IsViewportArmed == true;
+        if (_debugMode)
+        {
+            HostSmooth.Opacity = 1;
+            BrdZoomHud.Visibility = Visibility.Visible;
+        }
+        else
+        {
+            HostSmooth.Opacity = armed ? 1 : 0;
+            BrdZoomHud.Visibility = armed ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        if (!armed)
+        {
+            TxtZoomHudPercent.Text = "—";
+            BtnZoomHudFit.IsChecked = false;
+            BtnZoomHudActual.IsChecked = false;
+        }
     }
 
     private void TearDownSession()
@@ -534,6 +577,7 @@ public sealed partial class SmoothStillSurface : UserControl
         _gpuUnavailable = false;
         _deviceLostRetryCount = 0;
         ClearGestureStateAfterDeviceLost();
+        SyncArmedStageChrome();
     }
 
     private void QueueSmoothAnalysis(SmoothWorkingDecodeResult working)
@@ -601,7 +645,8 @@ public sealed partial class SmoothStillSurface : UserControl
             return;
         }
 
-        // Strip-only: no retained float Working — file decode for Info parity.
+        // Strip-only (≥64MP): no retained float Working — reduced-size file decode
+        // for Info parity (never a second full-size HdrWicDecode).
         if (path is null || !CloudFile.Exists(path) || CloudFile.IsOnlineOnly(path))
         {
             gallery.ClearHistogram();
@@ -610,6 +655,16 @@ public sealed partial class SmoothStillSurface : UserControl
 
         var filePath = path;
         var analysisProbe = hdr ? probe : GalleryHistogram.SdrDecodeProbe(probe);
+        // Reduced-size Fit into the panel (legacy QueueFileHistogram) — never full ≥64MP.
+        var (dipW, dipH, sx, sy) = PanelMetrics();
+        if (dipW < 2 || dipH < 2)
+        {
+            dipW = ActualWidth > 1 ? ActualWidth : 1920;
+            dipH = ActualHeight > 1 ? ActualHeight : 1080;
+        }
+
+        var viewPxW = Math.Max(1, (int)Math.Round(dipW * sx));
+        var viewPxH = Math.Max(1, (int)Math.Round(dipH * sy));
         _ = Task.Run(async () =>
         {
             HdrAnalysisResult bins;
@@ -618,8 +673,8 @@ public sealed partial class SmoothStillSurface : UserControl
                 var loaded = await HdrWicDecode.TryLoadAsync(
                     filePath,
                     analysisProbe,
-                    viewportPixelWidth: 0,
-                    viewportPixelHeight: 0,
+                    viewportPixelWidth: viewPxW,
+                    viewportPixelHeight: viewPxH,
                     scaling: ImageScaling.Fit,
                     CancellationToken.None,
                     buildWorking: false).ConfigureAwait(false);
@@ -1111,6 +1166,7 @@ public sealed partial class SmoothStillSurface : UserControl
             + " rawWindowsHdr=" + (windowsHdr?.ToString() ?? "null"));
         var packed = SmoothToneGpu.FromStats(working.Stats, display);
         _ = presenter.TryArmV2Viewport(_zoom, _tx, _ty, packed.ToneCb, packed.LutSamples);
+        SyncArmedStageChrome();
         if (_gallery is not null)
         {
             ApplyGalleryScaling();
@@ -1335,6 +1391,12 @@ public sealed partial class SmoothStillSurface : UserControl
 
     private void SyncZoomHudChrome()
     {
+        if (_presenter is null || !_presenter.IsViewportArmed)
+        {
+            SyncArmedStageChrome();
+            return;
+        }
+
         var displayZoom = _zoom;
         TxtZoomHudPercent.Text = SmoothZoomHud.FormatPercent(displayZoom);
 
