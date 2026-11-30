@@ -39,6 +39,7 @@ public sealed partial class SmoothStillSurface : UserControl
     private long _nextRecreateDueQpc;
     private bool _gpuUnavailable;
     private bool _sessionArmed;
+    private SmoothStillLifecycleState _life = SmoothStillLifecycle.Idle;
 
     private float _zoom = 1f;
     private float _tx;
@@ -71,6 +72,7 @@ public sealed partial class SmoothStillSurface : UserControl
     private GalleryViewModel? _gallery;
     private int _bindEpoch;
     private int _histEpoch;
+    private CancellationTokenSource? _histCts;
     private bool _debugMode;
     private bool _showDebugToolbar;
 
@@ -119,32 +121,65 @@ public sealed partial class SmoothStillSurface : UserControl
             BrdSmoothToolbar.Visibility = _showDebugToolbar ? Visibility.Visible : Visibility.Collapsed;
         }
 
-        // Unloaded TearDownSession leaves _gallery bound; Bind-before-Loaded or a
-        // Collapsed→Visible pass can leave a dead surface until Smooth toggle.
-        // Persisted Smooth ON first-open must re-arm here (Wimbly R5).
-        RestartBoundSessionIfNeeded();
+        // Unloaded TearDown leaves gallery bound; Bind-before-Loaded defers Start
+        // until here (persisted Smooth ON first-open / Unloaded→Loaded).
+        ApplyLifecycle(SmoothStillLifecycle.Loaded(_life));
     }
 
     private void SmoothStillSurface_Unloaded(object sender, RoutedEventArgs e)
     {
         UnhookSmoothPanel();
-        TearDownSession();
+        SmoothPresenterLog.AppendNote(
+            CatalogStore.DataDir(),
+            $"smooth_life Unloaded galleryBound={_life.GalleryBound} sessionLive={_life.SessionLive} armed={_sessionArmed}");
+        ApplyLifecycle(SmoothStillLifecycle.Unloaded(_life));
     }
 
     /// <summary>
-    /// Restart presenter + decode when gallery/debug still wants Smooth but
-    /// Unloaded cleared the session (<see cref="SmoothStillSessionPolicy"/>).
+    /// Apply a pure lifecycle transition; StartSession re-arms presenter + decode.
+    /// </summary>
+    private void ApplyLifecycle((SmoothStillLifecycleState Next, SmoothStillLifecycleEffect Effect) step)
+    {
+        _life = step.Next;
+        switch (step.Effect)
+        {
+            case SmoothStillLifecycleEffect.StartSession:
+                RestartBoundSessionIfNeeded();
+                break;
+            case SmoothStillLifecycleEffect.TearDownSession:
+                TearDownSession();
+                break;
+            case SmoothStillLifecycleEffect.None:
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Bind can run after the WinUI Loaded event; keep PanelLoaded in sync so
+    /// we do not defer StartSession forever.
+    /// </summary>
+    private void SyncPanelLoadedFromControl()
+    {
+        if (IsLoaded && !_life.PanelLoaded)
+        {
+            _life = _life with { PanelLoaded = true };
+        }
+    }
+
+    /// <summary>
+    /// Start / restart presenter + decode when lifecycle says StartSession
+    /// (Loaded after Bind-before-Loaded, Unloaded→Loaded, or Bind while loaded).
     /// </summary>
     private void RestartBoundSessionIfNeeded()
     {
+        var dataDir = CatalogStore.DataDir();
         if (_debugMode)
         {
-            if (!SmoothStillSessionPolicy.NeedsSessionRestart(galleryBound: true, sessionLive: _sessionArmed))
-            {
-                return;
-            }
-
+            SmoothPresenterLog.AppendNote(
+                dataDir,
+                $"smooth_life Restart debug sessionLive={_life.SessionLive} armed={_sessionArmed}");
             EnsureSession();
+            _life = _life with { SessionLive = true, GalleryBound = true };
             var epoch = Interlocked.Increment(ref _bindEpoch);
             var sourceDir = Environment.GetEnvironmentVariable("PALACE_DATA_DIR");
             _ = StartDebugDecodeAsync(epoch, string.IsNullOrWhiteSpace(sourceDir) ? null : sourceDir);
@@ -155,16 +190,21 @@ public sealed partial class SmoothStillSurface : UserControl
             || !SmoothStillGate.ShouldHostStill(
                 ViewerSettings.SmoothPresenterEnabled,
                 _gallery.Surface,
-                _gallery.CurrentKind)
-            || !SmoothStillSessionPolicy.NeedsSessionRestart(
-                galleryBound: true,
-                sessionLive: _sessionArmed))
+                _gallery.CurrentKind))
         {
+            SmoothPresenterLog.AppendNote(
+                dataDir,
+                $"smooth_life Restart skipped galleryNull={_gallery is null} armed={_sessionArmed}");
+            _life = _life with { SessionLive = false };
             return;
         }
 
+        SmoothPresenterLog.AppendNote(
+            dataDir,
+            $"smooth_life Restart gallery sessionLive={_life.SessionLive} armed={_sessionArmed} path={_gallery.CurrentPath}");
         var restartEpoch = Interlocked.Increment(ref _bindEpoch);
         EnsureSession();
+        _life = _life with { SessionLive = true, GalleryBound = true };
         _ = LoadGalleryPathAsync(restartEpoch);
     }
 
@@ -173,9 +213,11 @@ public sealed partial class SmoothStillSurface : UserControl
     /// GIF stays on legacy <see cref="GalleryStillSurface"/>.
     /// Same-gallery rebind is a no-op — <see cref="GalleryViewModel.StillRevision"/>
     /// drives paging via <see cref="Gallery_PropertyChanged"/>.
+    /// Bind before Loaded defers EnsureSession until Loaded (state machine).
     /// </summary>
     public void Bind(GalleryViewModel? gallery)
     {
+        SyncPanelLoadedFromControl();
         if (gallery is null)
         {
             if (_gallery is not null)
@@ -186,7 +228,7 @@ public sealed partial class SmoothStillSurface : UserControl
             _gallery = null;
             _debugMode = false;
             Interlocked.Increment(ref _bindEpoch);
-            TearDownSession();
+            ApplyLifecycle(SmoothStillLifecycle.BindClear(_life));
             Visibility = Visibility.Collapsed;
             return;
         }
@@ -203,7 +245,7 @@ public sealed partial class SmoothStillSurface : UserControl
 
             _gallery = null;
             Interlocked.Increment(ref _bindEpoch);
-            TearDownSession();
+            ApplyLifecycle(SmoothStillLifecycle.BindClear(_life));
             Visibility = Visibility.Collapsed;
             return;
         }
@@ -211,8 +253,8 @@ public sealed partial class SmoothStillSurface : UserControl
         if (ReferenceEquals(_gallery, gallery))
         {
             Visibility = Visibility.Visible;
-            // Same gallery after Unloaded TearDown — Bind is a no-op unless we restart.
-            RestartBoundSessionIfNeeded();
+            // Same gallery after Unloaded TearDown — lifecycle restarts if dead.
+            ApplyLifecycle(SmoothStillLifecycle.Bind(_life));
             return;
         }
 
@@ -223,17 +265,17 @@ public sealed partial class SmoothStillSurface : UserControl
 
         _gallery = gallery;
         _debugMode = false;
-        var epoch = Interlocked.Increment(ref _bindEpoch);
+        Interlocked.Increment(ref _bindEpoch);
         Visibility = Visibility.Visible;
         gallery.PropertyChanged += Gallery_PropertyChanged;
         ApplyHudTheme(); // GalleryWindow: force dark Zoom HUD (Isiac 2026-11-30)
-        EnsureSession();
-        _ = LoadGalleryPathAsync(epoch);
+        ApplyLifecycle(SmoothStillLifecycle.Bind(_life));
     }
 
     /// <summary>Debug window: load from <c>PALACE_DATA_DIR</c> (or synthetic strip).</summary>
     public void StartDebugFromDataDir()
     {
+        SyncPanelLoadedFromControl();
         _debugMode = true;
         if (_gallery is not null)
         {
@@ -244,11 +286,8 @@ public sealed partial class SmoothStillSurface : UserControl
         Visibility = Visibility.Visible;
         BrdZoomHud.RequestedTheme = ElementTheme.Default; // follow SmoothPresenterWindow theme
         SyncArmedStageChrome(); // debug keeps host visible (test pattern OK while loading)
-        EnsureSession();
         ApplyHudTheme();
-        var epoch = Interlocked.Increment(ref _bindEpoch);
-        var sourceDir = Environment.GetEnvironmentVariable("PALACE_DATA_DIR");
-        _ = StartDebugDecodeAsync(epoch, string.IsNullOrWhiteSpace(sourceDir) ? null : sourceDir);
+        ApplyLifecycle(SmoothStillLifecycle.Bind(_life with { GalleryBound = true }));
     }
 
     public void RefreshHudTheme() => ApplyHudTheme();
@@ -268,11 +307,18 @@ public sealed partial class SmoothStillSurface : UserControl
                     _gallery.CurrentKind))
             {
                 TearDownSession();
+                _life = _life with { SessionLive = false };
                 Visibility = Visibility.Collapsed;
                 return;
             }
 
             Visibility = Visibility.Visible;
+            if (!_sessionArmed)
+            {
+                EnsureSession();
+                _life = _life with { SessionLive = true, GalleryBound = true };
+            }
+
             _ = LoadGalleryPathAsync(epoch);
             return;
         }
@@ -459,7 +505,7 @@ public sealed partial class SmoothStillSurface : UserControl
             }
 
             await ApplyWorkingResultAsync(decoded);
-            QueueSmoothAnalysis(decoded);
+            QueueSmoothAnalysis();
         }
         catch (OperationCanceledException)
         {
@@ -615,6 +661,8 @@ public sealed partial class SmoothStillSurface : UserControl
         _buildCts?.Cancel();
         _workingDecode?.Cancel();
         _buildTask = null;
+        _histCts?.Cancel();
+        _histCts = null;
         Interlocked.Increment(ref _histEpoch);
         _gallery?.ClearHistogram();
         _timer?.Stop();
@@ -633,11 +681,10 @@ public sealed partial class SmoothStillSurface : UserControl
         SyncArmedStageChrome();
     }
 
-    private void QueueSmoothAnalysis(SmoothWorkingDecodeResult working)
+    private void QueueSmoothAnalysis()
     {
-        // Working is GPU/tile source (BT.2020 1.0=203). Info histogram must use
-        // presented scRGB via file decode below — do not Analyze(working.WorkingRgba).
-        _ = working;
+        // Working is GPU/tile source (BT.2020 1.0=203). Info histogram uses
+        // presented scRGB via shared GalleryHistogramDecode (never Working floats).
         var gallery = _gallery;
         if (gallery is null)
         {
@@ -663,6 +710,7 @@ public sealed partial class SmoothStillSurface : UserControl
                 original))
         {
             Interlocked.Increment(ref _histEpoch);
+            _histCts?.Cancel();
             gallery.ClearHistogram();
             return;
         }
@@ -670,9 +718,6 @@ public sealed partial class SmoothStillSurface : UserControl
         var epoch = Interlocked.Increment(ref _histEpoch);
         var probe = gallery.CurrentProbe;
         var hdr = probe.CanPresentHdr;
-        // Working floats are BT.2020 linear (1.0=203 nits) — not presented scRGB.
-        // Analyzing them as scRGB shifted peaks (flat 67,135,203 → ~67/85/129).
-        // Always use the legacy Scrgb file path for Info parity when the file is local.
         if (path is null || !CloudFile.Exists(path) || CloudFile.IsOnlineOnly(path))
         {
             gallery.ClearHistogram();
@@ -691,32 +736,36 @@ public sealed partial class SmoothStillSurface : UserControl
 
         var viewPxW = Math.Max(1, (int)Math.Round(dipW * sx));
         var viewPxH = Math.Max(1, (int)Math.Round(dipH * sy));
+        _histCts?.Cancel();
+        _histCts = new CancellationTokenSource();
+        var token = _histCts.Token;
         _ = Task.Run(async () =>
         {
             HdrAnalysisResult bins;
             try
             {
-                var loaded = await HdrWicDecode.TryLoadAsync(
-                    filePath,
+                bins = await GalleryHistogramDecode.AnalyzeAfterLoadAsync(
+                    async ct =>
+                    {
+                        var loaded = await HdrWicDecode.TryLoadAsync(
+                            filePath,
+                            analysisProbe,
+                            viewportPixelWidth: viewPxW,
+                            viewportPixelHeight: viewPxH,
+                            scaling: ImageScaling.Fit,
+                            ct,
+                            buildWorking: false).ConfigureAwait(false);
+                        var frame = loaded.Frame;
+                        return frame is null
+                            ? null
+                            : (frame.ScrgbRgba, frame.Width, frame.Height);
+                    },
                     analysisProbe,
-                    viewportPixelWidth: viewPxW,
-                    viewportPixelHeight: viewPxH,
-                    scaling: ImageScaling.Fit,
-                    CancellationToken.None,
-                    buildWorking: false).ConfigureAwait(false);
-                var frame = loaded.Frame;
-                bins = frame is null
-                    ? HdrAnalysisResult.Empty
-                    : HdrAnalysis.Analyze(
-                        frame.ScrgbRgba,
-                        frame.Width,
-                        frame.Height,
-                        GalleryPresent.AnalysisPrimaries(analysisProbe),
-                        analysisProbe.CanPresentHdr);
+                    token).ConfigureAwait(false);
             }
-            catch
+            catch (OperationCanceledException)
             {
-                bins = HdrAnalysisResult.Empty;
+                return;
             }
 
             _ = DispatcherQueue.TryEnqueue(() =>
@@ -728,7 +777,7 @@ public sealed partial class SmoothStillSurface : UserControl
 
                 gallery.SetAnalysis(bins);
             });
-        });
+        }, token);
     }
 
     private void UnhookSmoothPanel()

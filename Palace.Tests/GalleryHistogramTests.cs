@@ -27,10 +27,10 @@ public sealed class GalleryHistogramTests
     }
 
     [Fact]
-    public void FlatEncodedRgb_AnalysisPeaksMatchLegacyScrgb()
+    public async Task FlatEncodedRgb_SharedDecodeEntry_PeaksMatchScrgb()
     {
-        // Smooth Info must Analyze presented scRGB (like QueueFileHistogram), not
-        // Working floats — flat (67,135,203) spikes at those SDR bins.
+        // Smooth + legacy Info share GalleryHistogramDecode — presented scRGB,
+        // never Working floats. Flat (67,135,203) spikes at those SDR bins.
         const byte er = 67;
         const byte eg = 135;
         const byte eb = 203;
@@ -52,11 +52,38 @@ public sealed class GalleryHistogramTests
             rgba[i + 3] = 1f;
         }
 
-        var bins = HdrAnalysis.Analyze(rgba, 64, 64, cicpPrimaries: 1, hdr: false);
-        var (pr, pg, pb) = GalleryHistogram.PeakRgbBins(bins.Histogram);
+        var probe = new HdrProbe(HdrKind.None, CicpPrimaries: 1, CicpTransfer: null, MaxCllNits: null);
+        var bins = await GalleryHistogramDecode.AnalyzeAfterLoadAsync(
+            _ => Task.FromResult<(float[]? Rgba, int Width, int Height)?>((rgba, 64, 64)),
+            probe,
+            CancellationToken.None);
+        var (pr, pg, pb) = PeakRgbBins(bins.Histogram);
         Assert.Equal(er, pr);
         Assert.Equal(eg, pg);
         Assert.Equal(eb, pb);
+    }
+
+    /// <summary>Test-only SDR-bin argmax (not product API).</summary>
+    private static (int R, int G, int B) PeakRgbBins(GalleryHistogramBins bins)
+    {
+        static int ArgMaxSdr(int[] counts)
+        {
+            var bestI = 0;
+            var best = -1;
+            var n = Math.Min(HistogramScale.SdrBins, counts.Length);
+            for (var i = 0; i < n; i++)
+            {
+                if (counts[i] > best)
+                {
+                    best = counts[i];
+                    bestI = i;
+                }
+            }
+
+            return bestI;
+        }
+
+        return (ArgMaxSdr(bins.Red), ArgMaxSdr(bins.Green), ArgMaxSdr(bins.Blue));
     }
 
     [Fact]

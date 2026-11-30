@@ -54,32 +54,6 @@ public static class GalleryHistogram
     }
 
     /// <summary>
-    /// Argmax of R/G/B counts in the SDR section (bins 0…255). Used to assert
-    /// Info histogram peaks match encoded sRGB (e.g. flat 67,135,203).
-    /// </summary>
-    public static (int R, int G, int B) PeakRgbBins(GalleryHistogramBins bins)
-    {
-        static int ArgMaxSdr(int[] counts)
-        {
-            var bestI = 0;
-            var best = -1;
-            var n = Math.Min(HistogramScale.SdrBins, counts.Length);
-            for (var i = 0; i < n; i++)
-            {
-                if (counts[i] > best)
-                {
-                    best = counts[i];
-                    bestI = i;
-                }
-            }
-
-            return bestI;
-        }
-
-        return (ArgMaxSdr(bins.Red), ArgMaxSdr(bins.Green), ArgMaxSdr(bins.Blue));
-    }
-
-    /// <summary>
     /// Luma and RGB toggle independently, but at least one stays on:
     /// clicking off the last active layer keeps it on.
     /// </summary>
