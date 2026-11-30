@@ -183,6 +183,7 @@ public sealed partial class SmoothStillSurface : UserControl
         var epoch = Interlocked.Increment(ref _bindEpoch);
         Visibility = Visibility.Visible;
         gallery.PropertyChanged += Gallery_PropertyChanged;
+        ApplyHudTheme(); // GalleryWindow: force dark Zoom HUD (Isiac 2026-11-30)
         EnsureSession();
         _ = LoadGalleryPathAsync(epoch);
     }
@@ -198,8 +199,10 @@ public sealed partial class SmoothStillSurface : UserControl
         }
 
         Visibility = Visibility.Visible;
+        BrdZoomHud.RequestedTheme = ElementTheme.Default; // follow SmoothPresenterWindow theme
         SyncArmedStageChrome(); // debug keeps host visible (test pattern OK while loading)
         EnsureSession();
+        ApplyHudTheme();
         var epoch = Interlocked.Increment(ref _bindEpoch);
         var sourceDir = Environment.GetEnvironmentVariable("PALACE_DATA_DIR");
         _ = StartDebugDecodeAsync(epoch, string.IsNullOrWhiteSpace(sourceDir) ? null : sourceDir);
@@ -268,7 +271,14 @@ public sealed partial class SmoothStillSurface : UserControl
 
     private void ApplyHudTheme()
     {
-        var light = ActualTheme == ElementTheme.Light;
+        // GalleryWindow: always dark HUD (forced-dark stage + Info card). Light
+        // rest opacity only when debug host follows Palace light theme.
+        var light = _debugMode && ActualTheme == ElementTheme.Light;
+        if (!_debugMode)
+        {
+            BrdZoomHud.RequestedTheme = ElementTheme.Dark;
+        }
+
         _hudFade.SetTheme(isLightTheme: light);
         if (_hudFade.IsResting)
         {

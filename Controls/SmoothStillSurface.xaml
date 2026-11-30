@@ -39,7 +39,8 @@
                     <SolidColorBrush x:Key="SmoothZoomHudDimInkBrush" Color="#66FFFFFF" />
                     <SolidColorBrush x:Key="SmoothZoomHudDividerBrush" Color="#33FFFFFF" />
                 </ResourceDictionary>
-                <!-- V4 spec light fill #F3F3F3F0 → WinUI AARRGGBB #F0F3F3F3 -->
+                <!-- Light #F3F3F3F0: SmoothPresenterWindow / hosts that follow Palace light.
+                     GalleryWindow forces dark HUD (Isiac 2026-11-30) — see Project store V4 HUD spec. -->
                 <ResourceDictionary x:Key="Light">
                     <SolidColorBrush x:Key="SmoothZoomHudFillBrush" Color="#F0F3F3F3" />
                     <SolidColorBrush x:Key="SmoothZoomHudRingBrush" Color="#28000000" />
