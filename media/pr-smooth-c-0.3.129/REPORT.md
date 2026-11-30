@@ -8,27 +8,30 @@
 **Data:** `C:\Users\iadag\AppData\Local\Temp\palace-agent-data-215-prc` / SFW `C:\Users\iadag\AppData\Local\Temp\palace-sfw-215-prc`
 **Build:** `C:\Users\iadag\wkspaces\Palace-215-6fb4485` tip `6fb4485` Release x64
 **Capture:** HWND PrintWindow / live captions / unique MD5s / remake gaps 01-02-03b-07-08
-**Theme:** Palace CmbTheme only. **Gallery Smooth HUD:** dark-by-design (all themes; Isiac 2026-11-30). Light Gallery frames omitted. Light #F3F3F3F0 only for hosts that follow Palace light theme. OS Apps=0 Sys=0 unchanged.
+**Theme:** Palace CmbTheme only. OS Apps/Sys theme unchanged.
+**GalleryWindow Smooth Zoom HUD (Isiac 2026-11-30):** **dark-by-design in all themes** (matches forced-dark stage + Info card). No GalleryWindow theming changes. Light `#F3F3F3F0` fill applies only where the host follows Palace light theme — **not** Gallery Smooth HUD.
+**Light GalleryWindow frames:** **dropped by Isiac decision** — not an OPEN item; dark frames are enough.
 **Product default:** ViewerSettings.DefaultSmoothPresenter=false unchanged.
 
 ## Plan checklist (OPEN if no evidence)
 
 | Check | Result |
 |---|---|
-| apply-gallery-scaling-fit-dark | PASS Fit HUD%=19% |
-| gallery-smooth-on-fit-dark | PASS frame 01 |
-| hud-info-dark | PASS Info CLOSED vs OPEN confirmed (BrdViewerDetailsCard); distinct MD5; same Fit zoom |
-| histogram-gamut-smooth-dark | PASS frame 02 Info OPEN; histogram expander present |
+| apply-gallery-scaling-fit-dark | PASS Fit HUD%=19% (remade) |
+| gallery-smooth-on-fit-dark | PASS frame 01 (remade) |
+| hud-info-dark | PASS Info CLOSED vs OPEN confirmed (BrdViewerDetailsCard); distinct MD5; same Fit zoom (remade) |
+| histogram-gamut-smooth-dark | PASS frame 02 Info OPEN; histogram expander present (remade) |
 | one-to-one-dark | PASS HUD%=100% (keeper 03a) |
-| grid-12x-dark | PASS z%=1131% grid ON (12x; not 8x) |
-| grid-8x-dark | OPEN superseded - grid fade=0 at 8x; remake requires 12x (see grid-12x-dark) |
+| grid-12x-dark | PASS z%=1131% grid ON (12x; not 8x) (remade) |
+| grid-8x-dark | OPEN superseded — grid fade=0 at 8x; use grid-12x-dark |
 | legacy-still-off-dark | PASS frame 04 HUD=absent (legacy) |
 | gif-smooth-on-legacy-dark | PASS frame 05 HUD=absent (legacy) |
 | video-smooth-on-legacy-dark | PASS frame 06 HUD=absent (legacy) |
-| gif-to-still-smooth-hud-dark | PASS HUD%=297% after GIF->still |
+| gif-to-still-smooth-hud-dark | PASS HUD%=297% after GIF→still (remade) |
 | dark-hud-fill-dark | PASS dark HUD (dark-only pack) |
-| gallery-hud-dark-by-design | PASS GalleryWindow Smooth Zoom HUD dark-by-design (Isiac 2026-11-30); light #F3F3F3F0 only for hosts that follow Palace light theme (not Gallery Smooth HUD) |
-| rapid-paging-dark | PASS settle HUD%=19% panel=True |
+| gallery-hud-dark-by-design | PASS GalleryWindow Smooth Zoom HUD dark-by-design (Isiac 2026-11-30). Light Gallery frames dropped by decision — not OPEN. |
+| light-gallery-frames | N/A — dropped by Isiac 2026-11-30 (dark frames enough); not OPEN |
+| rapid-paging-dark | PASS settle HUD%=19% panel=True (remade) |
 | product-default-off | PASS DefaultSmoothPresenter=false in tip source |
 
 ## Frames
