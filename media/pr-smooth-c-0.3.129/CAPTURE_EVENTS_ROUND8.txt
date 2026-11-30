@@ -1,0 +1,81 @@
+2026-11-30T08:18:36.6022240-05:00 === round8 PACK start tip=564f84aa15efe904040f324de49c44bf67fa315e ===
+2026-11-30T08:18:36.8244687-05:00 cleared 04-smooth-off-legacy-still-dark-150.png
+2026-11-30T08:18:36.8398736-05:00 cleared 04-smooth-off-legacy-still-dark-150.png.caption.txt
+2026-11-30T08:18:36.8497606-05:00 cleared 09-mid-arm-preview-dark-150.png
+2026-11-30T08:18:36.8595764-05:00 cleared 09-mid-arm-preview-dark-150.png.caption.txt
+2026-11-30T08:18:36.8733523-05:00 cleared 10-armed-dark-150.png
+2026-11-30T08:18:36.8826107-05:00 cleared 10-armed-dark-150.png.caption.txt
+2026-11-30T08:18:39.3214884-05:00 tip=564f84aa15efe904040f324de49c44bf67fa315e pack R8 remake 04/09/10
+2026-11-30T08:19:24.6636445-05:00 select NavSettings -w 8654098
+2026-11-30T08:19:25.9750779-05:00 select BtnSettingsNav_Viewer -w 8654098
+2026-11-30T08:19:27.3278530-05:00 phaseA Smooth=on
+2026-11-30T08:20:15.5624630-05:00 select NavSettings -w 15664396
+2026-11-30T08:20:16.8319312-05:00 select BtnSettingsNav_Viewer -w 15664396
+2026-11-30T08:20:18.3639521-05:00 phaseB Smooth=on (no toggle)
+2026-11-30T08:20:18.3752630-05:00 select NavLibrary -w 15664396
+2026-11-30T08:20:19.8562811-05:00 === 09 MID-ARM + 10 ARMED on checker ===
+2026-11-30T08:20:19.8904011-05:00 select NavLibrary -w 15664396
+2026-11-30T08:20:24.8433048-05:00 open asset checker-10000x6400 sel=itm-checker10000x64-9b8b
+2026-11-30T08:27:22.3343604-05:00 === round8 PACK start tip=564f84aa15efe904040f324de49c44bf67fa315e ===
+2026-11-30T08:27:24.8304482-05:00 tip=564f84aa15efe904040f324de49c44bf67fa315e pack R8 remake 04/09/10
+2026-11-30T08:28:11.1427508-05:00 select NavSettings -w 9439812
+2026-11-30T08:28:12.2298582-05:00 select BtnSettingsNav_Viewer -w 9439812
+2026-11-30T08:28:13.2940208-05:00 phaseA Smooth=on
+2026-11-30T08:29:02.9191765-05:00 select NavSettings -w 29885628
+2026-11-30T08:29:03.8864092-05:00 select BtnSettingsNav_Viewer -w 29885628
+2026-11-30T08:29:05.0003974-05:00 phaseB Smooth=on (no toggle)
+2026-11-30T08:29:05.0098393-05:00 select NavLibrary -w 29885628
+2026-11-30T08:29:06.3060324-05:00 === 09 MID-ARM + 10 ARMED on checker ===
+2026-11-30T08:29:06.3254754-05:00 open-attempt=1 namePart=checker-10000x6400
+2026-11-30T08:29:06.7553105-05:00 dismiss send-keys escape -w 29885628
+2026-11-30T08:29:07.4502945-05:00 select NavLibrary -w 29885628
+2026-11-30T08:29:11.5634297-05:00 open checker-10000x6400 itm-checker10000x64-3eeb attempt=1
+2026-11-30T08:29:13.9559285-05:00 menu target PopupHost hwnd=24186670
+2026-11-30T08:29:14.4129539-05:00 menu invoke MnuOpenInNewWindow -w 29885628
+2026-11-30T08:29:14.9056930-05:00 menuOk=True attempt=1
+2026-11-30T08:29:15.8544640-05:00 gallery=20779022 attempt=1
+2026-11-30T08:29:16.3345331-05:00 mid-arm probe 0 t=9.57s RGB=0,0,0 black=True markArmed=False
+2026-11-30T08:29:16.8009136-05:00 mid-arm probe 1 t=10.39s RGB=0,0,0 black=True markArmed=False
+2026-11-30T08:29:17.2632442-05:00 mid-arm probe 2 t=10.86s RGB=0,0,0 black=True markArmed=False
+2026-11-30T08:29:17.7158859-05:00 mid-arm probe 3 t=11.31s RGB=0,0,0 black=True markArmed=False
+2026-11-30T08:29:18.1786194-05:00 mid-arm probe 4 t=11.77s RGB=0,0,0 black=True markArmed=False
+2026-11-30T08:29:18.7433095-05:00 mid-arm probe 5 t=12.24s RGB=162,161,160 black=False markArmed=False
+2026-11-30T08:29:19.2041011-05:00 capture 09 mid-arm-preview md5=6cfb09a9f7d6aef7df473cd680be0c9f
+2026-11-30T08:29:19.5078558-05:00 wait-hud-any 0 present=False hud=
+2026-11-30T08:29:20.5796346-05:00 wait-hud-any 1 present=False hud=
+2026-11-30T08:29:21.6499919-05:00 wait-hud-any 2 present=False hud=
+2026-11-30T08:29:22.7106153-05:00 wait-hud-any 3 present=False hud=
+2026-11-30T08:29:23.7883606-05:00 wait-hud-any 4 present=False hud=
+2026-11-30T08:29:24.8724773-05:00 wait-hud-any 5 present=False hud=
+2026-11-30T08:29:25.9456210-05:00 wait-hud-any 6 present=False hud=
+2026-11-30T08:29:27.0481429-05:00 wait-hud-any 7 present=False hud=
+2026-11-30T08:29:28.1542960-05:00 wait-hud-any 8 present=False hud=
+2026-11-30T08:29:29.2851745-05:00 wait-hud-any 9 present=False hud=
+2026-11-30T08:29:30.4416035-05:00 wait-hud-any 10 present=False hud=
+2026-11-30T08:29:31.7930418-05:00 wait-hud-any 11 present=True hud=19%
+2026-11-30T08:29:31.9830610-05:00 toggle BtnGalleryWindowImageInfo toggle-off -w 20779022
+2026-11-30T08:29:33.8712554-05:00 hover -w 20779022: G£à Hovered on lbl-txtzoomhudperce-d064 at (1190, 1540) GÇö dwelled 400ms
+2026-11-30T08:29:34.7263617-05:00 capture 10 armed md5=d14749d485cc3d71ce914a7079f5bc04
+2026-11-30T08:29:34.7336069-05:00 invoke BtnGalleryWindowClose -w 20779022
+2026-11-30T08:29:36.1852941-05:00 === PHASE C: Smooth OFF for 04 legacy flat ===
+2026-11-30T08:29:36.1916712-05:00 select NavSettings -w 29885628
+2026-11-30T08:29:36.9523702-05:00 select BtnSettingsNav_Viewer -w 29885628
+2026-11-30T08:29:37.7079891-05:00 SMOOTH-TOGGLE#1 phase=C toggle-off -w 29885628
+2026-11-30T08:29:39.2320639-05:00 phaseC Smooth=off
+2026-11-30T08:29:39.2355834-05:00 select NavLibrary -w 29885628
+2026-11-30T08:29:40.5353418-05:00 open-attempt=1 namePart=flat-67-135-203
+2026-11-30T08:29:40.8739317-05:00 dismiss send-keys escape -w 29885628
+2026-11-30T08:29:41.5800370-05:00 select NavLibrary -w 29885628
+2026-11-30T08:29:45.2014512-05:00 invoke BtnScan -w 29885628
+2026-11-30T08:29:47.8276369-05:00 open flat-67-135-203 itm-flat67135203640-3eec attempt=1
+2026-11-30T08:29:50.0626600-05:00 menu target PopupHost hwnd=73075182
+2026-11-30T08:29:50.4126769-05:00 menu invoke MnuOpenInNewWindow -w 29885628
+2026-11-30T08:29:50.8672107-05:00 menuOk=True attempt=1
+2026-11-30T08:29:51.7868739-05:00 gallery=10292324 attempt=1
+2026-11-30T08:29:54.3257642-05:00 04 legacy try=0 hudGone=True img=True
+2026-11-30T08:29:54.6975564-05:00 capture 04 smooth-off-legacy-still md5=0bbd443491cffaf745512c50e445bb86
+2026-11-30T08:29:54.7209735-05:00 invoke BtnGalleryWindowClose -w 10292324
+2026-11-30T08:29:55.0348913-05:00 select NavSettings -w 29885628
+2026-11-30T08:29:55.6963108-05:00 select BtnSettingsNav_Viewer -w 29885628
+2026-11-30T08:29:55.9873113-05:00 SMOOTH-TOGGLE#2 phase=C toggle-on -w 29885628
+2026-11-30T08:30:15.6442311-05:00 === ROUND8 PACK DONE ===

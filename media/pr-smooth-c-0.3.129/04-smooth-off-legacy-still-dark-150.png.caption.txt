@@ -1,1 +1,1 @@
-﻿STATUS=[gallery] HUD=absent (legacy) InfoBtn=[n/a] version=0.3.129 tip=f7139f398c2595de3961560c10b1e733e23e47e1 HWND-PrintWindow 5E1F theme=dark ActualTheme=Dark scale=150% smoothLocalSettings=OFF R4 beside 08; Smooth OFF legacy still on same flat 67,135,203 asset.
+﻿STATUS=[gallery] HUD=absent (legacy) InfoBtn=[off] version=0.3.129 tip=564f84aa15efe904040f324de49c44bf67fa315e HWND-PrintWindow 5E1F theme=dark ActualTheme=Dark scale=150% smoothLocalSettings=OFF R8 tip 564f84a; Smooth OFF legacy still on flat-67-135-203; HUD absent.

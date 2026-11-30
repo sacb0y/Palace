@@ -1,0 +1,19 @@
+﻿smooth-presenter-frames.log: 2026-11-30T13:06:25.9858224+00:00 note=smooth_decode begin path=checker-10000x6400.png epoch=3 currentEpoch=3
+smooth-presenter-frames.log: 2026-11-30T13:06:26.0121851+00:00 note=smooth_decode begin path=checker-10000x6400.png epoch=4 currentEpoch=4
+smooth-presenter-frames.log: 2026-11-30T13:06:26.6595742+00:00 note=smooth_decode exit reason=canceled epoch=3 currentEpoch=4
+smooth-presenter-frames.log: 2026-11-30T13:08:18.5957776+00:00 note=smooth_decode begin path=flat-67-135-203-640x360.png epoch=3 currentEpoch=3
+smooth-presenter-frames.log: 2026-11-30T13:08:18.5986348+00:00 note=smooth_decode begin path=flat-67-135-203-640x360.png epoch=4 currentEpoch=4
+smooth-presenter-frames.log: 2026-11-30T13:08:18.6082286+00:00 note=smooth_decode exit reason=canceled epoch=3 currentEpoch=4
+smooth-presenter-frames.log: 2026-11-30T13:08:35.3840616+00:00 note=smooth_decode begin path=checker-10000x6400.png epoch=4 currentEpoch=4
+smooth-presenter-frames.log: 2026-11-30T13:10:26.5806177+00:00 note=smooth_decode begin path=flat-67-135-203-640x360.png epoch=4 currentEpoch=4
+smooth-presenter-frames.log: 2026-11-30T13:10:44.0547216+00:00 note=smooth_decode begin path=checker-10000x6400.png epoch=3 currentEpoch=3
+smooth-presenter-frames.log: 2026-11-30T13:10:44.0567626+00:00 note=smooth_decode begin path=checker-10000x6400.png epoch=4 currentEpoch=4
+smooth-presenter-frames.log: 2026-11-30T13:10:44.0605345+00:00 note=smooth_decode exit reason=canceled epoch=4 currentEpoch=4
+smooth-presenter-frames.log: 2026-11-30T13:11:01.9852364+00:00 note=smooth_decode exit reason=stale_after_decode epoch=3 currentEpoch=4 fatal=False decodedNull=False
+smooth-presenter-frames.log: 2026-11-30T13:11:04.0696436+00:00 note=smooth_decode watchdog reload=1 stallMs=20013
+smooth-presenter-frames.log: 2026-11-30T13:11:04.0714915+00:00 note=smooth_decode begin path=checker-10000x6400.png epoch=5 currentEpoch=5
+smooth-presenter-frames.log: 2026-11-30T13:12:33.1019452+00:00 note=smooth_decode begin path=flat-67-135-203-640x360.png epoch=4 currentEpoch=4
+smooth-presenter-frames.log: 2026-11-30T13:12:50.0145864+00:00 note=smooth_decode begin path=checker-10000x6400.png epoch=3 currentEpoch=3
+smooth-presenter-frames.log: 2026-11-30T13:12:50.0168091+00:00 note=smooth_decode begin path=checker-10000x6400.png epoch=4 currentEpoch=4
+smooth-presenter-frames.log: 2026-11-30T13:12:50.0420299+00:00 note=smooth_decode exit reason=canceled epoch=3 currentEpoch=4
+smooth-presenter-frames.log: 2026-11-30T13:14:41.2483548+00:00 note=smooth_decode begin path=flat-67-135-203-640x360.png epoch=4 currentEpoch=4

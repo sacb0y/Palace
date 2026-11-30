@@ -1,0 +1,1 @@
+﻿R8 failseq trial=1 checker tip=564f84aa15efe904040f324de49c44bf67fa315e Smooth=on HUD=19% armed=True HWND-PrintWindow diag-only

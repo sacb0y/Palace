@@ -1,0 +1,50 @@
+﻿{
+    "tip":  "564f84aa15efe904040f324de49c44bf67fa315e",
+    "version":  "0.3.129",
+    "host":  "FENRIR-STUDIO",
+    "identity":  "PalaceOrganizeTest-5E1F",
+    "mode":  "round8",
+    "firstOpenHud":  "19%",
+    "phaseASmooth":  "on",
+    "phaseBSmooth":  "on",
+    "phaseBSmoothToggles":  0,
+    "framesRemade":  [
+                         "04-smooth-off-legacy-still",
+                         "09-mid-arm-preview",
+                         "10-armed"
+                     ],
+    "keepersUntouched":  [
+                             "01",
+                             "02",
+                             "03a",
+                             "03b",
+                             "05",
+                             "06",
+                             "07",
+                             "08"
+                         ],
+    "samples":  {
+                    "04":  {
+                               "R":  67,
+                               "G":  135,
+                               "B":  203,
+                               "N":  625,
+                               "Cx":  960,
+                               "Cy":  630,
+                               "W":  1920,
+                               "H":  1260
+                           },
+                    "10":  {
+                               "Hud":  "19%",
+                               "Md5":  "d14749d485cc3d71ce914a7079f5bc04"
+                           },
+                    "09":  {
+                               "R":  162,
+                               "G":  161,
+                               "B":  160,
+                               "SinceOpenSec":  12.44,
+                               "MarkArmed":  false,
+                               "Md5":  "6cfb09a9f7d6aef7df473cd680be0c9f"
+                           }
+                }
+}
