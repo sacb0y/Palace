@@ -1,1 +1,0 @@
-﻿STATUS=[gallery] HUD%=[100%] InfoBtn=[On] DetailsTitle=[checker-10000x6400.png] version=0.3.129 tip=1b23642525d52c1cabc20add5b9117bf366de91d HWND-PrintWindow 5E1F theme=light ActualTheme=Light scale=150% smoothLocalSettings=ON Smooth ON GalleryWindow still Fit; HUD visible nostats; Info closed.
