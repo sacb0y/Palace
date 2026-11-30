@@ -1,0 +1,1 @@
+﻿R7 failseq trial=5 checker tip=fae70e4c1bc643603ddda4cfd1b1cd28cd1cdedd Smooth=on HUD=19% armed=True HWND-PrintWindow diag-only

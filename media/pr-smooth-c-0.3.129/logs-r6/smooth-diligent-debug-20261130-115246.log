@@ -1,0 +1,438 @@
+smooth-debug source=palace severity=NOTE psv=- msg=debug log path set func= file= line=0
+smooth-debug source=palace severity=NOTE psv=- msg=PALACE_SMOOTH_DRED=(unset) func=- file=- line=0
+smooth-debug source=palace severity=NOTE psv=- msg=PALACE_SMOOTH_GPU_EVIDENCE=1 func=- file=- line=0
+smooth-debug source=palace severity=NOTE psv=- msg=debugLogPath=C:\Users\iadag\AppData\Local\Packages\PalaceOrganizeTest-5E1F_1z32rh13vfry6\LocalState\palace-data\smooth-diligent-debug-20261130-115246.log func=- file=- line=0
+smooth-debug source=palace severity=NOTE psv=- msg=PALACE_SMOOTH_DRED unset/off — skipping DRED enable func= file= line=0
+smooth-debug source=diligent severity=INFO psv=- msg=User-defined allocator is not provided. Using default allocator. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=- msg=User-defined allocator is not provided. Using default allocator. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=- msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb80304c90000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=- msg=Can not disable SeparablePrograms func= file= line=0
+smooth-debug source=diligent severity=INFO psv=- msg=Max device shader model: 6_7 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80301890000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8030cd90000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8030cf90000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8030d190000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8030d390000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8030d590000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8030d790000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8030d990000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803029c0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80302dc0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80302fc0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803031c0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803033c0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803035c0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803037c0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb80304b90000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80306920000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80306b20000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80306d20000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80306f20000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80307120000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80307320000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb8030db90000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80307520000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80307720000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80307920000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80307b20000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80307d20000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80307f20000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb80308120000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80308220000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80308420000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80326ee0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803270e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803272e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803274e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb80308620000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803276e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803278e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80327ae0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80327ce0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80327ee0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803280e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb803282e0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803283e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803285e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803287e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803289e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80328be0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80328de0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb80328fe0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803290e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803292e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803294e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803296e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803298e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80329ae0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb80329ce0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80329de0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80329fe0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8032a1e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8032a3e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8032a5e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8032a7e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb8032a9e0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8032aae0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8032ace0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8032aee0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb8032b0e0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8032b1e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8032b3e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8032b5e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8032b7e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8032b9e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8032bbe0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb8032bde0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8032bee0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8032c0e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8032c2e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8032c4e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb8032c6e0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8032c7e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8032c9e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8032cbe0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8032cde0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb8032cfe0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8032d0e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8032d2e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8032d4e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8032d6e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb8032d8e0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8032d9e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8032dbe0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8032dde0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8032dfe0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb8032e1e0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8032e2e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8032e4e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8032e6e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8032e8e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb8032eae0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8032ebe0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8032ede0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8032efe0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8032f1e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb8032f3e0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8032f4e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8032f6e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8032f8e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8032fae0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb8032fce0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8032fde0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8032ffe0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803301e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803303e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb803305e0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803306e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803308e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb80330ae0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80330be0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80330de0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80330fe0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803311e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803313e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803315e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb803317e0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803318e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80331ae0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80331ce0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80331ee0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb803320e0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803321e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803323e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803325e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803327e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb803329e0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80332ae0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80332ce0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80332ee0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803330e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb803332e0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803333e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803335e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803337e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803339e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb80333be0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80333ce0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80333ee0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803340e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803342e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb803344e0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803345e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803347e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803349e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80334be0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb80334de0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80334ee0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803350e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803352e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803354e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb803356e0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803357e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803359e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80335be0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80335de0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb80335fe0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803360e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803362e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb803364e0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803365e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803367e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803369e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80336be0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80336de0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80336fe0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb803371e0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803372e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803374e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803376e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803378e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb80337ae0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80337be0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80337de0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80337fe0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803381e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb803383e0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803384e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803386e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803388e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80338ae0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb80338ce0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80338de0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80338fe0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803391e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803393e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb803395e0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803396e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803398e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80339ae0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80339ce0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb80339ee0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80339fe0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8033a1e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8033a3e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8033a5e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb8033a7e0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8033a8e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8033aae0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8033ace0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8033aee0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb8033b0e0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8033b1e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8033b3e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8033b5e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8033b7e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb8033b9e0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8033bae0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8033bce0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb8033bee0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8033bfe0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8033c1e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8033c3e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8033c5e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8033c7e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8033c9e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb8033cbe0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8033cce0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8033cee0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8033d0e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8033d2e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb8033d4e0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8033d5e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8033d7e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8033d9e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8033dbe0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb8033dde0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8033dee0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8033e0e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8033e2e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8033e4e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb8033e6e0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8033e7e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8033e9e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8033ebe0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8033ede0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb8033efe0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8033f0e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8033f2e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8033f4e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8033f6e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb8033f8e0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8033f9e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8033fbe0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8033fde0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb8033ffe0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb803401e0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803402e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803404e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803406e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803408e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb80340ae0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80340be0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80340de0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80340fe0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803411e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb803413e0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803414e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803416e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb803418e0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803419e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80341be0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80341de0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80341fe0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803421e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803423e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb803425e0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803426e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803428e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80342ae0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80342ce0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb80342ee0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80342fe0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803431e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803433e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803435e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb803437e0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803438e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80343ae0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80343ce0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80343ee0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb803440e0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803441e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803443e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803445e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803447e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb803449e0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80344ae0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80344ce0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80344ee0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803450e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb803452e0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803453e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803455e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803457e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803459e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb80345be0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80345ce0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80345ee0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803460e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803462e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb803464e0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803465e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803467e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803469e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80346be0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb80346de0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80346ee0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803470e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_mip_box msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb803472e0000 func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=WARN psv=psv_tile_readback msg=D3D12 backend never waits for GPU when mapping staging textures for reading. Applications must use fences or other synchronization methods to explicitly synchronize access and use MAP_FLAG_DO_NOT_WAIT flag. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=- msg=Compiler output for shader 'SmoothImagePS':
+SmoothImage.hlsl(296,21-34): warning X3571: pow(f, e) will not work for negative f, use abs(f) or conditionally handle negative values if you expect them
+SmoothImage.hlsl(161,5): warning X4000: use of potentially uninitialized variable (SampleTile)
+SmoothImage.hlsl(144,5): warning X4000: use of potentially uninitialized variable (SampleNearest)
+SmoothImage.hlsl(204,5): warning X4000: use of potentially uninitialized variable (ToneMapWorking)
+SmoothImage.hlsl(180,5): warning X4000: use of potentially uninitialized variable (SampleToneLut)
+ToneMap.hlsl(161,9): warning X4000: use of potentially uninitialized variable (PalaceMapScalar)
+ToneMap.hlsl(51,5): warning X4000: use of potentially uninitialized variable (PalaceBt2390MapLinear)
+ToneMap.hlsl(163,5): warning X4000: use of potentially uninitialized variable (PalaceMapScalar)
+ToneMap.hlsl(118,5): warning X4000: use of potentially uninitialized variable (PalaceSdrMap)
+SmoothImage.hlsl(247,5): warning X4000: use of potentially uninitialized variable (PresentScrgb)
+SmoothImage.hlsl(280,5): warning X4000: use of potentially uninitialized variable (ApplyGrid)
+ func= file= line=0

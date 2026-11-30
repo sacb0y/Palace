@@ -1,0 +1,333 @@
+2026-11-30T06:32:44.7703460-05:00 junction ok C:\Users\iadag\AppData\Local\Packages\PalaceOrganizeTest-5E1F_1z32rh13vfry6\LocalState\palace-data -> C:\Users\iadag\AppData\Local\Temp\palace-agent-data-215-prc
+2026-11-30T06:32:47.0291275-05:00 tip=fae70e4c1bc643603ddda4cfd1b1cd28cd1cdedd host=FENRIR-STUDIO identity=5E1F trials=5 out=C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r7-failseq
+2026-11-30T06:32:47.0387806-05:00 === PHASE A: persist Smooth ON ===
+2026-11-30T06:33:14.0068150-05:00 phaseA pid=35400
+2026-11-30T06:33:16.5796196-05:00 select NavSettings -w 21170568
+2026-11-30T06:33:18.8314465-05:00 select BtnSettingsNav_Viewer -w 21170568
+2026-11-30T06:33:21.1802105-05:00 phaseA pre-toggle Smooth=off
+2026-11-30T06:33:21.4206412-05:00 SMOOTH-TOGGLE#1 phase=A toggle-on -w 21170568
+2026-11-30T06:33:23.7510741-05:00 phaseA persisted Smooth=on (must be On)
+2026-11-30T06:33:28.1220021-05:00 phaseA process killed; LocalSettings should hold ViewerSmoothPresenter=true
+2026-11-30T06:33:28.1733742-05:00 === PHASE B: relaunch, Smooth ON, zero TglSmoothPresenter toggles ===
+2026-11-30T06:33:51.9485735-05:00 phaseB pid=47204 smoothTogglesSoFar=1
+2026-11-30T06:33:52.9094233-05:00 select NavSettings -w 15728734
+2026-11-30T06:33:54.5247289-05:00 select BtnSettingsNav_Viewer -w 15728734
+2026-11-30T06:33:56.8788419-05:00 phaseB Smooth readback=on (NO toggle issued)
+2026-11-30T06:33:57.1667354-05:00 === TRIAL 1 / 5 ===
+2026-11-30T06:33:58.2926566-05:00 trial 1 open checker-10000x6400 (first GalleryWindow); NO TOUCH until MarkArmed; dwell>=90 s
+2026-11-30T06:33:58.4019629-05:00 open-attempt=1 namePart=checker-10000x6400
+2026-11-30T06:33:58.4408851-05:00 dismiss PopupHost hwnd=18156486 escape
+2026-11-30T06:33:59.8370959-05:00 dismiss PopupHost click via main -w 15728734
+2026-11-30T06:34:01.4790509-05:00 dismiss send-keys escape -w 15728734
+2026-11-30T06:34:02.5159018-05:00 select NavLibrary -w 15728734
+2026-11-30T06:34:04.4836980-05:00 folder-select tri-palacesfw215prc-3932
+2026-11-30T06:34:08.3767826-05:00 open checker-10000x6400 itm-checker10000x64-390b attempt=1
+2026-11-30T06:34:12.3847685-05:00 menu target PopupHost hwnd=23856550
+2026-11-30T06:34:13.3658094-05:00 menu invoke MnuOpenInNewWindow -w 15728734
+2026-11-30T06:34:14.5161461-05:00 menuOk=True attempt=1
+2026-11-30T06:34:15.7809830-05:00 gallery=42210052 namePart=checker-10000x6400 attempt=1
+2026-11-30T06:34:17.7223945-05:00 wait-notouch 0 elapsed=2s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:34:21.9162034-05:00 wait-notouch 1 elapsed=6s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:34:26.3643467-05:00 wait-notouch 2 elapsed=10s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:34:30.2453876-05:00 wait-notouch 3 elapsed=14s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:34:34.5319381-05:00 wait-notouch 4 elapsed=19s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:34:38.8202864-05:00 wait-notouch 5 elapsed=23s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:34:43.9168596-05:00 wait-notouch 6 elapsed=28s markArmed=True hud=19% (NO Fit/Info/hover)
+2026-11-30T06:34:48.7398009-05:00 wait-notouch 7 elapsed=33s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:34:53.5267152-05:00 wait-notouch 8 elapsed=38s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:34:58.2121974-05:00 wait-notouch 9 elapsed=42s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:35:03.0812174-05:00 wait-notouch 10 elapsed=47s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:35:07.4111357-05:00 wait-notouch 11 elapsed=51s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:35:11.8988315-05:00 wait-notouch 12 elapsed=56s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:35:16.3202309-05:00 wait-notouch 13 elapsed=60s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:35:20.5648486-05:00 wait-notouch 14 elapsed=65s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:35:25.3923763-05:00 wait-notouch 15 elapsed=69s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:35:29.8543803-05:00 wait-notouch 16 elapsed=74s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:35:34.0743345-05:00 wait-notouch 17 elapsed=78s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:35:38.3188647-05:00 wait-notouch 18 elapsed=82s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:35:42.5681182-05:00 wait-notouch 19 elapsed=87s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:35:46.6960777-05:00 wait-notouch 20 elapsed=91s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:35:46.7518027-05:00 trial 1 checker wait elapsed=91s markArmed=False hud=19%
+2026-11-30T06:35:47.6633771-05:00 diag-shot C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r7-failseq\trial1-checker-hwnd.png
+2026-11-30T06:35:47.8958122-05:00 trial 1 checker hud=19% armed=True markArmed=False dwell=91s RGB=163,161,159 black=False
+2026-11-30T06:35:47.9296695-05:00 trial 1 open flat-67-135-203 (SECOND GalleryWindow; checker stays open)
+2026-11-30T06:35:49.9911068-05:00 dismiss send-keys escape -w 15728734
+2026-11-30T06:35:50.9674821-05:00 open-attempt=1 namePart=flat-67-135-203
+2026-11-30T06:35:51.8064493-05:00 dismiss send-keys escape -w 15728734
+2026-11-30T06:35:52.7432131-05:00 select NavLibrary -w 15728734
+2026-11-30T06:35:55.3312257-05:00 folder-select tri-palacesfw215prc-3932
+2026-11-30T06:35:59.1793878-05:00 invoke BtnScan -w 15728734
+2026-11-30T06:36:02.6561583-05:00 open flat-67-135-203 itm-flat67135203640-390c attempt=1
+2026-11-30T06:36:05.9966256-05:00 menu target PopupHost hwnd=14814024
+2026-11-30T06:36:06.9260065-05:00 menu invoke MnuOpenInNewWindow -w 15728734
+2026-11-30T06:36:07.9550726-05:00 menuOk=True attempt=1
+2026-11-30T06:36:08.9218962-05:00 gallery=46471350 namePart=flat-67-135-203 attempt=1
+2026-11-30T06:36:08.9398813-05:00 trial 1 checker still open hwnd=42210052
+2026-11-30T06:36:11.2143900-05:00 wait-hud-any 0 present=True hud=297%
+2026-11-30T06:36:11.5062957-05:00 diag-shot C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r7-failseq\trial1-flat-hwnd.png
+2026-11-30T06:36:11.5734362-05:00 trial 1 flat hud=297% armed=True RGB=67,135,204 black=False nearFlat=True
+2026-11-30T06:36:11.6070411-05:00 trial 1 flat-verdict=ARMED
+2026-11-30T06:36:11.6747414-05:00 close-gallery flat hwnd=46471350
+2026-11-30T06:36:11.6882392-05:00 invoke BtnGalleryWindowClose -w 46471350
+2026-11-30T06:36:13.5344282-05:00 close-gallery checker hwnd=42210052
+2026-11-30T06:36:13.5383886-05:00 invoke BtnGalleryWindowClose -w 42210052
+2026-11-30T06:36:16.7258689-05:00 scrape trial1 lines=32 life=32 -> C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r7-failseq\scraped-trial1.txt + C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r7-failseq\scraped-trial1-smooth_life.txt
+2026-11-30T06:36:18.1570015-05:00 trial 1 smooth_life Restart=True Unloaded=True lifeCount=32 smooth_pool_lines=17 -> C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r7-failseq\scraped-trial1-smooth_pool.txt
+2026-11-30T06:36:18.1669225-05:00 === TRIAL 2 / 5 ===
+2026-11-30T06:36:19.1795139-05:00 trial 2 open checker-10000x6400 (first GalleryWindow); NO TOUCH until MarkArmed; dwell>=90 s
+2026-11-30T06:36:19.1841934-05:00 open-attempt=1 namePart=checker-10000x6400
+2026-11-30T06:36:19.5996096-05:00 dismiss send-keys escape -w 15728734
+2026-11-30T06:36:20.2789291-05:00 select NavLibrary -w 15728734
+2026-11-30T06:36:21.8761571-05:00 folder-select tri-palacesfw215prc-3a73
+2026-11-30T06:36:24.8135386-05:00 open checker-10000x6400 itm-checker10000x64-390a attempt=1
+2026-11-30T06:36:27.2979349-05:00 menu target PopupHost hwnd=15272084
+2026-11-30T06:36:27.7682167-05:00 menu invoke MnuOpenInNewWindow -w 15728734
+2026-11-30T06:36:28.3735971-05:00 menuOk=True attempt=1
+2026-11-30T06:36:29.3121176-05:00 gallery=4456500 namePart=checker-10000x6400 attempt=1
+2026-11-30T06:36:29.7797729-05:00 wait-notouch 0 elapsed=0s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:36:33.2365253-05:00 wait-notouch 1 elapsed=4s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:36:36.6956220-05:00 wait-notouch 2 elapsed=7s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:36:40.0902475-05:00 wait-notouch 3 elapsed=11s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:36:43.6869688-05:00 wait-notouch 4 elapsed=14s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:36:47.2070580-05:00 wait-notouch 5 elapsed=18s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:36:50.8017738-05:00 wait-notouch 6 elapsed=21s markArmed=True hud=19% (NO Fit/Info/hover)
+2026-11-30T06:36:54.3332609-05:00 wait-notouch 7 elapsed=25s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:36:58.0441672-05:00 wait-notouch 8 elapsed=29s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:37:01.7311693-05:00 wait-notouch 9 elapsed=32s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:37:05.3072591-05:00 wait-notouch 10 elapsed=36s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:37:08.9752397-05:00 wait-notouch 11 elapsed=40s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:37:12.6513265-05:00 wait-notouch 12 elapsed=43s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:37:16.2980658-05:00 wait-notouch 13 elapsed=47s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:37:20.0294767-05:00 wait-notouch 14 elapsed=51s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:37:23.6763390-05:00 wait-notouch 15 elapsed=54s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:37:27.2885477-05:00 wait-notouch 16 elapsed=58s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:37:30.8368080-05:00 wait-notouch 17 elapsed=62s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:37:34.5250388-05:00 wait-notouch 18 elapsed=65s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:37:38.3769563-05:00 wait-notouch 19 elapsed=69s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:37:42.3017126-05:00 wait-notouch 20 elapsed=73s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:37:45.9964114-05:00 wait-notouch 21 elapsed=77s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:37:49.7723517-05:00 wait-notouch 22 elapsed=80s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:37:53.3878917-05:00 wait-notouch 23 elapsed=84s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:37:57.3354103-05:00 wait-notouch 24 elapsed=88s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:38:01.1779814-05:00 wait-notouch 25 elapsed=92s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:38:01.1815652-05:00 trial 2 checker wait elapsed=92s markArmed=False hud=19%
+2026-11-30T06:38:01.3394271-05:00 diag-shot C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r7-failseq\trial2-checker-hwnd.png
+2026-11-30T06:38:01.3890130-05:00 trial 2 checker hud=19% armed=True markArmed=False dwell=92s RGB=163,161,159 black=False
+2026-11-30T06:38:01.3962142-05:00 trial 2 open flat-67-135-203 (SECOND GalleryWindow; checker stays open)
+2026-11-30T06:38:02.7302220-05:00 dismiss send-keys escape -w 15728734
+2026-11-30T06:38:03.4733890-05:00 open-attempt=1 namePart=flat-67-135-203
+2026-11-30T06:38:03.9672262-05:00 dismiss send-keys escape -w 15728734
+2026-11-30T06:38:04.6557879-05:00 select NavLibrary -w 15728734
+2026-11-30T06:38:06.2538001-05:00 folder-select tri-palacesfw215prc-3a73
+2026-11-30T06:38:08.7784827-05:00 invoke BtnScan -w 15728734
+2026-11-30T06:38:11.8219423-05:00 open flat-67-135-203 itm-flat67135203640-390b attempt=1
+2026-11-30T06:38:15.0598576-05:00 menu target PopupHost hwnd=23856550
+2026-11-30T06:38:15.9899896-05:00 menu invoke MnuOpenInNewWindow -w 15728734
+2026-11-30T06:38:16.8606287-05:00 menuOk=True attempt=1
+2026-11-30T06:38:17.7984537-05:00 gallery=19006916 namePart=flat-67-135-203 attempt=1
+2026-11-30T06:38:17.8193529-05:00 trial 2 checker still open hwnd=4456500
+2026-11-30T06:38:19.3591829-05:00 wait-hud-any 0 present=True hud=297%
+2026-11-30T06:38:19.5465147-05:00 diag-shot C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r7-failseq\trial2-flat-hwnd.png
+2026-11-30T06:38:19.6427274-05:00 trial 2 flat hud=297% armed=True RGB=67,135,204 black=False nearFlat=True
+2026-11-30T06:38:19.6467706-05:00 trial 2 flat-verdict=ARMED
+2026-11-30T06:38:19.6795298-05:00 close-gallery flat hwnd=19006916
+2026-11-30T06:38:19.7039723-05:00 invoke BtnGalleryWindowClose -w 19006916
+2026-11-30T06:38:21.5696079-05:00 close-gallery checker hwnd=4456500
+2026-11-30T06:38:21.6228000-05:00 invoke BtnGalleryWindowClose -w 4456500
+2026-11-30T06:38:24.9764682-05:00 scrape trial2 lines=38 life=38 -> C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r7-failseq\scraped-trial2.txt + C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r7-failseq\scraped-trial2-smooth_life.txt
+2026-11-30T06:38:27.3967533-05:00 trial 2 smooth_life Restart=True Unloaded=True lifeCount=38 smooth_pool_lines=31 -> C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r7-failseq\scraped-trial2-smooth_pool.txt
+2026-11-30T06:38:27.4035113-05:00 === TRIAL 3 / 5 ===
+2026-11-30T06:38:28.4357096-05:00 trial 3 open checker-10000x6400 (first GalleryWindow); NO TOUCH until MarkArmed; dwell>=90 s
+2026-11-30T06:38:28.4417272-05:00 open-attempt=1 namePart=checker-10000x6400
+2026-11-30T06:38:29.0017402-05:00 dismiss send-keys escape -w 15728734
+2026-11-30T06:38:29.7671551-05:00 select NavLibrary -w 15728734
+2026-11-30T06:38:31.5257640-05:00 folder-select tri-palacesfw215prc-3b7b
+2026-11-30T06:38:34.6711317-05:00 open checker-10000x6400 itm-checker10000x64-390a attempt=1
+2026-11-30T06:38:37.4265595-05:00 menu target PopupHost hwnd=15272084
+2026-11-30T06:38:38.1081458-05:00 menu invoke MnuOpenInNewWindow -w 15728734
+2026-11-30T06:38:39.0493189-05:00 menuOk=True attempt=1
+2026-11-30T06:38:40.0412471-05:00 gallery=4587572 namePart=checker-10000x6400 attempt=1
+2026-11-30T06:38:40.6846935-05:00 wait-notouch 0 elapsed=1s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:38:44.2412350-05:00 wait-notouch 1 elapsed=4s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:38:47.7678824-05:00 wait-notouch 2 elapsed=8s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:38:51.2677817-05:00 wait-notouch 3 elapsed=11s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:38:54.9807346-05:00 wait-notouch 4 elapsed=15s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:38:58.3511875-05:00 wait-notouch 5 elapsed=18s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:39:01.6661549-05:00 wait-notouch 6 elapsed=22s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:39:05.0770735-05:00 wait-notouch 7 elapsed=25s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:39:08.8716453-05:00 wait-notouch 8 elapsed=29s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:39:12.6786043-05:00 wait-notouch 9 elapsed=33s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:39:16.8426743-05:00 wait-notouch 10 elapsed=37s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:39:20.8176518-05:00 wait-notouch 11 elapsed=41s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:39:24.5120581-05:00 wait-notouch 12 elapsed=44s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:39:29.2067609-05:00 wait-notouch 13 elapsed=49s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:39:32.8916035-05:00 wait-notouch 14 elapsed=53s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:39:36.4108226-05:00 wait-notouch 15 elapsed=56s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:39:40.0197493-05:00 wait-notouch 16 elapsed=60s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:39:43.7913472-05:00 wait-notouch 17 elapsed=64s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:39:47.4158088-05:00 wait-notouch 18 elapsed=67s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:39:50.9566682-05:00 wait-notouch 19 elapsed=71s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:39:54.7565237-05:00 wait-notouch 20 elapsed=75s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:39:58.4756553-05:00 wait-notouch 21 elapsed=78s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:40:02.0427898-05:00 wait-notouch 22 elapsed=82s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:40:05.7293140-05:00 wait-notouch 23 elapsed=86s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:40:09.3084875-05:00 wait-notouch 24 elapsed=89s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:40:12.9264906-05:00 wait-notouch 25 elapsed=93s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:40:16.5524626-05:00 wait-notouch 26 elapsed=97s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:40:20.1357891-05:00 wait-notouch 27 elapsed=100s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:40:23.5475286-05:00 wait-notouch 28 elapsed=103s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:40:27.0968843-05:00 wait-notouch 29 elapsed=107s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:40:30.7217506-05:00 wait-notouch 30 elapsed=111s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:40:34.3532662-05:00 wait-notouch 31 elapsed=114s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:40:37.9515374-05:00 wait-notouch 32 elapsed=118s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:40:41.5067614-05:00 wait-notouch 33 elapsed=121s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:40:45.0937230-05:00 wait-notouch 34 elapsed=125s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:40:48.6775613-05:00 wait-notouch 35 elapsed=129s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:40:52.2823279-05:00 wait-notouch 36 elapsed=132s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:40:55.9871392-05:00 wait-notouch 37 elapsed=136s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:40:59.6407123-05:00 wait-notouch 38 elapsed=140s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:41:03.4237111-05:00 wait-notouch 39 elapsed=143s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:41:07.0576691-05:00 wait-notouch 40 elapsed=147s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:41:10.1526318-05:00 trial 3 checker wait elapsed=150s markArmed=False hud=
+2026-11-30T06:41:10.4704360-05:00 diag-shot C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r7-failseq\trial3-checker-hwnd.png
+2026-11-30T06:41:10.5410676-05:00 trial 3 checker hud= armed=False markArmed=False dwell=150s RGB=244,243,240 black=False
+2026-11-30T06:41:10.5487938-05:00 trial 3 open flat-67-135-203 (SECOND GalleryWindow; checker stays open)
+2026-11-30T06:41:12.7021483-05:00 dismiss send-keys escape -w 15728734
+2026-11-30T06:41:13.5731951-05:00 open-attempt=1 namePart=flat-67-135-203
+2026-11-30T06:41:14.3285068-05:00 dismiss send-keys escape -w 15728734
+2026-11-30T06:41:15.2549055-05:00 select NavLibrary -w 15728734
+2026-11-30T06:41:17.4814676-05:00 folder-select tri-palacesfw215prc-3b7b
+2026-11-30T06:41:20.5685835-05:00 invoke BtnScan -w 15728734
+2026-11-30T06:41:24.0581053-05:00 open flat-67-135-203 itm-flat67135203640-390c attempt=1
+2026-11-30T06:41:27.2128975-05:00 menu target PopupHost hwnd=14814024
+2026-11-30T06:41:28.0908677-05:00 menu invoke MnuOpenInNewWindow -w 15728734
+2026-11-30T06:41:28.9529055-05:00 menuOk=True attempt=1
+2026-11-30T06:41:30.0448613-05:00 gallery=26346706 namePart=flat-67-135-203 attempt=1
+2026-11-30T06:41:30.1008102-05:00 trial 3 checker still open hwnd=4587572
+2026-11-30T06:41:31.8290909-05:00 wait-hud-any 0 present=True hud=297%
+2026-11-30T06:41:32.1515260-05:00 diag-shot C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r7-failseq\trial3-flat-hwnd.png
+2026-11-30T06:41:32.2415139-05:00 trial 3 flat hud=297% armed=True RGB=67,135,204 black=False nearFlat=True
+2026-11-30T06:41:32.2769328-05:00 trial 3 flat-verdict=ARMED
+2026-11-30T06:41:32.3105981-05:00 close-gallery flat hwnd=26346706
+2026-11-30T06:41:32.3370498-05:00 invoke BtnGalleryWindowClose -w 26346706
+2026-11-30T06:41:34.4148866-05:00 close-gallery checker hwnd=4587572
+2026-11-30T06:41:34.4937953-05:00 invoke BtnGalleryWindowClose -w 4587572
+2026-11-30T06:41:38.8958960-05:00 scrape trial3 lines=43 life=43 -> C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r7-failseq\scraped-trial3.txt + C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r7-failseq\scraped-trial3-smooth_life.txt
+2026-11-30T06:41:41.9825178-05:00 trial 3 smooth_life Restart=True Unloaded=True lifeCount=43 smooth_pool_lines=39 -> C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r7-failseq\scraped-trial3-smooth_pool.txt
+2026-11-30T06:41:42.0392407-05:00 === TRIAL 4 / 5 ===
+2026-11-30T06:41:43.0745498-05:00 trial 4 open checker-10000x6400 (first GalleryWindow); NO TOUCH until MarkArmed; dwell>=90 s
+2026-11-30T06:41:43.1139534-05:00 open-attempt=1 namePart=checker-10000x6400
+2026-11-30T06:41:43.8322543-05:00 dismiss send-keys escape -w 15728734
+2026-11-30T06:41:44.7322572-05:00 select NavLibrary -w 15728734
+2026-11-30T06:41:46.8317687-05:00 folder-select tri-palacesfw215prc-3c2a
+2026-11-30T06:41:50.3431503-05:00 open checker-10000x6400 itm-checker10000x64-390a attempt=1
+2026-11-30T06:41:53.3333237-05:00 menu target PopupHost hwnd=15272084
+2026-11-30T06:41:54.0266679-05:00 menu invoke MnuOpenInNewWindow -w 15728734
+2026-11-30T06:41:54.7457333-05:00 menuOk=True attempt=1
+2026-11-30T06:41:55.7695346-05:00 gallery=4653108 namePart=checker-10000x6400 attempt=1
+2026-11-30T06:41:56.8328947-05:00 wait-notouch 0 elapsed=1s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:42:00.4867357-05:00 wait-notouch 1 elapsed=5s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:42:05.9361860-05:00 wait-notouch 2 elapsed=10s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:42:10.5367099-05:00 wait-notouch 3 elapsed=15s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:42:15.5136569-05:00 wait-notouch 4 elapsed=20s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:42:21.0060962-05:00 wait-notouch 5 elapsed=25s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:42:27.5520268-05:00 wait-notouch 6 elapsed=32s markArmed=True hud=19% (NO Fit/Info/hover)
+2026-11-30T06:42:33.2946440-05:00 wait-notouch 7 elapsed=37s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:42:39.0822395-05:00 wait-notouch 8 elapsed=43s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:42:45.1599253-05:00 wait-notouch 9 elapsed=49s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:42:50.9011314-05:00 wait-notouch 10 elapsed=55s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:42:56.8875133-05:00 wait-notouch 11 elapsed=61s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:43:03.0732756-05:00 wait-notouch 12 elapsed=67s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:43:09.5172768-05:00 wait-notouch 13 elapsed=74s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:43:17.0943566-05:00 wait-notouch 14 elapsed=81s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:43:25.2114759-05:00 wait-notouch 15 elapsed=89s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:43:31.3504124-05:00 wait-notouch 16 elapsed=96s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:43:31.5780699-05:00 trial 4 checker wait elapsed=96s markArmed=False hud=19%
+2026-11-30T06:43:32.6142393-05:00 diag-shot C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r7-failseq\trial4-checker-hwnd.png
+2026-11-30T06:43:33.1813982-05:00 trial 4 checker hud=19% armed=True markArmed=False dwell=96s RGB=163,161,159 black=False
+2026-11-30T06:43:33.8761105-05:00 trial 4 open flat-67-135-203 (SECOND GalleryWindow; checker stays open)
+2026-11-30T06:43:38.4107131-05:00 dismiss send-keys escape -w 15728734
+2026-11-30T06:43:39.8910827-05:00 open-attempt=1 namePart=flat-67-135-203
+2026-11-30T06:43:41.5023783-05:00 dismiss send-keys escape -w 15728734
+2026-11-30T06:43:43.0521411-05:00 select NavLibrary -w 15728734
+2026-11-30T06:43:46.8772136-05:00 folder-select tri-palacesfw215prc-3c2a
+2026-11-30T06:43:51.3695963-05:00 invoke BtnScan -w 15728734
+2026-11-30T06:43:54.8311203-05:00 open flat-67-135-203 itm-flat67135203640-390b attempt=1
+2026-11-30T06:43:58.0698946-05:00 menu target PopupHost hwnd=23856550
+2026-11-30T06:43:58.9473040-05:00 menu invoke MnuOpenInNewWindow -w 15728734
+2026-11-30T06:43:59.9265455-05:00 menuOk=True attempt=1
+2026-11-30T06:44:00.9066549-05:00 gallery=24183242 namePart=flat-67-135-203 attempt=1
+2026-11-30T06:44:00.9134351-05:00 trial 4 checker still open hwnd=4653108
+2026-11-30T06:44:03.0940484-05:00 wait-hud-any 0 present=True hud=297%
+2026-11-30T06:44:03.3114003-05:00 diag-shot C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r7-failseq\trial4-flat-hwnd.png
+2026-11-30T06:44:03.3436564-05:00 trial 4 flat hud=297% armed=True RGB=67,135,204 black=False nearFlat=True
+2026-11-30T06:44:03.3674161-05:00 trial 4 flat-verdict=ARMED
+2026-11-30T06:44:03.3897502-05:00 close-gallery flat hwnd=24183242
+2026-11-30T06:44:03.4497449-05:00 invoke BtnGalleryWindowClose -w 24183242
+2026-11-30T06:44:05.2584383-05:00 close-gallery checker hwnd=4653108
+2026-11-30T06:44:05.2640917-05:00 invoke BtnGalleryWindowClose -w 4653108
+2026-11-30T06:44:09.5594809-05:00 scrape trial4 lines=49 life=49 -> C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r7-failseq\scraped-trial4.txt + C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r7-failseq\scraped-trial4-smooth_life.txt
+2026-11-30T06:44:12.6593668-05:00 trial 4 smooth_life Restart=True Unloaded=True lifeCount=49 smooth_pool_lines=53 -> C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r7-failseq\scraped-trial4-smooth_pool.txt
+2026-11-30T06:44:12.6652053-05:00 === TRIAL 5 / 5 ===
+2026-11-30T06:44:13.6922131-05:00 trial 5 open checker-10000x6400 (first GalleryWindow); NO TOUCH until MarkArmed; dwell>=90 s
+2026-11-30T06:44:13.6991417-05:00 open-attempt=1 namePart=checker-10000x6400
+2026-11-30T06:44:14.6155767-05:00 dismiss send-keys escape -w 15728734
+2026-11-30T06:44:15.5915572-05:00 select NavLibrary -w 15728734
+2026-11-30T06:44:17.6559750-05:00 folder-select tri-palacesfw215prc-3ce2
+2026-11-30T06:44:22.2279756-05:00 open checker-10000x6400 itm-checker10000x64-390a attempt=1
+2026-11-30T06:44:25.5447869-05:00 menu target PopupHost hwnd=15272084
+2026-11-30T06:44:26.1351644-05:00 menu invoke MnuOpenInNewWindow -w 15728734
+2026-11-30T06:44:26.8230616-05:00 menuOk=True attempt=1
+2026-11-30T06:44:28.2018782-05:00 gallery=12977488 namePart=checker-10000x6400 attempt=1
+2026-11-30T06:44:28.9471257-05:00 wait-notouch 0 elapsed=1s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:44:32.5664073-05:00 wait-notouch 1 elapsed=4s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:44:36.1246178-05:00 wait-notouch 2 elapsed=8s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:44:39.6977266-05:00 wait-notouch 3 elapsed=11s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:44:43.1428224-05:00 wait-notouch 4 elapsed=15s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:44:47.6852752-05:00 wait-notouch 5 elapsed=19s markArmed=False hud= (NO Fit/Info/hover)
+2026-11-30T06:44:53.6792999-05:00 wait-notouch 6 elapsed=25s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:44:59.6264684-05:00 wait-notouch 7 elapsed=31s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:45:05.5955500-05:00 wait-notouch 8 elapsed=37s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:45:09.7583631-05:00 wait-notouch 9 elapsed=41s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:45:14.0229681-05:00 wait-notouch 10 elapsed=46s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:45:18.1716339-05:00 wait-notouch 11 elapsed=50s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:45:22.0670312-05:00 wait-notouch 12 elapsed=54s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:45:26.5645401-05:00 wait-notouch 13 elapsed=58s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:45:30.9664421-05:00 wait-notouch 14 elapsed=63s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:45:34.9930411-05:00 wait-notouch 15 elapsed=67s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:45:39.0354665-05:00 wait-notouch 16 elapsed=71s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:45:43.1896276-05:00 wait-notouch 17 elapsed=75s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:45:47.2411711-05:00 wait-notouch 18 elapsed=79s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:45:51.2604887-05:00 wait-notouch 19 elapsed=83s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:45:55.1448414-05:00 wait-notouch 20 elapsed=87s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:45:59.1246672-05:00 wait-notouch 21 elapsed=91s markArmed=False hud=19% (NO Fit/Info/hover)
+2026-11-30T06:45:59.1322799-05:00 trial 5 checker wait elapsed=91s markArmed=False hud=19%
+2026-11-30T06:45:59.3151372-05:00 diag-shot C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r7-failseq\trial5-checker-hwnd.png
+2026-11-30T06:45:59.3524844-05:00 trial 5 checker hud=19% armed=True markArmed=False dwell=91s RGB=163,161,159 black=False
+2026-11-30T06:45:59.3666325-05:00 trial 5 open flat-67-135-203 (SECOND GalleryWindow; checker stays open)
+2026-11-30T06:46:00.9795475-05:00 dismiss send-keys escape -w 15728734
+2026-11-30T06:46:01.8134073-05:00 open-attempt=1 namePart=flat-67-135-203
+2026-11-30T06:46:02.6008760-05:00 dismiss send-keys escape -w 15728734
+2026-11-30T06:46:03.4582290-05:00 select NavLibrary -w 15728734
+2026-11-30T06:46:05.7497628-05:00 folder-select tri-palacesfw215prc-3ce2
+2026-11-30T06:46:09.0302532-05:00 invoke BtnScan -w 15728734
+2026-11-30T06:46:12.4401055-05:00 open flat-67-135-203 itm-flat67135203640-390c attempt=1
+2026-11-30T06:46:16.2118275-05:00 menu target PopupHost hwnd=14814024
+2026-11-30T06:46:17.0523694-05:00 menu invoke MnuOpenInNewWindow -w 15728734
+2026-11-30T06:46:17.9210787-05:00 menuOk=True attempt=1
+2026-11-30T06:46:18.8800102-05:00 gallery=24710226 namePart=flat-67-135-203 attempt=1
+2026-11-30T06:46:18.9535132-05:00 trial 5 checker still open hwnd=12977488
+2026-11-30T06:46:20.8667457-05:00 wait-hud-any 0 present=True hud=297%
+2026-11-30T06:46:21.1374034-05:00 diag-shot C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r7-failseq\trial5-flat-hwnd.png
+2026-11-30T06:46:21.1920047-05:00 trial 5 flat hud=297% armed=True RGB=67,135,204 black=False nearFlat=True
+2026-11-30T06:46:21.2078529-05:00 trial 5 flat-verdict=ARMED
+2026-11-30T06:46:21.2495084-05:00 close-gallery flat hwnd=24710226
+2026-11-30T06:46:21.2764709-05:00 invoke BtnGalleryWindowClose -w 24710226
+2026-11-30T06:46:23.2770675-05:00 close-gallery checker hwnd=12977488
+2026-11-30T06:46:23.2911469-05:00 invoke BtnGalleryWindowClose -w 12977488
+2026-11-30T06:46:26.6592591-05:00 scrape trial5 lines=55 life=55 -> C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r7-failseq\scraped-trial5.txt + C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r7-failseq\scraped-trial5-smooth_life.txt
+2026-11-30T06:46:29.2270975-05:00 trial 5 smooth_life Restart=True Unloaded=True lifeCount=55 smooth_pool_lines=67 -> C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r7-failseq\scraped-trial5-smooth_pool.txt
+2026-11-30T06:46:29.6797148-05:00 scrape final lines=55 life=55 -> C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r7-failseq\scraped-final.txt + C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r7-failseq\scraped-final-smooth_life.txt
+2026-11-30T06:46:43.0358509-05:00 final smooth_pool scrape -> C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r7-failseq\scraped-final-smooth_pool.txt
+2026-11-30T06:46:43.0617753-05:00 SUMMARY -> C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r7-failseq\SUMMARY.md
+2026-11-30T06:46:43.0676017-05:00 === R7 failseq DIAG DONE ===

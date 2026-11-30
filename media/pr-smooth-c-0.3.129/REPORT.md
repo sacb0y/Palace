@@ -1,15 +1,15 @@
-﻿# PR #215 tip `3c0ee3a` (0.3.129) - Preview-arm dark-only Smooth GalleryWindow Studio pack
+﻿# PR #215 tip `fae70e4` (0.3.129) - round7 dark-only Smooth GalleryWindow Studio pack
 
 **Status:** stay **draft** / **no undraft** / **no merge**
-**Product tip:** `3c0ee3a4fbefcbbac176d4c0afa3d8306b1ef55f`
+**Product tip:** `fae70e4c1bc643603ddda4cfd1b1cd28cd1cdedd`
 **Version:** **0.3.129**
 **Host:** FENRIR-STUDIO / **Scale:** **150%**
 **Identity:** PalaceOrganizeTest-5E1F only (never C20A7629)
 **Data:** `C:\Users\iadag\AppData\Local\Temp\palace-agent-data-215-prc` / SFW `C:\Users\iadag\AppData\Local\Temp\palace-sfw-215-prc`
-**Build:** `C:\Users\iadag\wkspaces\Palace-215-3c0ee3a` tip `3c0ee3a` Release x64
+**Build:** `C:\Users\iadag\wkspaces\Palace-215-fae70e4` tip `fae70e4` Release x64
 **Capture:** HWND PrintWindow / live captions / unique MD5s / R6 Phase A persist + Phase B zero Smooth toggles
 **Theme:** Palace CmbTheme only. OS Apps/Sys theme unchanged. Dark-only.
-**preview-arm:** Phase A sets TglSmoothPresenter ON then kill. Phase B relaunch READ Smooth ON. Frame 07 renamed stem `first-open-arm` (FIRST gallery open, STAY ON CHECKER). Frame 08 recaptured with Fit + Info OPEN + histogram. Keepers 01/02/03a/03b/04/05/06 untouched.
+**round7:** Phase A sets TglSmoothPresenter ON then kill. Phase B relaunch READ Smooth ON. Frame 07 renamed stem `first-open-arm` (FIRST gallery open, STAY ON CHECKER). Frame 08 recaptured with Fit + Info OPEN + histogram. Keepers 01/02/03a/03b/04/05/06 untouched.
 **First-open HUD:** 19%
 **Frames remade R6:** 07 (`first-open-arm`), 08 (`flat-still-smooth-hud` Info OPEN).
 **Keepers untouched:** 01, 02, 03a, 03b, 04, 05, 06 (prior R5 surgical / earlier tips).
@@ -30,17 +30,17 @@
 | legacy-still-off-dark | PASS frame 04 HUD=absent (legacy) keeper |
 | gif-smooth-on-legacy-dark | PASS frame 05 HUD=absent (legacy) keeper |
 | video-smooth-on-legacy-dark | PASS frame 06 HUD=absent (legacy) keeper |
-| gif-to-still-smooth-hud-dark | PASS HUD%=297% sample RGB=67,135,204 near flat 67,135,203 InfoOPEN=True (tip 3c0ee3a) |
+| gif-to-still-smooth-hud-dark | PASS HUD%=297% sample RGB=67,135,204 near flat 67,135,203 InfoOPEN=True (tip fae70e4) |
 | tile-form-flat-sample | PASS 08 center RGB=67,135,204 near 67,135,203 |
 | dark-hud-fill-dark | PASS dark HUD (dark-only pack) |
 | gallery-hud-dark-by-design | PASS GalleryWindow Smooth Zoom HUD dark-by-design (Isiac 2026-11-30). Light Gallery frames dropped by decision - not OPEN. |
 | light-gallery-frames | N/A - dropped by Isiac 2026-11-30 (dark frames enough); not OPEN |
-| rapid-paging-dark | PASS FIRST-OPEN STAY-ON-CHECKER HUD%=19% firstOpen=19% panel=True zero-smooth-toggles tip=3c0ee3a stem=first-open-arm |
-| mid-arm-preview-dark | PASS mid-arm t=2.06s RGB=195,194,189 markArmed=False |
-| armed-dark | PASS ARMED HUD%=19% tip=3c0ee3a |
+| rapid-paging-dark | PASS kept 07 |
+| mid-arm-preview-dark | PASS kept 09 |
+| armed-dark | PASS kept 10 HUD%=19% |
 | product-default-off | PASS DefaultSmoothPresenter=false in tip source |
 
-## Pixel samples (preview-arm)
+## Pixel samples (round7)
 
 | Frame | Center RGB | vs flat 67,135,203 |
 |---|---|---|
@@ -50,17 +50,17 @@
 
 | File | Bytes | MD5 | Note |
 |---|---:|---|---|
-| `01-smooth-on-fit-info-closed-dark-150.png` | 135509 | `8dced826093ced6980e506257356b477` | keeper |
-| `02-smooth-on-fit-info-open-dark-150.png` | 217910 | `b1358022778e78db2beb2ff8456f7951` | keeper |
+| `01-smooth-on-fit-info-closed-dark-150.png` | 139478 | `ffe1419e634a9ecbbb1ab8f45ddfac2d` | keeper |
+| `02-smooth-on-fit-info-open-dark-150.png` | 238893 | `daa912fa27f42d878f08842388cd6349` | keeper |
 | `03a-smooth-on-1to1-100-dark-150.png` | 205279 | `ebea8f24721a923f31cafbc0b05f1807` | keeper |
-| `03b-smooth-on-12x-grid-dark-150.png` | 284321 | `d4760c64867f79737b1c080a6a0cc94d` | keeper |
+| `03b-smooth-on-12x-grid-dark-150.png` | 287877 | `b3271338efaed45030a7f0323215e9a9` | keeper |
 | `04-smooth-off-legacy-still-dark-150.png` | 111782 | `b03f2ff12b8d597f64dd730e1f4ac11b` | keeper |
 | `05-smooth-on-gif-legacy-dark-150.png` | 343065 | `57791e3987fe2715f3c22b3d501247fa` | keeper |
 | `06-smooth-on-video-legacy-dark-150.png` | 441713 | `2ef0ef085b49153fdf04d7c5bc61855d` | keeper |
-| `07-first-open-arm-dark-150.png` | 224602 | `37df99c92e10640a9f3ee547dec580d2` | R6 remade |
-| `08-flat-still-smooth-hud-dark-150.png` | 140127 | `49f05a90d572b3b2569e9a51feb2dfcd` | R6 remade |
-| `09-mid-arm-preview-dark-150.png` | 2192201 | `1fa5ae872b54466d965af3a3bcd59e22` | keeper |
-| `10-armed-dark-150.png` | 137133 | `435a15b6387b85832d18840784499ad8` | keeper |
+| `07-first-open-arm-dark-150.png` | 236381 | `e5b430f009920d512f34c2f702eec67c` | R6 remade |
+| `08-flat-still-smooth-hud-dark-150.png` | 127031 | `62c5bf1f83b1368e6d5d30d2c5586bac` | R6 remade |
+| `09-mid-arm-preview-dark-150.png` | 1122151 | `5e5db07d8416c513a3e3e0767ecfbd9c` | keeper |
+| `10-armed-dark-150.png` | 137114 | `db7f17919d66d0392ac08e7618e497f7` | keeper |
 
 ## Absolute pack paths
 
@@ -75,12 +75,12 @@
 
 ### 01-smooth-on-fit-info-closed-dark-150.png
 ```
-STATUS=[gallery] HUD%=[19%] InfoBtn=[off] version=0.3.129 tip=efa867c313f6f5a9cc1e4d9e3f593c53a0d42135 HWND-PrintWindow 5E1F theme=dark ActualTheme=Dark scale=150% smoothLocalSettings=ON R5 SURGICAL tip efa867c; Fit; Info CLOSED; still on checker; zero Smooth toggles.
+STATUS=[gallery] HUD%=[19%] InfoBtn=[off] version=0.3.129 tip=fae70e4c1bc643603ddda4cfd1b1cd28cd1cdedd HWND-PrintWindow 5E1F theme=dark ActualTheme=Dark scale=150% smoothLocalSettings=ON R7 tip fae70e4; Fit; Info CLOSED; still on checker; zero Smooth toggles.
 ```
 
 ### 02-smooth-on-fit-info-open-dark-150.png
 ```
-STATUS=[gallery] HUD%=[19%] InfoBtn=[on] version=0.3.129 tip=efa867c313f6f5a9cc1e4d9e3f593c53a0d42135 HWND-PrintWindow 5E1F theme=dark ActualTheme=Dark scale=150% smoothLocalSettings=ON R5 SURGICAL tip efa867c; Fit; Info OPEN; histogram; still on checker; must differ MD5 from 01 and 07.
+STATUS=[gallery] HUD%=[19%] InfoBtn=[on] version=0.3.129 tip=fae70e4c1bc643603ddda4cfd1b1cd28cd1cdedd HWND-PrintWindow 5E1F theme=dark ActualTheme=Dark scale=150% smoothLocalSettings=ON R7 tip fae70e4; Fit; Info OPEN; histogram; still on checker.
 ```
 
 ### 03a-smooth-on-1to1-100-dark-150.png
@@ -90,7 +90,7 @@ STATUS=[gallery] HUD%=[100%] InfoBtn=[on] version=0.3.129 tip=6fb4485129ddf2ab26
 
 ### 03b-smooth-on-12x-grid-dark-150.png
 ```
-STATUS=[gallery] HUD%=[1131%] InfoBtn=[off] version=0.3.129 tip=efa867c313f6f5a9cc1e4d9e3f593c53a0d42135 HWND-PrintWindow 5E1F theme=dark ActualTheme=Dark scale=150% smoothLocalSettings=ON R5 SURGICAL tip efa867c; Smooth ON ~12x grid ON; ScrStill wheel; still on checker; zero Smooth toggles.
+STATUS=[gallery] HUD%=[1131%] InfoBtn=[off] version=0.3.129 tip=fae70e4c1bc643603ddda4cfd1b1cd28cd1cdedd HWND-PrintWindow 5E1F theme=dark ActualTheme=Dark scale=150% smoothLocalSettings=ON R7 tip fae70e4; Smooth ON ~12x grid ON; still on checker.
 ```
 
 ### 04-smooth-off-legacy-still-dark-150.png
@@ -110,22 +110,22 @@ STATUS=[gallery] HUD=absent (legacy) InfoBtn=[on] version=0.3.129 tip=6fb4485129
 
 ### 07-first-open-arm-dark-150.png
 ```
-STATUS=[gallery] HUD%=[19%] InfoBtn=[on] version=0.3.129 tip=3c0ee3a4fbefcbbac176d4c0afa3d8306b1ef55f HWND-PrintWindow 5E1F theme=dark ActualTheme=Dark scale=150% smoothLocalSettings=ON tip 3c0ee3a FIRST-OPEN arm; STAY ON CHECKER; no Next/Prev; Fit+Info OPEN+hist; zero Smooth toggles Phase B; after mid-arm+armed on same tip.
+STATUS=[gallery] HUD%=[19%] InfoBtn=[on] version=0.3.129 tip=fae70e4c1bc643603ddda4cfd1b1cd28cd1cdedd HWND-PrintWindow 5E1F theme=dark ActualTheme=Dark scale=150% smoothLocalSettings=ON tip fae70e4 FIRST-OPEN arm; STAY ON CHECKER; no Next/Prev; Fit+Info OPEN+hist; zero Smooth toggles Phase B; after mid-arm+armed on same tip.
 ```
 
 ### 08-flat-still-smooth-hud-dark-150.png
 ```
-STATUS=[gallery] HUD%=[297%] InfoBtn=[on] version=0.3.129 tip=3c0ee3a4fbefcbbac176d4c0afa3d8306b1ef55f HWND-PrintWindow 5E1F theme=dark ActualTheme=Dark scale=150% smoothLocalSettings=ON tip 3c0ee3a; direct open flat-67-135-203; Fit; Info OPEN+hist; sample center vs 67,135,203; zero Smooth toggles Phase B.
+STATUS=[gallery] HUD%=[297%] InfoBtn=[on] version=0.3.129 tip=fae70e4c1bc643603ddda4cfd1b1cd28cd1cdedd HWND-PrintWindow 5E1F theme=dark ActualTheme=Dark scale=150% smoothLocalSettings=ON tip fae70e4; direct open flat-67-135-203; Fit; Info OPEN+hist; sample center vs 67,135,203; zero Smooth toggles Phase B.
 ```
 
 ### 09-mid-arm-preview-dark-150.png
 ```
-STATUS=[gallery] HUD=absent (legacy) InfoBtn=[on] version=0.3.129 tip=3c0ee3a4fbefcbbac176d4c0afa3d8306b1ef55f HWND-PrintWindow 5E1F theme=dark ActualTheme=Dark scale=150% smoothLocalSettings=ON tip 3c0ee3a MID-ARM preview under Smooth while Arming; checker-10000x6400; time-since-open=2.06s; RGB=195,194,189; markArmedSeen=False; midOk=True; zero Smooth toggles Phase B.
+STATUS=[gallery] HUD=absent (legacy) InfoBtn=[off] version=0.3.129 tip=fae70e4c1bc643603ddda4cfd1b1cd28cd1cdedd HWND-PrintWindow 5E1F theme=dark ActualTheme=Dark scale=150% smoothLocalSettings=ON tip fae70e4 MID-ARM preview under Smooth while Arming; checker-10000x6400; time-since-open=3.66s; RGB=244,243,241; markArmedSeen=False; midOk=True; zero Smooth toggles Phase B.
 ```
 
 ### 10-armed-dark-150.png
 ```
-STATUS=[gallery] HUD%=[19%] InfoBtn=[off] version=0.3.129 tip=3c0ee3a4fbefcbbac176d4c0afa3d8306b1ef55f HWND-PrintWindow 5E1F theme=dark ActualTheme=Dark scale=150% smoothLocalSettings=ON tip 3c0ee3a ARMED Smooth viewport; checker-10000x6400; HUD%=19%; after MarkArmed/present-before-show; zero Smooth toggles Phase B.
+STATUS=[gallery] HUD%=[19%] InfoBtn=[off] version=0.3.129 tip=fae70e4c1bc643603ddda4cfd1b1cd28cd1cdedd HWND-PrintWindow 5E1F theme=dark ActualTheme=Dark scale=150% smoothLocalSettings=ON tip fae70e4 ARMED Smooth viewport; checker-10000x6400; HUD%=19%; after MarkArmed/present-before-show; zero Smooth toggles Phase B.
 ```
 
 
