@@ -1,1 +1,1 @@
-﻿STATUS=[gallery] HUD%=[unread] InfoBtn=[on] version=0.3.129 tip=6fb4485129ddf2ab268cfc0cafbc2c99fa010979 HWND-PrintWindow 5E1F theme=dark ActualTheme=Dark scale=150% smoothLocalSettings=ON Rapid Next/Prev after Smooth still; mid-page cancel path smoke.
+﻿STATUS=[gallery] HUD%=[19%] InfoBtn=[on] version=0.3.129 tip=6fb4485129ddf2ab268cfc0cafbc2c99fa010979 HWND-PrintWindow 5E1F theme=dark ActualTheme=Dark scale=150% smoothLocalSettings=ON After rapid Next/Prev settle on checker; Info/histogram; stable Smooth HUD readout (not mid-transition).
