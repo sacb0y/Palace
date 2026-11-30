@@ -4,7 +4,7 @@ namespace Palace.Helpers;
 /// WinUI-free Working-load sequencing for Smooth first-open / paging.
 /// Per-load CTS covers size probe; epoch gate before working decode; prior
 /// load is canceled via its CTS only — never a shared <c>Cancel()</c> that
-/// can kill the current job (Wimbly R9/R10).
+/// can kill the current job (Wimbly R9–R11).
 /// </summary>
 public static class SmoothStillLoadSequencer
 {
@@ -14,10 +14,13 @@ public static class SmoothStillLoadSequencer
         StaleAfterProbe = 1,
         Canceled = 2,
         Failed = 3,
+        StaleAfterDecode = 4,
     }
 
     /// <summary>
     /// Run one load: size probe → gate → working decode under <paramref name="loadToken"/>.
+    /// Callers on the UI dispatcher should not rely on thread hops — no
+    /// <c>ConfigureAwait(false)</c> (R11).
     /// </summary>
     public static async Task<StageResult> RunAsync(
         int loadEpoch,
@@ -32,7 +35,7 @@ public static class SmoothStillLoadSequencer
 
         try
         {
-            await sizeProbeAsync(loadToken).ConfigureAwait(false);
+            await sizeProbeAsync(loadToken);
         }
         catch (OperationCanceledException)
         {
@@ -47,7 +50,7 @@ public static class SmoothStillLoadSequencer
 
         try
         {
-            await workingDecodeAsync(loadToken).ConfigureAwait(false);
+            await workingDecodeAsync(loadToken);
         }
         catch (OperationCanceledException)
         {
@@ -56,7 +59,7 @@ public static class SmoothStillLoadSequencer
 
         if (!SmoothStillLoadGate.ShouldEnterWorkingDecode(loadEpoch, getBindEpoch()))
         {
-            return StageResult.StaleAfterProbe;
+            return StageResult.StaleAfterDecode;
         }
 
         return StageResult.Completed;
@@ -75,7 +78,7 @@ public static class SmoothStillLoadSequencer
         {
             try
             {
-                await priorTask.ConfigureAwait(false);
+                await priorTask;
             }
             catch
             {

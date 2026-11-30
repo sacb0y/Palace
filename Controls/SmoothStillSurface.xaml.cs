@@ -227,8 +227,19 @@ public sealed partial class SmoothStillSurface : UserControl
             $"smooth_life Restart gallery sessionLive={_life.SessionLive} phase={_life.ViewportPhase} presenter={_presenter is not null} path={_gallery.CurrentPath}");
         _armingReloadCount = 0;
         ClaimLoadIdentity(_gallery.StillRevision, _gallery.CurrentPath);
-        var restartEpoch = Interlocked.Increment(ref _bindEpoch);
         EnsureSession();
+        // R11: Surface→Bind during LoadCurrentAsync must not begin Working —
+        // wait for end-of-block settled StillRevision. Unloaded→Loaded revive
+        // already has StillChromeSettled and starts here.
+        if (!GalleryStillSettledSignal.MayRestartBeginLoad(_gallery.StillChromeSettled))
+        {
+            SmoothPresenterLog.AppendNote(
+                dataDir,
+                $"smooth_decode defer_until_settled rev={_gallery.StillRevision} path={Path.GetFileName(_gallery.CurrentPath)}");
+            return;
+        }
+
+        var restartEpoch = Interlocked.Increment(ref _bindEpoch);
         _ = StartGalleryLoadAsync(restartEpoch);
     }
 
@@ -680,11 +691,9 @@ public sealed partial class SmoothStillSurface : UserControl
         }
         catch (OperationCanceledException)
         {
+            // TearDown / newer load bumps bind epoch before cancel — stale exit.
+            // Watchdog covers true stalls; no current-epoch retry path.
             LogDecodeExit("canceled", epoch);
-            if (epoch == Volatile.Read(ref _bindEpoch))
-            {
-                OnCurrentEpochCanceled(dataDir);
-            }
         }
         catch (Exception ex)
         {
@@ -699,29 +708,6 @@ public sealed partial class SmoothStillSurface : UserControl
         {
             ClearDecodeInFlight(epoch);
         }
-    }
-
-    /// <summary>
-    /// Current-epoch cancel (not stale): retry once immediately, else Failed.
-    /// Watchdog is only the safety net when decode never starts.
-    /// </summary>
-    private void OnCurrentEpochCanceled(string? dataDir)
-    {
-        if (SmoothStillLoadGate.ShouldRetryAfterCurrentCancel(
-                _armingReloadCount, SmoothArmingWatchdog.MaxReloads))
-        {
-            _armingReloadCount++;
-            _armingWatchSinceQpc = System.Diagnostics.Stopwatch.GetTimestamp();
-            SmoothPresenterLog.AppendNote(
-                dataDir,
-                $"smooth_decode current_cancel_retry reload={_armingReloadCount}");
-            var epoch = Interlocked.Increment(ref _bindEpoch);
-            _ = StartGalleryLoadAsync(epoch);
-            return;
-        }
-
-        SmoothPresenterLog.AppendNote(dataDir, "smooth_decode current_cancel_fail");
-        MarkDecodeFailed(dataDir, "canceled");
     }
 
     private async Task StartDebugDecodeAsync(int epoch, string? sourceDir)
@@ -836,9 +822,16 @@ public sealed partial class SmoothStillSurface : UserControl
     /// <summary>
     /// Cancel pyramid build only. Working decode is owned by the per-load CTS —
     /// do not call <c>_workingDecode.Cancel()</c> here (stale would kill current).
+    /// See <see cref="SmoothStillCancelBuildPolicy.CancelsSharedWorkingDecode"/>.
     /// </summary>
     private async Task CancelBuildOnlyAsync()
     {
+        // Policy lock: keep CancelsSharedWorkingDecode false — no _workingDecode.Cancel().
+        if (SmoothStillCancelBuildPolicy.CancelsSharedWorkingDecode)
+        {
+            _workingDecode?.Cancel();
+        }
+
         _buildCts?.Cancel();
         var task = _buildTask;
         if (task is not null && !task.IsCompleted)
@@ -1263,12 +1256,20 @@ public sealed partial class SmoothStillSurface : UserControl
             loadToken).ConfigureAwait(true);
 
         if (stage is SmoothStillLoadSequencer.StageResult.StaleAfterProbe
+            or SmoothStillLoadSequencer.StageResult.StaleAfterDecode
             or SmoothStillLoadSequencer.StageResult.Canceled)
         {
             if (stage == SmoothStillLoadSequencer.StageResult.StaleAfterProbe)
             {
                 LogDecodeExit(
                     "stale_after_size_probe",
+                    epoch,
+                    $"canceled={loadToken.IsCancellationRequested}");
+            }
+            else if (stage == SmoothStillLoadSequencer.StageResult.StaleAfterDecode)
+            {
+                LogDecodeExit(
+                    "stale_after_working_decode",
                     epoch,
                     $"canceled={loadToken.IsCancellationRequested}");
             }

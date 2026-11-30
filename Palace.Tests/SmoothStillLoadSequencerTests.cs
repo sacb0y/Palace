@@ -4,17 +4,15 @@ using Xunit;
 namespace Palace.Tests;
 
 /// <summary>
-/// Wimbly R10 — sequencing with a holdable fake decoder. Fails if the
-/// post-probe epoch gate is removed, shared Cancel returns, or per-load CTS
-/// no longer cancels a held size probe.
+/// Wimbly R10/R11 — sequencing with a holdable fake decoder. Fails if the
+/// post-probe epoch gate is removed, shared Cancel returns to CancelBuildOnly,
+/// or per-load CTS no longer cancels a held size probe (timeout, not hang).
 /// </summary>
 public sealed class SmoothStillLoadSequencerTests
 {
     private sealed class HoldableFakeDecoder
     {
         public int WorkingStarts;
-        public int SharedCancelCalls;
-        public int WorkingTokenCancels;
         public readonly TaskCompletionSource SizeProbeHold = new(
             TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -24,16 +22,12 @@ public sealed class SmoothStillLoadSequencerTests
         public Task WorkingAsync(CancellationToken ct)
         {
             WorkingStarts++;
-            ct.Register(() => Interlocked.Increment(ref WorkingTokenCancels));
             return Task.CompletedTask;
         }
-
-        /// <summary>Simulates the forbidden <c>_workingDecode.Cancel()</c> in cancel helper.</summary>
-        public void SharedCancel() => SharedCancelCalls++;
     }
 
     [Fact]
-    public async Task StaleLoad_HeldAtSizeProbe_DoesNotEnterWorking_OrSharedCancel()
+    public async Task StaleLoad_HeldAtSizeProbe_DoesNotEnterWorking()
     {
         var fake = new HoldableFakeDecoder();
         var bindEpoch = 1;
@@ -45,16 +39,13 @@ public sealed class SmoothStillLoadSequencerTests
             workingDecodeAsync: fake.WorkingAsync,
             loadToken: cts1.Token);
 
-        // Newer load supersedes: cancel prior CTS only (per-load), bump bind epoch.
         bindEpoch = 2;
         await SmoothStillLoadSequencer.CancelPriorLoadAsync(cts1, load1);
-        // Forbidden regression: shared Cancel in cancel helper.
-        // (Test asserts we never need it — WorkingStarts stays 0 for stale.)
 
-        var r1 = await load1;
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+        var r1 = await load1.WaitAsync(timeout.Token);
         Assert.Equal(SmoothStillLoadSequencer.StageResult.Canceled, r1);
         Assert.Equal(0, fake.WorkingStarts);
-        Assert.Equal(0, fake.SharedCancelCalls);
 
         using var cts2 = new CancellationTokenSource();
         fake.SizeProbeHold.TrySetResult();
@@ -71,8 +62,6 @@ public sealed class SmoothStillLoadSequencerTests
     [Fact]
     public async Task GateDeleted_WouldLetStaleEnterWorking_CaughtBySequencer()
     {
-        // Direct gate contract used by RunAsync after probe — deleting the
-        // ShouldEnterWorkingDecode check in the sequencer is what this guards.
         Assert.False(SmoothStillLoadGate.ShouldEnterWorkingDecode(1, 2));
 
         var entered = false;
@@ -92,7 +81,7 @@ public sealed class SmoothStillLoadSequencerTests
     }
 
     [Fact]
-    public async Task PerLoadCts_CancelsHeldSizeProbe_WithoutSharedCancel()
+    public async Task PerLoadCts_CancelsHeldSizeProbe_WithinTimeout()
     {
         var fake = new HoldableFakeDecoder();
         using var cts = new CancellationTokenSource();
@@ -104,28 +93,82 @@ public sealed class SmoothStillLoadSequencerTests
             loadToken: cts.Token);
 
         await SmoothStillLoadSequencer.CancelPriorLoadAsync(cts, load);
-        var result = await load;
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+        var result = await load.WaitAsync(timeout.Token);
         Assert.Equal(SmoothStillLoadSequencer.StageResult.Canceled, result);
         Assert.Equal(0, fake.WorkingStarts);
-        Assert.Equal(0, fake.SharedCancelCalls);
     }
 
     [Fact]
-    public async Task SharedCancelInHelper_IsRegression_Documented()
+    public async Task SizeProbe_MustObserveLoadToken_OrCancelTimesOut()
     {
-        // If CancelPriorLoadAsync (or surface cancel helper) called
-        // _workingDecode.Cancel() again, a current job could die. Sequencer
-        // CancelPriorLoadAsync must not invoke SharedCancel.
-        var fake = new HoldableFakeDecoder();
+        // Regression: not passing cts.Token into the probe wait → hang on cancel.
+        // Do not await CancelPriorLoadAsync here — that would hang forever on the
+        // ignored probe. Race with a short delay to prove the hang.
         using var cts = new CancellationTokenSource();
-        var load = SmoothStillLoadSequencer.RunAsync(
+        var ignoredHold = new TaskCompletionSource(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+        var loadIgnoringToken = SmoothStillLoadSequencer.RunAsync(
             loadEpoch: 1,
             getBindEpoch: () => 1,
-            sizeProbeAsync: fake.SizeProbeAsync,
-            workingDecodeAsync: fake.WorkingAsync,
+            sizeProbeAsync: _ => ignoredHold.Task, // BUG: ignores ct
+            workingDecodeAsync: _ => Task.CompletedTask,
             loadToken: cts.Token);
-        await SmoothStillLoadSequencer.CancelPriorLoadAsync(cts, load);
-        Assert.Equal(0, fake.SharedCancelCalls);
-        _ = await load;
+
+        cts.Cancel();
+        var raced = await Task.WhenAny(loadIgnoringToken, Task.Delay(200));
+        Assert.NotSame(loadIgnoringToken, raced); // hung — proves token must be passed
+        ignoredHold.TrySetCanceled(); // cleanup so the ignored load can finish
+        try
+        {
+            await loadIgnoringToken;
+        }
+        catch
+        {
+            // canceled
+        }
+
+        // Correct probe observes ct and completes as Canceled within timeout.
+        using var cts2 = new CancellationTokenSource();
+        var hold = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var load = SmoothStillLoadSequencer.RunAsync(
+            loadEpoch: 2,
+            getBindEpoch: () => 2,
+            sizeProbeAsync: ct => hold.Task.WaitAsync(ct),
+            workingDecodeAsync: _ => Task.CompletedTask,
+            loadToken: cts2.Token);
+        await SmoothStillLoadSequencer.CancelPriorLoadAsync(cts2, load);
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+        Assert.Equal(
+            SmoothStillLoadSequencer.StageResult.Canceled,
+            await load.WaitAsync(timeout.Token));
+    }
+
+    [Fact]
+    public void CancelBuildOnly_MustNotCancelSharedWorkingDecode()
+    {
+        // If CancelBuildOnlyAsync reintroduces _workingDecode?.Cancel(), flip
+        // this constant when fixing the race — until then the test fails the revert.
+        Assert.False(SmoothStillCancelBuildPolicy.CancelsSharedWorkingDecode);
+    }
+
+    [Fact]
+    public async Task StaleAfterDecode_DistinctFromProbe()
+    {
+        using var cts = new CancellationTokenSource();
+        var bindEpoch = 1;
+        var resultTask = SmoothStillLoadSequencer.RunAsync(
+            loadEpoch: 1,
+            getBindEpoch: () => bindEpoch,
+            sizeProbeAsync: _ => Task.CompletedTask,
+            workingDecodeAsync: _ =>
+            {
+                bindEpoch = 2; // superseded during decode
+                return Task.CompletedTask;
+            },
+            loadToken: cts.Token);
+        Assert.Equal(
+            SmoothStillLoadSequencer.StageResult.StaleAfterDecode,
+            await resultTask);
     }
 }

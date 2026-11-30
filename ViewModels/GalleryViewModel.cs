@@ -198,6 +198,17 @@ public partial class GalleryViewModel : ObservableObject
     [ObservableProperty]
     public partial int StillRevision { get; set; }
 
+    /// <summary>
+    /// False while <see cref="LoadCurrentAsync"/> UI apply is in flight; true
+    /// after the end-of-block <see cref="StillRevision"/> bump. Smooth Restart
+    /// waits for this so Surface Bind does not begin Working early (R11).
+    /// </summary>
+    public bool StillChromeSettled { get; private set; } = true;
+
+    /// <summary>Snapshot at the settled StillRevision signal (tests + hosts).</summary>
+    public GalleryStillSettledSnapshot CaptureSettledSnapshot() =>
+        new(Surface, IsImage, CurrentPath, CanScrubGif, Scaling);
+
     public bool HdrPresented { get; private set; }
 
     public bool DisplayIsHdr { get; private set; }
@@ -1281,6 +1292,7 @@ public partial class GalleryViewModel : ObservableObject
                     return;
                 }
 
+                StillChromeSettled = false;
                 Current = null;
                 CurrentProbe = HdrProbe.None;
                 _assetDurationMs = null;
@@ -1321,6 +1333,7 @@ public partial class GalleryViewModel : ObservableObject
                 ApplyGenerationPreview(GenerationFields.ForPreview(null, null, null, null));
                 Tags.Clear();
                 StillRevision++;
+                StillChromeSettled = true;
             });
             return;
         }
@@ -1428,6 +1441,8 @@ public partial class GalleryViewModel : ObservableObject
             ContentMaxScrgb = 0;
             _contentMaxScrgbChannel = '\0';
             DisplayPeakNits = 0;
+            // Mid-apply: Smooth Restart must not begin Working until StillRevision.
+            StillChromeSettled = false;
             CurrentPath = playableVideo ? item.Path : stillPath;
             PreviewImageUri = previewUrl ?? stillPath;
             Title = item.FileName;
@@ -1438,11 +1453,6 @@ public partial class GalleryViewModel : ObservableObject
                 : onlineOnly
                     ? "Online-only file. Opening downloads it."
                     : "";
-            // Wimbly R10: bump StillRevision BEFORE Surface/IsImage/IsVideo.
-            // Those fire GalleryWindow.UpdateMedia → Smooth Bind → Restart, which
-            // claims StillRevision+path. The old end-of-block StillRevision++ ran
-            // after that claim (rev 0→1) and started a second Working decode.
-            StillRevision++;
             Surface = AssetKindRegistry.ResolveSurface(
                 item.Kind,
                 playableVideo,
@@ -1488,6 +1498,10 @@ public partial class GalleryViewModel : ObservableObject
                 ViewerSettings.KeepZoomBetweenImages,
                 ViewerSettings.DefaultZoomMode);
             SetHdrForcesDisplayFit(probe.CanPresentHdr);
+            // Wimbly R11: single settled signal LAST — legacy + Smooth Bind/Refresh
+            // see Surface, IsImage, path, CanScrubGif, Scaling already set.
+            StillRevision++;
+            StillChromeSettled = true;
         });
 
         if (!apiOnly && onDisk && onlineOnly)
