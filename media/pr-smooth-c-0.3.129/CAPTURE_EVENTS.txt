@@ -1,0 +1,261 @@
+﻿2026-11-29T23:43:28.7187171-05:00 host=FENRIR-STUDIO tip=1b23642525d52c1cabc20add5b9117bf366de91d version=0.3.129 themeMode=Dark osApps=0 osSys=0
+2026-11-29T23:43:31.9872471-05:00 register install=C:\Users\iadag\wkspaces\Palace-215-1b23642\bin\x64\Release\net10.0-windows10.0.26100.0\win-x64 identity=PalaceOrganizeTest-5E1F ver=0.3.129.0 junction=C:\Users\iadag\AppData\Local\Packages\PalaceOrganizeTest-5E1F_1z32rh13vfry6\LocalState\palace-data -> C:\Users\iadag\AppData\Local\Temp\palace-agent-data-215-prc
+2026-11-29T23:43:32.1744758-05:00 catalog ready (preseeded) db=C:\Users\iadag\AppData\Local\Temp\palace-agent-data-215-prc\catalog\palace.db assets=5 sfw=C:\Users\iadag\AppData\Local\Temp\palace-sfw-215-prc
+2026-11-29T23:43:45.5549115-05:00 launched pid=22244
+2026-11-29T23:43:48.8990256-05:00 dpi=144 scale=150
+2026-11-29T23:43:49.9120370-05:00 select NavSettings
+2026-11-29T23:43:52.7870424-05:00 CmbTheme focus: Auto-selected HWND 5899022 (foreground) from 2 windows for '22244' ΓÇö pass -w  5899022 to target this window explicitly. Focused cmb-cmbtheme-0993
+2026-11-29T23:43:53.6157920-05:00 CmbTheme click combo: Γ£à click on cmb-cmbtheme-0993 at (1918, 258)
+2026-11-29T23:43:54.2899659-05:00 CmbTheme send-keys 'Dark': Auto-selected HWND 5899022 (foreground) from 2 windows for '22244' ΓÇö pass -w  5899022 to target this window explicitly. Γ¥î Target window is not in the foreground ΓÇö refusing to --via send-input to avoid acting on the wrong window. Activate the intended window manually, check for a blocking dialog, then retry.
+2026-11-29T23:43:54.8370989-05:00 CmbTheme enter: Auto-selected HWND 5899022 (foreground) from 2 windows for '22244' ΓÇö pass -w  5899022 to target this window explicitly. Γ£à Sent 1 key action(s) via send-input
+2026-11-29T23:43:55.6547666-05:00 CmbTheme get-value=System
+2026-11-29T23:43:56.0017285-05:00 CmbTheme expand retry: Auto-selected HWND 5899022 (foreground) from 3 windows for '22244' ΓÇö pass -w  5899022 to target this window explicitly. Γ¥î Selector matched 2 elements:   ComboBox "Theme"  -> cmb-cmbtheme-0993   ComboBox "Theme"  -> cmb-cmbtheme-0993 Use a slug from 'inspect' to target a specific element.
+2026-11-29T23:43:57.0111297-05:00 CmbTheme search 'Dark': {
+  "matchCount": 11,
+  "hasMore": false,
+  "matches": [
+    {
+      "type": "ListItem",
+      "name": "Dark",
+      "className": "ComboBoxItem",
+      "isEnabled": true,
+      "isOffscreen": false,
+      "x": 1792,
+      "y": 346,
+      "width": 251,
+      "height": 50,
+      "selector": "itm-dark-c597",
+      "isInvokable": true
+    },
+    {
+      "type": "Text",
+      "name": "Dark",
+      "cla
+2026-11-29T23:43:57.4880887-05:00 CmbTheme click slug=itm-dark-c597 : Auto-selected HWND 5899022 (foreground) from 3 windows for '22244' ΓÇö pass -w  5899022 to target this window explicitly. Γ£à click on itm-dark-c597 at (1917, 371)
+2026-11-29T23:43:58.1270732-05:00 CmbTheme select slug=itm-dark-c597 : Γ¥î No element found matching 'itm-dark-c597'. The UI may have changed ΓÇö re-run 'winapp ui inspect' or 'winapp ui search' to find current elements. Prefer targeting by AutomationId (set via AutomationProperties.AutomationId in XAML) ΓÇö these survive layout changes.
+2026-11-29T23:43:58.8032184-05:00 CmbTheme get-value(retry)=Dark
+2026-11-29T23:43:59.7277516-05:00 assets=5
+2026-11-29T23:43:59.7388409-05:00 select NavSettings
+2026-11-29T23:44:00.7186337-05:00 select BtnSettingsNav_Viewer
+2026-11-29T23:44:01.9508517-05:00 TglSmoothPresenter=off wantOn=True
+2026-11-29T23:44:03.0906705-05:00 TglSmoothPresenter after=on
+2026-11-29T23:44:03.0928716-05:00 select NavLibrary
+2026-11-29T23:44:04.6253474-05:00 select NavLibrary
+2026-11-29T23:44:07.0403711-05:00 tile search 'palace-sfw-215-prc': {
+  "matchCount": 2,
+  "hasMore": false,
+  "matches": [
+    {
+      "type": "TreeItem",
+      "name": "palace-sfw-215-prc, 4 items",
+      "className": "Microsoft.UI.Xaml.Controls.TreeViewItem",
+      "isEnabled": true,
+      "isOffscreen": false,
+      "x": 419,
+      "y": 365,
+      "width": 292,
+      "height": 42,
+      "selector": "tri-palacesfw215prc-08df",
+      "isInvokable": true
+    },
+    {
+      "type": "Text",
+      "name": "palace-sfw-215-prc",
+      "className": "TextBlock",
+     
+2026-11-29T23:44:09.6263163-05:00 tile search 'checker-10000x6400': {
+  "matchCount": 1,
+  "hasMore": false,
+  "matches": [
+    {
+      "type": "ListItem",
+      "name": "checker-10000x6400.png",
+      "className": "Microsoft.UI.Xaml.Controls.ItemContainer",
+      "isEnabled": true,
+      "isOffscreen": false,
+      "x": 747,
+      "y": 329,
+      "width": 415,
+      "height": 266,
+      "selector": "itm-checker10000x64-08b7",
+      "isInvokable": true
+    }
+  ]
+}
+2026-11-29T23:44:09.6347819-05:00 open tile checker-10000x6400.png @ 954,462 sel=itm-checker10000x64-08b7
+2026-11-29T23:44:10.7464686-05:00 tile right-click: Γ£à right-click on itm-checker10000x64-08b7 at (954, 462)
+2026-11-29T23:44:12.4531258-05:00 Open in new window click: Auto-selected HWND 5899022 (foreground) from 2 windows for '22244' ΓÇö pass -w  5899022 to target this window explicitly. Γ£à click on mnu-mnuopeninnewwin-1955 at (1115, 541)
+2026-11-29T23:44:14.6644386-05:00 windows: 5768292:checker-10000x6400.png | 5899022:Palace 0.3.129
+2026-11-29T23:44:15.0057685-05:00 gallery hwnd=5768292 title=checker-10000x6400.png (BtnGalleryWindowClose found)
+2026-11-29T23:44:17.5810931-05:00 Info pre=on
+2026-11-29T23:44:17.5873870-05:00 invoke BtnGalleryWindowImageInfo
+2026-11-29T23:44:18.8254873-05:00 invoke BtnZoomHudFit
+2026-11-29T23:44:21.3162677-05:00 hover HUD: Γ£à Hovered on lbl-txtzoomhudperce-9d2c at (1038, 1388) ΓÇö dwelled 400ms
+2026-11-29T23:44:22.6384648-05:00 CAPTURE C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\01-smooth-on-fit-hud-dark-150.png bytes=711690 md5=dc3d736df23f714abb2b04dfc36823a5
+2026-11-29T23:44:22.8636153-05:00 Info toggle=on
+2026-11-29T23:44:25.9915765-05:00 hover HUD: Γ£à Hovered on lbl-txtzoomhudperce-9d2c at (1038, 1388) ΓÇö dwelled 400ms
+2026-11-29T23:44:27.1263426-05:00 CAPTURE C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\02-smooth-on-info-hud-dark-150.png bytes=711412 md5=1d823dddcbbc3ba4319ad2b8f893f3cb
+2026-11-29T23:44:27.5334638-05:00 hudBand closed={"Ok":true,"N":6228,"CentroidY":1197.3,"CentroidX":948.1,"H":1260,"W":1920,"FromBottom":62.7} open={"Ok":true,"N":7255,"CentroidY":1197.4,"CentroidX":958.1,"H":1260,"W":1920,"FromBottom":62.6}
+2026-11-29T23:44:27.5537659-05:00 parity hud-info-dark = PASS dy=0.100000000000001 dx=10 fromBottomClosed=62.7 open=62.6
+2026-11-29T23:44:27.8002204-05:00 invoke BtnGalleryWindowImageInfo
+2026-11-29T23:44:28.9658570-05:00 invoke BtnGalleryWindowScaleActual
+2026-11-29T23:44:30.5710793-05:00 grid BtnZoomHudGrid=off wantOn=True
+2026-11-29T23:44:30.5759728-05:00 invoke BtnZoomHudGrid
+2026-11-29T23:44:33.3672707-05:00 hover HUD: Γ£à Hovered on lbl-txtzoomhudperce-9d2c at (1038, 1388) ΓÇö dwelled 400ms
+2026-11-29T23:44:34.1410594-05:00 CAPTURE C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\03-smooth-on-zoom-grid-dark-150.png bytes=931782 md5=df143237889e541bf557bde67b9711c8
+2026-11-29T23:44:34.1471080-05:00 invoke BtnGalleryWindowClose
+2026-11-29T23:44:36.0513230-05:00 select NavSettings
+2026-11-29T23:44:37.0688264-05:00 select BtnSettingsNav_Viewer
+2026-11-29T23:44:38.2549365-05:00 TglSmoothPresenter=on wantOn=False
+2026-11-29T23:44:39.3567980-05:00 TglSmoothPresenter after=off
+2026-11-29T23:44:39.3603583-05:00 select NavLibrary
+2026-11-29T23:44:40.3523925-05:00 select NavLibrary
+2026-11-29T23:44:42.8530346-05:00 tile search 'palace-sfw-215-prc': {
+  "matchCount": 5,
+  "hasMore": false,
+  "matches": [
+    {
+      "type": "TreeItem",
+      "name": "palace-sfw-215-prc, 4 items",
+      "className": "Microsoft.UI.Xaml.Controls.TreeViewItem",
+      "isEnabled": true,
+      "isOffscreen": false,
+      "x": 419,
+      "y": 365,
+      "width": 292,
+      "height": 42,
+      "selector": "tri-palacesfw215prc-08df",
+      "isInvokable": true
+    },
+    {
+      "type": "Text",
+      "name": "palace-sfw-215-prc",
+      "className": "TextBlock",
+     
+2026-11-29T23:44:45.3972684-05:00 tile search 'still-207': {
+  "matchCount": 1,
+  "hasMore": false,
+  "matches": [
+    {
+      "type": "ListItem",
+      "name": "still-207.png",
+      "className": "Microsoft.UI.Xaml.Controls.ItemContainer",
+      "isEnabled": true,
+      "isOffscreen": false,
+      "x": 1039,
+      "y": 607,
+      "width": 373,
+      "height": 210,
+      "selector": "itm-still207png-08ba",
+      "isInvokable": true
+    }
+  ]
+}
+2026-11-29T23:44:45.4022837-05:00 open tile still-207.png @ 1226,712 sel=itm-still207png-08ba
+2026-11-29T23:44:46.5360496-05:00 tile right-click: Γ£à right-click on itm-still207png-08ba at (1225, 712)
+2026-11-29T23:44:48.3265232-05:00 Open in new window click: Auto-selected HWND 5899022 (foreground) from 2 windows for '22244' ΓÇö pass -w  5899022 to target this window explicitly. Γ£à click on mnu-mnuopeninnewwin-91f0 at (1386, 792)
+2026-11-29T23:44:50.5228680-05:00 windows: 23858250:still-207.png | 5899022:Palace 0.3.129
+2026-11-29T23:44:50.8227307-05:00 gallery hwnd=23858250 title=still-207.png (BtnGalleryWindowClose found)
+2026-11-29T23:44:53.0877450-05:00 invoke BtnGalleryWindowScaleFit
+2026-11-29T23:44:55.1998396-05:00 CAPTURE C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\04-smooth-off-legacy-still-dark-150.png bytes=183616 md5=95dd2a957e4291de5af997d6b863b053
+2026-11-29T23:44:55.2040771-05:00 invoke BtnGalleryWindowClose
+2026-11-29T23:44:56.4216951-05:00 select NavLibrary
+2026-11-29T23:44:59.1165973-05:00 tile search 'palace-sfw-215-prc': {
+  "matchCount": 5,
+  "hasMore": false,
+  "matches": [
+    {
+      "type": "TreeItem",
+      "name": "palace-sfw-215-prc, 4 items",
+      "className": "Microsoft.UI.Xaml.Controls.TreeViewItem",
+      "isEnabled": true,
+      "isOffscreen": false,
+      "x": 419,
+      "y": 365,
+      "width": 292,
+      "height": 42,
+      "selector": "tri-palacesfw215prc-08df",
+      "isInvokable": true
+    },
+    {
+      "type": "Text",
+      "name": "palace-sfw-215-prc",
+      "className": "TextBlock",
+     
+2026-11-29T23:45:01.7060662-05:00 tile search 'gif-207': {
+  "matchCount": 1,
+  "hasMore": false,
+  "matches": [
+    {
+      "type": "ListItem",
+      "name": "gif-207.gif",
+      "className": "Microsoft.UI.Xaml.Controls.ItemContainer",
+      "isEnabled": true,
+      "isOffscreen": false,
+      "x": 747,
+      "y": 607,
+      "width": 280,
+      "height": 210,
+      "selector": "itm-gif207gif-08b9",
+      "isInvokable": true
+    }
+  ]
+}
+2026-11-29T23:45:01.7148304-05:00 open tile gif-207.gif @ 887,712 sel=itm-gif207gif-08b9
+2026-11-29T23:45:02.9319818-05:00 tile right-click: Γ£à right-click on itm-gif207gif-08b9 at (887, 712)
+2026-11-29T23:45:04.7903196-05:00 Open in new window click: Auto-selected HWND 5899022 (foreground) from 2 windows for '22244' ΓÇö pass -w  5899022 to target this window explicitly. Γ£à click on mnu-mnuopeninnewwin-dced at (1047, 792)
+2026-11-29T23:45:06.9864228-05:00 windows: 16189572:gif-207.gif | 5899022:Palace 0.3.129
+2026-11-29T23:45:07.3629850-05:00 gallery hwnd=16189572 title=gif-207.gif (BtnGalleryWindowClose found)
+2026-11-29T23:45:10.5854385-05:00 CAPTURE C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\05-legacy-gif-dark-150.png bytes=382689 md5=38b07e85a405e52c837183d2fe42460d
+2026-11-29T23:45:10.5874455-05:00 invoke BtnGalleryWindowClose
+2026-11-29T23:45:11.8409236-05:00 select NavLibrary
+2026-11-29T23:45:14.4272276-05:00 tile search 'palace-sfw-215-prc': {
+  "matchCount": 5,
+  "hasMore": false,
+  "matches": [
+    {
+      "type": "TreeItem",
+      "name": "palace-sfw-215-prc, 4 items",
+      "className": "Microsoft.UI.Xaml.Controls.TreeViewItem",
+      "isEnabled": true,
+      "isOffscreen": false,
+      "x": 419,
+      "y": 365,
+      "width": 292,
+      "height": 42,
+      "selector": "tri-palacesfw215prc-08df",
+      "isInvokable": true
+    },
+    {
+      "type": "Text",
+      "name": "palace-sfw-215-prc",
+      "className": "TextBlock",
+     
+2026-11-29T23:45:17.0689048-05:00 tile search 'video-207': {
+  "matchCount": 1,
+  "hasMore": false,
+  "matches": [
+    {
+      "type": "ListItem",
+      "name": "video-207.mp4",
+      "className": "Microsoft.UI.Xaml.Controls.ItemContainer",
+      "isEnabled": true,
+      "isOffscreen": false,
+      "x": 1174,
+      "y": 329,
+      "width": 389,
+      "height": 266,
+      "selector": "itm-video207mp4-08b8",
+      "isInvokable": true
+    }
+  ]
+}
+2026-11-29T23:45:17.0740117-05:00 open tile video-207.mp4 @ 1368,462 sel=itm-video207mp4-08b8
+2026-11-29T23:45:18.3069353-05:00 tile right-click: Γ£à right-click on itm-video207mp4-08b8 at (1368, 462)
+2026-11-29T23:45:20.2791836-05:00 Open in new window click: Auto-selected HWND 5899022 (foreground) from 2 windows for '22244' ΓÇö pass -w  5899022 to target this window explicitly. Γ£à click on mnu-mnuopeninnewwin-46f1 at (1529, 541)
+2026-11-29T23:45:22.5166683-05:00 windows: 15599044:video-207.mp4 | 5899022:Palace 0.3.129
+2026-11-29T23:45:22.8378654-05:00 gallery hwnd=15599044 title=video-207.mp4 (BtnGalleryWindowClose found)
+2026-11-29T23:45:26.0047831-05:00 CAPTURE C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\06-legacy-video-dark-150.png bytes=481674 md5=788287b49d914f739473c2465d7c4697
+2026-11-29T23:45:26.0093932-05:00 invoke BtnGalleryWindowClose
+2026-11-29T23:45:28.0828890-05:00 REPORT written
+2026-11-29T23:45:40.1312254-05:00 === DONE ===
