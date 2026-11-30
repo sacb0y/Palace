@@ -16,7 +16,12 @@
 
 | Check | Result |
 |---|---|
+| gallery-smooth-on-light | PASS frame 01 captured |
+| legacy-still-off-light | PASS frame 04 captured |
+| legacy-gif-light | PASS frame 05 captured |
+| legacy-video-light | PASS frame 06 captured |
 | gallery-smooth-on-dark | PASS frame 01 captured |
+| hud-info-light | PASS dy=0.1 dx=10 fromBottomClosed=62.7 open=62.6 (light pass CAPTURE_EVENTS) |
 | hud-info-dark | PASS dy=0.100000000000001 dx=10 fromBottomClosed=62.7 open=62.6 |
 | legacy-gif-dark | PASS frame 05 captured |
 | legacy-still-off-dark | PASS frame 04 captured |
@@ -107,5 +112,6 @@ STATUS=[gallery] HUD%=[Γ¥î No element found matching 'TxtZoomHudPercent'. The
 ```
 STATUS=[gallery] HUD%=[Γ¥î No element found matching 'TxtZoomHudPercent'. The UI may have changed ΓÇö re-run 'winapp ui inspect' or 'winapp ui search' to find current elements. Prefer targeting by AutomationId (set via AutomationProperties.AutomationId in XAML) ΓÇö these survive layout changes.] InfoBtn=[On] DetailsTitle=[video-207.mp4] version=0.3.129 tip=1b23642525d52c1cabc20add5b9117bf366de91d HWND-PrintWindow 5E1F theme=light ActualTheme=Light scale=150% smoothLocalSettings=OFF Video on legacy stage (Smooth does not host video).
 ```
+
 
 
