@@ -118,13 +118,54 @@ public sealed partial class SmoothStillSurface : UserControl
         {
             BrdSmoothToolbar.Visibility = _showDebugToolbar ? Visibility.Visible : Visibility.Collapsed;
         }
-        // Timer/session start only when a still is bound (Bind / StartDebugFromDataDir).
+
+        // Unloaded TearDownSession leaves _gallery bound; Bind-before-Loaded or a
+        // Collapsed→Visible pass can leave a dead surface until Smooth toggle.
+        // Persisted Smooth ON first-open must re-arm here (Wimbly R5).
+        RestartBoundSessionIfNeeded();
     }
 
     private void SmoothStillSurface_Unloaded(object sender, RoutedEventArgs e)
     {
         UnhookSmoothPanel();
         TearDownSession();
+    }
+
+    /// <summary>
+    /// Restart presenter + decode when gallery/debug still wants Smooth but
+    /// Unloaded cleared the session (<see cref="SmoothStillSessionPolicy"/>).
+    /// </summary>
+    private void RestartBoundSessionIfNeeded()
+    {
+        if (_debugMode)
+        {
+            if (!SmoothStillSessionPolicy.NeedsSessionRestart(galleryBound: true, sessionLive: _sessionArmed))
+            {
+                return;
+            }
+
+            EnsureSession();
+            var epoch = Interlocked.Increment(ref _bindEpoch);
+            var sourceDir = Environment.GetEnvironmentVariable("PALACE_DATA_DIR");
+            _ = StartDebugDecodeAsync(epoch, string.IsNullOrWhiteSpace(sourceDir) ? null : sourceDir);
+            return;
+        }
+
+        if (_gallery is null
+            || !SmoothStillGate.ShouldHostStill(
+                ViewerSettings.SmoothPresenterEnabled,
+                _gallery.Surface,
+                _gallery.CurrentKind)
+            || !SmoothStillSessionPolicy.NeedsSessionRestart(
+                galleryBound: true,
+                sessionLive: _sessionArmed))
+        {
+            return;
+        }
+
+        var restartEpoch = Interlocked.Increment(ref _bindEpoch);
+        EnsureSession();
+        _ = LoadGalleryPathAsync(restartEpoch);
     }
 
     /// <summary>
@@ -170,6 +211,8 @@ public sealed partial class SmoothStillSurface : UserControl
         if (ReferenceEquals(_gallery, gallery))
         {
             Visibility = Visibility.Visible;
+            // Same gallery after Unloaded TearDown — Bind is a no-op unless we restart.
+            RestartBoundSessionIfNeeded();
             return;
         }
 
@@ -592,6 +635,9 @@ public sealed partial class SmoothStillSurface : UserControl
 
     private void QueueSmoothAnalysis(SmoothWorkingDecodeResult working)
     {
+        // Working is GPU/tile source (BT.2020 1.0=203). Info histogram must use
+        // presented scRGB via file decode below — do not Analyze(working.WorkingRgba).
+        _ = working;
         var gallery = _gallery;
         if (gallery is null)
         {
@@ -624,39 +670,9 @@ public sealed partial class SmoothStillSurface : UserControl
         var epoch = Interlocked.Increment(ref _histEpoch);
         var probe = gallery.CurrentProbe;
         var hdr = probe.CanPresentHdr;
-        if (working.HasFloatWorking)
-        {
-            var rgba = working.WorkingRgba;
-            var width = working.Width;
-            var height = working.Height;
-            var primaries = GalleryPresent.AnalysisPrimaries(probe);
-            _ = Task.Run(() =>
-            {
-                HdrAnalysisResult bins;
-                try
-                {
-                    bins = HdrAnalysis.Analyze(rgba, width, height, primaries, hdr);
-                }
-                catch
-                {
-                    bins = HdrAnalysisResult.Empty;
-                }
-
-                _ = DispatcherQueue.TryEnqueue(() =>
-                {
-                    if (epoch != Volatile.Read(ref _histEpoch) || !ReferenceEquals(_gallery, gallery))
-                    {
-                        return;
-                    }
-
-                    gallery.SetAnalysis(bins);
-                });
-            });
-            return;
-        }
-
-        // Strip-only (≥64MP): no retained float Working — reduced-size file decode
-        // for Info parity (never a second full-size HdrWicDecode).
+        // Working floats are BT.2020 linear (1.0=203 nits) — not presented scRGB.
+        // Analyzing them as scRGB shifted peaks (flat 67,135,203 → ~67/85/129).
+        // Always use the legacy Scrgb file path for Info parity when the file is local.
         if (path is null || !CloudFile.Exists(path) || CloudFile.IsOnlineOnly(path))
         {
             gallery.ClearHistogram();

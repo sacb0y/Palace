@@ -27,6 +27,39 @@ public sealed class GalleryHistogramTests
     }
 
     [Fact]
+    public void FlatEncodedRgb_AnalysisPeaksMatchLegacyScrgb()
+    {
+        // Smooth Info must Analyze presented scRGB (like QueueFileHistogram), not
+        // Working floats — flat (67,135,203) spikes at those SDR bins.
+        const byte er = 67;
+        const byte eg = 135;
+        const byte eb = 203;
+        HdrColor.EncodedRgbToScrgb(
+            er / 255f,
+            eg / 255f,
+            eb / 255f,
+            HdrTransfer.Srgb,
+            primaries: 1,
+            out var sr,
+            out var sg,
+            out var sb);
+        var rgba = new float[64 * 64 * 4];
+        for (var i = 0; i < rgba.Length; i += 4)
+        {
+            rgba[i] = sr;
+            rgba[i + 1] = sg;
+            rgba[i + 2] = sb;
+            rgba[i + 3] = 1f;
+        }
+
+        var bins = HdrAnalysis.Analyze(rgba, 64, 64, cicpPrimaries: 1, hdr: false);
+        var (pr, pg, pb) = GalleryHistogram.PeakRgbBins(bins.Histogram);
+        Assert.Equal(er, pr);
+        Assert.Equal(eg, pg);
+        Assert.Equal(eb, pb);
+    }
+
+    [Fact]
     public void FillHeights_LogKeepsSmallBinsVisible()
     {
         var heights = new float[2];

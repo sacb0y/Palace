@@ -144,6 +144,7 @@
     <Compile Include="..\Helpers\SmoothViewport.cs" Link="SmoothViewport.cs" />
     <Compile Include="..\Helpers\SmoothZoomHud.cs" Link="SmoothZoomHud.cs" />
     <Compile Include="..\Helpers\SmoothStillGate.cs" Link="SmoothStillGate.cs" />
+    <Compile Include="..\Helpers\SmoothStillSessionPolicy.cs" Link="SmoothStillSessionPolicy.cs" />
     <Compile Include="..\Helpers\SmoothViewportArmPolicy.cs" Link="SmoothViewportArmPolicy.cs" />
     <Compile Include="..\Helpers\SmoothTickReentrancy.cs" Link="SmoothTickReentrancy.cs" />
     <Compile Include="..\Helpers\SmoothViewportFrame.cs" Link="SmoothViewportFrame.cs" />

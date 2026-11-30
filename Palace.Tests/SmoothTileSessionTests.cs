@@ -86,5 +86,24 @@ public sealed class SmoothTileSessionTests
             working!.WorkingRgba, w, h, tileX: 0, tileY: 0);
         Assert.Equal(expect.Length, built.Length);
         Assert.Equal(expect, built);
+
+        // Centre content texel ≈ Working pixel (not only same-encoder identity).
+        var cx = w / 2;
+        var cy = h / 2;
+        var (sx, sy) = SmoothTileMath.ContentToSlot(cx, cy);
+        var bi = ((sy * SmoothTileMath.SlotSize) + sx) * 8;
+        var si = ((cy * w) + cx) * 4;
+        var wr = HalfBitsToFloat(built[bi], built[bi + 1]);
+        var wg = HalfBitsToFloat(built[bi + 2], built[bi + 3]);
+        var wb = HalfBitsToFloat(built[bi + 4], built[bi + 5]);
+        Assert.Equal(working.WorkingRgba[si], wr, precision: 3);
+        Assert.Equal(working.WorkingRgba[si + 1], wg, precision: 3);
+        Assert.Equal(working.WorkingRgba[si + 2], wb, precision: 3);
+        // Relative channel order matches flat RGB (not procedural gradient).
+        Assert.True(wg > wr && wb > wg);
+        Assert.InRange(wr / Math.Max(1e-6f, working.WorkingRgba[si]), 0.98f, 1.02f);
     }
+
+    private static float HalfBitsToFloat(byte lo, byte hi) =>
+        (float)BitConverter.UInt16BitsToHalf((ushort)(lo | (hi << 8)));
 }
