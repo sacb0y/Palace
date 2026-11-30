@@ -1,1 +1,0 @@
-﻿STATUS=[gallery] HUD%=[297%] InfoBtn=[n/a] version=0.3.129 tip=f7139f398c2595de3961560c10b1e733e23e47e1 HWND-PrintWindow 5E1F theme=dark ActualTheme=Dark scale=150% smoothLocalSettings=ON R4 tip f7139f3 tile fix; Smooth ON CoarseLevel-0 flat 640x360 RGB(67,135,203); sample center vs flat.
