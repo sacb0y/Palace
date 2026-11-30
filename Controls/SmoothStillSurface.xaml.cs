@@ -40,7 +40,8 @@ public sealed partial class SmoothStillSurface : UserControl
     private int _deviceLostRetryCount;
     private long _nextRecreateDueQpc;
     private bool _gpuUnavailable;
-    private bool _sessionArmed;
+    private int _poolPrepFailCount;
+    private long _nextPoolPrepDueQpc;
     private SmoothStillLifecycleState _life = SmoothStillLifecycle.Idle;
 
     private float _zoom = 1f;
@@ -88,6 +89,18 @@ public sealed partial class SmoothStillSurface : UserControl
     /// <summary>True while a GalleryViewModel is bound (not debug-only).</summary>
     public bool IsGalleryBound => _gallery is not null;
 
+    /// <summary>
+    /// Lifecycle phase (Idle / Arming / Armed / Failed) for a future loading
+    /// indicator over the arm preview — no indicator UI until Gooey.
+    /// </summary>
+    public SmoothStillViewportPhase SmoothPhase => _life.ViewportPhase;
+
+    public bool IsSmoothArming => _life.IsArming;
+
+    public bool IsSmoothArmed => _life.IsArmed;
+
+    public bool IsSmoothFailed => _life.IsFailed;
+
     /// <summary>Show Fit/1:1/Grid debug toolbar (SmoothPresenterWindow only).</summary>
     public bool ShowDebugToolbar
     {
@@ -133,7 +146,7 @@ public sealed partial class SmoothStillSurface : UserControl
         UnhookSmoothPanel();
         SmoothPresenterLog.AppendNote(
             CatalogStore.DataDir(),
-            $"smooth_life Unloaded galleryBound={_life.GalleryBound} sessionLive={_life.SessionLive} armed={_sessionArmed}");
+            $"smooth_life Unloaded galleryBound={_life.GalleryBound} sessionLive={_life.SessionLive} phase={_life.ViewportPhase} presenter={_presenter is not null}");
         ApplyLifecycle(SmoothStillLifecycle.Unloaded(_life));
     }
 
@@ -172,6 +185,9 @@ public sealed partial class SmoothStillSurface : UserControl
     /// Start / restart presenter + decode when lifecycle says StartSession
     /// (Loaded after Bind-before-Loaded, Unloaded→Loaded, or Bind while loaded).
     /// </summary>
+    /// <summary>
+    /// StartSession effect only — lifecycle already set SessionLive + Arming.
+    /// </summary>
     private void RestartBoundSessionIfNeeded()
     {
         var dataDir = CatalogStore.DataDir();
@@ -179,14 +195,8 @@ public sealed partial class SmoothStillSurface : UserControl
         {
             SmoothPresenterLog.AppendNote(
                 dataDir,
-                $"smooth_life Restart debug sessionLive={_life.SessionLive} phase={_life.ViewportPhase} armed={_sessionArmed}");
+                $"smooth_life Restart debug sessionLive={_life.SessionLive} phase={_life.ViewportPhase} presenter={_presenter is not null}");
             EnsureSession();
-            _life = _life with
-            {
-                SessionLive = true,
-                GalleryBound = true,
-                ViewportPhase = SmoothStillViewportPhase.Arming,
-            };
             var epoch = Interlocked.Increment(ref _bindEpoch);
             var sourceDir = Environment.GetEnvironmentVariable("PALACE_DATA_DIR");
             _ = StartDebugDecodeAsync(epoch, string.IsNullOrWhiteSpace(sourceDir) ? null : sourceDir);
@@ -201,22 +211,16 @@ public sealed partial class SmoothStillSurface : UserControl
         {
             SmoothPresenterLog.AppendNote(
                 dataDir,
-                $"smooth_life Restart skipped galleryNull={_gallery is null} armed={_sessionArmed}");
-            _life = _life with { SessionLive = false };
+                $"smooth_life Restart skipped galleryNull={_gallery is null} presenter={_presenter is not null}");
+            ApplyLifecycle(SmoothStillLifecycle.Suspend(_life));
             return;
         }
 
         SmoothPresenterLog.AppendNote(
             dataDir,
-            $"smooth_life Restart gallery sessionLive={_life.SessionLive} phase={_life.ViewportPhase} armed={_sessionArmed} path={_gallery.CurrentPath}");
+            $"smooth_life Restart gallery sessionLive={_life.SessionLive} phase={_life.ViewportPhase} presenter={_presenter is not null} path={_gallery.CurrentPath}");
         var restartEpoch = Interlocked.Increment(ref _bindEpoch);
         EnsureSession();
-        _life = _life with
-        {
-            SessionLive = true,
-            GalleryBound = true,
-            ViewportPhase = SmoothStillViewportPhase.Arming,
-        };
         _ = LoadGalleryPathAsync(restartEpoch);
     }
 
@@ -318,21 +322,24 @@ public sealed partial class SmoothStillSurface : UserControl
                     _gallery.Surface,
                     _gallery.CurrentKind))
             {
-                TearDownSession();
-                _life = _life with { SessionLive = false };
+                ApplyLifecycle(SmoothStillLifecycle.Suspend(_life));
                 Visibility = Visibility.Collapsed;
                 return;
             }
 
             Visibility = Visibility.Visible;
-            if (!_sessionArmed)
+            // Already SessionLive → BeginArming (paging). Else Bind → StartSession.
+            if (_life.SessionLive)
             {
+                _life = SmoothStillLifecycle.BeginArming(_life);
                 EnsureSession();
+                _ = LoadGalleryPathAsync(epoch);
+            }
+            else
+            {
+                ApplyLifecycle(SmoothStillLifecycle.Bind(_life));
             }
 
-            _life = SmoothStillLifecycle.BeginArming(
-                _life with { SessionLive = true, GalleryBound = true });
-            _ = LoadGalleryPathAsync(epoch);
             return;
         }
 
@@ -415,7 +422,8 @@ public sealed partial class SmoothStillSurface : UserControl
 
     private void EnsureSession()
     {
-        if (_sessionArmed)
+        // SessionLive is lifecycle ownership; presenter null means hardware not up yet.
+        if (_presenter is not null)
         {
             return;
         }
@@ -424,7 +432,6 @@ public sealed partial class SmoothStillSurface : UserControl
         var dataDir = CatalogStore.DataDir();
         _workingDecode = new SmoothWorkingDecode();
         _presenter = new SmoothDiligentPresenter(HostSmooth, dataDir);
-        _sessionArmed = true;
         TryStartWhenPanelSized();
 
         _timer = DispatcherQueue.CreateTimer();
@@ -442,6 +449,8 @@ public sealed partial class SmoothStillSurface : UserControl
                 RaiseStatus(_presenter.Status);
                 return;
             }
+
+            TryRetryTilePoolPrep();
 
             TickTransformEase();
             TickZoomHud();
@@ -496,6 +505,8 @@ public sealed partial class SmoothStillSurface : UserControl
         UnarmViewport();
         _tiles = null;
         _poolReady = false;
+        _poolPrepFailCount = 0;
+        _nextPoolPrepDueQpc = 0;
         _working = null;
 
         RaiseTiles("decoding Working…");
@@ -519,9 +530,15 @@ public sealed partial class SmoothStillSurface : UserControl
             if (decoded is null)
             {
                 RaiseTiles("Working decode failed: " + Path.GetFileName(_sourcePath));
+                SmoothPresenterLog.AppendNote(
+                    CatalogStore.DataDir(),
+                    "smooth_pool decode_done failed path=" + Path.GetFileName(_sourcePath));
                 return;
             }
 
+            SmoothPresenterLog.AppendNote(
+                CatalogStore.DataDir(),
+                $"smooth_pool decode_done {decoded.Width}x{decoded.Height} path={Path.GetFileName(_sourcePath)}");
             await ApplyWorkingResultAsync(decoded);
         }
         catch (OperationCanceledException)
@@ -664,7 +681,8 @@ public sealed partial class SmoothStillSurface : UserControl
         {
             HostSmooth.Opacity = armed ? 1 : 0;
             BrdZoomHud.Visibility = armed ? Visibility.Visible : Visibility.Collapsed;
-            SetArmPreviewVisible(!armed && ImgArmPreview.Source is not null && _life.IsArming);
+            SetArmPreviewVisible(
+                !armed && ImgArmPreview.Source is not null && _life.ShowsArmPreview);
         }
 
         if (!armed)
@@ -715,7 +733,8 @@ public sealed partial class SmoothStillSurface : UserControl
         _workingDecode = null;
         _hostStarted = false;
         _poolReady = false;
-        _sessionArmed = false;
+        _poolPrepFailCount = 0;
+        _nextPoolPrepDueQpc = 0;
         _gpuUnavailable = false;
         _deviceLostRetryCount = 0;
         ClearGestureStateAfterDeviceLost();
@@ -832,7 +851,7 @@ public sealed partial class SmoothStillSurface : UserControl
                     gallery.SetAnalysis(bins);
                 }
 
-                if (bgra is null || fw <= 0 || fh <= 0 || !_life.IsArming)
+                if (bgra is null || fw <= 0 || fh <= 0 || !_life.ShowsArmPreview)
                 {
                     return;
                 }
@@ -996,14 +1015,56 @@ public sealed partial class SmoothStillSurface : UserControl
         // Always a new tile session per image (Wimbly: same-size reuse kept old build).
         _tiles = new SmoothTileSession(result.Width, result.Height);
         _poolReady = false;
-        if (_presenter is not null && _hostStarted
-            && _presenter.TryPrepareV1TilePool(_tiles))
+        _poolPrepFailCount = 0;
+        _nextPoolPrepDueQpc = 0;
+        var dataDir = CatalogStore.DataDir();
+        SmoothPresenterLog.AppendNote(
+            dataDir,
+            $"smooth_pool apply_working hostStarted={_hostStarted} presenter={_presenter is not null}");
+        if (_presenter is null)
         {
-            _poolReady = true;
+            SmoothPresenterLog.AppendNote(dataDir, "smooth_pool prep_skip no_presenter");
+        }
+        else if (!_hostStarted)
+        {
+            // Working arrived before TryStart — timer will prep after host_started.
+            SmoothPresenterLog.AppendNote(
+                dataDir,
+                "smooth_pool prep_skip waiting_host_start (timer will TryPrepareV1TilePool)");
+        }
+        else
+        {
+            var ok = _presenter.TryPrepareV1TilePool(_tiles);
+            // status= carries tile pool failed / no host / tile pool device lost for Studio scrape.
+            SmoothPresenterLog.AppendNote(
+                dataDir,
+                $"smooth_pool prep_result ok={ok} status={_presenter.TileStatus}");
+            if (ok)
+            {
+                _poolReady = true;
+            }
+            else
+            {
+                _poolPrepFailCount = 1;
+                var after = SmoothTilePoolPrepPolicy.AfterFailedAttempt(_poolPrepFailCount);
+                if (after.KeepRetrying)
+                {
+                    var freq = System.Diagnostics.Stopwatch.Frequency;
+                    _nextPoolPrepDueQpc = System.Diagnostics.Stopwatch.GetTimestamp()
+                        + (long)(after.NextBackoffMs / 1000.0 * freq);
+                    SmoothPresenterLog.AppendNote(
+                        dataDir,
+                        $"smooth_pool prep_backoff ms={after.NextBackoffMs} failCount={_poolPrepFailCount}");
+                }
+                else
+                {
+                    MarkPoolPrepFailed(dataDir);
+                }
+            }
         }
 
         ApplyOrientationToPresenter();
-        SmoothPresenterLog.AppendImageStats(CatalogStore.DataDir(), result.Stats);
+        SmoothPresenterLog.AppendImageStats(dataDir, result.Stats);
         RaiseTiles($"Working {result.Width}x{result.Height} gen={result.Generation} orient={_exifOrientation} — building pyramid…");
         if (_poolReady)
         {
@@ -1011,6 +1072,71 @@ public sealed partial class SmoothStillSurface : UserControl
         }
 
         return Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// Timer: retry TryPrepareV1TilePool with backoff while host+working+tiles
+    /// are ready but pool is not. Exhausted → Failed (preview stays).
+    /// </summary>
+    private void TryRetryTilePoolPrep()
+    {
+        if (_presenter is null
+            || !_hostStarted
+            || _working is null
+            || _tiles is null
+            || _poolReady
+            || _gpuUnavailable
+            || _life.IsFailed
+            || _life.IsArmed)
+        {
+            return;
+        }
+
+        var now = System.Diagnostics.Stopwatch.GetTimestamp();
+        if (now < _nextPoolPrepDueQpc)
+        {
+            return;
+        }
+
+        var dataDir = CatalogStore.DataDir();
+        var ok = _presenter.TryPrepareV1TilePool(_tiles);
+        SmoothPresenterLog.AppendNote(
+            dataDir,
+            $"smooth_pool retry failCount={_poolPrepFailCount} ok={ok} status={_presenter.TileStatus}");
+        if (ok)
+        {
+            _poolReady = true;
+            _poolPrepFailCount = 0;
+            _nextPoolPrepDueQpc = 0;
+            RaiseTiles("pool ready — building pyramid (bg)…");
+            StartBackgroundPyramid();
+            return;
+        }
+
+        _poolPrepFailCount++;
+        var after = SmoothTilePoolPrepPolicy.AfterFailedAttempt(_poolPrepFailCount);
+        if (!after.KeepRetrying)
+        {
+            MarkPoolPrepFailed(dataDir);
+            return;
+        }
+
+        var freq = System.Diagnostics.Stopwatch.Frequency;
+        _nextPoolPrepDueQpc = now + (long)(after.NextBackoffMs / 1000.0 * freq);
+        RaiseTiles(
+            $"tile pool retry {_poolPrepFailCount}/{SmoothTilePoolPrepPolicy.MaxAttempts} "
+            + $"in {after.NextBackoffMs}ms · {_presenter.TileStatus}");
+    }
+
+    private void MarkPoolPrepFailed(string? dataDir)
+    {
+        _life = SmoothStillLifecycle.MarkFailed(_life);
+        SmoothPresenterLog.AppendNote(
+            dataDir,
+            $"smooth_pool MarkFailed phase={_life.ViewportPhase} status={_presenter?.TileStatus}");
+        RaiseTiles(SmoothTilePoolPrepPolicy.FailedMessage);
+        RaiseStatus(SmoothTilePoolPrepPolicy.FailedMessage);
+        SyncArmedStageChrome();
     }
 
     private void ApplyOrientationToPresenter()
@@ -1126,24 +1252,44 @@ public sealed partial class SmoothStillSurface : UserControl
         }
 
         _hostStarted = true;
+        SmoothPresenterLog.AppendNote(
+            CatalogStore.DataDir(),
+            $"smooth_pool host_started status={_presenter.Status}");
         RaiseStatus(_presenter.Status);
 
-        if (_tiles is not null && _presenter.TryPrepareV1TilePool(_tiles))
+        if (_tiles is not null)
         {
-            _poolReady = true;
-            if (_working is not null)
+            var ok = _presenter.TryPrepareV1TilePool(_tiles);
+            SmoothPresenterLog.AppendNote(
+                CatalogStore.DataDir(),
+                $"smooth_pool prep_on_start ok={ok} status={_presenter.TileStatus} working={_working is not null}");
+            if (ok)
             {
-                RaiseTiles("pool ready — building pyramid (bg)…");
-                StartBackgroundPyramid();
+                _poolReady = true;
+                _poolPrepFailCount = 0;
+                if (_working is not null)
+                {
+                    RaiseTiles("pool ready — building pyramid (bg)…");
+                    StartBackgroundPyramid();
+                }
+                else
+                {
+                    RaiseTiles("pool ready — waiting for Working decode…");
+                }
             }
             else
             {
-                RaiseTiles("pool ready — waiting for Working decode…");
+                _poolPrepFailCount = Math.Max(1, _poolPrepFailCount);
+                var after = SmoothTilePoolPrepPolicy.AfterFailedAttempt(_poolPrepFailCount);
+                if (after.KeepRetrying)
+                {
+                    var freq = System.Diagnostics.Stopwatch.Frequency;
+                    _nextPoolPrepDueQpc = System.Diagnostics.Stopwatch.GetTimestamp()
+                        + (long)(after.NextBackoffMs / 1000.0 * freq);
+                }
+
+                RaiseTiles(_presenter.TileStatus);
             }
-        }
-        else
-        {
-            RaiseTiles(_presenter.TileStatus);
         }
     }
 
@@ -1160,6 +1306,9 @@ public sealed partial class SmoothStillSurface : UserControl
             return;
         }
 
+        SmoothPresenterLog.AppendNote(
+            CatalogStore.DataDir(),
+            $"smooth_pool pyramid_start { _working.Width}x{_working.Height}");
         _buildCts?.Cancel();
         _buildCts?.Dispose();
         _buildCts = new CancellationTokenSource();
@@ -1266,6 +1415,9 @@ public sealed partial class SmoothStillSurface : UserControl
 
                     if (t.IsFaulted)
                     {
+                        SmoothPresenterLog.AppendNote(
+                            CatalogStore.DataDir(),
+                            "smooth_pool pyramid_failed " + (t.Exception?.GetBaseException().Message ?? "error"));
                         RaiseTiles("tile build failed: " + (t.Exception?.GetBaseException().Message ?? "error"));
                         return;
                     }
@@ -1275,6 +1427,9 @@ public sealed partial class SmoothStillSurface : UserControl
                         return;
                     }
 
+                    SmoothPresenterLog.AppendNote(
+                        CatalogStore.DataDir(),
+                        "smooth_pool pyramid_done");
                     presenter.FinalizeV1CoarseUploads(session);
                     ArmV2Viewport(session, presenter, working);
                     RaiseTiles(session.StatusLine(SmoothDiligentPresenter.GpuEvidenceEnabled)

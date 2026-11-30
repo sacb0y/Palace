@@ -246,3 +246,40 @@ public static class SmoothDeviceLostRecreatePolicy
         return (true, BackoffMs(attemptCountAfterFailure - 1), null);
     }
 }
+
+/// <summary>
+/// Pure backoff for <c>TryPrepareV1TilePool</c> when host is up but pool create
+/// fails (transient VRAM). Retries on the present timer; after
+/// <see cref="MaxAttempts"/> → lifecycle Failed (preview stays).
+/// </summary>
+public static class SmoothTilePoolPrepPolicy
+{
+    /// <summary>Max pool-prep attempts before Failed (preview-only).</summary>
+    public const int MaxAttempts = 5;
+
+    public const string FailedMessage = "tile pool unavailable — showing preview";
+
+    /// <summary>
+    /// Delay before the next attempt after <paramref name="failedAttemptIndex"/>
+    /// failures (same curve as device-lost: 250ms → 1s → 2s).
+    /// </summary>
+    public static int BackoffMs(int failedAttemptIndex) =>
+        SmoothDeviceLostRecreatePolicy.BackoffMs(failedAttemptIndex);
+
+    public static bool ShouldRetry(int attemptCount) =>
+        attemptCount < MaxAttempts;
+
+    /// <summary>
+    /// After a failed pool-prep attempt: keep retrying with backoff, or Failed.
+    /// </summary>
+    public static (bool KeepRetrying, int NextBackoffMs, string? FailedStatus)
+        AfterFailedAttempt(int attemptCountAfterFailure)
+    {
+        if (!ShouldRetry(attemptCountAfterFailure))
+        {
+            return (false, 0, FailedMessage);
+        }
+
+        return (true, BackoffMs(attemptCountAfterFailure - 1), null);
+    }
+}

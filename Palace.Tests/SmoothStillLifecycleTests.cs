@@ -141,4 +141,58 @@ public sealed class SmoothStillLifecycleTests
         Assert.False(idle.IsArmed);
         Assert.Equal(SmoothStillViewportPhase.Idle, idle.ViewportPhase);
     }
+
+    [Fact]
+    public void PoolPrepFailOnce_ThenSucceed_Arms()
+    {
+        // Wimbly R7: transient TryPrepareV1TilePool fail → retry → MarkArmed.
+        var arming = new SmoothStillLifecycleState(
+            GalleryBound: true,
+            PanelLoaded: true,
+            SessionLive: true,
+            ViewportPhase: SmoothStillViewportPhase.Arming);
+        Assert.True(SmoothTilePoolPrepPolicy.ShouldRetry(1));
+        var afterFail = SmoothTilePoolPrepPolicy.AfterFailedAttempt(1);
+        Assert.True(afterFail.KeepRetrying);
+        Assert.True(arming.IsArming);
+
+        var armed = SmoothStillLifecycle.MarkArmed(arming);
+        Assert.True(armed.IsArmed);
+        Assert.False(armed.IsFailed);
+    }
+
+    [Fact]
+    public void PoolPrepExhausted_MarkFailed_KeepsPreview()
+    {
+        var arming = new SmoothStillLifecycleState(
+            GalleryBound: true,
+            PanelLoaded: true,
+            SessionLive: true,
+            ViewportPhase: SmoothStillViewportPhase.Arming);
+        Assert.False(SmoothTilePoolPrepPolicy.ShouldRetry(SmoothTilePoolPrepPolicy.MaxAttempts));
+        var done = SmoothTilePoolPrepPolicy.AfterFailedAttempt(SmoothTilePoolPrepPolicy.MaxAttempts);
+        Assert.False(done.KeepRetrying);
+        Assert.Equal(SmoothTilePoolPrepPolicy.FailedMessage, done.FailedStatus);
+
+        var failed = SmoothStillLifecycle.MarkFailed(arming);
+        Assert.True(failed.IsFailed);
+        Assert.True(failed.ShowsArmPreview);
+        Assert.False(failed.IsArmed);
+        Assert.False(failed.IsArming);
+    }
+
+    [Fact]
+    public void Suspend_TearsDownButKeepsGalleryBound()
+    {
+        var live = new SmoothStillLifecycleState(
+            GalleryBound: true,
+            PanelLoaded: true,
+            SessionLive: true,
+            ViewportPhase: SmoothStillViewportPhase.Armed);
+        var (next, effect) = SmoothStillLifecycle.Suspend(live);
+        Assert.Equal(SmoothStillLifecycleEffect.TearDownSession, effect);
+        Assert.True(next.GalleryBound);
+        Assert.False(next.SessionLive);
+        Assert.Equal(SmoothStillViewportPhase.Idle, next.ViewportPhase);
+    }
 }

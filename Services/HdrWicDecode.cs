@@ -1027,7 +1027,8 @@ internal static class HdrWicDecode
         {
             transform.ScaledWidth = (uint)scaleW;
             transform.ScaledHeight = (uint)scaleH;
-            transform.InterpolationMode = BitmapInterpolationMode.Linear;
+            // Fant matches thumb path — Linear aliased hist/preview on photo-like stills.
+            transform.InterpolationMode = BitmapInterpolationMode.Fant;
         }
 
         return transform;
@@ -1154,7 +1155,8 @@ internal static class HdrWicDecode
 
         if (willScale)
         {
-            rgba = HdrPixels.BoxScaleScrgb(rgba!, width, height, decodeW, decodeH);
+            // Float fallback when WIC did not Fant-scale (managed / rebuild paths).
+            rgba = HdrPixels.FilteredScaleScrgb(rgba!, width, height, decodeW, decodeH);
             width = decodeW;
             height = decodeH;
         }
@@ -1243,7 +1245,7 @@ internal static class HdrWicDecode
             if (wantRgba && rgba is not null && decodeW > 0 && decodeH > 0
                 && (decodeW != width || decodeH != height))
             {
-                rgba = HdrPixels.BoxScaleScrgb(rgba, width, height, decodeW, decodeH);
+                rgba = HdrPixels.FilteredScaleScrgb(rgba, width, height, decodeW, decodeH);
                 width = decodeW;
                 height = decodeH;
             }
@@ -1439,7 +1441,7 @@ internal static class HdrWicDecode
         {
             return new HdrFrame
             {
-                ScrgbRgba = HdrPixels.BoxScaleScrgb(frame.ScrgbRgba, nativeW, nativeH, decodeW, decodeH),
+                ScrgbRgba = HdrPixels.FilteredScaleScrgb(frame.ScrgbRgba, nativeW, nativeH, decodeW, decodeH),
                 Width = decodeW,
                 Height = decodeH,
                 NativeWidth = nativeW,
@@ -1600,7 +1602,7 @@ internal static class HdrWicDecode
                 {
                     frame = new RadianceFrame
                     {
-                        ScrgbRgba = HdrPixels.BoxScaleScrgb(frame.ScrgbRgba, nativeW, nativeH, dw, dh),
+                        ScrgbRgba = HdrPixels.FilteredScaleScrgb(frame.ScrgbRgba, nativeW, nativeH, dw, dh),
                         Width = dw,
                         Height = dh,
                         MaxNits = frame.MaxNits,
@@ -1691,7 +1693,8 @@ internal static class HdrWicDecode
         {
             transform.ScaledWidth = (uint)scaleW;
             transform.ScaledHeight = (uint)scaleH;
-            transform.InterpolationMode = BitmapInterpolationMode.Linear;
+            // Fant for reduced Fit present / Smooth arm preview + Info hist.
+            transform.InterpolationMode = BitmapInterpolationMode.Fant;
         }
 
         if (preferYuv)
@@ -2318,7 +2321,7 @@ internal static class HdrWicDecode
             if (wantRgba && rgba is not null && decodeW > 0 && decodeH > 0
                 && (decodeW != width || decodeH != height))
             {
-                rgba = HdrPixels.BoxScaleScrgb(rgba, width, height, decodeW, decodeH);
+                rgba = HdrPixels.FilteredScaleScrgb(rgba, width, height, decodeW, decodeH);
                 width = decodeW;
                 height = decodeH;
             }

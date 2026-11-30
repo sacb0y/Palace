@@ -14,14 +14,20 @@ public enum SmoothStillViewportPhase
 
     /// <summary>V2 viewport armed and revealed (present-before-show done).</summary>
     Armed = 2,
+
+    /// <summary>
+    /// Tile-pool prep exhausted; preview stays, Smooth not revealed.
+    /// Quiet Failed for a future Retry — no indicator UI yet.
+    /// </summary>
+    Failed = 3,
 }
 
 /// <summary>
 /// WinUI-free lifecycle for <c>SmoothStillSurface</c>: Bind / Bind(null) /
-/// Loaded / Unloaded / arming→armed. Gallery Bind can run before Loaded;
-/// Unloaded tears the session down but keeps the gallery binding — Loaded
-/// must re-arm. <see cref="IsArming"/> / <see cref="IsArmed"/> drive preview
-/// and a future loading chrome.
+/// Loaded / Unloaded / arming→armed / Failed. Gallery Bind can run before
+/// Loaded; Unloaded tears the session down but keeps the gallery binding —
+/// Loaded must re-arm. <see cref="IsArming"/> / <see cref="IsArmed"/> /
+/// <see cref="IsFailed"/> drive preview and a future loading chrome.
 /// </summary>
 public readonly record struct SmoothStillLifecycleState(
     bool GalleryBound,
@@ -36,6 +42,16 @@ public readonly record struct SmoothStillLifecycleState(
     /// <summary>Smooth viewport revealed over the stage.</summary>
     public bool IsArmed =>
         SessionLive && ViewportPhase == SmoothStillViewportPhase.Armed;
+
+    /// <summary>Pool prep gave up; preview may remain.</summary>
+    public bool IsFailed =>
+        SessionLive && ViewportPhase == SmoothStillViewportPhase.Failed;
+
+    /// <summary>Show low-res preview under the swap-chain (Arming or Failed).</summary>
+    public bool ShowsArmPreview =>
+        SessionLive
+        && ViewportPhase is SmoothStillViewportPhase.Arming
+            or SmoothStillViewportPhase.Failed;
 }
 
 public enum SmoothStillLifecycleEffect
@@ -104,6 +120,23 @@ public static class SmoothStillLifecycle
         return (next, effect);
     }
 
+    /// <summary>
+    /// Stop hosting (GIF / Smooth off) but keep gallery bound for later Bind.
+    /// </summary>
+    public static (SmoothStillLifecycleState Next, SmoothStillLifecycleEffect Effect) Suspend(
+        SmoothStillLifecycleState state)
+    {
+        var next = state with
+        {
+            SessionLive = false,
+            ViewportPhase = SmoothStillViewportPhase.Idle,
+        };
+        var effect = state.SessionLive
+            ? SmoothStillLifecycleEffect.TearDownSession
+            : SmoothStillLifecycleEffect.None;
+        return (next, effect);
+    }
+
     /// <summary>Panel Loaded — start when gallery is bound and session is dead.</summary>
     public static (SmoothStillLifecycleState Next, SmoothStillLifecycleEffect Effect) Loaded(
         SmoothStillLifecycleState state)
@@ -140,8 +173,8 @@ public static class SmoothStillLifecycle
     }
 
     /// <summary>
-    /// Paging / Unarm — session stays live; back to Arming so preview can show
-    /// until the next present-before-show reveal.
+    /// Paging / Unarm / pool retry reset — session stays live; Arming so
+    /// preview can show until present-before-show or Failed.
     /// </summary>
     public static SmoothStillLifecycleState BeginArming(SmoothStillLifecycleState state)
     {
@@ -164,5 +197,16 @@ public static class SmoothStillLifecycle
         }
 
         return state with { ViewportPhase = SmoothStillViewportPhase.Armed };
+    }
+
+    /// <summary>Tile-pool prep exhausted after retries — keep preview.</summary>
+    public static SmoothStillLifecycleState MarkFailed(SmoothStillLifecycleState state)
+    {
+        if (!state.SessionLive)
+        {
+            return state with { ViewportPhase = SmoothStillViewportPhase.Idle };
+        }
+
+        return state with { ViewportPhase = SmoothStillViewportPhase.Failed };
     }
 }
