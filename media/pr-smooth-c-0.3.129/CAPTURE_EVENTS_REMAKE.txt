@@ -1,0 +1,65 @@
+2026-11-30T01:44:21.4909677-05:00 REMAKE host=FENRIR-STUDIO tip=6fb4485129ddf2ab268cfc0cafbc2c99fa010979 gaps=01/02/03b/07/08-gif-to-still
+2026-11-30T01:44:21.6478407-05:00 seeded Md5Seen count=8
+2026-11-30T01:44:34.2073746-05:00 launched pid=34156
+2026-11-30T01:44:37.9198608-05:00 dpi=144 scale=150
+2026-11-30T01:44:39.2119686-05:00 select NavSettings
+2026-11-30T01:44:42.4610678-05:00 CmbTheme initial=Dark
+2026-11-30T01:44:42.4749409-05:00 select NavLibrary
+2026-11-30T01:44:45.5293880-05:00 catalog ready soft
+2026-11-30T01:44:45.7215528-05:00 select NavSettings
+2026-11-30T01:44:46.5118296-05:00 select BtnSettingsNav_Viewer
+2026-11-30T01:44:47.8096068-05:00 TglSmoothPresenter=on wantOn=True
+2026-11-30T01:44:48.0864365-05:00 TglSmoothPresenter after=on
+2026-11-30T01:44:48.0926468-05:00 select NavLibrary
+2026-11-30T01:44:50.6166326-05:00 tile search 'checker-10000x6400': {
+  "matchCount": 1,
+  "hasMore": false,
+  "matches": [
+    {
+      "type": "ListItem",
+      "name": "checker-10000x6400.png",
+      "className": "Microsoft.UI.Xaml.Controls.ItemContainer",
+      "isEnabled": true,
+      "isOffscreen": false,
+      "x": 747,
+      "y": 329,
+      "width": 415,
+      "height": 266,
+   
+2026-11-30T01:44:50.6230965-05:00 open tile checker-10000x6400 sel=itm-checker10000x64-841b
+2026-11-30T01:44:52.1690335-05:00 tile right-click: G｀ right-click on itm-checker10000x64-841b at (954, 462)
+2026-11-30T01:44:54.5112667-05:00 Open in new window click: G｀ click on mnu-mnuopeninnewwin-ae2b at (1115, 541)
+2026-11-30T01:44:56.9059881-05:00 windows: 15859736:checker-10000x6400.png | 7078668:Palace 0.3.129
+2026-11-30T01:44:57.4675972-05:00 gallery hwnd=15859736 title=checker-10000x6400.png
+2026-11-30T01:44:57.4783720-05:00 gallery hwnd=15859736
+2026-11-30T01:45:01.8464128-05:00 Info panel hit id=BrdViewerDetailsCard count=1
+2026-11-30T01:45:02.0877548-05:00 Info wantOpen=False present=True toggleState=on try=0 method=toggle-off
+2026-11-30T01:45:02.0981316-05:00 toggle BtnGalleryWindowImageInfo action=toggle-off
+2026-11-30T01:45:15.3919040-05:00 Info wantOpen=False present=False toggleState=off try=1 method=toggle-off
+2026-11-30T01:45:20.0193652-05:00 Info final present=False wantOpen=False
+2026-11-30T01:45:20.0260191-05:00 invoke BtnGalleryWindowScaleFit
+2026-11-30T01:45:20.8201454-05:00 invoke BtnZoomHudFit
+2026-11-30T01:45:22.3750395-05:00 fit-retry 0 hud=-1
+2026-11-30T01:45:22.3819088-05:00 invoke BtnGalleryWindowScaleFit
+2026-11-30T01:45:23.1611179-05:00 invoke BtnZoomHudFit
+2026-11-30T01:45:24.5299588-05:00 fit-retry 1 hud=-1
+2026-11-30T01:45:24.5349767-05:00 invoke BtnGalleryWindowScaleFit
+2026-11-30T01:45:25.3344513-05:00 invoke BtnZoomHudFit
+2026-11-30T01:45:26.8559897-05:00 fit-retry 2 hud=-1
+2026-11-30T01:45:26.8619484-05:00 invoke BtnGalleryWindowScaleFit
+2026-11-30T01:45:27.7293813-05:00 invoke BtnZoomHudFit
+2026-11-30T01:45:29.2564782-05:00 fit-retry 3 hud=-1
+2026-11-30T01:45:29.7387538-05:00 wait-hud target=19+/-25 got=Gξ No element found matching 'TxtZoomHudPercent'. The UI may have changed G현 re-run 'winapp ui inspect' or 'winapp ui search' to find current elements. Prefer targeting by AutomationId (set via AutomationProperties.AutomationId in XAML) G현 these survive layout changes.
+2026-11-30T01:45:30.5799490-05:00 wait-hud target=19+/-25 got=Gξ No element found matching 'TxtZoomHudPercent'. The UI may have changed G현 re-run 'winapp ui inspect' or 'winapp ui search' to find current elements. Prefer targeting by AutomationId (set via AutomationProperties.AutomationId in XAML) G현 these survive layout changes.
+2026-11-30T01:45:31.4431088-05:00 wait-hud target=19+/-25 got=Gξ No element found matching 'TxtZoomHudPercent'. The UI may have changed G현 re-run 'winapp ui inspect' or 'winapp ui search' to find current elements. Prefer targeting by AutomationId (set via AutomationProperties.AutomationId in XAML) G현 these survive layout changes.
+2026-11-30T01:45:32.9531256-05:00 wait-hud target=19+/-25 got=Gξ No element found matching 'TxtZoomHudPercent'. The UI may have changed G현 re-run 'winapp ui inspect' or 'winapp ui search' to find current elements. Prefer targeting by AutomationId (set via AutomationProperties.AutomationId in XAML) G현 these survive layout changes.
+2026-11-30T01:45:33.8977391-05:00 wait-hud target=19+/-25 got=Gξ No element found matching 'TxtZoomHudPercent'. The UI may have changed G현 re-run 'winapp ui inspect' or 'winapp ui search' to find current elements. Prefer targeting by AutomationId (set via AutomationProperties.AutomationId in XAML) G현 these survive layout changes.
+2026-11-30T01:45:34.8099306-05:00 wait-hud target=19+/-25 got=Gξ No element found matching 'TxtZoomHudPercent'. The UI may have changed G현 re-run 'winapp ui inspect' or 'winapp ui search' to find current elements. Prefer targeting by AutomationId (set via AutomationProperties.AutomationId in XAML) G현 these survive layout changes.
+2026-11-30T01:45:35.6817607-05:00 wait-hud target=19+/-25 got=Gξ No element found matching 'TxtZoomHudPercent'. The UI may have changed G현 re-run 'winapp ui inspect' or 'winapp ui search' to find current elements. Prefer targeting by AutomationId (set via AutomationProperties.AutomationId in XAML) G현 these survive layout changes.
+2026-11-30T01:45:36.5184682-05:00 wait-hud target=19+/-25 got=Gξ No element found matching 'TxtZoomHudPercent'. The UI may have changed G현 re-run 'winapp ui inspect' or 'winapp ui search' to find current elements. Prefer targeting by AutomationId (set via AutomationProperties.AutomationId in XAML) G현 these survive layout changes.
+2026-11-30T01:45:37.3499994-05:00 wait-hud target=19+/-25 got=Gξ No element found matching 'TxtZoomHudPercent'. The UI may have changed G현 re-run 'winapp ui inspect' or 'winapp ui search' to find current elements. Prefer targeting by AutomationId (set via AutomationProperties.AutomationId in XAML) G현 these survive layout changes.
+2026-11-30T01:45:38.1556915-05:00 wait-hud target=19+/-25 got=Gξ No element found matching 'TxtZoomHudPercent'. The UI may have changed G현 re-run 'winapp ui inspect' or 'winapp ui search' to find current elements. Prefer targeting by AutomationId (set via AutomationProperties.AutomationId in XAML) G현 these survive layout changes.
+2026-11-30T01:45:38.9615133-05:00 wait-hud target=19+/-25 got=Gξ No element found matching 'TxtZoomHudPercent'. The UI may have changed G현 re-run 'winapp ui inspect' or 'winapp ui search' to find current elements. Prefer targeting by AutomationId (set via AutomationProperties.AutomationId in XAML) G현 these survive layout changes.
+2026-11-30T01:45:39.7539529-05:00 wait-hud target=19+/-25 got=Gξ No element found matching 'TxtZoomHudPercent'. The UI may have changed G현 re-run 'winapp ui inspect' or 'winapp ui search' to find current elements. Prefer targeting by AutomationId (set via AutomationProperties.AutomationId in XAML) G현 these survive layout changes.
+2026-11-30T01:45:40.1676610-05:00 fit readout=Gξ No element found matching 'TxtZoomHudPercent'. The UI may have changed G현 re-run 'winapp ui inspect' or 'winapp ui search' to find current elements. Prefer targeting by AutomationId (set via AutomationProperties.AutomationId in XAML) G현 these survive layout changes. infoClosedConfirmed=False
+2026-11-30T01:45:40.5961681-05:00 hover HUD: Gξ No element found matching 'TxtZoomHudPercent'. The UI may have changed G현 re-run 'winapp ui inspect' or 'winapp ui search' to find current elements. Prefer targeting by AutomationId (set via AutomationProperties.AutomationId in XAML) G현 these survive layout changes.

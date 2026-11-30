@@ -1,105 +1,60 @@
-﻿# PR #215 tip `6fb4485` (0.3.129) - Wimbly R3 dark-only Smooth GalleryWindow Studio pack
+﻿# Palace PR #215 Smooth GalleryWindow — Studio pack (0.3.129) Round 4
 
-**Status:** stay **draft** / **no undraft** / **no merge**
-**Product tip:** `6fb4485129ddf2ab268cfc0cafbc2c99fa010979`
-**Version:** **0.3.129**
-**Host:** FENRIR-STUDIO / **Scale:** **150%**
-**Identity:** PalaceOrganizeTest-5E1F only (never C20A7629)
-**Data:** `C:\Users\iadag\AppData\Local\Temp\palace-agent-data-215-prc` / SFW `C:\Users\iadag\AppData\Local\Temp\palace-sfw-215-prc`
-**Build:** `C:\Users\iadag\wkspaces\Palace-215-6fb4485` tip `6fb4485` Release x64
-**Capture:** HWND PrintWindow / live captions / unique MD5s / remake gaps 01-02-03b-07-08
-**Theme:** Palace CmbTheme only. OS Apps/Sys theme unchanged.
-**GalleryWindow Smooth Zoom HUD (Isiac 2026-11-30):** **dark-by-design in all themes** (matches forced-dark stage + Info card). No GalleryWindow theming changes. Light `#F3F3F3F0` fill applies only where the host follows Palace light theme — **not** Gallery Smooth HUD.
-**Light GalleryWindow frames:** **dropped by Isiac decision** — not an OPEN item; dark frames are enough.
-**Product default:** ViewerSettings.DefaultSmoothPresenter=false unchanged.
+**Status:** DRAFT · dark-only (Isiac) · FENRIR-STUDIO · identity `PalaceOrganizeTest-5E1F`
+**Tip:** `f7139f398c2595de3961560c10b1e733e23e47e1` (CI green; CoarseLevel-0 tiles from Working + present-before-reveal)
+**Host:** 150% DPI · HWND PrintWindow · all `winapp ui` with `-w <HWND>` (no Auto-selected HWND)
+**Theme:** Palace `CmbTheme` Dark only · OS Apps/System light theme untouched
+**Data:** `C:\Users\iadag\AppData\Local\Temp\palace-agent-data-215-prc` / SFW `C:\Users\iadag\AppData\Local\Temp\palace-sfw-215-prc` (LocalState `palace-data` junction)
 
-## Plan checklist (OPEN if no evidence)
+## Round 4 order
 
-| Check | Result |
-|---|---|
-| apply-gallery-scaling-fit-dark | PASS Fit HUD%=19% (remade) |
-| gallery-smooth-on-fit-dark | PASS frame 01 (remade) |
-| hud-info-dark | PASS Info CLOSED vs OPEN confirmed (BrdViewerDetailsCard); distinct MD5; same Fit zoom (remade) |
-| histogram-gamut-smooth-dark | PASS frame 02 Info OPEN; histogram expander present (remade) |
-| one-to-one-dark | PASS HUD%=100% (keeper 03a) |
-| grid-12x-dark | PASS z%=1131% grid ON (12x; not 8x) (remade) |
-| grid-8x-dark | OPEN superseded — grid fade=0 at 8x; use grid-12x-dark |
-| legacy-still-off-dark | PASS frame 04 HUD=absent (legacy) |
-| gif-smooth-on-legacy-dark | PASS frame 05 HUD=absent (legacy) |
-| video-smooth-on-legacy-dark | PASS frame 06 HUD=absent (legacy) |
-| gif-to-still-smooth-hud-dark | PASS HUD%=297% after GIF→still (remade) |
-| dark-hud-fill-dark | PASS dark HUD (dark-only pack) |
-| gallery-hud-dark-by-design | PASS GalleryWindow Smooth Zoom HUD dark-by-design (Isiac 2026-11-30). Light Gallery frames dropped by decision — not OPEN. |
-| light-gallery-frames | N/A — dropped by Isiac 2026-11-30 (dark frames enough); not OPEN |
-| rapid-paging-dark | PASS settle HUD%=19% panel=True (remade) |
-| product-default-off | PASS DefaultSmoothPresenter=false in tip source |
+1. Harness: every input uses `-w <HWND>` (reject Auto-selected).
+2. Build tip f7139f3 5E1F Release x64 + register.
+3. Recapture **07** (no Smooth toggle), **08** (tile fix + pixel sample vs flat 67,135,203), **04** beside 08.
 
-## Frames
+## Frames (dark)
 
-| File | Bytes | MD5 |
-|---|---:|---|
-| `01-smooth-on-fit-info-closed-dark-150.png` | 126412 | `839d20ca87318e96a20ba49e14dd3471` |
-| `02-smooth-on-fit-info-open-dark-150.png` | 216673 | `07b53528b00d1e595d69f58a1d3b11a8` |
-| `03a-smooth-on-1to1-100-dark-150.png` | 205279 | `ebea8f24721a923f31cafbc0b05f1807` |
-| `03b-smooth-on-12x-grid-dark-150.png` | 259488 | `0c4da6dc3d5a402207d73470151bcf49` |
-| `04-smooth-off-legacy-still-dark-150.png` | 156757 | `b544266c8ab18e91f7ebd397c8d92cab` |
-| `05-smooth-on-gif-legacy-dark-150.png` | 343065 | `57791e3987fe2715f3c22b3d501247fa` |
-| `06-smooth-on-video-legacy-dark-150.png` | 441713 | `2ef0ef085b49153fdf04d7c5bc61855d` |
-| `07-smooth-on-rapid-page-dark-150.png` | 212706 | `4c1e766d506d517e448bf998d40b403b` |
-| `08-gif-to-still-smooth-hud-dark-150.png` | 438870 | `57af7ae53f05106b657ecc1d1c3e0ef0` |
+| # | File | MD5 | Notes |
+|---|------|-----|-------|
+| 01 | 01-smooth-on-fit-info-closed-dark-150.png | 839d20ca87318e96a20ba49e14dd3471 | keeper |
+| 02 | 02-smooth-on-fit-info-open-dark-150.png | 07b53528b00d1e595d69f58a1d3b11a8 | keeper |
+| 03a | 03a-smooth-on-1to1-100-dark-150.png | ebea8f24721a923f31cafbc0b05f1807 | keeper |
+| 03b | 03b-smooth-on-12x-grid-dark-150.png | 0c4da6dc3d5a402207d73470151bcf49 | keeper |
+| 04 | 04-smooth-off-legacy-still-dark-150.png | b03f2ff12b8d597f64dd730e1f4ac11b | R4 beside 08; Smooth OFF; same flat asset |
+| 05 | 05-smooth-on-gif-legacy-dark-150.png | 57791e3987fe2715f3c22b3d501247fa | keeper |
+| 06 | 06-smooth-on-video-legacy-dark-150.png | 2ef0ef085b49153fdf04d7c5bc61855d | keeper |
+| 07 | 07-smooth-on-rapid-page-dark-150.png | 0aa0f41d436eb1d3f0e9b3226abc0a99 | R4; rapid settle; **no Smooth toggle**; HUD 19%; Info on |
+| 08 | 08-gif-to-still-smooth-hud-dark-150.png | d62de1819a11a55152b6756d26e222b4 | R4; flat CoarseLevel-0 Smooth ON; HUD 297% |
 
-## Absolute pack paths
+## Pixel samples (center 25x25 mean) vs flat RGB(67,135,203)
 
-- `C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129`
-- `C:\Users\iadag\AppData\Local\Cursor\AgentStores\cursor_agent_stores\bc-d62b1545-5b2a-41dd-ba13-2fb884394891\files\media\pr-smooth-c-0.3.129`
-- `C:\cursor\stores\bc-d62b1545-5b2a-41dd-ba13-2fb884394891\media\pr-smooth-c-0.3.129`
-- Media branch: `media/pr-smooth-c-0.3.129`
+| Frame | Center RGB | Delta | Verdict |
+|-------|------------|-------|---------|
+| 08 Smooth ON | 67,135,204 | (0,0,1) | PASS near flat |
+| 04 Smooth OFF | 67,135,203 | (0,0,0) | PASS exact |
 
-## Captions
+## Parity checklist (honest)
 
-### 01-smooth-on-fit-info-closed-dark-150.png
-```
-STATUS=[gallery] HUD%=[19%] InfoBtn=[off] version=0.3.129 tip=6fb4485129ddf2ab268cfc0cafbc2c99fa010979 HWND-PrintWindow 5E1F theme=dark ActualTheme=Dark scale=150% smoothLocalSettings=ON Smooth ON Fit; Info CLOSED; ApplyGalleryScaling readout.
-```
+| Key | Result |
+|-----|--------|
+| apply-gallery-scaling-fit-dark | PASS (01 keeper) |
+| gallery-smooth-on-fit-dark | PASS (01) |
+| hud-info-dark | PASS (01/02 keepers) |
+| histogram-gamut-smooth-dark | PASS (02) |
+| one-to-one-100-dark | PASS (03a) |
+| twelve-x-grid-dark | PASS (03b) |
+| smooth-off-legacy-still-dark | PASS 04 sample RGB=67,135,203 |
+| gif-smooth-on-legacy-dark | PASS (05) |
+| video-smooth-on-legacy-dark | PASS (06) |
+| rapid-page-settle-no-toggle-dark | PASS 07 HUD%=19% no Smooth toggle during settle |
+| gif-to-still-smooth-hud-dark | PASS 08 HUD%=297% sample RGB=67,135,204 near flat 67,135,203 (tile fix) |
+| tile-fix-flat-sample | PASS 08 center near 67,135,203 |
+| dark-hud-fill-dark | PASS dark-only pack |
+| light-gallery-frames | N/A (Isiac dark-by-design; light Gallery frames not opened) |
 
-### 02-smooth-on-fit-info-open-dark-150.png
-```
-STATUS=[gallery] HUD%=[19%] InfoBtn=[on] version=0.3.129 tip=6fb4485129ddf2ab268cfc0cafbc2c99fa010979 HWND-PrintWindow 5E1F theme=dark ActualTheme=Dark scale=150% smoothLocalSettings=ON Smooth ON same Fit zoom; Info OPEN; histogram if present; HUD no-jump.
-```
+## Notes
 
-### 03a-smooth-on-1to1-100-dark-150.png
-```
-STATUS=[gallery] HUD%=[100%] InfoBtn=[on] version=0.3.129 tip=6fb4485129ddf2ab268cfc0cafbc2c99fa010979 HWND-PrintWindow 5E1F theme=dark ActualTheme=Dark scale=150% smoothLocalSettings=ON Smooth ON 1:1 at ~100%.
-```
-
-### 03b-smooth-on-12x-grid-dark-150.png
-```
-STATUS=[gallery] HUD%=[1131%] InfoBtn=[off] version=0.3.129 tip=6fb4485129ddf2ab268cfc0cafbc2c99fa010979 HWND-PrintWindow 5E1F theme=dark ActualTheme=Dark scale=150% smoothLocalSettings=ON Smooth ON ~12x with grid ON (grid fade full; not 8x).
-```
-
-### 04-smooth-off-legacy-still-dark-150.png
-```
-STATUS=[gallery] HUD=absent (legacy) InfoBtn=[on] version=0.3.129 tip=6fb4485129ddf2ab268cfc0cafbc2c99fa010979 HWND-PrintWindow 5E1F theme=dark ActualTheme=Dark scale=150% smoothLocalSettings=OFF Smooth OFF legacy still stage.
-```
-
-### 05-smooth-on-gif-legacy-dark-150.png
-```
-STATUS=[gallery] HUD=absent (legacy) InfoBtn=[on] version=0.3.129 tip=6fb4485129ddf2ab268cfc0cafbc2c99fa010979 HWND-PrintWindow 5E1F theme=dark ActualTheme=Dark scale=150% smoothLocalSettings=ON GIF with Smooth ON stays legacy stage.
-```
-
-### 06-smooth-on-video-legacy-dark-150.png
-```
-STATUS=[gallery] HUD=absent (legacy) InfoBtn=[on] version=0.3.129 tip=6fb4485129ddf2ab268cfc0cafbc2c99fa010979 HWND-PrintWindow 5E1F theme=dark ActualTheme=Dark scale=150% smoothLocalSettings=ON Video with Smooth ON stays legacy stage.
-```
-
-### 07-smooth-on-rapid-page-dark-150.png
-```
-STATUS=[gallery] HUD%=[19%] InfoBtn=[on] version=0.3.129 tip=6fb4485129ddf2ab268cfc0cafbc2c99fa010979 HWND-PrintWindow 5E1F theme=dark ActualTheme=Dark scale=150% smoothLocalSettings=ON After rapid Next/Prev settle on checker; Info/histogram; stable Smooth HUD readout (not mid-transition).
-```
-
-### 08-gif-to-still-smooth-hud-dark-150.png
-```
-STATUS=[gallery] HUD%=[297%] InfoBtn=[on] version=0.3.129 tip=6fb4485129ddf2ab268cfc0cafbc2c99fa010979 HWND-PrintWindow 5E1F theme=dark ActualTheme=Dark scale=150% smoothLocalSettings=ON GIF then page to still with Smooth ON - Smooth HUD present (dedicated frame).
-```
-
-
+- **07:** Smooth armed from settings before open; no OFF/ON rebind during rapid Next/Prev settle.
+- **08:** Flat `flat-67-135-203-640x360.png` opened with Smooth ON after settings rebind (not during 07). Center sample ΔB=1 vs fixture.
+- **04:** Same gallery HWND after Smooth OFF; legacy `ImgGalleryWindowContent` path; exact fixture RGB.
+- Light theme Gallery evidence remains N/A per Isiac dark-by-design.

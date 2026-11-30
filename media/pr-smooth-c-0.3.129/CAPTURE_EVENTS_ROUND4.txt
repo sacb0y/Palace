@@ -1,0 +1,206 @@
+2026-11-30T03:21:19.6173129-05:00 seeded keepers=6 tip=f7139f398c2595de3961560c10b1e733e23e47e1
+2026-11-30T03:21:19.7842540-05:00 junction ok C:\Users\iadag\AppData\Local\Packages\PalaceOrganizeTest-5E1F_1z32rh13vfry6\LocalState\palace-data -> C:\Users\iadag\AppData\Local\Temp\palace-agent-data-215-prc
+2026-11-30T03:21:39.2162209-05:00 pid=27264
+2026-11-30T03:21:44.4042896-05:00 select NavSettings -w 5768386
+2026-11-30T03:21:45.2473248-05:00 select BtnSettingsNav_Viewer -w 5768386
+2026-11-30T03:21:46.1015975-05:00 smooth-settings=on
+2026-11-30T03:21:46.1196853-05:00 select NavLibrary -w 5768386
+2026-11-30T03:21:47.4620384-05:00 folder-select tri-palacesfw215prc-25c3
+2026-11-30T03:21:50.0666169-05:00 open checker-10000x6400 itm-checker10000x64-259b
+2026-11-30T03:21:53.5034444-05:00 gallery=32376490
+2026-11-30T03:21:57.0740928-05:00 wait-hud-any 0 got=
+2026-11-30T03:21:58.4326954-05:00 wait-hud-any 1 got=
+2026-11-30T03:21:59.7559424-05:00 wait-hud-any 2 got=
+2026-11-30T03:22:01.0795051-05:00 wait-hud-any 3 got=
+2026-11-30T03:22:02.4392778-05:00 wait-hud-any 4 got=
+2026-11-30T03:22:03.7797794-05:00 wait-hud-any 5 got=
+2026-11-30T03:22:05.1143599-05:00 wait-hud-any 6 got=
+2026-11-30T03:22:06.4442879-05:00 wait-hud-any 7 got=
+2026-11-30T03:22:07.7549922-05:00 wait-hud-any 8 got=
+2026-11-30T03:22:09.0854968-05:00 wait-hud-any 9 got=
+2026-11-30T03:22:10.3903969-05:00 wait-hud-any 10 got=
+2026-11-30T03:22:11.7365343-05:00 wait-hud-any 11 got=
+2026-11-30T03:22:13.0711346-05:00 wait-hud-any 12 got=
+2026-11-30T03:22:14.4343997-05:00 wait-hud-any 13 got=
+2026-11-30T03:22:15.7708658-05:00 wait-hud-any 14 got=
+2026-11-30T03:22:17.1029475-05:00 wait-hud-any 15 got=
+2026-11-30T03:22:18.4094281-05:00 wait-hud-any 16 got=
+2026-11-30T03:22:19.7525274-05:00 wait-hud-any 17 got=
+2026-11-30T03:22:21.0727671-05:00 wait-hud-any 18 got=
+2026-11-30T03:22:22.3871014-05:00 wait-hud-any 19 got=
+2026-11-30T03:22:23.7103053-05:00 wait-hud-any 20 got=
+2026-11-30T03:22:25.0166673-05:00 wait-hud-any 21 got=
+2026-11-30T03:22:26.3138134-05:00 wait-hud-any 22 got=
+2026-11-30T03:22:27.6064044-05:00 wait-hud-any 23 got=
+2026-11-30T03:22:28.8831373-05:00 wait-hud-any 24 got=
+2026-11-30T03:22:30.1712601-05:00 wait-hud-any 25 got=
+2026-11-30T03:22:31.4726001-05:00 wait-hud-any 26 got=
+2026-11-30T03:22:32.7659006-05:00 wait-hud-any 27 got=
+2026-11-30T03:22:34.0774774-05:00 wait-hud-any 28 got=
+2026-11-30T03:22:35.3688232-05:00 wait-hud-any 29 got=
+2026-11-30T03:22:36.7250489-05:00 wait-hud-any 30 got=
+2026-11-30T03:22:38.0289854-05:00 wait-hud-any 31 got=
+2026-11-30T03:22:39.3332086-05:00 wait-hud-any 32 got=
+2026-11-30T03:22:40.6645605-05:00 wait-hud-any 33 got=
+2026-11-30T03:22:41.9565378-05:00 wait-hud-any 34 got=
+2026-11-30T03:22:43.2535500-05:00 wait-hud-any 35 got=
+2026-11-30T03:22:44.6157276-05:00 wait-hud-any 36 got=
+2026-11-30T03:22:46.0651158-05:00 wait-hud-any 37 got=
+2026-11-30T03:22:47.3830332-05:00 wait-hud-any 38 got=
+2026-11-30T03:22:48.6917740-05:00 wait-hud-any 39 got=
+2026-11-30T03:22:49.9873637-05:00 wait-hud-any 40 got=
+2026-11-30T03:22:51.2975378-05:00 wait-hud-any 41 got=
+2026-11-30T03:22:52.6394917-05:00 wait-hud-any 42 got=
+2026-11-30T03:22:53.9694000-05:00 wait-hud-any 43 got=
+2026-11-30T03:22:55.3753867-05:00 wait-hud-any 44 got=
+2026-11-30T03:22:56.7038930-05:00 07 armed (no toggle)=
+2026-11-30T03:22:56.7080757-05:00 WARN Smooth HUD not armed without toggle â€” will OPEN rapid-paging if unread
+2026-11-30T03:22:57.0326170-05:00 Info hit BrdViewerDetailsCard
+2026-11-30T03:22:57.2448842-05:00 Info want=False present=True tog=on try=0
+2026-11-30T03:22:57.2538840-05:00 toggle BtnGalleryWindowImageInfo toggle-off -w 32376490
+2026-11-30T03:23:00.3389675-05:00 Info want=False present=False tog=off try=1
+2026-11-30T03:23:00.3445525-05:00 invoke BtnGalleryWindowScaleFit -w 32376490
+2026-11-30T03:23:00.5768497-05:00 toggle BtnZoomHudFit toggle-on -w 32376490
+2026-11-30T03:23:01.6355785-05:00 invoke BtnGalleryWindowNext -w 32376490
+2026-11-30T03:23:01.9823378-05:00 invoke BtnGalleryWindowPrev -w 32376490
+2026-11-30T03:23:02.3682567-05:00 invoke BtnGalleryWindowNext -w 32376490
+2026-11-30T03:23:02.8844784-05:00 invoke BtnGalleryWindowPrev -w 32376490
+2026-11-30T03:23:03.2482269-05:00 invoke BtnGalleryWindowNext -w 32376490
+2026-11-30T03:23:03.6098731-05:00 invoke BtnGalleryWindowPrev -w 32376490
+2026-11-30T03:23:03.9526569-05:00 invoke BtnGalleryWindowNext -w 32376490
+2026-11-30T03:23:04.3072064-05:00 invoke BtnGalleryWindowPrev -w 32376490
+2026-11-30T03:23:04.6542825-05:00 invoke BtnGalleryWindowNext -w 32376490
+2026-11-30T03:23:04.9932016-05:00 invoke BtnGalleryWindowPrev -w 32376490
+2026-11-30T03:23:05.3491559-05:00 invoke BtnGalleryWindowNext -w 32376490
+2026-11-30T03:23:05.7228891-05:00 invoke BtnGalleryWindowPrev -w 32376490
+2026-11-30T03:23:08.2759671-05:00 settle title=  Name: checker-10000x6400.png ttl-gallerytitlebar-2837: 1 properties
+2026-11-30T03:23:08.2791076-05:00 invoke BtnGalleryWindowScaleFit -w 32376490
+2026-11-30T03:23:10.0284901-05:00 07 stable 0 
+2026-11-30T03:23:11.1367871-05:00 07 stable 1 
+2026-11-30T03:23:12.2967649-05:00 07 stable 2 
+2026-11-30T03:23:13.4179188-05:00 07 stable 3 
+2026-11-30T03:23:14.5192397-05:00 07 stable 4 
+2026-11-30T03:23:15.6055437-05:00 07 stable 5 
+2026-11-30T03:23:17.2489244-05:00 07 stable 6 
+2026-11-30T03:23:18.4196686-05:00 07 stable 7 
+2026-11-30T03:23:19.5929899-05:00 07 stable 8 
+2026-11-30T03:23:20.8359160-05:00 07 stable 9 
+2026-11-30T03:23:21.7757123-05:00 07 stable 10 19%
+2026-11-30T03:23:23.1106984-05:00 Info want=True present=False tog=off try=0
+2026-11-30T03:23:23.1146996-05:00 toggle BtnGalleryWindowImageInfo toggle-on -w 32376490
+2026-11-30T03:23:24.2394635-05:00 Info hit BrdViewerDetailsCard
+2026-11-30T03:23:24.5603443-05:00 Info hit BrdViewerDetailsCard
+2026-11-30T03:23:24.7842578-05:00 Info want=True present=True tog=on try=1
+2026-11-30T03:23:27.1528780-05:00 hover -w 32376490: G£à Hovered on lbl-txtzoomhudperce-288c at (1076, 1426) GÇö dwelled 400ms
+2026-11-30T03:23:28.3143150-05:00 CAPTURE C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\07-smooth-on-rapid-page-dark-150.png bytes=217296 md5=0aa0f41d436eb1d3f0e9b3226abc0a99 hud=19%
+2026-11-30T03:23:28.3217585-05:00 invoke BtnGalleryWindowClose -w 32376490
+2026-11-30T03:23:30.7562157-05:00 select NavLibrary -w 5768386
+2026-11-30T03:23:32.0883390-05:00 folder-select tri-palacesfw215prc-25c3
+2026-11-30T03:23:34.3592078-05:00 invoke BtnScan -w 5768386
+2026-11-30T03:23:36.9602347-05:00 open flat-67-135-203 itm-flat67135203640-259f
+2026-11-30T03:23:40.3579328-05:00 gallery=11866960
+2026-11-30T03:23:43.8923839-05:00 wait-hud-any 0 got=
+2026-11-30T03:23:45.1848643-05:00 wait-hud-any 1 got=
+2026-11-30T03:23:46.5109329-05:00 wait-hud-any 2 got=
+2026-11-30T03:23:47.8360476-05:00 wait-hud-any 3 got=
+2026-11-30T03:23:49.1486020-05:00 wait-hud-any 4 got=
+2026-11-30T03:23:50.4679760-05:00 wait-hud-any 5 got=
+2026-11-30T03:23:51.7848660-05:00 wait-hud-any 6 got=
+2026-11-30T03:23:53.1452551-05:00 wait-hud-any 7 got=
+2026-11-30T03:23:54.4813604-05:00 wait-hud-any 8 got=
+2026-11-30T03:23:55.7893205-05:00 wait-hud-any 9 got=
+2026-11-30T03:23:57.1218891-05:00 wait-hud-any 10 got=
+2026-11-30T03:23:58.4013455-05:00 wait-hud-any 11 got=
+2026-11-30T03:23:59.6961675-05:00 wait-hud-any 12 got=
+2026-11-30T03:24:00.9951386-05:00 wait-hud-any 13 got=
+2026-11-30T03:24:02.2733054-05:00 wait-hud-any 14 got=
+2026-11-30T03:24:03.6748157-05:00 wait-hud-any 15 got=
+2026-11-30T03:24:04.9725093-05:00 wait-hud-any 16 got=
+2026-11-30T03:24:06.3200014-05:00 wait-hud-any 17 got=
+2026-11-30T03:24:07.6250882-05:00 wait-hud-any 18 got=
+2026-11-30T03:24:08.9559702-05:00 wait-hud-any 19 got=
+2026-11-30T03:24:10.2910601-05:00 wait-hud-any 20 got=
+2026-11-30T03:24:11.6179183-05:00 wait-hud-any 21 got=
+2026-11-30T03:24:12.9400346-05:00 wait-hud-any 22 got=
+2026-11-30T03:24:14.2649441-05:00 wait-hud-any 23 got=
+2026-11-30T03:24:15.6084010-05:00 wait-hud-any 24 got=
+2026-11-30T03:24:16.9052761-05:00 wait-hud-any 25 got=
+2026-11-30T03:24:18.2597655-05:00 wait-hud-any 26 got=
+2026-11-30T03:24:19.5913158-05:00 wait-hud-any 27 got=
+2026-11-30T03:24:20.9206723-05:00 wait-hud-any 28 got=
+2026-11-30T03:24:22.2292054-05:00 wait-hud-any 29 got=
+2026-11-30T03:24:23.5418614-05:00 wait-hud-any 30 got=
+2026-11-30T03:24:24.8300720-05:00 wait-hud-any 31 got=
+2026-11-30T03:24:26.1127847-05:00 wait-hud-any 32 got=
+2026-11-30T03:24:27.4704218-05:00 wait-hud-any 33 got=
+2026-11-30T03:24:28.7707782-05:00 wait-hud-any 34 got=
+2026-11-30T03:24:30.0899638-05:00 wait-hud-any 35 got=
+2026-11-30T03:24:31.4151305-05:00 wait-hud-any 36 got=
+2026-11-30T03:24:32.7455238-05:00 wait-hud-any 37 got=
+2026-11-30T03:24:34.0627900-05:00 wait-hud-any 38 got=
+2026-11-30T03:24:35.4022268-05:00 wait-hud-any 39 got=
+2026-11-30T03:24:36.7557823-05:00 08 flat still hud= (no toggle)
+2026-11-30T03:24:36.7595302-05:00 invoke BtnGalleryWindowScaleFit -w 11866960
+2026-11-30T03:24:37.5763464-05:00 wait-hud-any 0 got=
+2026-11-30T03:24:38.9632528-05:00 wait-hud-any 1 got=
+2026-11-30T03:24:40.3008766-05:00 wait-hud-any 2 got=
+2026-11-30T03:24:41.6752698-05:00 wait-hud-any 3 got=
+2026-11-30T03:24:42.9974506-05:00 wait-hud-any 4 got=
+2026-11-30T03:24:44.3172837-05:00 wait-hud-any 5 got=
+2026-11-30T03:24:45.6328453-05:00 wait-hud-any 6 got=
+2026-11-30T03:24:46.9773262-05:00 wait-hud-any 7 got=
+2026-11-30T03:24:48.2916091-05:00 wait-hud-any 8 got=
+2026-11-30T03:24:49.6365591-05:00 wait-hud-any 9 got=
+2026-11-30T03:24:50.9540304-05:00 wait-hud-any 10 got=
+2026-11-30T03:24:52.2712509-05:00 wait-hud-any 11 got=
+2026-11-30T03:24:53.6115170-05:00 wait-hud-any 12 got=
+2026-11-30T03:24:54.9526854-05:00 wait-hud-any 13 got=
+2026-11-30T03:24:56.3299545-05:00 wait-hud-any 14 got=
+2026-11-30T03:24:57.6863626-05:00 wait-hud-any 15 got=
+2026-11-30T03:24:59.0581804-05:00 wait-hud-any 16 got=
+2026-11-30T03:25:00.4299311-05:00 wait-hud-any 17 got=
+2026-11-30T03:25:01.7978377-05:00 wait-hud-any 18 got=
+2026-11-30T03:25:03.1657129-05:00 wait-hud-any 19 got=
+2026-11-30T03:25:04.7959750-05:00 hover -w 11866960: G¥î No element found matching 'TxtZoomHudPercent'. The UI may have changed GÇö re-run 'winapp ui inspect' or 'winapp ui search' to find current elements. Prefer targeting by AutomationId (set via AutomationProperties.AutomationId in XAML) GÇö these survive layout changes.
+2026-11-30T03:25:06.0621081-05:00 CAPTURE C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\08-gif-to-still-smooth-hud-dark-150.png bytes=69561 md5=82c7baede970ac449b280df5db009f2f hud=unread
+2026-11-30T03:25:06.1370464-05:00 08 sample RGB=0,0,0 delta=(67,135,203) vs flat 67,135,203
+2026-11-30T03:25:06.1416202-05:00 select NavSettings -w 5768386
+2026-11-30T03:25:06.9017999-05:00 select BtnSettingsNav_Viewer -w 5768386
+2026-11-30T03:25:07.6619065-05:00 toggle TglSmoothPresenter toggle-off -w 5768386
+2026-11-30T03:25:10.9840506-05:00 04 legacy try=0 hudGone=True imgMatch=True
+2026-11-30T03:25:12.3053604-05:00 CAPTURE C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\04-smooth-off-legacy-still-dark-150.png bytes=111771 md5=5b5d34bf1b2aacb2a2cc4b71ef05a816 hud=absent (legacy)
+2026-11-30T03:25:12.3274907-05:00 04 sample RGB=67,135,203
+2026-11-30T03:25:12.3315869-05:00 invoke BtnGalleryWindowClose -w 11866960
+2026-11-30T03:25:12.6638541-05:00 select NavSettings -w 5768386
+2026-11-30T03:25:13.2363460-05:00 select BtnSettingsNav_Viewer -w 5768386
+2026-11-30T03:25:13.4841916-05:00 toggle TglSmoothPresenter toggle-on -w 5768386
+2026-11-30T03:25:13.8619398-05:00 REPORT written
+2026-11-30T03:25:22.3236679-05:00 === ROUND4 DONE ===
+2026-11-30T03:29:34.8206356-05:00 pid=2552 surgical-08
+2026-11-30T03:29:39.9865992-05:00 select NavSettings -w 32638634
+2026-11-30T03:29:41.3998717-05:00 theme=
+2026-11-30T03:29:41.4083607-05:00 select BtnSettingsNav_Viewer -w 32638634
+2026-11-30T03:29:42.0646993-05:00 toggle TglSmoothPresenter toggle-off -w 32638634
+2026-11-30T03:29:44.3786678-05:00 toggle TglSmoothPresenter toggle-on -w 32638634
+2026-11-30T03:29:45.6409270-05:00 select NavLibrary -w 32638634
+2026-11-30T03:29:49.8014610-05:00 open flat itm-flat67135203640-dbff
+2026-11-30T03:29:53.3114522-05:00 gallery=19204228
+2026-11-30T03:29:54.1960786-05:00 arm 0 hud=297%
+2026-11-30T03:29:54.2022004-05:00 08 hud=297%
+2026-11-30T03:29:54.2109151-05:00 invoke BtnGalleryWindowScaleFit -w 19204228
+2026-11-30T03:29:56.9854974-05:00 08 CAPTURE md5=d62de1819a11a55152b6756d26e222b4 hud=297% sample RGB=67,135,204
+2026-11-30T03:29:56.9913467-05:00 select NavSettings -w 32638634
+2026-11-30T03:29:57.3505803-05:00 select BtnSettingsNav_Viewer -w 32638634
+2026-11-30T03:29:57.8651809-05:00 toggle TglSmoothPresenter toggle-off -w 32638634
+2026-11-30T03:30:02.0906014-05:00 04 try=0 hudGone=True imgMatch=False hud=
+2026-11-30T03:30:03.8981905-05:00 04 try=1 hudGone=True imgMatch=False hud=
+2026-11-30T03:30:05.7066693-05:00 04 try=2 hudGone=True imgMatch=False hud=
+2026-11-30T03:30:07.5628061-05:00 04 try=3 hudGone=True imgMatch=False hud=
+2026-11-30T03:30:09.3888707-05:00 04 try=4 hudGone=True imgMatch=False hud=
+2026-11-30T03:30:11.1237305-05:00 04 try=5 hudGone=True imgMatch=False hud=
+2026-11-30T03:30:12.8604698-05:00 04 try=6 hudGone=True imgMatch=False hud=
+2026-11-30T03:30:14.6214442-05:00 04 try=7 hudGone=True imgMatch=False hud=
+2026-11-30T03:30:16.3797172-05:00 04 try=8 hudGone=True imgMatch=False hud=
+2026-11-30T03:30:18.1167722-05:00 04 try=9 hudGone=True imgMatch=False hud=
+2026-11-30T03:30:19.2542120-05:00 04 CAPTURE md5=b03f2ff12b8d597f64dd730e1f4ac11b sample RGB=67,135,203
+2026-11-30T03:30:19.3087626-05:00 SURGICAL08 DONE
