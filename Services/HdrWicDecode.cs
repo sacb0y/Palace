@@ -1156,7 +1156,7 @@ internal static class HdrWicDecode
         if (willScale)
         {
             // Float fallback when WIC did not Fant-scale (managed / rebuild paths).
-            rgba = HdrPixels.FilteredScaleScrgb(rgba!, width, height, decodeW, decodeH);
+            rgba = HdrPixels.BoxScaleScrgb(rgba!, width, height, decodeW, decodeH);
             width = decodeW;
             height = decodeH;
         }
@@ -1245,7 +1245,7 @@ internal static class HdrWicDecode
             if (wantRgba && rgba is not null && decodeW > 0 && decodeH > 0
                 && (decodeW != width || decodeH != height))
             {
-                rgba = HdrPixels.FilteredScaleScrgb(rgba, width, height, decodeW, decodeH);
+                rgba = HdrPixels.BoxScaleScrgb(rgba, width, height, decodeW, decodeH);
                 width = decodeW;
                 height = decodeH;
             }
@@ -1441,7 +1441,7 @@ internal static class HdrWicDecode
         {
             return new HdrFrame
             {
-                ScrgbRgba = HdrPixels.FilteredScaleScrgb(frame.ScrgbRgba, nativeW, nativeH, decodeW, decodeH),
+                ScrgbRgba = HdrPixels.BoxScaleScrgb(frame.ScrgbRgba, nativeW, nativeH, decodeW, decodeH),
                 Width = decodeW,
                 Height = decodeH,
                 NativeWidth = nativeW,
@@ -1602,7 +1602,7 @@ internal static class HdrWicDecode
                 {
                     frame = new RadianceFrame
                     {
-                        ScrgbRgba = HdrPixels.FilteredScaleScrgb(frame.ScrgbRgba, nativeW, nativeH, dw, dh),
+                        ScrgbRgba = HdrPixels.BoxScaleScrgb(frame.ScrgbRgba, nativeW, nativeH, dw, dh),
                         Width = dw,
                         Height = dh,
                         MaxNits = frame.MaxNits,
@@ -2321,7 +2321,7 @@ internal static class HdrWicDecode
             if (wantRgba && rgba is not null && decodeW > 0 && decodeH > 0
                 && (decodeW != width || decodeH != height))
             {
-                rgba = HdrPixels.FilteredScaleScrgb(rgba, width, height, decodeW, decodeH);
+                rgba = HdrPixels.BoxScaleScrgb(rgba, width, height, decodeW, decodeH);
                 width = decodeW;
                 height = decodeH;
             }

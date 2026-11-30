@@ -513,21 +513,9 @@ public static class HdrPixels
     }
 
     /// <summary>
-    /// Filtered scRGB downscale for reduced Fit present / Smooth arm preview /
-    /// Info hist when WIC Fant is unavailable (managed PNG, float rebuild).
-    /// Same size is a no-op. Prefer WIC <c>BitmapInterpolationMode.Fant</c> when
-    /// decoding; this box average is the float fallback.
+    /// Box-average scRGB RGBA downscale (float fallback when WIC Fant is
+    /// unavailable). Same size is a no-op.
     /// </summary>
-    public static float[] FilteredScaleScrgb(
-        float[] src,
-        int srcW,
-        int srcH,
-        int destW,
-        int destH,
-        CancellationToken cancellationToken = default) =>
-        BoxScaleScrgb(src, srcW, srcH, destW, destH, cancellationToken);
-
-    /// <summary>Box-average scRGB RGBA downscale. Same size is a no-op.</summary>
     public static float[] BoxScaleScrgb(float[] src, int srcW, int srcH, int destW, int destH, CancellationToken cancellationToken = default)
     {
         if (srcW <= 0 || srcH <= 0 || destW <= 0 || destH <= 0

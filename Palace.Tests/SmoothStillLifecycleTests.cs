@@ -143,42 +143,100 @@ public sealed class SmoothStillLifecycleTests
     }
 
     [Fact]
-    public void PoolPrepFailOnce_ThenSucceed_Arms()
+    public void PoolPrepStepper_FailThenSucceed_WithFakeClock()
     {
-        // Wimbly R7: transient TryPrepareV1TilePool fail → retry → MarkArmed.
+        // Fake clock: 1 tick = 1 ms.
+        const long ticksPerMs = 1;
+        var m = SmoothTilePoolPrepMachine.Reset;
+        Assert.True(m.ShouldAttempt(nowQpc: 0, canPrep: true));
+
+        m = m.AfterAttempt(ok: false, nowQpc: 0, ticksPerMs);
+        Assert.False(m.PoolReady);
+        Assert.Equal(1, m.FailCount);
+        Assert.Equal(SmoothTilePoolPrepPolicy.BackoffMs(0), m.NextDueQpc);
+        Assert.False(m.ShouldAttempt(nowQpc: m.NextDueQpc - 1, canPrep: true));
+        Assert.True(m.ShouldAttempt(nowQpc: m.NextDueQpc, canPrep: true));
+
+        m = m.AfterAttempt(ok: true, nowQpc: m.NextDueQpc, ticksPerMs);
+        Assert.True(m.PoolReady);
+        Assert.Equal(0, m.FailCount);
+        Assert.False(m.IsExhausted);
+
         var arming = new SmoothStillLifecycleState(
             GalleryBound: true,
             PanelLoaded: true,
             SessionLive: true,
             ViewportPhase: SmoothStillViewportPhase.Arming);
-        Assert.True(SmoothTilePoolPrepPolicy.ShouldRetry(1));
-        var afterFail = SmoothTilePoolPrepPolicy.AfterFailedAttempt(1);
-        Assert.True(afterFail.KeepRetrying);
-        Assert.True(arming.IsArming);
-
         var armed = SmoothStillLifecycle.MarkArmed(arming);
         Assert.True(armed.IsArmed);
-        Assert.False(armed.IsFailed);
     }
 
     [Fact]
-    public void PoolPrepExhausted_MarkFailed_KeepsPreview()
+    public void PoolPrepStepper_FiveFails_ExhaustsThenMarkFailed()
     {
+        const long ticksPerMs = 1;
+        var m = SmoothTilePoolPrepMachine.Reset;
+        long now = 0;
+        for (var i = 0; i < SmoothTilePoolPrepPolicy.MaxAttempts; i++)
+        {
+            Assert.True(m.ShouldAttempt(now, canPrep: true), $"attempt {i + 1}");
+            m = m.AfterAttempt(ok: false, nowQpc: now, ticksPerMs);
+            if (!m.IsExhausted)
+            {
+                now = m.NextDueQpc;
+            }
+        }
+
+        Assert.True(m.IsExhausted);
+        Assert.False(m.ShouldAttempt(nowQpc: now + 60_000, canPrep: true));
+        Assert.Equal(SmoothTilePoolPrepPolicy.FailedMessage,
+            SmoothTilePoolPrepPolicy.AfterFailedAttempt(m.FailCount).FailedStatus);
+
         var arming = new SmoothStillLifecycleState(
             GalleryBound: true,
             PanelLoaded: true,
             SessionLive: true,
             ViewportPhase: SmoothStillViewportPhase.Arming);
-        Assert.False(SmoothTilePoolPrepPolicy.ShouldRetry(SmoothTilePoolPrepPolicy.MaxAttempts));
-        var done = SmoothTilePoolPrepPolicy.AfterFailedAttempt(SmoothTilePoolPrepPolicy.MaxAttempts);
-        Assert.False(done.KeepRetrying);
-        Assert.Equal(SmoothTilePoolPrepPolicy.FailedMessage, done.FailedStatus);
-
         var failed = SmoothStillLifecycle.MarkFailed(arming);
         Assert.True(failed.IsFailed);
         Assert.True(failed.ShowsArmPreview);
         Assert.False(failed.IsArmed);
         Assert.False(failed.IsArming);
+    }
+
+    [Fact]
+    public void ArmingWatchdog_ReloadOnceThenFail()
+    {
+        Assert.True(SmoothArmingWatchdog.ShouldReload(
+            isArming: true,
+            decodeInFlight: false,
+            hasWorking: false,
+            stallElapsedMs: SmoothArmingWatchdog.StallMs,
+            reloadCount: 0));
+        Assert.False(SmoothArmingWatchdog.ShouldFail(
+            isArming: true,
+            decodeInFlight: false,
+            hasWorking: false,
+            stallElapsedMs: SmoothArmingWatchdog.StallMs,
+            reloadCount: 0));
+        Assert.True(SmoothArmingWatchdog.ShouldFail(
+            isArming: true,
+            decodeInFlight: false,
+            hasWorking: false,
+            stallElapsedMs: SmoothArmingWatchdog.StallMs,
+            reloadCount: SmoothArmingWatchdog.MaxReloads));
+        Assert.False(SmoothArmingWatchdog.ShouldReload(
+            isArming: true,
+            decodeInFlight: true,
+            hasWorking: false,
+            stallElapsedMs: 60_000,
+            reloadCount: 0));
+        Assert.False(SmoothArmingWatchdog.ShouldFail(
+            isArming: true,
+            decodeInFlight: false,
+            hasWorking: true,
+            stallElapsedMs: 60_000,
+            reloadCount: 1));
     }
 
     [Fact]
