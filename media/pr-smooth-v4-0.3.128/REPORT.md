@@ -18,7 +18,7 @@
 |---|---|
 | Real light theme | Light status chrome avgLuma **251** (RGB 251,251,251); dark avgLuma **43**. `ActualTheme=Light` / `Dark` in captions. |
 | Light 01 ≠ 02 HUD | pillDiff avgAbsRGB **16.2** (light); **21.6** (dark). Distinct MD5s. |
-| 07 ~8.8× fade-in | Captured at **z=9.51 (951%)** — still inside 8→10 fade band; wheel discrete steps did not settle at 8.80. Documented in captions. |
+| 07 8–10× fade band | Captured at **z=9.51 = 951%**; DrawnGridOpacity ≈ **~75%** (saturate((9.51−8)/2)≈0.755); still inside the **8–10× fade band** (wheel discrete steps did not settle at 8.80). |
 | 03 Fit tooltip | Hovered `BtnZoomHudFit` (dwell 1400ms); HWND PrintWindow may not composite WinUI tooltip popup — HUD restored at 100% on hover. |
 | 04 dropped | No `04-*` files shipped. |
 | Scale | **150%** only (DPI 144). |
