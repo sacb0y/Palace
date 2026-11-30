@@ -115,3 +115,6 @@ STATUS=[gallery] HUD%=[Γ¥î No element found matching 'TxtZoomHudPercent'. The
 
 
 
+
+**Note:** Light HUD↔Info parity measured during Light theme pass (dy≈0.1); dark re-run overwrote CAPTURE_EVENTS.txt so only dark parity line remains in that log.
+
