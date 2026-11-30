@@ -298,6 +298,9 @@ public readonly record struct SmoothTilePoolPrepMachine(
 {
     public static SmoothTilePoolPrepMachine Reset { get; } = new(0, 0, false);
 
+    /// <summary>Pool prepared successfully (e.g. after GPU recreate).</summary>
+    public static SmoothTilePoolPrepMachine Ready { get; } = new(0, 0, true);
+
     public bool IsExhausted =>
         !PoolReady && FailCount >= SmoothTilePoolPrepPolicy.MaxAttempts;
 

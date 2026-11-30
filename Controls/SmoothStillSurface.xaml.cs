@@ -40,9 +40,14 @@ public sealed partial class SmoothStillSurface : UserControl
     private int _deviceLostRetryCount;
     private long _nextRecreateDueQpc;
     private bool _gpuUnavailable;
-    private bool _decodeInFlight;
+    /// <summary>Non-zero = that bind epoch's Working decode is in flight.</summary>
+    private int _decodeInFlightEpoch;
     private long _armingWatchSinceQpc;
     private int _armingReloadCount;
+    private int _loadClaimedRevision = int.MinValue;
+    private string? _loadClaimedPath;
+    private CancellationTokenSource? _loadCts;
+    private Task? _loadTask;
     private SmoothStillLifecycleState _life = SmoothStillLifecycle.Idle;
 
     private float _zoom = 1f;
@@ -221,9 +226,16 @@ public sealed partial class SmoothStillSurface : UserControl
             dataDir,
             $"smooth_life Restart gallery sessionLive={_life.SessionLive} phase={_life.ViewportPhase} presenter={_presenter is not null} path={_gallery.CurrentPath}");
         _armingReloadCount = 0;
+        ClaimLoadIdentity(_gallery.StillRevision, _gallery.CurrentPath);
         var restartEpoch = Interlocked.Increment(ref _bindEpoch);
         EnsureSession();
-        _ = LoadGalleryPathAsync(restartEpoch);
+        _ = StartGalleryLoadAsync(restartEpoch);
+    }
+
+    private void ClaimLoadIdentity(int stillRevision, string? path)
+    {
+        _loadClaimedRevision = stillRevision;
+        _loadClaimedPath = path;
     }
 
     /// <summary>
@@ -319,26 +331,45 @@ public sealed partial class SmoothStillSurface : UserControl
             or nameof(GalleryViewModel.CurrentPath)
             or nameof(GalleryViewModel.Surface))
         {
-            var epoch = Interlocked.Increment(ref _bindEpoch);
             if (_gallery is null
                 || !SmoothStillGate.ShouldHostStill(
                     ViewerSettings.SmoothPresenterEnabled,
                     _gallery.Surface,
                     _gallery.CurrentKind))
             {
+                Interlocked.Increment(ref _bindEpoch);
                 ApplyLifecycle(SmoothStillLifecycle.Suspend(_life));
                 Visibility = Visibility.Collapsed;
                 return;
             }
 
             Visibility = Visibility.Visible;
-            // Already SessionLive → BeginArming (paging). Else Bind → StartSession.
+            // Already SessionLive → paging / Surface change. Else Bind → StartSession.
             if (_life.SessionLive)
             {
-                _life = SmoothStillLifecycle.BeginArming(_life);
+                // R9: RestartBoundSessionIfNeeded already claimed this identity on
+                // first open — do not BeginArming+Load again (~2ms PropertyChanged).
+                if (!SmoothStillLoadGate.ShouldStartPropertyChangedLoad(
+                        sessionLive: true,
+                        stillRevision: _gallery.StillRevision,
+                        currentPath: _gallery.CurrentPath,
+                        loadClaimedRevision: _loadClaimedRevision,
+                        loadClaimedPath: _loadClaimedPath))
+                {
+                    SmoothPresenterLog.AppendNote(
+                        CatalogStore.DataDir(),
+                        $"smooth_decode skip_dup_open rev={_gallery.StillRevision} path={Path.GetFileName(_gallery.CurrentPath)}");
+                    return;
+                }
+
+                ClaimLoadIdentity(_gallery.StillRevision, _gallery.CurrentPath);
                 _armingReloadCount = 0;
+                ApplyLifecycle((
+                    SmoothStillLifecycle.BeginArming(_life),
+                    SmoothStillLifecycleEffect.None));
+                var epoch = Interlocked.Increment(ref _bindEpoch);
                 EnsureSession();
-                _ = LoadGalleryPathAsync(epoch);
+                _ = StartGalleryLoadAsync(epoch);
             }
             else
             {
@@ -504,7 +535,70 @@ public sealed partial class SmoothStillSurface : UserControl
         SmoothPresenterLog.AppendNote(CatalogStore.DataDir(), msg);
     }
 
-    private async Task LoadGalleryPathAsync(int epoch)
+    /// <summary>
+    /// Starts a gallery Working load under a per-load CTS. Cancels the prior
+    /// load task (incl. size probe) without a shared bool in-flight flag.
+    /// </summary>
+    private Task StartGalleryLoadAsync(int epoch)
+    {
+        var cts = new CancellationTokenSource();
+        var prevCts = _loadCts;
+        var prevTask = _loadTask;
+        _loadCts = cts;
+        var task = RunAsync();
+        _loadTask = task;
+        return task;
+
+        async Task RunAsync()
+        {
+            prevCts?.Cancel();
+            if (prevTask is not null && !prevTask.IsCompleted)
+            {
+                try
+                {
+                    await prevTask.ConfigureAwait(true);
+                }
+                catch
+                {
+                    // prior canceled / faulted
+                }
+            }
+
+            prevCts?.Dispose();
+            await CancelBuildOnlyAsync().ConfigureAwait(true);
+            try
+            {
+                await LoadGalleryPathCoreAsync(epoch, cts.Token).ConfigureAwait(true);
+            }
+            finally
+            {
+                ClearDecodeInFlight(epoch);
+            }
+        }
+    }
+
+    private void SetDecodeInFlight(int epoch) =>
+        Interlocked.Exchange(ref _decodeInFlightEpoch, epoch);
+
+    private void ClearDecodeInFlight(int epoch) =>
+        Interlocked.CompareExchange(ref _decodeInFlightEpoch, 0, epoch);
+
+    private bool IsDecodeInFlightForCurrent()
+    {
+        var inflight = Volatile.Read(ref _decodeInFlightEpoch);
+        return inflight != 0 && inflight == Volatile.Read(ref _bindEpoch);
+    }
+
+    private void LogDecodeStage(string stage, int epoch, long startQpc)
+    {
+        var ms = (System.Diagnostics.Stopwatch.GetTimestamp() - startQpc) * 1000.0
+            / System.Diagnostics.Stopwatch.Frequency;
+        SmoothPresenterLog.AppendNote(
+            CatalogStore.DataDir(),
+            $"smooth_decode stage={stage} ms={ms.ToString("F1", CultureInfo.InvariantCulture)} epoch={epoch}");
+    }
+
+    private async Task LoadGalleryPathCoreAsync(int epoch, CancellationToken loadToken)
     {
         var dataDir = CatalogStore.DataDir();
         if (_workingDecode is null || _gallery?.CurrentPath is null)
@@ -516,17 +610,18 @@ public sealed partial class SmoothStillSurface : UserControl
             return;
         }
 
-        await CancelBuildAndDecodeAsync();
-        if (epoch != _bindEpoch || _gallery is null)
+        if (epoch != _bindEpoch || _gallery is null || loadToken.IsCancellationRequested)
         {
             LogDecodeExit(
                 "stale_after_cancel",
                 epoch,
-                $"galleryNull={_gallery is null}");
+                $"galleryNull={_gallery is null} canceled={loadToken.IsCancellationRequested}");
             return;
         }
 
-        _life = SmoothStillLifecycle.BeginArming(_life);
+        ApplyLifecycle((
+            SmoothStillLifecycle.BeginArming(_life),
+            SmoothStillLifecycleEffect.None));
         ClearArmPreview();
         UnarmViewport();
         _tiles = null;
@@ -549,18 +644,18 @@ public sealed partial class SmoothStillSurface : UserControl
         SmoothPresenterLog.AppendNote(
             dataDir,
             $"smooth_decode begin path={Path.GetFileName(_sourcePath)} epoch={epoch} currentEpoch={_bindEpoch}");
-        _decodeInFlight = true;
+        SetDecodeInFlight(epoch);
         try
         {
-            var (decoded, fatal) = await DecodeFileSourceAsync(_sourcePath);
-            _decodeInFlight = false;
-            if (epoch != _bindEpoch || fatal)
+            var (decoded, fatal) = await DecodeFileSourceAsync(
+                _sourcePath, epoch, loadToken).ConfigureAwait(true);
+            if (epoch != _bindEpoch || loadToken.IsCancellationRequested || fatal)
             {
                 LogDecodeExit(
                     fatal ? "decode_fatal" : "stale_after_decode",
                     epoch,
-                    $"fatal={fatal} decodedNull={decoded is null}");
-                if (fatal && epoch == _bindEpoch)
+                    $"fatal={fatal} decodedNull={decoded is null} canceled={loadToken.IsCancellationRequested}");
+                if (fatal && epoch == _bindEpoch && !loadToken.IsCancellationRequested)
                 {
                     MarkDecodeFailed(dataDir, "decode_fatal");
                 }
@@ -582,18 +677,22 @@ public sealed partial class SmoothStillSurface : UserControl
             SmoothPresenterLog.AppendNote(
                 dataDir,
                 $"smooth_pool decode_done {decoded.Width}x{decoded.Height} path={Path.GetFileName(_sourcePath)}");
-            await ApplyWorkingResultAsync(decoded);
+            var applyQpc = System.Diagnostics.Stopwatch.GetTimestamp();
+            await ApplyWorkingResultAsync(decoded).ConfigureAwait(true);
+            LogDecodeStage("apply_working", epoch, applyQpc);
             _armingWatchSinceQpc = 0;
             _armingReloadCount = 0;
         }
         catch (OperationCanceledException)
         {
-            _decodeInFlight = false;
             LogDecodeExit("canceled", epoch);
+            if (epoch == Volatile.Read(ref _bindEpoch))
+            {
+                OnCurrentEpochCanceled(dataDir);
+            }
         }
         catch (Exception ex)
         {
-            _decodeInFlight = false;
             RaiseTiles("Working decode error: " + ex.Message);
             LogDecodeExit("exception", epoch, ex.GetType().Name + ":" + ex.Message);
             if (epoch == _bindEpoch)
@@ -603,20 +702,47 @@ public sealed partial class SmoothStillSurface : UserControl
         }
         finally
         {
-            _decodeInFlight = false;
+            ClearDecodeInFlight(epoch);
         }
+    }
+
+    /// <summary>
+    /// Current-epoch cancel (not stale): retry once immediately, else Failed.
+    /// Watchdog is only the safety net when decode never starts.
+    /// </summary>
+    private void OnCurrentEpochCanceled(string? dataDir)
+    {
+        if (SmoothStillLoadGate.ShouldRetryAfterCurrentCancel(
+                _armingReloadCount, SmoothArmingWatchdog.MaxReloads))
+        {
+            _armingReloadCount++;
+            _armingWatchSinceQpc = System.Diagnostics.Stopwatch.GetTimestamp();
+            SmoothPresenterLog.AppendNote(
+                dataDir,
+                $"smooth_decode current_cancel_retry reload={_armingReloadCount}");
+            var epoch = Interlocked.Increment(ref _bindEpoch);
+            _ = StartGalleryLoadAsync(epoch);
+            return;
+        }
+
+        SmoothPresenterLog.AppendNote(dataDir, "smooth_decode current_cancel_fail");
+        MarkDecodeFailed(dataDir, "canceled");
     }
 
     private async Task StartDebugDecodeAsync(int epoch, string? sourceDir)
     {
-        await CancelBuildAndDecodeAsync();
+        await CancelPriorLoadAndBuildAsync().ConfigureAwait(true);
         UnarmViewport();
         _tiles = null;
         _poolPrep = SmoothTilePoolPrepMachine.Reset;
         _working = null;
         _armingWatchSinceQpc = System.Diagnostics.Stopwatch.GetTimestamp();
         RaiseTiles("decoding Working…");
-        _decodeInFlight = true;
+        SetDecodeInFlight(epoch);
+        var cts = new CancellationTokenSource();
+        _loadCts?.Cancel();
+        _loadCts?.Dispose();
+        _loadCts = cts;
         try
         {
             SmoothWorkingDecodeResult? result = null;
@@ -624,7 +750,8 @@ public sealed partial class SmoothStillSurface : UserControl
             _sourcePath = sourceDir is null ? null : FindSmoothSource(sourceDir);
             if (_sourcePath is not null)
             {
-                var (decoded, fatal) = await DecodeFileSourceAsync(_sourcePath);
+                var (decoded, fatal) = await DecodeFileSourceAsync(
+                    _sourcePath, epoch, cts.Token).ConfigureAwait(true);
                 if (epoch != _bindEpoch || fatal)
                 {
                     LogDecodeExit(
@@ -650,7 +777,8 @@ public sealed partial class SmoothStillSurface : UserControl
                         var cell = ((x / 64) + (y / 64)) & 1;
                         var baseC = cell == 0 ? 0.2f : 0.55f;
                         return (baseC + 0.3f * u, baseC * 0.8f + 0.2f * v, 0.25f + 0.4f * (1f - u) * v, 1f);
-                    });
+                    },
+                    cts.Token).ConfigureAwait(true);
             }
 
             if (epoch != _bindEpoch || result is null)
@@ -668,7 +796,9 @@ public sealed partial class SmoothStillSurface : UserControl
                 return;
             }
 
-            await ApplyWorkingResultAsync(result);
+            var applyQpc = System.Diagnostics.Stopwatch.GetTimestamp();
+            await ApplyWorkingResultAsync(result).ConfigureAwait(true);
+            LogDecodeStage("apply_working", epoch, applyQpc);
             _armingWatchSinceQpc = 0;
             _armingReloadCount = 0;
         }
@@ -683,7 +813,7 @@ public sealed partial class SmoothStillSurface : UserControl
         }
         finally
         {
-            _decodeInFlight = false;
+            ClearDecodeInFlight(epoch);
         }
     }
 
@@ -708,10 +838,13 @@ public sealed partial class SmoothStillSurface : UserControl
         return null;
     }
 
-    private async Task CancelBuildAndDecodeAsync()
+    /// <summary>
+    /// Cancel pyramid build only. Working decode is owned by the per-load CTS —
+    /// do not call <c>_workingDecode.Cancel()</c> here (stale would kill current).
+    /// </summary>
+    private async Task CancelBuildOnlyAsync()
     {
         _buildCts?.Cancel();
-        _workingDecode?.Cancel();
         var task = _buildTask;
         if (task is not null && !task.IsCompleted)
         {
@@ -730,6 +863,28 @@ public sealed partial class SmoothStillSurface : UserControl
         {
             _presenter.PyramidBuildRunning = false;
         }
+    }
+
+    /// <summary>Tear-down / debug restart: cancel load (incl. size probe) + build + decoder.</summary>
+    private async Task CancelPriorLoadAndBuildAsync()
+    {
+        _loadCts?.Cancel();
+        var load = _loadTask;
+        if (load is not null && !load.IsCompleted)
+        {
+            try
+            {
+                await load.ConfigureAwait(true);
+            }
+            catch
+            {
+                // cancelled / faulted
+            }
+        }
+
+        _loadTask = null;
+        await CancelBuildOnlyAsync().ConfigureAwait(true);
+        _workingDecode?.Cancel();
     }
 
     private void UnarmViewport()
@@ -791,6 +946,10 @@ public sealed partial class SmoothStillSurface : UserControl
 
     private void TearDownSession()
     {
+        _loadCts?.Cancel();
+        _loadCts?.Dispose();
+        _loadCts = null;
+        _loadTask = null;
         _buildCts?.Cancel();
         _workingDecode?.Cancel();
         _buildTask = null;
@@ -808,9 +967,11 @@ public sealed partial class SmoothStillSurface : UserControl
         _workingDecode = null;
         _hostStarted = false;
         _poolPrep = SmoothTilePoolPrepMachine.Reset;
-        _decodeInFlight = false;
+        Interlocked.Exchange(ref _decodeInFlightEpoch, 0);
         _armingWatchSinceQpc = 0;
         _armingReloadCount = 0;
+        _loadClaimedRevision = int.MinValue;
+        _loadClaimedPath = null;
         _gpuUnavailable = false;
         _deviceLostRetryCount = 0;
         ClearGestureStateAfterDeviceLost();
@@ -1013,7 +1174,9 @@ public sealed partial class SmoothStillSurface : UserControl
     }
 
     private async Task<(SmoothWorkingDecodeResult? Result, bool Fatal)> DecodeFileSourceAsync(
-        string path)
+        string path,
+        int epoch,
+        CancellationToken loadToken)
     {
         if (_workingDecode is null)
         {
@@ -1021,7 +1184,23 @@ public sealed partial class SmoothStillSurface : UserControl
         }
 
         var name = Path.GetFileName(path);
-        var size = await SmoothWicStripDecode.TryGetSizeAndOrientationAsync(path);
+        var probeQpc = System.Diagnostics.Stopwatch.GetTimestamp();
+        var size = await SmoothWicStripDecode.TryGetSizeAndOrientationAsync(path, loadToken)
+            .ConfigureAwait(true);
+        LogDecodeStage("size_probe", epoch, probeQpc);
+
+        // R9: stale must bail before SmoothWorkingDecode (would Cancel the current job).
+        if (!SmoothStillLoadGate.ShouldEnterWorkingDecode(epoch, Volatile.Read(ref _bindEpoch))
+            || loadToken.IsCancellationRequested)
+        {
+            LogDecodeExit(
+                "stale_after_size_probe",
+                epoch,
+                $"canceled={loadToken.IsCancellationRequested}");
+            return (null, false);
+        }
+
+        var decodeQpc = System.Diagnostics.Stopwatch.GetTimestamp();
         if (size is { } s)
         {
             var route = SmoothWorkingDecode.ClassifyFileRoute(path, s.Width, s.Height);
@@ -1039,8 +1218,9 @@ public sealed partial class SmoothStillSurface : UserControl
                         $"strip-file begin {name} {s.Width}x{s.Height} orient={_exifOrientation}");
                     var peakBefore = Environment.WorkingSet;
                     var strip = await SmoothWicStripDecode.DecodeFileStripAsync(
-                        _workingDecode, path);
+                        _workingDecode, path, loadToken).ConfigureAwait(true);
                     var peakAfter = Environment.WorkingSet;
+                    LogDecodeStage("working_decode", epoch, decodeQpc);
                     SmoothPresenterLog.AppendNote(
                         CatalogStore.DataDir(),
                         $"strip-file end {name} peakPrivateBytes={Math.Max(peakBefore, peakAfter)} "
@@ -1074,7 +1254,9 @@ public sealed partial class SmoothStillSurface : UserControl
         RaiseTiles("DecodePathAsync " + name + "…");
         var result = await _workingDecode.DecodePathAsync(
             path,
-            SmoothSourceLoad.LoaderForPath(path));
+            SmoothSourceLoad.LoaderForPath(path),
+            loadToken).ConfigureAwait(true);
+        LogDecodeStage("working_decode", epoch, decodeQpc);
         if (result is null)
         {
             // Over-budget non-strip (or decode failure).
@@ -1228,14 +1410,15 @@ public sealed partial class SmoothStillSurface : UserControl
     }
 
     /// <summary>
-    /// Arming with no Working and no decode in flight for StallMs → reload once,
-    /// then MarkFailed (covers silent LoadGalleryPathAsync exits).
+    /// Safety net only: Arming with no Working and no current-epoch decode in
+    /// flight for StallMs → reload once, then MarkFailed.
     /// </summary>
     private void TickArmingWatchdog()
     {
+        var decodeInFlight = IsDecodeInFlightForCurrent();
         if (_debugMode
             || !_life.IsArming
-            || _decodeInFlight
+            || decodeInFlight
             || _working is not null
             || _armingWatchSinceQpc == 0)
         {
@@ -1248,7 +1431,7 @@ public sealed partial class SmoothStillSurface : UserControl
         var dataDir = CatalogStore.DataDir();
         if (SmoothArmingWatchdog.ShouldReload(
                 _life.IsArming,
-                _decodeInFlight,
+                decodeInFlight,
                 _working is not null,
                 elapsedMs,
                 _armingReloadCount))
@@ -1259,13 +1442,13 @@ public sealed partial class SmoothStillSurface : UserControl
                 dataDir,
                 $"smooth_decode watchdog reload={_armingReloadCount} stallMs={elapsedMs:F0}");
             var epoch = Interlocked.Increment(ref _bindEpoch);
-            _ = LoadGalleryPathAsync(epoch);
+            _ = StartGalleryLoadAsync(epoch);
             return;
         }
 
         if (SmoothArmingWatchdog.ShouldFail(
                 _life.IsArming,
-                _decodeInFlight,
+                decodeInFlight,
                 _working is not null,
                 elapsedMs,
                 _armingReloadCount))
@@ -1325,7 +1508,7 @@ public sealed partial class SmoothStillSurface : UserControl
         {
             _deviceLostRetryCount = 0;
             _nextRecreateDueQpc = 0;
-            _poolPrep = new SmoothTilePoolPrepMachine(0, 0, true);
+            _poolPrep = SmoothTilePoolPrepMachine.Ready;
             // Mid-drag / mid-pinch state cannot survive Host recreate — otherwise
             // `_panning` stays true and PointerPressed (~939) swallows later clicks.
             ClearGestureStateAfterDeviceLost();
