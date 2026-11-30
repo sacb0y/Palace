@@ -1176,7 +1176,6 @@ public sealed partial class SmoothStillSurface : UserControl
             + " rawWindowsHdr=" + (windowsHdr?.ToString() ?? "null"));
         var packed = SmoothToneGpu.FromStats(working.Stats, display);
         _ = presenter.TryArmV2Viewport(_zoom, _tx, _ty, packed.ToneCb, packed.LutSamples);
-        SyncArmedStageChrome();
         if (_gallery is not null)
         {
             ApplyGalleryScaling();
@@ -1185,6 +1184,20 @@ public sealed partial class SmoothStillSurface : UserControl
         {
             SyncZoomHudChrome();
         }
+
+        // Gallery: one present while Opacity still 0, then reveal (no one-frame flash).
+        if (!_debugMode && presenter.IsViewportArmed)
+        {
+            if (_transformDirty)
+            {
+                presenter.SetViewportTransform(_zoom, _tx, _ty);
+                _transformDirty = false;
+            }
+
+            _ = presenter.Tick();
+        }
+
+        SyncArmedStageChrome();
     }
 
     /// <summary>

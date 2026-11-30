@@ -242,6 +242,9 @@ public sealed class SmoothTileSession
 
         if (CoarseLevel == 0)
         {
+            // Coarse is L0 (longest side ≤2048). Populate from decoded Working /
+            // Level0Tiles like multi-level EnsureChildTile — never procedural when
+            // a V2 source is bound (Wimbly round 4: small stills were gradients).
             var (nx0, ny0) = SmoothTileMath.TileCounts(FullWidth, FullHeight);
             for (var y = 0; y < ny0; y++)
             {
@@ -249,7 +252,7 @@ public sealed class SmoothTileSession
                 {
                     cancellationToken.ThrowIfCancellationRequested();
                     var id = new SmoothTileId(0, x, y);
-                    Cpu.Set(id, MakeProceduralTile(id));
+                    EnsureChildTile(id);
                     _ = Lru.TryInsert(id, out _, out _);
                 }
             }
@@ -473,7 +476,8 @@ public sealed class SmoothTileSession
 
         if (id.Level == 0 && !UsedWorkingDecode)
         {
-            // Procedural fill is tests / legacy only — never the primary V2 path.
+            // Procedural fill is tests / synthetic BuildSyntheticLevel0AndCoarse
+            // only — never when UsedWorkingDecode (V2 must use override / Working).
             Cpu.Set(id, MakeProceduralTile(id));
             return;
         }

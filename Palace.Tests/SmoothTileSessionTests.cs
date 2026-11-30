@@ -50,4 +50,41 @@ public sealed class SmoothTileSessionTests
         Assert.NotEqual((ushort)0, SmoothTileSession.Float32ToFloat16Bits(4f));
         Assert.Equal((ushort)0x3c00, SmoothTileSession.Float32ToFloat16Bits(1f));
     }
+
+    [Fact]
+    public async Task BuildFromWorking_CoarseLevel0_Level0TilesMatchImagePixels()
+    {
+        // Longest side ≤2048 → CoarseLevel == 0. Must use decoded Working, not
+        // MakeProceduralTile (Wimbly round 4: flat 640×360 still showed gradient).
+        const int w = 640;
+        const int h = 360;
+        const float r = 67f / 255f;
+        const float g = 135f / 255f;
+        const float b = 203f / 255f;
+        var src = new float[w * h * 4];
+        for (var i = 0; i < src.Length; i += 4)
+        {
+            src[i] = r;
+            src[i + 1] = g;
+            src[i + 2] = b;
+            src[i + 3] = 1f;
+        }
+
+        using var decode = new SmoothWorkingDecode();
+        var working = await decode.DecodeAsync(src, w, h, ImagingStillNormalize.OptionsForRadiance());
+        Assert.NotNull(working);
+
+        var session = new SmoothTileSession(w, h, availableVramBytes: 1L << 28);
+        Assert.Equal(0, session.CoarseLevel);
+        _ = await session.BuildFromWorkingAsync(working!, CancellationToken.None);
+        Assert.True(session.UsedWorkingDecode);
+        Assert.True(session.PyramidBuilt);
+
+        var id = new SmoothTileId(0, 0, 0);
+        Assert.True(session.Cpu.TryGet(id, out var built));
+        var expect = SmoothWorkingDecode.TileFromWorkingLevel0(
+            working!.WorkingRgba, w, h, tileX: 0, tileY: 0);
+        Assert.Equal(expect.Length, built.Length);
+        Assert.Equal(expect, built);
+    }
 }
