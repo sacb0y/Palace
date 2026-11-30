@@ -1,14 +1,42 @@
 namespace Palace.Helpers;
 
 /// <summary>
+/// Viewport reveal phase while a Smooth session is live. Exposed for a future
+/// loading indicator over the arm preview — no indicator UI until Gooey.
+/// </summary>
+public enum SmoothStillViewportPhase
+{
+    /// <summary>No live session (idle / torn down).</summary>
+    Idle = 0,
+
+    /// <summary>Session live; GPU not revealed — low-res preview may show.</summary>
+    Arming = 1,
+
+    /// <summary>V2 viewport armed and revealed (present-before-show done).</summary>
+    Armed = 2,
+}
+
+/// <summary>
 /// WinUI-free lifecycle for <c>SmoothStillSurface</c>: Bind / Bind(null) /
-/// Loaded / Unloaded. Gallery Bind can run before Loaded; Unloaded tears the
-/// session down but keeps the gallery binding — Loaded must re-arm.
+/// Loaded / Unloaded / arming→armed. Gallery Bind can run before Loaded;
+/// Unloaded tears the session down but keeps the gallery binding — Loaded
+/// must re-arm. <see cref="IsArming"/> / <see cref="IsArmed"/> drive preview
+/// and a future loading chrome.
 /// </summary>
 public readonly record struct SmoothStillLifecycleState(
     bool GalleryBound,
     bool PanelLoaded,
-    bool SessionLive);
+    bool SessionLive,
+    SmoothStillViewportPhase ViewportPhase = SmoothStillViewportPhase.Idle)
+{
+    /// <summary>Session live and still waiting to reveal Smooth (preview OK).</summary>
+    public bool IsArming =>
+        SessionLive && ViewportPhase == SmoothStillViewportPhase.Arming;
+
+    /// <summary>Smooth viewport revealed over the stage.</summary>
+    public bool IsArmed =>
+        SessionLive && ViewportPhase == SmoothStillViewportPhase.Armed;
+}
 
 public enum SmoothStillLifecycleEffect
 {
@@ -20,7 +48,8 @@ public enum SmoothStillLifecycleEffect
 /// <summary>Pure transitions — <c>SmoothStillSurface</c> applies the effects.</summary>
 public static class SmoothStillLifecycle
 {
-    public static SmoothStillLifecycleState Idle { get; } = new(false, false, false);
+    public static SmoothStillLifecycleState Idle { get; } = new(
+        false, false, false, SmoothStillViewportPhase.Idle);
 
     /// <summary>
     /// Gallery bind when Smooth should host. If the panel is not loaded yet,
@@ -32,7 +61,12 @@ public static class SmoothStillLifecycle
     {
         if (!state.PanelLoaded)
         {
-            var pending = state with { GalleryBound = true, SessionLive = false };
+            var pending = state with
+            {
+                GalleryBound = true,
+                SessionLive = false,
+                ViewportPhase = SmoothStillViewportPhase.Idle,
+            };
             var tear = state.SessionLive
                 ? SmoothStillLifecycleEffect.TearDownSession
                 : SmoothStillLifecycleEffect.None;
@@ -45,7 +79,12 @@ public static class SmoothStillLifecycle
         }
 
         return (
-            state with { GalleryBound = true, SessionLive = true },
+            state with
+            {
+                GalleryBound = true,
+                SessionLive = true,
+                ViewportPhase = SmoothStillViewportPhase.Arming,
+            },
             SmoothStillLifecycleEffect.StartSession);
     }
 
@@ -53,7 +92,12 @@ public static class SmoothStillLifecycle
     public static (SmoothStillLifecycleState Next, SmoothStillLifecycleEffect Effect) BindClear(
         SmoothStillLifecycleState state)
     {
-        var next = state with { GalleryBound = false, SessionLive = false };
+        var next = state with
+        {
+            GalleryBound = false,
+            SessionLive = false,
+            ViewportPhase = SmoothStillViewportPhase.Idle,
+        };
         var effect = state.SessionLive || state.GalleryBound
             ? SmoothStillLifecycleEffect.TearDownSession
             : SmoothStillLifecycleEffect.None;
@@ -67,7 +111,13 @@ public static class SmoothStillLifecycle
         var next = state with { PanelLoaded = true };
         if (state.GalleryBound && !state.SessionLive)
         {
-            return (next with { SessionLive = true }, SmoothStillLifecycleEffect.StartSession);
+            return (
+                next with
+                {
+                    SessionLive = true,
+                    ViewportPhase = SmoothStillViewportPhase.Arming,
+                },
+                SmoothStillLifecycleEffect.StartSession);
         }
 
         return (next, SmoothStillLifecycleEffect.None);
@@ -77,10 +127,42 @@ public static class SmoothStillLifecycle
     public static (SmoothStillLifecycleState Next, SmoothStillLifecycleEffect Effect) Unloaded(
         SmoothStillLifecycleState state)
     {
-        var next = state with { PanelLoaded = false, SessionLive = false };
+        var next = state with
+        {
+            PanelLoaded = false,
+            SessionLive = false,
+            ViewportPhase = SmoothStillViewportPhase.Idle,
+        };
         var effect = state.SessionLive || state.PanelLoaded
             ? SmoothStillLifecycleEffect.TearDownSession
             : SmoothStillLifecycleEffect.None;
         return (next, effect);
+    }
+
+    /// <summary>
+    /// Paging / Unarm — session stays live; back to Arming so preview can show
+    /// until the next present-before-show reveal.
+    /// </summary>
+    public static SmoothStillLifecycleState BeginArming(SmoothStillLifecycleState state)
+    {
+        if (!state.SessionLive)
+        {
+            return state with { ViewportPhase = SmoothStillViewportPhase.Idle };
+        }
+
+        return state with { ViewportPhase = SmoothStillViewportPhase.Arming };
+    }
+
+    /// <summary>
+    /// After present-before-show Tick — Smooth owns the stage; hide arm preview.
+    /// </summary>
+    public static SmoothStillLifecycleState MarkArmed(SmoothStillLifecycleState state)
+    {
+        if (!state.SessionLive)
+        {
+            return state with { ViewportPhase = SmoothStillViewportPhase.Idle };
+        }
+
+        return state with { ViewportPhase = SmoothStillViewportPhase.Armed };
     }
 }

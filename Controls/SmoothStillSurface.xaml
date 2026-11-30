@@ -68,6 +68,15 @@
     </UserControl.Resources>
 
     <Grid x:Name="GrdSmoothStillRoot" Background="Black">
+        <!-- Low-res Fit preview under the swap-chain while Smooth arms (same reduced
+             decode as Info hist). Hidden after present-before-show reveal. -->
+        <Image
+            x:Name="ImgArmPreview"
+            HorizontalAlignment="Stretch"
+            VerticalAlignment="Stretch"
+            IsHitTestVisible="False"
+            Stretch="Uniform"
+            Visibility="Collapsed" />
         <!-- Opacity 0 until V2 armed in Gallery (skip Tick too) — dark stage, no test pattern.
              Keep Visible so SwapChainPanel still sizes for TryStart. -->
         <controls:SmoothSwapChainHost x:Name="HostSmooth" Opacity="0" />

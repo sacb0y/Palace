@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Globalization;
+using System.Runtime.InteropServices.WindowsRuntime;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
@@ -8,6 +9,7 @@ using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Imaging;
 using Palace.Helpers;
 using Palace.Imaging;
 using Palace.Models;
@@ -177,9 +179,14 @@ public sealed partial class SmoothStillSurface : UserControl
         {
             SmoothPresenterLog.AppendNote(
                 dataDir,
-                $"smooth_life Restart debug sessionLive={_life.SessionLive} armed={_sessionArmed}");
+                $"smooth_life Restart debug sessionLive={_life.SessionLive} phase={_life.ViewportPhase} armed={_sessionArmed}");
             EnsureSession();
-            _life = _life with { SessionLive = true, GalleryBound = true };
+            _life = _life with
+            {
+                SessionLive = true,
+                GalleryBound = true,
+                ViewportPhase = SmoothStillViewportPhase.Arming,
+            };
             var epoch = Interlocked.Increment(ref _bindEpoch);
             var sourceDir = Environment.GetEnvironmentVariable("PALACE_DATA_DIR");
             _ = StartDebugDecodeAsync(epoch, string.IsNullOrWhiteSpace(sourceDir) ? null : sourceDir);
@@ -201,10 +208,15 @@ public sealed partial class SmoothStillSurface : UserControl
 
         SmoothPresenterLog.AppendNote(
             dataDir,
-            $"smooth_life Restart gallery sessionLive={_life.SessionLive} armed={_sessionArmed} path={_gallery.CurrentPath}");
+            $"smooth_life Restart gallery sessionLive={_life.SessionLive} phase={_life.ViewportPhase} armed={_sessionArmed} path={_gallery.CurrentPath}");
         var restartEpoch = Interlocked.Increment(ref _bindEpoch);
         EnsureSession();
-        _life = _life with { SessionLive = true, GalleryBound = true };
+        _life = _life with
+        {
+            SessionLive = true,
+            GalleryBound = true,
+            ViewportPhase = SmoothStillViewportPhase.Arming,
+        };
         _ = LoadGalleryPathAsync(restartEpoch);
     }
 
@@ -316,9 +328,10 @@ public sealed partial class SmoothStillSurface : UserControl
             if (!_sessionArmed)
             {
                 EnsureSession();
-                _life = _life with { SessionLive = true, GalleryBound = true };
             }
 
+            _life = SmoothStillLifecycle.BeginArming(
+                _life with { SessionLive = true, GalleryBound = true });
             _ = LoadGalleryPathAsync(epoch);
             return;
         }
@@ -478,6 +491,8 @@ public sealed partial class SmoothStillSurface : UserControl
             return;
         }
 
+        _life = SmoothStillLifecycle.BeginArming(_life);
+        ClearArmPreview();
         UnarmViewport();
         _tiles = null;
         _poolReady = false;
@@ -489,6 +504,9 @@ public sealed partial class SmoothStillSurface : UserControl
         {
             return;
         }
+
+        // One reduced Fit Scrgb decode → arm preview + Info hist (parallel with Working).
+        QueueArmPreviewAndAnalysis();
 
         try
         {
@@ -505,7 +523,6 @@ public sealed partial class SmoothStillSurface : UserControl
             }
 
             await ApplyWorkingResultAsync(decoded);
-            QueueSmoothAnalysis();
         }
         catch (OperationCanceledException)
         {
@@ -630,9 +647,9 @@ public sealed partial class SmoothStillSurface : UserControl
     }
 
     /// <summary>
-    /// Gallery: opacity-0 swap-chain + hide Zoom HUD until V2 is armed (dark
-    /// stage; skip Tick so native test pattern never presents). Host stays
-    /// Visible so the panel can size. Debug window keeps host opaque.
+    /// Gallery: opacity-0 swap-chain + hide Zoom HUD until V2 is armed; low-res
+    /// ImgArmPreview shows under the host while arming. Host stays Visible so
+    /// the panel can size. Debug window keeps host opaque.
     /// </summary>
     private void SyncArmedStageChrome()
     {
@@ -641,11 +658,13 @@ public sealed partial class SmoothStillSurface : UserControl
         {
             HostSmooth.Opacity = 1;
             BrdZoomHud.Visibility = Visibility.Visible;
+            SetArmPreviewVisible(false);
         }
         else
         {
             HostSmooth.Opacity = armed ? 1 : 0;
             BrdZoomHud.Visibility = armed ? Visibility.Visible : Visibility.Collapsed;
+            SetArmPreviewVisible(!armed && ImgArmPreview.Source is not null && _life.IsArming);
         }
 
         if (!armed)
@@ -654,6 +673,27 @@ public sealed partial class SmoothStillSurface : UserControl
             BtnZoomHudFit.IsChecked = false;
             BtnZoomHudActual.IsChecked = false;
         }
+    }
+
+    private void SetArmPreviewVisible(bool visible)
+    {
+        if (ImgArmPreview is null)
+        {
+            return;
+        }
+
+        ImgArmPreview.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void ClearArmPreview()
+    {
+        if (ImgArmPreview is null)
+        {
+            return;
+        }
+
+        ImgArmPreview.Source = null;
+        ImgArmPreview.Visibility = Visibility.Collapsed;
     }
 
     private void TearDownSession()
@@ -665,6 +705,7 @@ public sealed partial class SmoothStillSurface : UserControl
         _histCts = null;
         Interlocked.Increment(ref _histEpoch);
         _gallery?.ClearHistogram();
+        ClearArmPreview();
         _timer?.Stop();
         _timer = null;
         _presenter?.Dispose();
@@ -681,10 +722,12 @@ public sealed partial class SmoothStillSurface : UserControl
         SyncArmedStageChrome();
     }
 
-    private void QueueSmoothAnalysis()
+    /// <summary>
+    /// One reduced Fit Scrgb decode for arm preview + Info hist (never Working
+    /// floats). Cancelled on paging via <see cref="_histCts"/> / hist epoch.
+    /// </summary>
+    private void QueueArmPreviewAndAnalysis()
     {
-        // Working is GPU/tile source (BT.2020 1.0=203). Info histogram uses
-        // presented scRGB via shared GalleryHistogramDecode (never Working floats).
         var gallery = _gallery;
         if (gallery is null)
         {
@@ -702,12 +745,14 @@ public sealed partial class SmoothStillSurface : UserControl
                 CloudFile.IsOnlineOnly(item.Path),
                 AssetItemMapper.IsApiOnly(item),
                 GalleryMedia.CanShowPreview(item.Path));
-        if (!GalleryHistogram.ShouldBuild(
-                gallery.IsImage,
-                onlineOnly,
-                item is not null && AssetItemMapper.IsApiOnly(item),
-                item?.IsOrphan ?? true,
-                original))
+        var buildHist = GalleryHistogram.ShouldBuild(
+            gallery.IsImage,
+            onlineOnly,
+            item is not null && AssetItemMapper.IsApiOnly(item),
+            item?.IsOrphan ?? true,
+            original);
+
+        if (path is null || !CloudFile.Exists(path) || CloudFile.IsOnlineOnly(path))
         {
             Interlocked.Increment(ref _histEpoch);
             _histCts?.Cancel();
@@ -715,15 +760,14 @@ public sealed partial class SmoothStillSurface : UserControl
             return;
         }
 
+        if (!buildHist)
+        {
+            gallery.ClearHistogram();
+        }
+
         var epoch = Interlocked.Increment(ref _histEpoch);
         var probe = gallery.CurrentProbe;
         var hdr = probe.CanPresentHdr;
-        if (path is null || !CloudFile.Exists(path) || CloudFile.IsOnlineOnly(path))
-        {
-            gallery.ClearHistogram();
-            return;
-        }
-
         var filePath = path;
         var analysisProbe = hdr ? probe : GalleryHistogram.SdrDecodeProbe(probe);
         // Reduced-size Fit into the panel (legacy QueueFileHistogram) — never full ≥64MP.
@@ -741,31 +785,39 @@ public sealed partial class SmoothStillSurface : UserControl
         var token = _histCts.Token;
         _ = Task.Run(async () =>
         {
-            HdrAnalysisResult bins;
+            float[]? scrgb = null;
+            var fw = 0;
+            var fh = 0;
+            HdrAnalysisResult bins = HdrAnalysisResult.Empty;
+            byte[]? bgra = null;
             try
             {
-                bins = await GalleryHistogramDecode.AnalyzeAfterLoadAsync(
-                    async ct =>
-                    {
-                        var loaded = await HdrWicDecode.TryLoadAsync(
-                            filePath,
-                            analysisProbe,
-                            viewportPixelWidth: viewPxW,
-                            viewportPixelHeight: viewPxH,
-                            scaling: ImageScaling.Fit,
-                            ct,
-                            buildWorking: false).ConfigureAwait(false);
-                        var frame = loaded.Frame;
-                        return frame is null
-                            ? null
-                            : (frame.ScrgbRgba, frame.Width, frame.Height);
-                    },
+                var loaded = await HdrWicDecode.TryLoadAsync(
+                    filePath,
                     analysisProbe,
-                    token).ConfigureAwait(false);
+                    viewportPixelWidth: viewPxW,
+                    viewportPixelHeight: viewPxH,
+                    scaling: ImageScaling.Fit,
+                    token,
+                    buildWorking: false).ConfigureAwait(false);
+                var frame = loaded.Frame;
+                if (frame is not null)
+                {
+                    scrgb = frame.ScrgbRgba;
+                    fw = frame.Width;
+                    fh = frame.Height;
+                    bins = GalleryHistogramDecode.AnalyzeScrgb(scrgb, fw, fh, analysisProbe);
+                    bgra = ToneMap.ScrgbToBgra8(scrgb, fw, fh, token);
+                }
             }
             catch (OperationCanceledException)
             {
                 return;
+            }
+            catch
+            {
+                bins = HdrAnalysisResult.Empty;
+                bgra = null;
             }
 
             _ = DispatcherQueue.TryEnqueue(() =>
@@ -775,7 +827,33 @@ public sealed partial class SmoothStillSurface : UserControl
                     return;
                 }
 
-                gallery.SetAnalysis(bins);
+                if (buildHist)
+                {
+                    gallery.SetAnalysis(bins);
+                }
+
+                if (bgra is null || fw <= 0 || fh <= 0 || !_life.IsArming)
+                {
+                    return;
+                }
+
+                try
+                {
+                    var bmp = new WriteableBitmap(fw, fh);
+                    using (var stream = bmp.PixelBuffer.AsStream())
+                    {
+                        stream.Write(bgra, 0, bgra.Length);
+                    }
+
+                    bmp.Invalidate();
+                    ImgArmPreview.Source = bmp;
+                    ImgArmPreview.Stretch = Stretch.Uniform;
+                    SetArmPreviewVisible(true);
+                }
+                catch
+                {
+                    ClearArmPreview();
+                }
             });
         }, token);
     }
@@ -1260,6 +1338,10 @@ public sealed partial class SmoothStillSurface : UserControl
             }
 
             _ = presenter.Tick();
+            _life = SmoothStillLifecycle.MarkArmed(_life);
+            SmoothPresenterLog.AppendNote(
+                CatalogStore.DataDir(),
+                $"smooth_life MarkArmed phase={_life.ViewportPhase} path={_sourcePath}");
         }
 
         SyncArmedStageChrome();
