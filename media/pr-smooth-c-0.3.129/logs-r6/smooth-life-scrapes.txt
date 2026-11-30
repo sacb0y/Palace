@@ -6211,6 +6211,574 @@ smooth-presenter-frames.log: 2026-11-30T10:35:09.7589780+00:00 frame=278 d3d12 1
 smooth-presenter-frames.log: 2026-11-30T10:35:11.5925154+00:00 frame=360 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
 smooth-presenter-frames.log: 2026-11-30T10:35:14.2925061+00:00 frame=478 d3d12 1899x1200 wait_ms=0.003 render_ms=0.000 present_ms=0.000 total_ms=0.003 note=frame latency not ready — skipped
 smooth-presenter-frames.log: 2026-11-30T10:35:15.0168329+00:00 note=smooth_life Unloaded galleryBound=False sessionLive=False armed=False
+smooth-presenter-frames.log: 2026-11-30T10:55:56.4026445+00:00 note=smooth_life Restart gallery sessionLive=True phase=Arming armed=False path=C:\Users\iadag\AppData\Local\Temp\palace-sfw-215-prc\checker-10000x6400.png
+smooth-presenter-frames.log: 2026-11-30T10:55:56.9140969+00:00 note=SetMatrixTransform hr=0x00000000 scale=1.5x1.5
+smooth-presenter-frames.log: 2026-11-30T10:56:11.3041287+00:00 note=ImageStats P50=0.57692415 P99995=0.7156924 Max=0.7156924 MaxRgb=0.9628212 Lc=1.1538483 RefWhite=1 SourceClipped=False SourceClipRatio=0
+smooth-presenter-frames.log: 2026-11-30T10:56:11.5121121+00:00 note=gpu-vs-cpu mip#1 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:11.6529777+00:00 note=gpu-vs-cpu mip#2 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:11.7635787+00:00 note=gpu-vs-cpu mip#3 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:11.8668881+00:00 note=gpu-vs-cpu mip#4 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:11.9799553+00:00 note=gpu-vs-cpu mip#5 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:12.0922911+00:00 note=gpu-vs-cpu mip#6 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:12.1933928+00:00 note=gpu-vs-cpu mip#7 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:12.2914934+00:00 note=gpu-vs-cpu mip#8 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:12.4041097+00:00 note=gpu-vs-cpu mip#9 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:12.4588432+00:00 note=gpu-vs-cpu mip#10 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:12.5751437+00:00 note=gpu-vs-cpu mip#11 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:12.6668552+00:00 note=gpu-vs-cpu mip#12 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:12.7565813+00:00 note=gpu-vs-cpu mip#13 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:12.8507965+00:00 note=gpu-vs-cpu mip#14 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:12.9306505+00:00 note=gpu-vs-cpu mip#15 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:13.0171790+00:00 note=gpu-vs-cpu mip#16 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:13.1034334+00:00 note=gpu-vs-cpu mip#17 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:13.1911003+00:00 note=gpu-vs-cpu mip#18 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:13.2678474+00:00 note=gpu-vs-cpu mip#19 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:13.3187233+00:00 note=gpu-vs-cpu mip#20 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:13.4349260+00:00 note=gpu-vs-cpu mip#21 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:13.5208660+00:00 note=gpu-vs-cpu mip#22 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:13.6117482+00:00 note=gpu-vs-cpu mip#23 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:13.7050715+00:00 note=gpu-vs-cpu mip#24 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:13.7964963+00:00 note=gpu-vs-cpu mip#25 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:13.8923617+00:00 note=gpu-vs-cpu mip#26 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:13.9904969+00:00 note=gpu-vs-cpu mip#27 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:14.0850736+00:00 note=gpu-vs-cpu mip#28 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:14.3756177+00:00 note=gpu-vs-cpu mip#29 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:14.4220541+00:00 note=gpu-vs-cpu mip#30 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:14.5068757+00:00 note=gpu-vs-cpu mip#31 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:14.5806446+00:00 note=gpu-vs-cpu mip#32 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:14.6628559+00:00 note=gpu-vs-cpu mip#33 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:14.7339115+00:00 note=gpu-vs-cpu mip#34 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:14.8126735+00:00 note=gpu-vs-cpu mip#35 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:14.8877248+00:00 note=gpu-vs-cpu mip#36 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:14.9616562+00:00 note=gpu-vs-cpu mip#37 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:15.0341556+00:00 note=gpu-vs-cpu mip#38 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:15.0983173+00:00 note=gpu-vs-cpu mip#39 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:15.1404692+00:00 note=gpu-vs-cpu mip#40 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:15.2243141+00:00 note=gpu-vs-cpu mip#41 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:15.2892418+00:00 note=gpu-vs-cpu mip#42 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:15.3517991+00:00 note=gpu-vs-cpu mip#43 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:15.4131418+00:00 note=gpu-vs-cpu mip#44 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:15.4614276+00:00 note=gpu-vs-cpu mip#45 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:15.5097341+00:00 note=gpu-vs-cpu mip#46 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:15.5618208+00:00 note=gpu-vs-cpu mip#47 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:15.6106878+00:00 note=gpu-vs-cpu mip#48 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:15.6711479+00:00 note=gpu-vs-cpu mip#49 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:15.7115423+00:00 note=gpu-vs-cpu mip#50 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:15.7738916+00:00 note=gpu-vs-cpu mip#51 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:15.8249298+00:00 note=gpu-vs-cpu mip#52 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:15.8774727+00:00 note=gpu-vs-cpu mip#53 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:15.9210600+00:00 note=gpu-vs-cpu mip#54 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:15.9643612+00:00 note=gpu-vs-cpu mip#55 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.0107884+00:00 note=gpu-vs-cpu mip#56 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.0523786+00:00 note=gpu-vs-cpu mip#57 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.0973131+00:00 note=gpu-vs-cpu mip#58 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.1389522+00:00 note=gpu-vs-cpu mip#59 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.1670434+00:00 note=gpu-vs-cpu mip#60 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.1841789+00:00 note=gpu-vs-cpu mip#61 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.2015878+00:00 note=gpu-vs-cpu mip#62 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.2191937+00:00 note=gpu-vs-cpu mip#63 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.2364064+00:00 note=gpu-vs-cpu mip#64 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.2556708+00:00 note=gpu-vs-cpu mip#65 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.2769940+00:00 note=gpu-vs-cpu mip#66 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.2953273+00:00 note=gpu-vs-cpu mip#67 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.3187228+00:00 note=gpu-vs-cpu mip#68 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.3376918+00:00 note=gpu-vs-cpu mip#69 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.3548585+00:00 note=gpu-vs-cpu mip#70 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.3916743+00:00 note=gpu-vs-cpu mip#71 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.4216717+00:00 note=gpu-vs-cpu mip#72 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.4508383+00:00 note=gpu-vs-cpu mip#73 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.4791639+00:00 note=gpu-vs-cpu mip#74 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.5039297+00:00 note=gpu-vs-cpu mip#75 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.5350712+00:00 note=gpu-vs-cpu mip#76 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.5643218+00:00 note=gpu-vs-cpu mip#77 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.5925271+00:00 note=gpu-vs-cpu mip#78 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.6192336+00:00 note=gpu-vs-cpu mip#79 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.6455507+00:00 note=gpu-vs-cpu mip#80 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.6728342+00:00 note=gpu-vs-cpu mip#81 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.7007557+00:00 note=gpu-vs-cpu mip#82 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.7281802+00:00 note=gpu-vs-cpu mip#83 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.7577657+00:00 note=gpu-vs-cpu mip#84 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.7901424+00:00 note=gpu-vs-cpu mip#85 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.8095761+00:00 note=gpu-vs-cpu mip#86 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.8295509+00:00 note=gpu-vs-cpu mip#87 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.8462803+00:00 note=gpu-vs-cpu mip#88 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.8674947+00:00 note=gpu-vs-cpu mip#89 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.8848505+00:00 note=gpu-vs-cpu mip#90 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.9163690+00:00 note=gpu-vs-cpu mip#91 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.9463688+00:00 note=gpu-vs-cpu mip#92 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.9703079+00:00 note=gpu-vs-cpu mip#93 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.9948551+00:00 note=gpu-vs-cpu mip#94 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:17.0193063+00:00 note=gpu-vs-cpu mip#95 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:17.0398337+00:00 note=gpu-vs-cpu mip#96 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:17.0539167+00:00 note=DisplayTarget IsHdrOutput=False PeakNits=203 SdrWhiteNits=203 PeakNormalized=1 rawSdrWhiteLevel=80 rawWindowsHdr=False
+smooth-presenter-frames.log: 2026-11-30T10:56:17.2568371+00:00 note=smooth_life MarkArmed phase=Armed path=C:\Users\iadag\AppData\Local\Temp\palace-sfw-215-prc\checker-10000x6400.png
+smooth-presenter-frames.log: 2026-11-30T10:56:17.2588288+00:00 frame=2 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:17.2699355+00:00 note=SetMatrixTransform hr=0x00000000 scale=1.5x1.5
+smooth-presenter-frames.log: 2026-11-30T10:56:17.4585111+00:00 frame=9 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:17.6742311+00:00 frame=17 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:17.8382971+00:00 frame=22 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:17.9444790+00:00 frame=25 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:18.2271815+00:00 frame=35 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:18.5086478+00:00 frame=46 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:18.6589828+00:00 frame=51 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:18.7783340+00:00 frame=55 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:19.0098785+00:00 frame=63 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:19.2092893+00:00 frame=70 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:19.2452418+00:00 frame=71 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:19.6943383+00:00 frame=89 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:19.9083607+00:00 frame=97 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:20.4260067+00:00 frame=116 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:20.6109574+00:00 frame=122 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:20.7765502+00:00 frame=128 d3d12 1899x1200 wait_ms=0.007 render_ms=0.000 present_ms=0.000 total_ms=0.007 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:21.3789838+00:00 frame=150 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:21.6603070+00:00 frame=160 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:21.9943120+00:00 frame=172 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:22.1442169+00:00 frame=177 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:22.3444964+00:00 frame=185 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:22.8607172+00:00 frame=205 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:23.1291078+00:00 frame=215 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:23.4420210+00:00 frame=227 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:23.5918143+00:00 frame=232 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:23.7961388+00:00 frame=239 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:24.0291145+00:00 frame=248 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:24.0631467+00:00 frame=249 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:24.4126365+00:00 frame=262 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:24.6421816+00:00 frame=270 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:24.7791660+00:00 frame=275 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:24.8792366+00:00 frame=278 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:24.9445477+00:00 frame=280 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:24.9917799+00:00 frame=281 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:25.2300215+00:00 frame=290 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:25.5966547+00:00 frame=303 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:25.6450805+00:00 frame=304 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:25.8972104+00:00 frame=313 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:25.9796805+00:00 frame=316 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:26.1126332+00:00 frame=320 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:26.2802595+00:00 frame=326 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:26.3636002+00:00 frame=329 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:26.4805985+00:00 frame=333 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:26.8139190+00:00 frame=347 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:27.1968842+00:00 frame=363 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:27.5139335+00:00 frame=377 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:27.7301689+00:00 frame=386 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:29.0812839+00:00 frame=442 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:29.1315344+00:00 frame=443 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:31.1156070+00:00 frame=530 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:31.2319445+00:00 frame=534 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:31.4133611+00:00 frame=542 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:31.5818076+00:00 frame=548 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:31.6646281+00:00 frame=551 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:31.7644229+00:00 frame=554 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:32.1322166+00:00 frame=569 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:32.4476090+00:00 frame=582 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:32.6298975+00:00 frame=589 d3d12 1899x1200 wait_ms=0.003 render_ms=0.000 present_ms=0.000 total_ms=0.003 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:32.6991641+00:00 frame=591 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:32.8158252+00:00 frame=595 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:33.0820965+00:00 frame=606 d3d12 1899x1200 wait_ms=0.003 render_ms=0.000 present_ms=0.000 total_ms=0.003 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:34.0330069+00:00 frame=644 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:34.2171942+00:00 frame=651 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:35.8999227+00:00 frame=722 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:36.4491952+00:00 frame=746 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:36.5501547+00:00 frame=750 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:36.6158770+00:00 frame=752 d3d12 1899x1200 wait_ms=0.003 render_ms=0.000 present_ms=0.000 total_ms=0.003 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:37.0161179+00:00 frame=769 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:37.8339284+00:00 frame=804 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:38.0334481+00:00 frame=812 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:38.1504621+00:00 frame=816 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:38.2854190+00:00 frame=821 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:38.3797003+00:00 frame=824 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:38.5171331+00:00 frame=830 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:38.8827776+00:00 frame=845 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:38.9175186+00:00 frame=846 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:39.0005582+00:00 frame=849 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:39.2346351+00:00 frame=858 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:39.4678517+00:00 frame=867 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:40.1493677+00:00 frame=896 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:40.1847820+00:00 frame=897 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:40.4843591+00:00 frame=909 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:41.1848959+00:00 frame=941 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:41.8516477+00:00 frame=969 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:42.2320126+00:00 frame=984 d3d12 1899x1200 wait_ms=0.004 render_ms=0.000 present_ms=0.000 total_ms=0.004 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:42.9332393+00:00 frame=1013 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:43.3018964+00:00 frame=1029 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:43.6525619+00:00 frame=1044 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:44.1024802+00:00 frame=1063 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:44.2189000+00:00 frame=1068 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:45.0192990+00:00 frame=1103 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:45.0526241+00:00 frame=1104 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:45.1357497+00:00 frame=1107 d3d12 1899x1200 wait_ms=0.003 render_ms=0.000 present_ms=0.000 total_ms=0.003 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:46.4193037+00:00 frame=1163 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:46.8027377+00:00 frame=1178 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:47.4869641+00:00 frame=1209 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:48.5538173+00:00 frame=1256 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:50.1376243+00:00 frame=1325 d3d12 1899x1200 wait_ms=0.003 render_ms=0.000 present_ms=0.000 total_ms=0.003 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:50.7358304+00:00 frame=1348 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:50.8972287+00:00 frame=1353 d3d12 1899x1200 wait_ms=0.003 render_ms=0.000 present_ms=0.000 total_ms=0.003 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:51.2521544+00:00 frame=1367 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:51.3702173+00:00 frame=1371 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:51.4171768+00:00 frame=1372 d3d12 1899x1200 wait_ms=0.004 render_ms=0.000 present_ms=0.000 total_ms=0.004 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:51.4493831+00:00 frame=1373 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:51.7983797+00:00 frame=1385 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:52.0702101+00:00 frame=1395 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:52.1485016+00:00 frame=1397 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:52.7548535+00:00 frame=1418 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:53.0326283+00:00 frame=1427 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:53.7875889+00:00 frame=1458 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:54.1387076+00:00 frame=1473 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:54.2041446+00:00 frame=1475 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:54.5656800+00:00 frame=1489 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:55.6361599+00:00 frame=1530 d3d12 1899x1200 wait_ms=0.004 render_ms=0.000 present_ms=0.000 total_ms=0.004 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:55.6834116+00:00 frame=1531 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:55.8890755+00:00 frame=1538 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:56.0879527+00:00 frame=1545 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:56.2397697+00:00 frame=1550 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:56.3349704+00:00 frame=1553 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:56.4395923+00:00 frame=1556 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:56.7727589+00:00 frame=1568 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:56.9009794+00:00 frame=1572 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:57.0041061+00:00 frame=1576 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:57.0507279+00:00 frame=1577 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:57.1229263+00:00 frame=1580 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:57.3068072+00:00 frame=1586 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:57.5062601+00:00 frame=1592 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:58.0390438+00:00 frame=1613 d3d12 1899x1200 wait_ms=0.003 render_ms=0.000 present_ms=0.000 total_ms=0.003 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:58.3198382+00:00 frame=1616 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:58.3565468+00:00 frame=1617 d3d12 1899x1200 wait_ms=0.003 render_ms=0.000 present_ms=0.000 total_ms=0.003 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:58.6017781+00:00 frame=1625 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:58.7067056+00:00 frame=1628 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:58.7859944+00:00 frame=1630 d3d12 1899x1200 wait_ms=0.008 render_ms=0.000 present_ms=0.000 total_ms=0.008 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:59.4071977+00:00 frame=1653 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:00.3069403+00:00 frame=1684 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:00.3553249+00:00 frame=1685 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:00.6563655+00:00 frame=1695 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:00.7036253+00:00 frame=1696 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:00.8397877+00:00 frame=1701 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:00.8872977+00:00 frame=1702 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:01.1575104+00:00 frame=1711 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:01.5860134+00:00 frame=1726 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:01.6581277+00:00 frame=1728 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:01.6912529+00:00 frame=1729 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:01.7550628+00:00 frame=1731 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:02.0413706+00:00 frame=1741 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:02.0884732+00:00 frame=1742 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:02.2861098+00:00 frame=1748 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:02.4871959+00:00 frame=1755 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:02.7576368+00:00 frame=1765 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:02.9240178+00:00 frame=1771 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:03.4414826+00:00 frame=1789 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:03.5206977+00:00 frame=1791 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:03.6086020+00:00 frame=1794 d3d12 1899x1200 wait_ms=0.003 render_ms=0.000 present_ms=0.000 total_ms=0.003 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:03.6897462+00:00 frame=1796 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:03.7586925+00:00 frame=1798 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:03.9086930+00:00 frame=1803 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:03.9914781+00:00 frame=1806 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:04.3560229+00:00 frame=1819 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:04.5383062+00:00 frame=1825 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:04.6417428+00:00 frame=1828 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:04.6748495+00:00 frame=1829 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:05.1414788+00:00 frame=1847 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:05.3586118+00:00 frame=1854 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:05.5088548+00:00 frame=1859 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:05.5733876+00:00 frame=1861 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:05.7249829+00:00 frame=1866 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:05.8039346+00:00 frame=1868 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:05.8752327+00:00 frame=1870 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:05.9551488+00:00 frame=1872 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:06.0022851+00:00 frame=1873 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:06.1069070+00:00 frame=1877 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:06.3761396+00:00 frame=1887 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:06.6595320+00:00 frame=1897 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:06.9257496+00:00 frame=1906 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:07.0263722+00:00 frame=1909 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:07.1251558+00:00 frame=1913 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:07.1721380+00:00 frame=1914 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:07.7430964+00:00 frame=1935 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:08.0764728+00:00 frame=1947 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:08.2430501+00:00 frame=1953 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:08.4099615+00:00 frame=1958 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:08.7254755+00:00 frame=1971 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:09.0103508+00:00 frame=1982 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:09.2270353+00:00 frame=1990 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:09.5768752+00:00 frame=2004 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:10.1421699+00:00 frame=2025 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:10.1771197+00:00 frame=2026 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:10.3436572+00:00 frame=2032 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:10.3771895+00:00 frame=2033 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:10.7269728+00:00 frame=2046 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:10.7608808+00:00 frame=2047 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:10.8077311+00:00 frame=2048 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:11.1899074+00:00 frame=2062 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:11.2595188+00:00 frame=2064 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:11.4925019+00:00 frame=2073 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:11.7246925+00:00 frame=2082 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:11.7943800+00:00 frame=2084 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:11.9108981+00:00 frame=2088 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:12.0427656+00:00 frame=2093 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:12.3276913+00:00 frame=2104 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:12.5601706+00:00 frame=2113 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:12.6114396+00:00 frame=2114 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:12.6772500+00:00 frame=2116 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:12.7746635+00:00 frame=2119 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:12.8449399+00:00 frame=2121 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:12.9949063+00:00 frame=2126 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:13.1406116+00:00 frame=2131 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:13.1790895+00:00 frame=2132 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:13.5284431+00:00 frame=2145 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:13.6113330+00:00 frame=2148 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:13.6614643+00:00 frame=2149 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:14.1588312+00:00 frame=2169 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:14.2451541+00:00 frame=2172 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:14.7434171+00:00 frame=2190 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:14.7780514+00:00 frame=2191 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:15.5264698+00:00 frame=2219 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:16.5126472+00:00 frame=2258 d3d12 1899x1200 wait_ms=0.003 render_ms=0.000 present_ms=0.000 total_ms=0.003 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:16.6250741+00:00 frame=2262 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:17.2293146+00:00 frame=2287 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:17.3783326+00:00 frame=2292 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:17.4442163+00:00 frame=2294 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:17.9121115+00:00 frame=2313 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:18.3295842+00:00 frame=2330 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:18.4258401+00:00 frame=2333 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:18.5126728+00:00 frame=2336 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:18.6298355+00:00 frame=2340 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:18.7267522+00:00 frame=2343 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:18.8289404+00:00 frame=2347 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:19.0968114+00:00 frame=2356 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:19.2277067+00:00 frame=2361 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:19.4783695+00:00 frame=2370 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:20.7786514+00:00 frame=2423 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:21.5424054+00:00 frame=2450 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:21.6474703+00:00 frame=2453 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:21.8619804+00:00 frame=2460 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:22.0433129+00:00 frame=2466 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:22.0905866+00:00 frame=2467 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:23.2813058+00:00 frame=2517 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:23.3804067+00:00 frame=2521 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:23.5473337+00:00 frame=2528 d3d12 1899x1200 wait_ms=0.003 render_ms=0.000 present_ms=0.000 total_ms=0.003 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:24.0982737+00:00 frame=2551 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:24.2149294+00:00 frame=2556 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:24.7818266+00:00 frame=2580 d3d12 1899x1200 wait_ms=0.003 render_ms=0.000 present_ms=0.000 total_ms=0.003 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:25.3813529+00:00 frame=2607 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:25.4484449+00:00 frame=2609 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:25.6817139+00:00 frame=2616 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:25.7819699+00:00 frame=2620 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:25.8319299+00:00 frame=2621 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:26.0123540+00:00 frame=2628 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:28.9161348+00:00 frame=2755 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:28.9828110+00:00 frame=2757 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:30.1667763+00:00 frame=2808 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:30.5496323+00:00 frame=2824 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:31.1666628+00:00 frame=2852 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:31.6504724+00:00 frame=2874 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:31.8672831+00:00 frame=2884 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:32.4839465+00:00 frame=2911 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:33.6176107+00:00 frame=2962 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:33.6840369+00:00 frame=2964 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:34.0343417+00:00 frame=2979 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:34.0675012+00:00 frame=2980 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:34.5511991+00:00 frame=3001 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:35.0678326+00:00 frame=3023 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:35.1012277+00:00 frame=3024 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:35.6330884+00:00 frame=3046 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:35.7517436+00:00 frame=3051 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:36.3184736+00:00 frame=3075 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:36.6837407+00:00 frame=3090 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:37.0354720+00:00 frame=3105 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:37.2010348+00:00 frame=3112 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:37.3017751+00:00 frame=3116 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:37.5502465+00:00 frame=3127 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:37.9023257+00:00 frame=3142 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:38.0678336+00:00 frame=3148 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:38.2689247+00:00 frame=3156 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:38.3857624+00:00 frame=3161 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:38.6188810+00:00 frame=3171 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:38.7861250+00:00 frame=3178 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:39.3003856+00:00 frame=3201 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:40.0024127+00:00 frame=3232 d3d12 1899x1200 wait_ms=0.017 render_ms=0.000 present_ms=0.000 total_ms=0.017 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:40.0361013+00:00 frame=3233 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:40.1849848+00:00 frame=3239 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:40.7200135+00:00 frame=3263 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:40.8863260+00:00 frame=3270 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:41.0503366+00:00 frame=3276 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:41.8198968+00:00 frame=3309 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:41.8535218+00:00 frame=3310 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:41.9368216+00:00 frame=3313 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:41.9704139+00:00 frame=3314 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:42.3869645+00:00 frame=3332 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:43.0039298+00:00 frame=3360 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:43.5709049+00:00 frame=3385 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:44.6586708+00:00 frame=3435 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:44.6864666+00:00 frame=3435 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:44.8379630+00:00 frame=3440 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:45.4377490+00:00 frame=3463 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:45.9544384+00:00 frame=3484 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:46.2484801+00:00 frame=3493 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:58:54.7256621+00:00 note=smooth_life Restart gallery sessionLive=True phase=Arming armed=False path=C:\Users\iadag\AppData\Local\Temp\palace-sfw-215-prc\checker-10000x6400.png
+smooth-presenter-frames.log: 2026-11-30T10:58:54.9371105+00:00 note=SetMatrixTransform hr=0x00000000 scale=1.5x1.5
+smooth-presenter-frames.log: 2026-11-30T10:59:08.2744369+00:00 note=ImageStats P50=0.57692415 P99995=0.7156924 Max=0.7156924 MaxRgb=0.9628212 Lc=1.1538483 RefWhite=1 SourceClipped=False SourceClipRatio=0
+smooth-presenter-frames.log: 2026-11-30T10:59:08.4307699+00:00 note=gpu-vs-cpu mip#1 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:08.5151901+00:00 note=gpu-vs-cpu mip#2 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:08.6133537+00:00 note=gpu-vs-cpu mip#3 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:08.7023971+00:00 note=gpu-vs-cpu mip#4 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:08.7894457+00:00 note=gpu-vs-cpu mip#5 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:08.8755515+00:00 note=gpu-vs-cpu mip#6 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:08.9593727+00:00 note=gpu-vs-cpu mip#7 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:09.0462138+00:00 note=gpu-vs-cpu mip#8 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:09.1299055+00:00 note=gpu-vs-cpu mip#9 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:09.1721719+00:00 note=gpu-vs-cpu mip#10 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:09.2535131+00:00 note=gpu-vs-cpu mip#11 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:09.3193073+00:00 note=gpu-vs-cpu mip#12 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:09.4009231+00:00 note=gpu-vs-cpu mip#13 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:09.4773343+00:00 note=gpu-vs-cpu mip#14 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:09.5594185+00:00 note=gpu-vs-cpu mip#15 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:09.6458730+00:00 note=gpu-vs-cpu mip#16 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:09.7324965+00:00 note=gpu-vs-cpu mip#17 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:09.8229296+00:00 note=gpu-vs-cpu mip#18 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:09.9135795+00:00 note=gpu-vs-cpu mip#19 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:09.9685656+00:00 note=gpu-vs-cpu mip#20 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:10.0918521+00:00 note=gpu-vs-cpu mip#21 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:10.1988393+00:00 note=gpu-vs-cpu mip#22 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:10.3015371+00:00 note=gpu-vs-cpu mip#23 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:10.3984549+00:00 note=gpu-vs-cpu mip#24 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:10.5076750+00:00 note=gpu-vs-cpu mip#25 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:10.5969594+00:00 note=gpu-vs-cpu mip#26 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:10.6892359+00:00 note=gpu-vs-cpu mip#27 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:10.7841703+00:00 note=gpu-vs-cpu mip#28 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:10.8793744+00:00 note=gpu-vs-cpu mip#29 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:10.9385901+00:00 note=gpu-vs-cpu mip#30 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:11.0577600+00:00 note=gpu-vs-cpu mip#31 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:11.1530995+00:00 note=gpu-vs-cpu mip#32 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:11.2521237+00:00 note=gpu-vs-cpu mip#33 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:11.3480004+00:00 note=gpu-vs-cpu mip#34 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:11.4651046+00:00 note=gpu-vs-cpu mip#35 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:11.5611829+00:00 note=gpu-vs-cpu mip#36 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:11.6649705+00:00 note=gpu-vs-cpu mip#37 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:11.7549402+00:00 note=gpu-vs-cpu mip#38 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:11.8497229+00:00 note=gpu-vs-cpu mip#39 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:11.9047714+00:00 note=gpu-vs-cpu mip#40 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:12.0283059+00:00 note=gpu-vs-cpu mip#41 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:12.1190643+00:00 note=gpu-vs-cpu mip#42 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:12.2104180+00:00 note=gpu-vs-cpu mip#43 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:12.3019703+00:00 note=gpu-vs-cpu mip#44 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:12.3919493+00:00 note=gpu-vs-cpu mip#45 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:12.4813020+00:00 note=gpu-vs-cpu mip#46 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:12.5740230+00:00 note=gpu-vs-cpu mip#47 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:12.6706596+00:00 note=gpu-vs-cpu mip#48 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:12.7670122+00:00 note=gpu-vs-cpu mip#49 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:12.8223042+00:00 note=gpu-vs-cpu mip#50 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:12.9203796+00:00 note=gpu-vs-cpu mip#51 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:12.9914249+00:00 note=gpu-vs-cpu mip#52 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:13.0558300+00:00 note=gpu-vs-cpu mip#53 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:13.1202866+00:00 note=gpu-vs-cpu mip#54 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:13.1812103+00:00 note=gpu-vs-cpu mip#55 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:13.2402804+00:00 note=gpu-vs-cpu mip#56 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:13.3004932+00:00 note=gpu-vs-cpu mip#57 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:13.3659535+00:00 note=gpu-vs-cpu mip#58 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:13.4331987+00:00 note=gpu-vs-cpu mip#59 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:13.4852664+00:00 note=gpu-vs-cpu mip#60 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:13.5146249+00:00 note=gpu-vs-cpu mip#61 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:13.5421059+00:00 note=gpu-vs-cpu mip#62 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:13.5740885+00:00 note=gpu-vs-cpu mip#63 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:13.6027049+00:00 note=gpu-vs-cpu mip#64 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:13.6329422+00:00 note=gpu-vs-cpu mip#65 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:13.6633070+00:00 note=gpu-vs-cpu mip#66 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:13.6902947+00:00 note=gpu-vs-cpu mip#67 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:13.7194906+00:00 note=gpu-vs-cpu mip#68 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:13.7491306+00:00 note=gpu-vs-cpu mip#69 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:13.7754196+00:00 note=gpu-vs-cpu mip#70 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:13.8393854+00:00 note=gpu-vs-cpu mip#71 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:13.8876412+00:00 note=gpu-vs-cpu mip#72 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:13.9387297+00:00 note=gpu-vs-cpu mip#73 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:13.9946548+00:00 note=gpu-vs-cpu mip#74 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:14.0455421+00:00 note=gpu-vs-cpu mip#75 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:14.1031915+00:00 note=gpu-vs-cpu mip#76 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:14.4641489+00:00 note=gpu-vs-cpu mip#77 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:14.5092823+00:00 note=gpu-vs-cpu mip#78 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:14.5555898+00:00 note=gpu-vs-cpu mip#79 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:14.5973366+00:00 note=gpu-vs-cpu mip#80 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:14.6448748+00:00 note=gpu-vs-cpu mip#81 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:14.6863307+00:00 note=gpu-vs-cpu mip#82 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:14.7215393+00:00 note=gpu-vs-cpu mip#83 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:14.7542159+00:00 note=gpu-vs-cpu mip#84 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:14.7834137+00:00 note=gpu-vs-cpu mip#85 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:14.8058574+00:00 note=gpu-vs-cpu mip#86 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:14.8268441+00:00 note=gpu-vs-cpu mip#87 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:14.8482881+00:00 note=gpu-vs-cpu mip#88 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:14.8686480+00:00 note=gpu-vs-cpu mip#89 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:14.8890844+00:00 note=gpu-vs-cpu mip#90 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:14.9233429+00:00 note=gpu-vs-cpu mip#91 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:14.9590568+00:00 note=gpu-vs-cpu mip#92 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:14.9849721+00:00 note=gpu-vs-cpu mip#93 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:15.0102079+00:00 note=gpu-vs-cpu mip#94 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:15.0366528+00:00 note=gpu-vs-cpu mip#95 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:15.0553259+00:00 note=gpu-vs-cpu mip#96 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:15.0698619+00:00 note=DisplayTarget IsHdrOutput=False PeakNits=203 SdrWhiteNits=203 PeakNormalized=1 rawSdrWhiteLevel=80 rawWindowsHdr=False
+smooth-presenter-frames.log: 2026-11-30T10:59:15.2660937+00:00 note=smooth_life MarkArmed phase=Armed path=C:\Users\iadag\AppData\Local\Temp\palace-sfw-215-prc\checker-10000x6400.png
+smooth-presenter-frames.log: 2026-11-30T10:59:15.2675973+00:00 frame=2 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:15.2789523+00:00 note=SetMatrixTransform hr=0x00000000 scale=1.5x1.5
+smooth-presenter-frames.log: 2026-11-30T10:59:16.0491788+00:00 frame=33 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:18.5314136+00:00 frame=142 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:18.7992640+00:00 frame=153 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:19.1445227+00:00 frame=166 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:19.6623365+00:00 frame=184 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:19.7971284+00:00 frame=188 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:20.2001034+00:00 frame=203 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:21.5173205+00:00 frame=260 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:21.7508921+00:00 frame=270 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:22.0335227+00:00 frame=282 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:22.1841534+00:00 frame=288 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:22.3170534+00:00 frame=293 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:22.3814239+00:00 frame=295 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:22.8169711+00:00 frame=314 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:24.1175388+00:00 frame=371 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:24.4998311+00:00 frame=388 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:24.8176094+00:00 frame=401 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:25.7019768+00:00 frame=439 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:26.5689856+00:00 frame=477 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:27.7688804+00:00 frame=526 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:28.9364017+00:00 frame=575 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:30.1532169+00:00 frame=629 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:30.7860547+00:00 frame=659 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:31.1192576+00:00 frame=673 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:31.1531727+00:00 frame=674 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:31.8529857+00:00 frame=703 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:32.2021678+00:00 frame=717 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:33.0920917+00:00 frame=755 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:33.3879142+00:00 frame=766 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:34.0772759+00:00 note=smooth_life Unloaded galleryBound=False sessionLive=False armed=False
+smooth-presenter-frames.log: 2026-11-30T10:59:46.7810516+00:00 note=SetMatrixTransform hr=0x00000000 scale=1.5x1.5
+smooth-presenter-frames.log: 2026-11-30T10:59:47.4086600+00:00 note=ImageStats P50=0.22831926 P99995=0.22831926 Max=0.22831924 MaxRgb=0.5570949 Lc=1 RefWhite=1 SourceClipped=False SourceClipRatio=0
+smooth-presenter-frames.log: 2026-11-30T10:59:47.4356321+00:00 note=DisplayTarget IsHdrOutput=False PeakNits=203 SdrWhiteNits=203 PeakNormalized=1 rawSdrWhiteLevel=80 rawWindowsHdr=False
+smooth-presenter-frames.log: 2026-11-30T10:59:47.5875828+00:00 note=smooth_life MarkArmed phase=Armed path=C:\Users\iadag\AppData\Local\Temp\palace-sfw-215-prc\flat-67-135-203-640x360.png
+smooth-presenter-frames.log: 2026-11-30T10:59:47.5888657+00:00 frame=2 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:47.6147661+00:00 note=SetMatrixTransform hr=0x00000000 scale=1.5x1.5
+smooth-presenter-frames.log: 2026-11-30T10:59:47.7405533+00:00 frame=7 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:48.4905922+00:00 frame=36 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:48.6423955+00:00 frame=41 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:49.5085998+00:00 frame=73 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:49.7085683+00:00 frame=80 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:49.7567290+00:00 frame=81 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:50.0594101+00:00 frame=92 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:50.2419037+00:00 frame=99 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:50.4087569+00:00 frame=105 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:50.7249322+00:00 frame=117 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:51.2753635+00:00 frame=138 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:51.5063521+00:00 frame=146 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:52.0085104+00:00 frame=166 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:52.2932995+00:00 frame=177 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:52.3911600+00:00 frame=180 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:54.2593669+00:00 frame=252 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:54.3772692+00:00 frame=256 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:54.4440386+00:00 frame=259 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:55.1911127+00:00 frame=286 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:55.5097517+00:00 frame=298 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:55.8435437+00:00 frame=310 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:56.0100262+00:00 frame=316 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:56.3907444+00:00 frame=330 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:56.4947795+00:00 frame=333 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:57.6422237+00:00 frame=376 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:57.7770942+00:00 frame=381 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:58.1339058+00:00 note=smooth_life Unloaded galleryBound=False sessionLive=False armed=False
 smooth-presenter-frames.log: 2026-11-30T04:33:40.3008548+00:00 note=SetMatrixTransform hr=0x00000000 scale=1.5x1.5
 smooth-presenter-frames.log: 2026-11-30T04:33:40.3633753+00:00 frame=3 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
 smooth-presenter-frames.log: 2026-11-30T04:33:40.3847657+00:00 note=SetMatrixTransform hr=0x00000000 scale=1.5x1.5
@@ -12424,3 +12992,571 @@ smooth-presenter-frames.log: 2026-11-30T10:35:09.7589780+00:00 frame=278 d3d12 1
 smooth-presenter-frames.log: 2026-11-30T10:35:11.5925154+00:00 frame=360 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
 smooth-presenter-frames.log: 2026-11-30T10:35:14.2925061+00:00 frame=478 d3d12 1899x1200 wait_ms=0.003 render_ms=0.000 present_ms=0.000 total_ms=0.003 note=frame latency not ready — skipped
 smooth-presenter-frames.log: 2026-11-30T10:35:15.0168329+00:00 note=smooth_life Unloaded galleryBound=False sessionLive=False armed=False
+smooth-presenter-frames.log: 2026-11-30T10:55:56.4026445+00:00 note=smooth_life Restart gallery sessionLive=True phase=Arming armed=False path=C:\Users\iadag\AppData\Local\Temp\palace-sfw-215-prc\checker-10000x6400.png
+smooth-presenter-frames.log: 2026-11-30T10:55:56.9140969+00:00 note=SetMatrixTransform hr=0x00000000 scale=1.5x1.5
+smooth-presenter-frames.log: 2026-11-30T10:56:11.3041287+00:00 note=ImageStats P50=0.57692415 P99995=0.7156924 Max=0.7156924 MaxRgb=0.9628212 Lc=1.1538483 RefWhite=1 SourceClipped=False SourceClipRatio=0
+smooth-presenter-frames.log: 2026-11-30T10:56:11.5121121+00:00 note=gpu-vs-cpu mip#1 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:11.6529777+00:00 note=gpu-vs-cpu mip#2 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:11.7635787+00:00 note=gpu-vs-cpu mip#3 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:11.8668881+00:00 note=gpu-vs-cpu mip#4 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:11.9799553+00:00 note=gpu-vs-cpu mip#5 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:12.0922911+00:00 note=gpu-vs-cpu mip#6 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:12.1933928+00:00 note=gpu-vs-cpu mip#7 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:12.2914934+00:00 note=gpu-vs-cpu mip#8 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:12.4041097+00:00 note=gpu-vs-cpu mip#9 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:12.4588432+00:00 note=gpu-vs-cpu mip#10 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:12.5751437+00:00 note=gpu-vs-cpu mip#11 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:12.6668552+00:00 note=gpu-vs-cpu mip#12 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:12.7565813+00:00 note=gpu-vs-cpu mip#13 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:12.8507965+00:00 note=gpu-vs-cpu mip#14 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:12.9306505+00:00 note=gpu-vs-cpu mip#15 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:13.0171790+00:00 note=gpu-vs-cpu mip#16 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:13.1034334+00:00 note=gpu-vs-cpu mip#17 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:13.1911003+00:00 note=gpu-vs-cpu mip#18 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:13.2678474+00:00 note=gpu-vs-cpu mip#19 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:13.3187233+00:00 note=gpu-vs-cpu mip#20 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:13.4349260+00:00 note=gpu-vs-cpu mip#21 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:13.5208660+00:00 note=gpu-vs-cpu mip#22 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:13.6117482+00:00 note=gpu-vs-cpu mip#23 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:13.7050715+00:00 note=gpu-vs-cpu mip#24 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:13.7964963+00:00 note=gpu-vs-cpu mip#25 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:13.8923617+00:00 note=gpu-vs-cpu mip#26 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:13.9904969+00:00 note=gpu-vs-cpu mip#27 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:14.0850736+00:00 note=gpu-vs-cpu mip#28 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:14.3756177+00:00 note=gpu-vs-cpu mip#29 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:14.4220541+00:00 note=gpu-vs-cpu mip#30 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:14.5068757+00:00 note=gpu-vs-cpu mip#31 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:14.5806446+00:00 note=gpu-vs-cpu mip#32 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:14.6628559+00:00 note=gpu-vs-cpu mip#33 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:14.7339115+00:00 note=gpu-vs-cpu mip#34 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:14.8126735+00:00 note=gpu-vs-cpu mip#35 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:14.8877248+00:00 note=gpu-vs-cpu mip#36 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:14.9616562+00:00 note=gpu-vs-cpu mip#37 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:15.0341556+00:00 note=gpu-vs-cpu mip#38 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:15.0983173+00:00 note=gpu-vs-cpu mip#39 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:15.1404692+00:00 note=gpu-vs-cpu mip#40 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:15.2243141+00:00 note=gpu-vs-cpu mip#41 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:15.2892418+00:00 note=gpu-vs-cpu mip#42 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:15.3517991+00:00 note=gpu-vs-cpu mip#43 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:15.4131418+00:00 note=gpu-vs-cpu mip#44 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:15.4614276+00:00 note=gpu-vs-cpu mip#45 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:15.5097341+00:00 note=gpu-vs-cpu mip#46 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:15.5618208+00:00 note=gpu-vs-cpu mip#47 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:15.6106878+00:00 note=gpu-vs-cpu mip#48 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:15.6711479+00:00 note=gpu-vs-cpu mip#49 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:15.7115423+00:00 note=gpu-vs-cpu mip#50 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:15.7738916+00:00 note=gpu-vs-cpu mip#51 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:15.8249298+00:00 note=gpu-vs-cpu mip#52 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:15.8774727+00:00 note=gpu-vs-cpu mip#53 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:15.9210600+00:00 note=gpu-vs-cpu mip#54 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:15.9643612+00:00 note=gpu-vs-cpu mip#55 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.0107884+00:00 note=gpu-vs-cpu mip#56 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.0523786+00:00 note=gpu-vs-cpu mip#57 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.0973131+00:00 note=gpu-vs-cpu mip#58 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.1389522+00:00 note=gpu-vs-cpu mip#59 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.1670434+00:00 note=gpu-vs-cpu mip#60 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.1841789+00:00 note=gpu-vs-cpu mip#61 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.2015878+00:00 note=gpu-vs-cpu mip#62 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.2191937+00:00 note=gpu-vs-cpu mip#63 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.2364064+00:00 note=gpu-vs-cpu mip#64 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.2556708+00:00 note=gpu-vs-cpu mip#65 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.2769940+00:00 note=gpu-vs-cpu mip#66 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.2953273+00:00 note=gpu-vs-cpu mip#67 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.3187228+00:00 note=gpu-vs-cpu mip#68 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.3376918+00:00 note=gpu-vs-cpu mip#69 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.3548585+00:00 note=gpu-vs-cpu mip#70 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.3916743+00:00 note=gpu-vs-cpu mip#71 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.4216717+00:00 note=gpu-vs-cpu mip#72 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.4508383+00:00 note=gpu-vs-cpu mip#73 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.4791639+00:00 note=gpu-vs-cpu mip#74 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.5039297+00:00 note=gpu-vs-cpu mip#75 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.5350712+00:00 note=gpu-vs-cpu mip#76 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.5643218+00:00 note=gpu-vs-cpu mip#77 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.5925271+00:00 note=gpu-vs-cpu mip#78 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.6192336+00:00 note=gpu-vs-cpu mip#79 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.6455507+00:00 note=gpu-vs-cpu mip#80 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.6728342+00:00 note=gpu-vs-cpu mip#81 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.7007557+00:00 note=gpu-vs-cpu mip#82 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.7281802+00:00 note=gpu-vs-cpu mip#83 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.7577657+00:00 note=gpu-vs-cpu mip#84 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.7901424+00:00 note=gpu-vs-cpu mip#85 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.8095761+00:00 note=gpu-vs-cpu mip#86 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.8295509+00:00 note=gpu-vs-cpu mip#87 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.8462803+00:00 note=gpu-vs-cpu mip#88 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.8674947+00:00 note=gpu-vs-cpu mip#89 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.8848505+00:00 note=gpu-vs-cpu mip#90 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.9163690+00:00 note=gpu-vs-cpu mip#91 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.9463688+00:00 note=gpu-vs-cpu mip#92 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.9703079+00:00 note=gpu-vs-cpu mip#93 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:16.9948551+00:00 note=gpu-vs-cpu mip#94 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:17.0193063+00:00 note=gpu-vs-cpu mip#95 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:17.0398337+00:00 note=gpu-vs-cpu mip#96 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:56:17.0539167+00:00 note=DisplayTarget IsHdrOutput=False PeakNits=203 SdrWhiteNits=203 PeakNormalized=1 rawSdrWhiteLevel=80 rawWindowsHdr=False
+smooth-presenter-frames.log: 2026-11-30T10:56:17.2568371+00:00 note=smooth_life MarkArmed phase=Armed path=C:\Users\iadag\AppData\Local\Temp\palace-sfw-215-prc\checker-10000x6400.png
+smooth-presenter-frames.log: 2026-11-30T10:56:17.2588288+00:00 frame=2 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:17.2699355+00:00 note=SetMatrixTransform hr=0x00000000 scale=1.5x1.5
+smooth-presenter-frames.log: 2026-11-30T10:56:17.4585111+00:00 frame=9 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:17.6742311+00:00 frame=17 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:17.8382971+00:00 frame=22 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:17.9444790+00:00 frame=25 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:18.2271815+00:00 frame=35 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:18.5086478+00:00 frame=46 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:18.6589828+00:00 frame=51 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:18.7783340+00:00 frame=55 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:19.0098785+00:00 frame=63 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:19.2092893+00:00 frame=70 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:19.2452418+00:00 frame=71 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:19.6943383+00:00 frame=89 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:19.9083607+00:00 frame=97 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:20.4260067+00:00 frame=116 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:20.6109574+00:00 frame=122 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:20.7765502+00:00 frame=128 d3d12 1899x1200 wait_ms=0.007 render_ms=0.000 present_ms=0.000 total_ms=0.007 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:21.3789838+00:00 frame=150 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:21.6603070+00:00 frame=160 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:21.9943120+00:00 frame=172 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:22.1442169+00:00 frame=177 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:22.3444964+00:00 frame=185 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:22.8607172+00:00 frame=205 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:23.1291078+00:00 frame=215 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:23.4420210+00:00 frame=227 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:23.5918143+00:00 frame=232 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:23.7961388+00:00 frame=239 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:24.0291145+00:00 frame=248 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:24.0631467+00:00 frame=249 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:24.4126365+00:00 frame=262 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:24.6421816+00:00 frame=270 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:24.7791660+00:00 frame=275 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:24.8792366+00:00 frame=278 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:24.9445477+00:00 frame=280 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:24.9917799+00:00 frame=281 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:25.2300215+00:00 frame=290 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:25.5966547+00:00 frame=303 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:25.6450805+00:00 frame=304 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:25.8972104+00:00 frame=313 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:25.9796805+00:00 frame=316 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:26.1126332+00:00 frame=320 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:26.2802595+00:00 frame=326 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:26.3636002+00:00 frame=329 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:26.4805985+00:00 frame=333 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:26.8139190+00:00 frame=347 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:27.1968842+00:00 frame=363 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:27.5139335+00:00 frame=377 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:27.7301689+00:00 frame=386 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:29.0812839+00:00 frame=442 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:29.1315344+00:00 frame=443 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:31.1156070+00:00 frame=530 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:31.2319445+00:00 frame=534 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:31.4133611+00:00 frame=542 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:31.5818076+00:00 frame=548 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:31.6646281+00:00 frame=551 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:31.7644229+00:00 frame=554 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:32.1322166+00:00 frame=569 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:32.4476090+00:00 frame=582 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:32.6298975+00:00 frame=589 d3d12 1899x1200 wait_ms=0.003 render_ms=0.000 present_ms=0.000 total_ms=0.003 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:32.6991641+00:00 frame=591 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:32.8158252+00:00 frame=595 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:33.0820965+00:00 frame=606 d3d12 1899x1200 wait_ms=0.003 render_ms=0.000 present_ms=0.000 total_ms=0.003 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:34.0330069+00:00 frame=644 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:34.2171942+00:00 frame=651 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:35.8999227+00:00 frame=722 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:36.4491952+00:00 frame=746 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:36.5501547+00:00 frame=750 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:36.6158770+00:00 frame=752 d3d12 1899x1200 wait_ms=0.003 render_ms=0.000 present_ms=0.000 total_ms=0.003 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:37.0161179+00:00 frame=769 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:37.8339284+00:00 frame=804 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:38.0334481+00:00 frame=812 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:38.1504621+00:00 frame=816 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:38.2854190+00:00 frame=821 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:38.3797003+00:00 frame=824 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:38.5171331+00:00 frame=830 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:38.8827776+00:00 frame=845 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:38.9175186+00:00 frame=846 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:39.0005582+00:00 frame=849 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:39.2346351+00:00 frame=858 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:39.4678517+00:00 frame=867 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:40.1493677+00:00 frame=896 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:40.1847820+00:00 frame=897 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:40.4843591+00:00 frame=909 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:41.1848959+00:00 frame=941 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:41.8516477+00:00 frame=969 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:42.2320126+00:00 frame=984 d3d12 1899x1200 wait_ms=0.004 render_ms=0.000 present_ms=0.000 total_ms=0.004 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:42.9332393+00:00 frame=1013 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:43.3018964+00:00 frame=1029 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:43.6525619+00:00 frame=1044 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:44.1024802+00:00 frame=1063 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:44.2189000+00:00 frame=1068 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:45.0192990+00:00 frame=1103 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:45.0526241+00:00 frame=1104 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:45.1357497+00:00 frame=1107 d3d12 1899x1200 wait_ms=0.003 render_ms=0.000 present_ms=0.000 total_ms=0.003 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:46.4193037+00:00 frame=1163 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:46.8027377+00:00 frame=1178 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:47.4869641+00:00 frame=1209 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:48.5538173+00:00 frame=1256 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:50.1376243+00:00 frame=1325 d3d12 1899x1200 wait_ms=0.003 render_ms=0.000 present_ms=0.000 total_ms=0.003 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:50.7358304+00:00 frame=1348 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:50.8972287+00:00 frame=1353 d3d12 1899x1200 wait_ms=0.003 render_ms=0.000 present_ms=0.000 total_ms=0.003 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:51.2521544+00:00 frame=1367 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:51.3702173+00:00 frame=1371 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:51.4171768+00:00 frame=1372 d3d12 1899x1200 wait_ms=0.004 render_ms=0.000 present_ms=0.000 total_ms=0.004 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:51.4493831+00:00 frame=1373 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:51.7983797+00:00 frame=1385 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:52.0702101+00:00 frame=1395 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:52.1485016+00:00 frame=1397 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:52.7548535+00:00 frame=1418 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:53.0326283+00:00 frame=1427 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:53.7875889+00:00 frame=1458 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:54.1387076+00:00 frame=1473 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:54.2041446+00:00 frame=1475 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:54.5656800+00:00 frame=1489 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:55.6361599+00:00 frame=1530 d3d12 1899x1200 wait_ms=0.004 render_ms=0.000 present_ms=0.000 total_ms=0.004 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:55.6834116+00:00 frame=1531 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:55.8890755+00:00 frame=1538 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:56.0879527+00:00 frame=1545 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:56.2397697+00:00 frame=1550 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:56.3349704+00:00 frame=1553 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:56.4395923+00:00 frame=1556 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:56.7727589+00:00 frame=1568 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:56.9009794+00:00 frame=1572 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:57.0041061+00:00 frame=1576 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:57.0507279+00:00 frame=1577 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:57.1229263+00:00 frame=1580 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:57.3068072+00:00 frame=1586 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:57.5062601+00:00 frame=1592 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:58.0390438+00:00 frame=1613 d3d12 1899x1200 wait_ms=0.003 render_ms=0.000 present_ms=0.000 total_ms=0.003 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:58.3198382+00:00 frame=1616 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:58.3565468+00:00 frame=1617 d3d12 1899x1200 wait_ms=0.003 render_ms=0.000 present_ms=0.000 total_ms=0.003 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:58.6017781+00:00 frame=1625 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:58.7067056+00:00 frame=1628 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:58.7859944+00:00 frame=1630 d3d12 1899x1200 wait_ms=0.008 render_ms=0.000 present_ms=0.000 total_ms=0.008 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:56:59.4071977+00:00 frame=1653 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:00.3069403+00:00 frame=1684 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:00.3553249+00:00 frame=1685 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:00.6563655+00:00 frame=1695 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:00.7036253+00:00 frame=1696 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:00.8397877+00:00 frame=1701 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:00.8872977+00:00 frame=1702 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:01.1575104+00:00 frame=1711 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:01.5860134+00:00 frame=1726 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:01.6581277+00:00 frame=1728 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:01.6912529+00:00 frame=1729 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:01.7550628+00:00 frame=1731 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:02.0413706+00:00 frame=1741 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:02.0884732+00:00 frame=1742 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:02.2861098+00:00 frame=1748 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:02.4871959+00:00 frame=1755 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:02.7576368+00:00 frame=1765 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:02.9240178+00:00 frame=1771 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:03.4414826+00:00 frame=1789 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:03.5206977+00:00 frame=1791 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:03.6086020+00:00 frame=1794 d3d12 1899x1200 wait_ms=0.003 render_ms=0.000 present_ms=0.000 total_ms=0.003 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:03.6897462+00:00 frame=1796 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:03.7586925+00:00 frame=1798 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:03.9086930+00:00 frame=1803 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:03.9914781+00:00 frame=1806 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:04.3560229+00:00 frame=1819 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:04.5383062+00:00 frame=1825 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:04.6417428+00:00 frame=1828 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:04.6748495+00:00 frame=1829 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:05.1414788+00:00 frame=1847 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:05.3586118+00:00 frame=1854 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:05.5088548+00:00 frame=1859 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:05.5733876+00:00 frame=1861 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:05.7249829+00:00 frame=1866 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:05.8039346+00:00 frame=1868 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:05.8752327+00:00 frame=1870 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:05.9551488+00:00 frame=1872 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:06.0022851+00:00 frame=1873 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:06.1069070+00:00 frame=1877 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:06.3761396+00:00 frame=1887 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:06.6595320+00:00 frame=1897 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:06.9257496+00:00 frame=1906 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:07.0263722+00:00 frame=1909 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:07.1251558+00:00 frame=1913 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:07.1721380+00:00 frame=1914 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:07.7430964+00:00 frame=1935 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:08.0764728+00:00 frame=1947 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:08.2430501+00:00 frame=1953 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:08.4099615+00:00 frame=1958 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:08.7254755+00:00 frame=1971 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:09.0103508+00:00 frame=1982 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:09.2270353+00:00 frame=1990 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:09.5768752+00:00 frame=2004 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:10.1421699+00:00 frame=2025 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:10.1771197+00:00 frame=2026 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:10.3436572+00:00 frame=2032 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:10.3771895+00:00 frame=2033 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:10.7269728+00:00 frame=2046 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:10.7608808+00:00 frame=2047 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:10.8077311+00:00 frame=2048 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:11.1899074+00:00 frame=2062 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:11.2595188+00:00 frame=2064 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:11.4925019+00:00 frame=2073 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:11.7246925+00:00 frame=2082 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:11.7943800+00:00 frame=2084 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:11.9108981+00:00 frame=2088 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:12.0427656+00:00 frame=2093 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:12.3276913+00:00 frame=2104 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:12.5601706+00:00 frame=2113 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:12.6114396+00:00 frame=2114 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:12.6772500+00:00 frame=2116 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:12.7746635+00:00 frame=2119 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:12.8449399+00:00 frame=2121 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:12.9949063+00:00 frame=2126 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:13.1406116+00:00 frame=2131 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:13.1790895+00:00 frame=2132 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:13.5284431+00:00 frame=2145 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:13.6113330+00:00 frame=2148 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:13.6614643+00:00 frame=2149 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:14.1588312+00:00 frame=2169 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:14.2451541+00:00 frame=2172 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:14.7434171+00:00 frame=2190 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:14.7780514+00:00 frame=2191 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:15.5264698+00:00 frame=2219 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:16.5126472+00:00 frame=2258 d3d12 1899x1200 wait_ms=0.003 render_ms=0.000 present_ms=0.000 total_ms=0.003 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:16.6250741+00:00 frame=2262 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:17.2293146+00:00 frame=2287 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:17.3783326+00:00 frame=2292 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:17.4442163+00:00 frame=2294 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:17.9121115+00:00 frame=2313 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:18.3295842+00:00 frame=2330 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:18.4258401+00:00 frame=2333 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:18.5126728+00:00 frame=2336 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:18.6298355+00:00 frame=2340 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:18.7267522+00:00 frame=2343 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:18.8289404+00:00 frame=2347 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:19.0968114+00:00 frame=2356 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:19.2277067+00:00 frame=2361 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:19.4783695+00:00 frame=2370 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:20.7786514+00:00 frame=2423 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:21.5424054+00:00 frame=2450 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:21.6474703+00:00 frame=2453 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:21.8619804+00:00 frame=2460 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:22.0433129+00:00 frame=2466 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:22.0905866+00:00 frame=2467 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:23.2813058+00:00 frame=2517 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:23.3804067+00:00 frame=2521 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:23.5473337+00:00 frame=2528 d3d12 1899x1200 wait_ms=0.003 render_ms=0.000 present_ms=0.000 total_ms=0.003 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:24.0982737+00:00 frame=2551 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:24.2149294+00:00 frame=2556 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:24.7818266+00:00 frame=2580 d3d12 1899x1200 wait_ms=0.003 render_ms=0.000 present_ms=0.000 total_ms=0.003 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:25.3813529+00:00 frame=2607 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:25.4484449+00:00 frame=2609 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:25.6817139+00:00 frame=2616 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:25.7819699+00:00 frame=2620 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:25.8319299+00:00 frame=2621 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:26.0123540+00:00 frame=2628 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:28.9161348+00:00 frame=2755 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:28.9828110+00:00 frame=2757 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:30.1667763+00:00 frame=2808 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:30.5496323+00:00 frame=2824 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:31.1666628+00:00 frame=2852 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:31.6504724+00:00 frame=2874 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:31.8672831+00:00 frame=2884 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:32.4839465+00:00 frame=2911 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:33.6176107+00:00 frame=2962 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:33.6840369+00:00 frame=2964 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:34.0343417+00:00 frame=2979 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:34.0675012+00:00 frame=2980 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:34.5511991+00:00 frame=3001 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:35.0678326+00:00 frame=3023 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:35.1012277+00:00 frame=3024 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:35.6330884+00:00 frame=3046 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:35.7517436+00:00 frame=3051 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:36.3184736+00:00 frame=3075 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:36.6837407+00:00 frame=3090 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:37.0354720+00:00 frame=3105 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:37.2010348+00:00 frame=3112 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:37.3017751+00:00 frame=3116 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:37.5502465+00:00 frame=3127 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:37.9023257+00:00 frame=3142 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:38.0678336+00:00 frame=3148 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:38.2689247+00:00 frame=3156 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:38.3857624+00:00 frame=3161 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:38.6188810+00:00 frame=3171 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:38.7861250+00:00 frame=3178 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:39.3003856+00:00 frame=3201 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:40.0024127+00:00 frame=3232 d3d12 1899x1200 wait_ms=0.017 render_ms=0.000 present_ms=0.000 total_ms=0.017 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:40.0361013+00:00 frame=3233 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:40.1849848+00:00 frame=3239 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:40.7200135+00:00 frame=3263 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:40.8863260+00:00 frame=3270 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:41.0503366+00:00 frame=3276 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:41.8198968+00:00 frame=3309 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:41.8535218+00:00 frame=3310 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:41.9368216+00:00 frame=3313 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:41.9704139+00:00 frame=3314 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:42.3869645+00:00 frame=3332 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:43.0039298+00:00 frame=3360 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:43.5709049+00:00 frame=3385 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:44.6586708+00:00 frame=3435 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:44.6864666+00:00 frame=3435 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:44.8379630+00:00 frame=3440 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:45.4377490+00:00 frame=3463 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:45.9544384+00:00 frame=3484 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:57:46.2484801+00:00 frame=3493 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:58:54.7256621+00:00 note=smooth_life Restart gallery sessionLive=True phase=Arming armed=False path=C:\Users\iadag\AppData\Local\Temp\palace-sfw-215-prc\checker-10000x6400.png
+smooth-presenter-frames.log: 2026-11-30T10:58:54.9371105+00:00 note=SetMatrixTransform hr=0x00000000 scale=1.5x1.5
+smooth-presenter-frames.log: 2026-11-30T10:59:08.2744369+00:00 note=ImageStats P50=0.57692415 P99995=0.7156924 Max=0.7156924 MaxRgb=0.9628212 Lc=1.1538483 RefWhite=1 SourceClipped=False SourceClipRatio=0
+smooth-presenter-frames.log: 2026-11-30T10:59:08.4307699+00:00 note=gpu-vs-cpu mip#1 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:08.5151901+00:00 note=gpu-vs-cpu mip#2 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:08.6133537+00:00 note=gpu-vs-cpu mip#3 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:08.7023971+00:00 note=gpu-vs-cpu mip#4 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:08.7894457+00:00 note=gpu-vs-cpu mip#5 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:08.8755515+00:00 note=gpu-vs-cpu mip#6 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:08.9593727+00:00 note=gpu-vs-cpu mip#7 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:09.0462138+00:00 note=gpu-vs-cpu mip#8 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:09.1299055+00:00 note=gpu-vs-cpu mip#9 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:09.1721719+00:00 note=gpu-vs-cpu mip#10 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:09.2535131+00:00 note=gpu-vs-cpu mip#11 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:09.3193073+00:00 note=gpu-vs-cpu mip#12 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:09.4009231+00:00 note=gpu-vs-cpu mip#13 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:09.4773343+00:00 note=gpu-vs-cpu mip#14 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:09.5594185+00:00 note=gpu-vs-cpu mip#15 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:09.6458730+00:00 note=gpu-vs-cpu mip#16 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:09.7324965+00:00 note=gpu-vs-cpu mip#17 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:09.8229296+00:00 note=gpu-vs-cpu mip#18 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:09.9135795+00:00 note=gpu-vs-cpu mip#19 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:09.9685656+00:00 note=gpu-vs-cpu mip#20 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:10.0918521+00:00 note=gpu-vs-cpu mip#21 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:10.1988393+00:00 note=gpu-vs-cpu mip#22 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:10.3015371+00:00 note=gpu-vs-cpu mip#23 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:10.3984549+00:00 note=gpu-vs-cpu mip#24 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:10.5076750+00:00 note=gpu-vs-cpu mip#25 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:10.5969594+00:00 note=gpu-vs-cpu mip#26 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:10.6892359+00:00 note=gpu-vs-cpu mip#27 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:10.7841703+00:00 note=gpu-vs-cpu mip#28 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:10.8793744+00:00 note=gpu-vs-cpu mip#29 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:10.9385901+00:00 note=gpu-vs-cpu mip#30 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:11.0577600+00:00 note=gpu-vs-cpu mip#31 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:11.1530995+00:00 note=gpu-vs-cpu mip#32 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:11.2521237+00:00 note=gpu-vs-cpu mip#33 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:11.3480004+00:00 note=gpu-vs-cpu mip#34 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:11.4651046+00:00 note=gpu-vs-cpu mip#35 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:11.5611829+00:00 note=gpu-vs-cpu mip#36 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:11.6649705+00:00 note=gpu-vs-cpu mip#37 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:11.7549402+00:00 note=gpu-vs-cpu mip#38 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:11.8497229+00:00 note=gpu-vs-cpu mip#39 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:11.9047714+00:00 note=gpu-vs-cpu mip#40 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:12.0283059+00:00 note=gpu-vs-cpu mip#41 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:12.1190643+00:00 note=gpu-vs-cpu mip#42 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:12.2104180+00:00 note=gpu-vs-cpu mip#43 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:12.3019703+00:00 note=gpu-vs-cpu mip#44 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:12.3919493+00:00 note=gpu-vs-cpu mip#45 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:12.4813020+00:00 note=gpu-vs-cpu mip#46 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:12.5740230+00:00 note=gpu-vs-cpu mip#47 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:12.6706596+00:00 note=gpu-vs-cpu mip#48 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:12.7670122+00:00 note=gpu-vs-cpu mip#49 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:12.8223042+00:00 note=gpu-vs-cpu mip#50 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:12.9203796+00:00 note=gpu-vs-cpu mip#51 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:12.9914249+00:00 note=gpu-vs-cpu mip#52 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:13.0558300+00:00 note=gpu-vs-cpu mip#53 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:13.1202866+00:00 note=gpu-vs-cpu mip#54 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:13.1812103+00:00 note=gpu-vs-cpu mip#55 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:13.2402804+00:00 note=gpu-vs-cpu mip#56 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:13.3004932+00:00 note=gpu-vs-cpu mip#57 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:13.3659535+00:00 note=gpu-vs-cpu mip#58 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:13.4331987+00:00 note=gpu-vs-cpu mip#59 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:13.4852664+00:00 note=gpu-vs-cpu mip#60 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:13.5146249+00:00 note=gpu-vs-cpu mip#61 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:13.5421059+00:00 note=gpu-vs-cpu mip#62 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:13.5740885+00:00 note=gpu-vs-cpu mip#63 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:13.6027049+00:00 note=gpu-vs-cpu mip#64 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:13.6329422+00:00 note=gpu-vs-cpu mip#65 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:13.6633070+00:00 note=gpu-vs-cpu mip#66 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:13.6902947+00:00 note=gpu-vs-cpu mip#67 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:13.7194906+00:00 note=gpu-vs-cpu mip#68 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:13.7491306+00:00 note=gpu-vs-cpu mip#69 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:13.7754196+00:00 note=gpu-vs-cpu mip#70 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:13.8393854+00:00 note=gpu-vs-cpu mip#71 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:13.8876412+00:00 note=gpu-vs-cpu mip#72 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:13.9387297+00:00 note=gpu-vs-cpu mip#73 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:13.9946548+00:00 note=gpu-vs-cpu mip#74 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:14.0455421+00:00 note=gpu-vs-cpu mip#75 maxAbs=0.000488281 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:14.1031915+00:00 note=gpu-vs-cpu mip#76 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:14.4641489+00:00 note=gpu-vs-cpu mip#77 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:14.5092823+00:00 note=gpu-vs-cpu mip#78 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:14.5555898+00:00 note=gpu-vs-cpu mip#79 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:14.5973366+00:00 note=gpu-vs-cpu mip#80 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:14.6448748+00:00 note=gpu-vs-cpu mip#81 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:14.6863307+00:00 note=gpu-vs-cpu mip#82 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:14.7215393+00:00 note=gpu-vs-cpu mip#83 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:14.7542159+00:00 note=gpu-vs-cpu mip#84 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:14.7834137+00:00 note=gpu-vs-cpu mip#85 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:14.8058574+00:00 note=gpu-vs-cpu mip#86 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:14.8268441+00:00 note=gpu-vs-cpu mip#87 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:14.8482881+00:00 note=gpu-vs-cpu mip#88 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:14.8686480+00:00 note=gpu-vs-cpu mip#89 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:14.8890844+00:00 note=gpu-vs-cpu mip#90 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:14.9233429+00:00 note=gpu-vs-cpu mip#91 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:14.9590568+00:00 note=gpu-vs-cpu mip#92 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:14.9849721+00:00 note=gpu-vs-cpu mip#93 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:15.0102079+00:00 note=gpu-vs-cpu mip#94 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:15.0366528+00:00 note=gpu-vs-cpu mip#95 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:15.0553259+00:00 note=gpu-vs-cpu mip#96 maxAbs=0.000244141 over1ulp=0
+smooth-presenter-frames.log: 2026-11-30T10:59:15.0698619+00:00 note=DisplayTarget IsHdrOutput=False PeakNits=203 SdrWhiteNits=203 PeakNormalized=1 rawSdrWhiteLevel=80 rawWindowsHdr=False
+smooth-presenter-frames.log: 2026-11-30T10:59:15.2660937+00:00 note=smooth_life MarkArmed phase=Armed path=C:\Users\iadag\AppData\Local\Temp\palace-sfw-215-prc\checker-10000x6400.png
+smooth-presenter-frames.log: 2026-11-30T10:59:15.2675973+00:00 frame=2 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:15.2789523+00:00 note=SetMatrixTransform hr=0x00000000 scale=1.5x1.5
+smooth-presenter-frames.log: 2026-11-30T10:59:16.0491788+00:00 frame=33 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:18.5314136+00:00 frame=142 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:18.7992640+00:00 frame=153 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:19.1445227+00:00 frame=166 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:19.6623365+00:00 frame=184 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:19.7971284+00:00 frame=188 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:20.2001034+00:00 frame=203 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:21.5173205+00:00 frame=260 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:21.7508921+00:00 frame=270 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:22.0335227+00:00 frame=282 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:22.1841534+00:00 frame=288 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:22.3170534+00:00 frame=293 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:22.3814239+00:00 frame=295 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:22.8169711+00:00 frame=314 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:24.1175388+00:00 frame=371 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:24.4998311+00:00 frame=388 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:24.8176094+00:00 frame=401 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:25.7019768+00:00 frame=439 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:26.5689856+00:00 frame=477 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:27.7688804+00:00 frame=526 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:28.9364017+00:00 frame=575 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:30.1532169+00:00 frame=629 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:30.7860547+00:00 frame=659 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:31.1192576+00:00 frame=673 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:31.1531727+00:00 frame=674 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:31.8529857+00:00 frame=703 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:32.2021678+00:00 frame=717 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:33.0920917+00:00 frame=755 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:33.3879142+00:00 frame=766 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:34.0772759+00:00 note=smooth_life Unloaded galleryBound=False sessionLive=False armed=False
+smooth-presenter-frames.log: 2026-11-30T10:59:46.7810516+00:00 note=SetMatrixTransform hr=0x00000000 scale=1.5x1.5
+smooth-presenter-frames.log: 2026-11-30T10:59:47.4086600+00:00 note=ImageStats P50=0.22831926 P99995=0.22831926 Max=0.22831924 MaxRgb=0.5570949 Lc=1 RefWhite=1 SourceClipped=False SourceClipRatio=0
+smooth-presenter-frames.log: 2026-11-30T10:59:47.4356321+00:00 note=DisplayTarget IsHdrOutput=False PeakNits=203 SdrWhiteNits=203 PeakNormalized=1 rawSdrWhiteLevel=80 rawWindowsHdr=False
+smooth-presenter-frames.log: 2026-11-30T10:59:47.5875828+00:00 note=smooth_life MarkArmed phase=Armed path=C:\Users\iadag\AppData\Local\Temp\palace-sfw-215-prc\flat-67-135-203-640x360.png
+smooth-presenter-frames.log: 2026-11-30T10:59:47.5888657+00:00 frame=2 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:47.6147661+00:00 note=SetMatrixTransform hr=0x00000000 scale=1.5x1.5
+smooth-presenter-frames.log: 2026-11-30T10:59:47.7405533+00:00 frame=7 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:48.4905922+00:00 frame=36 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:48.6423955+00:00 frame=41 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:49.5085998+00:00 frame=73 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:49.7085683+00:00 frame=80 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:49.7567290+00:00 frame=81 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:50.0594101+00:00 frame=92 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:50.2419037+00:00 frame=99 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:50.4087569+00:00 frame=105 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:50.7249322+00:00 frame=117 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:51.2753635+00:00 frame=138 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:51.5063521+00:00 frame=146 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:52.0085104+00:00 frame=166 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:52.2932995+00:00 frame=177 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:52.3911600+00:00 frame=180 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:54.2593669+00:00 frame=252 d3d12 1899x1200 wait_ms=0.001 render_ms=0.000 present_ms=0.000 total_ms=0.001 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:54.3772692+00:00 frame=256 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:54.4440386+00:00 frame=259 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:55.1911127+00:00 frame=286 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:55.5097517+00:00 frame=298 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:55.8435437+00:00 frame=310 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:56.0100262+00:00 frame=316 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:56.3907444+00:00 frame=330 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:56.4947795+00:00 frame=333 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:57.6422237+00:00 frame=376 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:57.7770942+00:00 frame=381 d3d12 1899x1200 wait_ms=0.002 render_ms=0.000 present_ms=0.000 total_ms=0.002 note=frame latency not ready — skipped
+smooth-presenter-frames.log: 2026-11-30T10:59:58.1339058+00:00 note=smooth_life Unloaded galleryBound=False sessionLive=False armed=False

@@ -1,0 +1,1 @@
+﻿STATUS=[gallery] HUD=absent (legacy) InfoBtn=[on] version=0.3.129 tip=3c0ee3a4fbefcbbac176d4c0afa3d8306b1ef55f HWND-PrintWindow 5E1F theme=dark ActualTheme=Dark scale=150% smoothLocalSettings=ON tip 3c0ee3a MID-ARM preview under Smooth while Arming; checker-10000x6400; time-since-open=2.06s; RGB=195,194,189; markArmedSeen=False; midOk=True; zero Smooth toggles Phase B.
