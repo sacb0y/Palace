@@ -1,1 +1,0 @@
-﻿STATUS=[gallery] HUD%=[19%] InfoBtn=[on] version=0.3.129 tip=efa867c313f6f5a9cc1e4d9e3f593c53a0d42135 HWND-PrintWindow 5E1F theme=dark ActualTheme=Dark scale=150% smoothLocalSettings=ON R5 SURGICAL FIRST-OPEN arm proof; STAY ON CHECKER; no Next/Prev; Fit+Info OPEN+hist; zero Smooth toggles; tip efa867c.

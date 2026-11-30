@@ -1,0 +1,187 @@
+2026-11-30T05:10:13.2232610-05:00 junction ok C:\Users\iadag\AppData\Local\Packages\PalaceOrganizeTest-5E1F_1z32rh13vfry6\LocalState\palace-data -> C:\Users\iadag\AppData\Local\Temp\palace-agent-data-215-prc
+2026-11-30T05:10:15.2692541-05:00 tip=c562a45641a098f334d732a95f422911fc1d57f2 host=FENRIR-STUDIO identity=5E1F trials=3 out=C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r6-failseq
+2026-11-30T05:10:15.2730424-05:00 === PHASE A: persist Smooth ON ===
+2026-11-30T05:10:37.9392930-05:00 phaseA pid=29428
+2026-11-30T05:10:39.3090496-05:00 select NavSettings -w 14485058
+2026-11-30T05:10:40.5281555-05:00 select BtnSettingsNav_Viewer -w 14485058
+2026-11-30T05:10:42.0950637-05:00 phaseA pre-toggle Smooth=on
+2026-11-30T05:10:42.0981005-05:00 phaseA persisted Smooth=on (must be On)
+2026-11-30T05:10:46.4350501-05:00 phaseA process killed; LocalSettings should hold ViewerSmoothPresenter=true
+2026-11-30T05:10:46.4436000-05:00 === PHASE B: relaunch, Smooth ON, zero TglSmoothPresenter toggles ===
+2026-11-30T05:11:12.3311209-05:00 phaseB pid=41332 smoothTogglesSoFar=0
+2026-11-30T05:11:13.2394615-05:00 select NavSettings -w 14550594
+2026-11-30T05:11:14.5063950-05:00 select BtnSettingsNav_Viewer -w 14550594
+2026-11-30T05:11:16.3875606-05:00 phaseB Smooth readback=on (NO toggle issued)
+2026-11-30T05:11:16.4104240-05:00 === TRIAL 1 / 3 ===
+2026-11-30T05:11:17.4591961-05:00 trial 1 open checker-10000x6400 (first GalleryWindow)
+2026-11-30T05:11:17.4898494-05:00 open-attempt=1 namePart=checker-10000x6400
+2026-11-30T05:11:17.5118243-05:00 dismiss PopupHost hwnd=23069906 escape
+2026-11-30T05:11:18.6086483-05:00 dismiss PopupHost click via main -w 14550594
+2026-11-30T05:11:20.0051939-05:00 dismiss send-keys escape -w 14550594
+2026-11-30T05:11:20.8065870-05:00 select NavLibrary -w 14550594
+2026-11-30T05:11:22.4575177-05:00 folder-select tri-palacesfw215prc-992a
+2026-11-30T05:11:25.6696157-05:00 open checker-10000x6400 itm-checker10000x64-9903 attempt=1
+2026-11-30T05:11:28.4409676-05:00 menu target PopupHost hwnd=12718928
+2026-11-30T05:11:29.1273701-05:00 menu invoke MnuOpenInNewWindow -w 14550594
+2026-11-30T05:11:29.8385928-05:00 menuOk=True attempt=1
+2026-11-30T05:11:31.3658194-05:00 dismiss send-keys escape -w 14550594
+2026-11-30T05:11:32.1031662-05:00 gallery=23137830 namePart=checker-10000x6400 attempt=1
+2026-11-30T05:11:32.5812701-05:00 wait-hud-any 0 present=False hud=
+2026-11-30T05:11:33.8418616-05:00 wait-hud-any 1 present=False hud=
+2026-11-30T05:11:35.0735228-05:00 wait-hud-any 2 present=False hud=
+2026-11-30T05:11:36.2851665-05:00 wait-hud-any 3 present=False hud=
+2026-11-30T05:11:37.5681657-05:00 wait-hud-any 4 present=False hud=
+2026-11-30T05:11:38.8844183-05:00 wait-hud-any 5 present=False hud=
+2026-11-30T05:11:40.1177957-05:00 wait-hud-any 6 present=False hud=
+2026-11-30T05:11:41.4012366-05:00 wait-hud-any 7 present=False hud=
+2026-11-30T05:11:42.6003249-05:00 wait-hud-any 8 present=False hud=
+2026-11-30T05:11:43.7859821-05:00 wait-hud-any 9 present=False hud=
+2026-11-30T05:11:44.9784671-05:00 wait-hud-any 10 present=False hud=
+2026-11-30T05:11:47.1588270-05:00 wait-hud-any 11 present=False hud=
+2026-11-30T05:11:48.7831608-05:00 wait-hud-any 12 present=False hud=
+2026-11-30T05:11:50.1730380-05:00 wait-hud-any 13 present=False hud=
+2026-11-30T05:11:51.7084709-05:00 wait-hud-any 14 present=False hud=
+2026-11-30T05:11:53.2695310-05:00 wait-hud-any 15 present=False hud=
+2026-11-30T05:11:55.4434324-05:00 wait-hud-any 16 present=True hud=19%
+2026-11-30T05:11:56.1699252-05:00 diag-shot C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r6-failseq\trial1-checker-hwnd.png
+2026-11-30T05:11:56.3546142-05:00 trial 1 checker hud=19% armed=True RGB=163,161,159 black=False
+2026-11-30T05:11:56.3596854-05:00 trial 1 open flat-67-135-203 (SECOND GalleryWindow; checker stays open)
+2026-11-30T05:11:57.7403098-05:00 dismiss send-keys escape -w 14550594
+2026-11-30T05:11:58.5129020-05:00 open-attempt=1 namePart=flat-67-135-203
+2026-11-30T05:11:59.1384115-05:00 dismiss send-keys escape -w 14550594
+2026-11-30T05:11:59.9191509-05:00 select NavLibrary -w 14550594
+2026-11-30T05:12:01.8258214-05:00 folder-select tri-palacesfw215prc-992a
+2026-11-30T05:12:04.8262164-05:00 invoke BtnScan -w 14550594
+2026-11-30T05:12:07.8537990-05:00 open flat-67-135-203 itm-flat67135203640-9904 attempt=1
+2026-11-30T05:12:10.7162886-05:00 menu target PopupHost hwnd=8192490
+2026-11-30T05:12:11.4293266-05:00 menu invoke MnuOpenInNewWindow -w 14550594
+2026-11-30T05:12:12.1557237-05:00 menuOk=True attempt=1
+2026-11-30T05:12:14.6609186-05:00 dismiss send-keys escape -w 14550594
+2026-11-30T05:12:15.6005449-05:00 gallery=23070118 namePart=flat-67-135-203 attempt=1
+2026-11-30T05:12:15.6125826-05:00 trial 1 checker still open hwnd=23137830
+2026-11-30T05:12:16.5735418-05:00 wait-hud-any 0 present=True hud=297%
+2026-11-30T05:12:16.7423101-05:00 diag-shot C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r6-failseq\trial1-flat-hwnd.png
+2026-11-30T05:12:16.8243183-05:00 trial 1 flat hud=297% armed=True RGB=67,135,204 black=False nearFlat=True
+2026-11-30T05:12:16.8295868-05:00 trial 1 flat-verdict=ARMED
+2026-11-30T05:12:16.8500812-05:00 close-gallery flat hwnd=23070118
+2026-11-30T05:12:16.8669924-05:00 invoke BtnGalleryWindowClose -w 23070118
+2026-11-30T05:12:18.7190293-05:00 close-gallery checker hwnd=23137830
+2026-11-30T05:12:18.7550348-05:00 invoke BtnGalleryWindowClose -w 23137830
+2026-11-30T05:12:22.0340054-05:00 scrape trial1 lines=9 life=9 -> C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r6-failseq\scraped-trial1.txt + C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r6-failseq\scraped-trial1-smooth_life.txt
+2026-11-30T05:12:22.0771711-05:00 trial 1 smooth_life Restart=True Unloaded=True lifeCount=9
+2026-11-30T05:12:22.0900280-05:00 === TRIAL 2 / 3 ===
+2026-11-30T05:12:23.1008328-05:00 trial 2 open checker-10000x6400 (first GalleryWindow)
+2026-11-30T05:12:23.1030208-05:00 open-attempt=1 namePart=checker-10000x6400
+2026-11-30T05:12:23.5019953-05:00 dismiss send-keys escape -w 14550594
+2026-11-30T05:12:24.1894863-05:00 select NavLibrary -w 14550594
+2026-11-30T05:12:25.7602865-05:00 folder-select tri-palacesfw215prc-9a6a
+2026-11-30T05:12:28.8956839-05:00 open checker-10000x6400 itm-checker10000x64-9902 attempt=1
+2026-11-30T05:12:31.7898796-05:00 menu target PopupHost hwnd=23268902
+2026-11-30T05:12:32.4062665-05:00 menu invoke MnuOpenInNewWindow -w 14550594
+2026-11-30T05:12:33.1977622-05:00 menuOk=True attempt=1
+2026-11-30T05:12:34.8271675-05:00 dismiss send-keys escape -w 14550594
+2026-11-30T05:12:35.8511860-05:00 gallery=21759030 namePart=checker-10000x6400 attempt=1
+2026-11-30T05:12:36.4308756-05:00 wait-hud-any 0 present=False hud=
+2026-11-30T05:12:38.4088004-05:00 wait-hud-any 1 present=False hud=
+2026-11-30T05:12:40.4218530-05:00 wait-hud-any 2 present=False hud=
+2026-11-30T05:12:43.3035426-05:00 wait-hud-any 3 present=False hud=
+2026-11-30T05:12:46.1058019-05:00 wait-hud-any 4 present=False hud=
+2026-11-30T05:12:47.9224270-05:00 wait-hud-any 5 present=False hud=
+2026-11-30T05:12:49.8166920-05:00 wait-hud-any 6 present=False hud=
+2026-11-30T05:12:51.7709710-05:00 wait-hud-any 7 present=False hud=
+2026-11-30T05:12:54.0945558-05:00 wait-hud-any 8 present=False hud=
+2026-11-30T05:12:55.9550334-05:00 wait-hud-any 9 present=False hud=
+2026-11-30T05:12:57.9475621-05:00 wait-hud-any 10 present=False hud=
+2026-11-30T05:12:59.8722196-05:00 wait-hud-any 11 present=False hud=
+2026-11-30T05:13:01.3484002-05:00 wait-hud-any 12 present=False hud=
+2026-11-30T05:13:02.7045604-05:00 wait-hud-any 13 present=False hud=
+2026-11-30T05:13:04.2294242-05:00 wait-hud-any 14 present=False hud=
+2026-11-30T05:13:05.4779628-05:00 wait-hud-any 15 present=False hud=
+2026-11-30T05:13:06.8390440-05:00 wait-hud-any 16 present=False hud=
+2026-11-30T05:13:07.9639352-05:00 wait-hud-any 17 present=False hud=
+2026-11-30T05:13:09.0771813-05:00 wait-hud-any 18 present=False hud=
+2026-11-30T05:13:10.1878712-05:00 wait-hud-any 19 present=False hud=
+2026-11-30T05:13:11.1170703-05:00 diag-shot C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r6-failseq\trial2-checker-hwnd.png
+2026-11-30T05:13:11.1286291-05:00 trial 2 checker hud= armed=False RGB=0,0,0 black=True
+2026-11-30T05:13:11.1334197-05:00 trial 2 open flat-67-135-203 (SECOND GalleryWindow; checker stays open)
+2026-11-30T05:13:12.2718432-05:00 dismiss send-keys escape -w 14550594
+2026-11-30T05:13:12.9619538-05:00 open-attempt=1 namePart=flat-67-135-203
+2026-11-30T05:13:13.3851610-05:00 dismiss send-keys escape -w 14550594
+2026-11-30T05:13:14.0759187-05:00 select NavLibrary -w 14550594
+2026-11-30T05:13:15.8936558-05:00 folder-select tri-palacesfw215prc-9a6a
+2026-11-30T05:13:18.4964197-05:00 invoke BtnScan -w 14550594
+2026-11-30T05:13:21.6361865-05:00 open flat-67-135-203 itm-flat67135203640-9903 attempt=1
+2026-11-30T05:13:24.7218257-05:00 menu target PopupHost hwnd=12718928
+2026-11-30T05:13:25.3944799-05:00 menu invoke MnuOpenInNewWindow -w 14550594
+2026-11-30T05:13:26.0865260-05:00 menuOk=True attempt=1
+2026-11-30T05:13:28.0433817-05:00 dismiss send-keys escape -w 14550594
+2026-11-30T05:13:28.8346055-05:00 gallery=8783022 namePart=flat-67-135-203 attempt=1
+2026-11-30T05:13:28.8466910-05:00 trial 2 checker still open hwnd=21759030
+2026-11-30T05:13:29.8291105-05:00 wait-hud-any 0 present=True hud=297%
+2026-11-30T05:13:29.9815794-05:00 diag-shot C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r6-failseq\trial2-flat-hwnd.png
+2026-11-30T05:13:30.0133679-05:00 trial 2 flat hud=297% armed=True RGB=67,135,204 black=False nearFlat=True
+2026-11-30T05:13:30.0303606-05:00 trial 2 flat-verdict=ARMED
+2026-11-30T05:13:30.0408974-05:00 close-gallery flat hwnd=8783022
+2026-11-30T05:13:30.0647011-05:00 invoke BtnGalleryWindowClose -w 8783022
+2026-11-30T05:13:31.6890025-05:00 close-gallery checker hwnd=21759030
+2026-11-30T05:13:31.6942866-05:00 invoke BtnGalleryWindowClose -w 21759030
+2026-11-30T05:13:34.4236322-05:00 scrape trial2 lines=12 life=12 -> C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r6-failseq\scraped-trial2.txt + C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r6-failseq\scraped-trial2-smooth_life.txt
+2026-11-30T05:13:34.4451160-05:00 trial 2 smooth_life Restart=True Unloaded=True lifeCount=12
+2026-11-30T05:13:34.4528613-05:00 === TRIAL 3 / 3 ===
+2026-11-30T05:13:35.4862466-05:00 trial 3 open checker-10000x6400 (first GalleryWindow)
+2026-11-30T05:13:35.4907959-05:00 open-attempt=1 namePart=checker-10000x6400
+2026-11-30T05:13:35.9006786-05:00 dismiss send-keys escape -w 14550594
+2026-11-30T05:13:36.5930427-05:00 select NavLibrary -w 14550594
+2026-11-30T05:13:38.2264372-05:00 folder-select tri-palacesfw215prc-9b58
+2026-11-30T05:13:41.5846834-05:00 open checker-10000x6400 itm-checker10000x64-9902 attempt=1
+2026-11-30T05:13:44.2784379-05:00 menu target PopupHost hwnd=23268902
+2026-11-30T05:13:44.6917691-05:00 menu invoke MnuOpenInNewWindow -w 14550594
+2026-11-30T05:13:45.2118790-05:00 menuOk=True attempt=1
+2026-11-30T05:13:46.5866353-05:00 dismiss send-keys escape -w 14550594
+2026-11-30T05:13:47.3897235-05:00 gallery=21234122 namePart=checker-10000x6400 attempt=1
+2026-11-30T05:13:47.7618725-05:00 wait-hud-any 0 present=False hud=
+2026-11-30T05:13:49.0109193-05:00 wait-hud-any 1 present=False hud=
+2026-11-30T05:13:50.2223263-05:00 wait-hud-any 2 present=False hud=
+2026-11-30T05:13:51.3904340-05:00 wait-hud-any 3 present=False hud=
+2026-11-30T05:13:52.6252762-05:00 wait-hud-any 4 present=False hud=
+2026-11-30T05:13:53.8503783-05:00 wait-hud-any 5 present=False hud=
+2026-11-30T05:13:55.0579133-05:00 wait-hud-any 6 present=False hud=
+2026-11-30T05:13:56.2863525-05:00 wait-hud-any 7 present=False hud=
+2026-11-30T05:13:57.4745056-05:00 wait-hud-any 8 present=False hud=
+2026-11-30T05:13:58.6718928-05:00 wait-hud-any 9 present=False hud=
+2026-11-30T05:13:59.8667687-05:00 wait-hud-any 10 present=False hud=
+2026-11-30T05:14:01.6364742-05:00 wait-hud-any 11 present=False hud=
+2026-11-30T05:14:03.1389534-05:00 wait-hud-any 12 present=False hud=
+2026-11-30T05:14:04.4792321-05:00 wait-hud-any 13 present=False hud=
+2026-11-30T05:14:05.8929762-05:00 wait-hud-any 14 present=False hud=
+2026-11-30T05:14:07.4349300-05:00 wait-hud-any 15 present=False hud=
+2026-11-30T05:14:09.8482856-05:00 wait-hud-any 16 present=True hud=19%
+2026-11-30T05:14:10.0685881-05:00 diag-shot C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r6-failseq\trial3-checker-hwnd.png
+2026-11-30T05:14:10.1245880-05:00 trial 3 checker hud=19% armed=True RGB=163,161,159 black=False
+2026-11-30T05:14:10.1301424-05:00 trial 3 open flat-67-135-203 (SECOND GalleryWindow; checker stays open)
+2026-11-30T05:14:11.6423270-05:00 dismiss send-keys escape -w 14550594
+2026-11-30T05:14:12.4328828-05:00 open-attempt=1 namePart=flat-67-135-203
+2026-11-30T05:14:13.0757004-05:00 dismiss send-keys escape -w 14550594
+2026-11-30T05:14:13.8784021-05:00 select NavLibrary -w 14550594
+2026-11-30T05:14:15.8698017-05:00 folder-select tri-palacesfw215prc-9b58
+2026-11-30T05:14:18.8158544-05:00 invoke BtnScan -w 14550594
+2026-11-30T05:14:21.8928543-05:00 open flat-67-135-203 itm-flat67135203640-9904 attempt=1
+2026-11-30T05:14:24.7332924-05:00 menu target PopupHost hwnd=8192490
+2026-11-30T05:14:25.3997614-05:00 menu invoke MnuOpenInNewWindow -w 14550594
+2026-11-30T05:14:26.1056432-05:00 menuOk=True attempt=1
+2026-11-30T05:14:28.1449898-05:00 dismiss send-keys escape -w 14550594
+2026-11-30T05:14:28.9142025-05:00 gallery=17633294 namePart=flat-67-135-203 attempt=1
+2026-11-30T05:14:28.9212505-05:00 trial 3 checker still open hwnd=21234122
+2026-11-30T05:14:29.8321131-05:00 wait-hud-any 0 present=True hud=297%
+2026-11-30T05:14:29.9867748-05:00 diag-shot C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r6-failseq\trial3-flat-hwnd.png
+2026-11-30T05:14:30.0163988-05:00 trial 3 flat hud=297% armed=True RGB=67,135,204 black=False nearFlat=True
+2026-11-30T05:14:30.0236580-05:00 trial 3 flat-verdict=ARMED
+2026-11-30T05:14:30.0432777-05:00 close-gallery flat hwnd=17633294
+2026-11-30T05:14:30.0605141-05:00 invoke BtnGalleryWindowClose -w 17633294
+2026-11-30T05:14:31.7147880-05:00 close-gallery checker hwnd=21234122
+2026-11-30T05:14:31.7178594-05:00 invoke BtnGalleryWindowClose -w 21234122
+2026-11-30T05:14:34.7933138-05:00 scrape trial3 lines=14 life=14 -> C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r6-failseq\scraped-trial3.txt + C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r6-failseq\scraped-trial3-smooth_life.txt
+2026-11-30T05:14:34.8006198-05:00 trial 3 smooth_life Restart=True Unloaded=True lifeCount=14
+2026-11-30T05:14:35.1184377-05:00 scrape final lines=14 life=14 -> C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r6-failseq\scraped-final.txt + C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r6-failseq\scraped-final-smooth_life.txt
+2026-11-30T05:14:54.7809584-05:00 SUMMARY -> C:\Users\iadag\wkspaces\_fenrir\media\pr-smooth-c-0.3.129\logs-r6-failseq\SUMMARY.md
+2026-11-30T05:14:54.7923000-05:00 === R6 FAILSEQ DIAG DONE ===

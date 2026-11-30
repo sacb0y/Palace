@@ -1,0 +1,12 @@
+﻿smooth-presenter-frames.log: 2026-11-30T09:49:26.2054383+00:00 note=smooth_life Restart gallery sessionLive=True armed=False path=C:\Users\iadag\AppData\Local\Temp\palace-sfw-215-prc\checker-10000x6400.png
+smooth-presenter-frames.log: 2026-11-30T09:50:02.3752432+00:00 note=smooth_life Unloaded galleryBound=False sessionLive=False armed=False
+smooth-presenter-frames.log: 2026-11-30T09:50:03.7339106+00:00 note=smooth_life Unloaded galleryBound=False sessionLive=False armed=False
+smooth-presenter-frames.log: 2026-11-30T10:04:27.3154432+00:00 note=smooth_life Restart gallery sessionLive=True armed=False path=C:\Users\iadag\AppData\Local\Temp\palace-sfw-215-prc\checker-10000x6400.png
+smooth-presenter-frames.log: 2026-11-30T10:05:28.0121829+00:00 note=smooth_life Unloaded galleryBound=False sessionLive=False armed=False
+smooth-presenter-frames.log: 2026-11-30T10:05:29.9127876+00:00 note=smooth_life Unloaded galleryBound=False sessionLive=False armed=False
+smooth-presenter-frames.log: 2026-11-30T10:11:29.9088769+00:00 note=smooth_life Restart gallery sessionLive=True armed=False path=C:\Users\iadag\AppData\Local\Temp\palace-sfw-215-prc\checker-10000x6400.png
+smooth-presenter-frames.log: 2026-11-30T10:12:17.6741604+00:00 note=smooth_life Unloaded galleryBound=False sessionLive=False armed=False
+smooth-presenter-frames.log: 2026-11-30T10:12:19.5207532+00:00 note=smooth_life Unloaded galleryBound=False sessionLive=False armed=False
+smooth-presenter-frames.log: 2026-11-30T10:12:33.2481731+00:00 note=smooth_life Restart gallery sessionLive=True armed=False path=C:\Users\iadag\AppData\Local\Temp\palace-sfw-215-prc\checker-10000x6400.png
+smooth-presenter-frames.log: 2026-11-30T10:13:30.6399759+00:00 note=smooth_life Unloaded galleryBound=False sessionLive=False armed=False
+smooth-presenter-frames.log: 2026-11-30T10:13:32.1344940+00:00 note=smooth_life Unloaded galleryBound=False sessionLive=False armed=False

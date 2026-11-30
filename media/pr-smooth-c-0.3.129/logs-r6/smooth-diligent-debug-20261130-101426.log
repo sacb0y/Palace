@@ -1,0 +1,66 @@
+smooth-debug source=palace severity=NOTE psv=- msg=debug log path set func= file= line=0
+smooth-debug source=palace severity=NOTE psv=- msg=PALACE_SMOOTH_DRED=(unset) func=- file=- line=0
+smooth-debug source=palace severity=NOTE psv=- msg=PALACE_SMOOTH_GPU_EVIDENCE=1 func=- file=- line=0
+smooth-debug source=palace severity=NOTE psv=- msg=debugLogPath=C:\Users\iadag\AppData\Local\Packages\PalaceOrganizeTest-5E1F_1z32rh13vfry6\LocalState\palace-data\smooth-diligent-debug-20261130-101426.log func=- file=- line=0
+smooth-debug source=diligent severity=INFO psv=- msg=User-defined allocator is not provided. Using default allocator. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=- msg=User-defined allocator is not provided. Using default allocator. func= file= line=0
+smooth-debug source=diligent severity=INFO psv=- msg=Created dynamic memory page. Size: 1.00 MB; GPU virtual address 0xffffb803462e0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=- msg=Can not disable SeparablePrograms func= file= line=0
+smooth-debug source=diligent severity=INFO psv=- msg=Max device shader model: 6_7 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb803457b0000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=psv_tile_upload msg=Created dynamic memory page. Size: 2.00 MB; GPU virtual address 0xffffb80362800000 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=- msg=Compiler output for shader 'SmoothImagePS':
+SmoothImage.hlsl(296,21-34): warning X3571: pow(f, e) will not work for negative f, use abs(f) or conditionally handle negative values if you expect them
+SmoothImage.hlsl(161,5): warning X4000: use of potentially uninitialized variable (SampleTile)
+SmoothImage.hlsl(144,5): warning X4000: use of potentially uninitialized variable (SampleNearest)
+SmoothImage.hlsl(204,5): warning X4000: use of potentially uninitialized variable (ToneMapWorking)
+SmoothImage.hlsl(180,5): warning X4000: use of potentially uninitialized variable (SampleToneLut)
+ToneMap.hlsl(161,9): warning X4000: use of potentially uninitialized variable (PalaceMapScalar)
+ToneMap.hlsl(51,5): warning X4000: use of potentially uninitialized variable (PalaceBt2390MapLinear)
+ToneMap.hlsl(163,5): warning X4000: use of potentially uninitialized variable (PalaceMapScalar)
+ToneMap.hlsl(118,5): warning X4000: use of potentially uninitialized variable (PalaceSdrMap)
+SmoothImage.hlsl(247,5): warning X4000: use of potentially uninitialized variable (PresentScrgb)
+SmoothImage.hlsl(280,5): warning X4000: use of potentially uninitialized variable (ApplyGrid)
+ func= file= line=0
+smooth-debug source=diligent severity=INFO psv=- msg=SAMPLER     dynamic descriptor allocator of immediate context usage stats: peak descriptor count: 0/0 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=- msg=CBV_SRV_UAV dynamic descriptor allocator of immediate context usage stats: peak descriptor count: 2/256 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=- msg=Dynamic heap of immediate context usage stats:
+                       Peak used/aligned/allocated size: 4.00 MB / 4.00 MB / 4.00 MB (4 pages). Peak efficiency (used/aligned): 100.0%. Peak utilization (used/allocated): 100.0% func= file= line=0
+smooth-debug source=diligent severity=INFO psv=- msg=Dynamic memory manager usage stats:
+                       Total allocated memory: 5.00 MB func= file= line=0
+smooth-debug source=diligent severity=INFO psv=- msg=D3D12 query manager peak usage:
+QUERY_TYPE_OCCLUSION          :    0/ 128
+QUERY_TYPE_BINARY_OCCLUSION   :    0/ 128
+QUERY_TYPE_TIMESTAMP          :    0/ 512
+QUERY_TYPE_PIPELINE_STATISTICS:    0/ 128
+QUERY_TYPE_DURATION           :    0/ 512 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=- msg=Command list manager: created 0 allocators func= file= line=0
+smooth-debug source=diligent severity=INFO psv=- msg=Command list manager: created 0 allocators func= file= line=0
+smooth-debug source=diligent severity=INFO psv=- msg=Command list manager: created 2 allocators func= file= line=0
+smooth-debug source=diligent severity=INFO psv=- msg=D3D12_DESCRIPTOR_HEAP_TYPE_SAMPLER     GPU heap max allocated size (static|dynamic): 0/1024 (0.00%) | 0/1024 (0.00%). func= file= line=0
+smooth-debug source=diligent severity=INFO psv=- msg=D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV GPU heap max allocated size (static|dynamic): 2/16384 (0.01%) | 512/8192 (6.25%). func= file= line=0
+smooth-debug source=diligent severity=INFO psv=- msg=D3D12_DESCRIPTOR_HEAP_TYPE_DSV         CPU heap allocated pool count: 1. Max descriptors: 0/1024 (0.00%). func= file= line=0
+smooth-debug source=diligent severity=INFO psv=- msg=D3D12_DESCRIPTOR_HEAP_TYPE_RTV         CPU heap allocated pool count: 1. Max descriptors: 3/1024 (0.29%). func= file= line=0
+smooth-debug source=diligent severity=INFO psv=- msg=D3D12_DESCRIPTOR_HEAP_TYPE_SAMPLER     CPU heap allocated pool count: 1. Max descriptors: 0/2048 (0.00%). func= file= line=0
+smooth-debug source=diligent severity=INFO psv=- msg=D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV CPU heap allocated pool count: 1. Max descriptors: 9/8192 (0.11%). func= file= line=0
+smooth-debug source=diligent severity=INFO psv=- msg=SAMPLER     dynamic descriptor allocator of immediate context usage stats: peak descriptor count: 0/0 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=- msg=CBV_SRV_UAV dynamic descriptor allocator of immediate context usage stats: peak descriptor count: 2/256 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=- msg=Dynamic heap of immediate context usage stats:
+                       Peak used/aligned/allocated size: 520.02 MB / 520.02 MB / 580.00 MB (580 pages). Peak efficiency (used/aligned): 100.0%. Peak utilization (used/allocated): 89.7% func= file= line=0
+smooth-debug source=diligent severity=INFO psv=- msg=Dynamic memory manager usage stats:
+                       Total allocated memory: 580.00 MB func= file= line=0
+smooth-debug source=diligent severity=INFO psv=- msg=D3D12 query manager peak usage:
+QUERY_TYPE_OCCLUSION          :    0/ 128
+QUERY_TYPE_BINARY_OCCLUSION   :    0/ 128
+QUERY_TYPE_TIMESTAMP          :    0/ 512
+QUERY_TYPE_PIPELINE_STATISTICS:    0/ 128
+QUERY_TYPE_DURATION           :    0/ 512 func= file= line=0
+smooth-debug source=diligent severity=INFO psv=- msg=Command list manager: created 0 allocators func= file= line=0
+smooth-debug source=diligent severity=INFO psv=- msg=Command list manager: created 0 allocators func= file= line=0
+smooth-debug source=diligent severity=INFO psv=- msg=Command list manager: created 2 allocators func= file= line=0
+smooth-debug source=diligent severity=INFO psv=- msg=D3D12_DESCRIPTOR_HEAP_TYPE_SAMPLER     GPU heap max allocated size (static|dynamic): 0/1024 (0.00%) | 0/1024 (0.00%). func= file= line=0
+smooth-debug source=diligent severity=INFO psv=- msg=D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV GPU heap max allocated size (static|dynamic): 2/16384 (0.01%) | 512/8192 (6.25%). func= file= line=0
+smooth-debug source=diligent severity=INFO psv=- msg=D3D12_DESCRIPTOR_HEAP_TYPE_DSV         CPU heap allocated pool count: 1. Max descriptors: 0/1024 (0.00%). func= file= line=0
+smooth-debug source=diligent severity=INFO psv=- msg=D3D12_DESCRIPTOR_HEAP_TYPE_RTV         CPU heap allocated pool count: 1. Max descriptors: 3/1024 (0.29%). func= file= line=0
+smooth-debug source=diligent severity=INFO psv=- msg=D3D12_DESCRIPTOR_HEAP_TYPE_SAMPLER     CPU heap allocated pool count: 1. Max descriptors: 0/2048 (0.00%). func= file= line=0
+smooth-debug source=diligent severity=INFO psv=- msg=D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV CPU heap allocated pool count: 1. Max descriptors: 9/8192 (0.11%). func= file= line=0

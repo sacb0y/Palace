@@ -1,0 +1,58 @@
+﻿{
+    "tip":  "c562a45641a098f334d732a95f422911fc1d57f2",
+    "version":  "0.3.129",
+    "host":  "FENRIR-STUDIO",
+    "identity":  "PalaceOrganizeTest-5E1F",
+    "mode":  "round6-partial",
+    "firstOpenHud":  "19%",
+    "phaseASmooth":  "on",
+    "phaseBSmooth":  "on",
+    "phaseBSmoothToggles":  0,
+    "framesRemade":  [
+                         "07-first-open-arm",
+                         "08-flat-still-smooth-hud"
+                     ],
+    "keepersUntouched":  [
+                             "01",
+                             "02",
+                             "03a",
+                             "03b",
+                             "04",
+                             "05",
+                             "06"
+                         ],
+    "samples":  {
+                    "08":  {
+                               "stem":  "flat-still-smooth-hud",
+                               "file":  "08-flat-still-smooth-hud-dark-150.png",
+                               "R":  67,
+                               "G":  135,
+                               "B":  204,
+                               "N":  625,
+                               "Cx":  960,
+                               "Cy":  630,
+                               "W":  1920,
+                               "H":  1260,
+                               "target":  [
+                                              67,
+                                              135,
+                                              203
+                                          ],
+                               "delta":  [
+                                             0,
+                                             0,
+                                             1
+                                         ],
+                               "nearFlat":  true,
+                               "infoOpen":  true
+                           },
+                    "07":  {
+                               "stem":  "first-open-arm",
+                               "file":  "07-first-open-arm-dark-150.png",
+                               "firstOpenHud":  "19%",
+                               "captureHud":  "19%",
+                               "infoOpen":  true,
+                               "md5":  "3e18fadeb053a10b6421b197069187f5"
+                           }
+                }
+}
