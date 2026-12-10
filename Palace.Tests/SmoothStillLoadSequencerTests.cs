@@ -122,13 +122,13 @@ public sealed class SmoothStillLoadSequencerTests
         var cs = SmoothStillSurfaceSource();
         var match = Regex.Match(
             cs,
-            @"private Task CancelBuildOnlyAsync\(\)\s*\{(?<body>.*?)\n    \}",
+            @"private Task CancelBuildOnlyAsync\(\)\s*\{(?<body>.*?)\r?\n    \}",
             RegexOptions.Singleline);
         Assert.True(match.Success, "CancelBuildOnlyAsync method not found");
         var body = match.Groups["body"].Value;
-        Assert.False(
-            Regex.IsMatch(body, @"_workingDecode\s*\??\s*\.\s*Cancel\s*\("),
-            "CancelBuildOnlyAsync must not call _workingDecode.Cancel()");
+        Assert.DoesNotMatch(
+            @"_workingDecode\s*\??\s*\.\s*Cancel\s*\(",
+            body);
     }
 
     [Fact]
