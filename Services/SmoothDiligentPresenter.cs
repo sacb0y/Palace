@@ -9,7 +9,6 @@ namespace Palace.Services;
 /// Owns tile pool / Working decode upload / V2 SmoothImage viewport / tick.
 /// Composition swapchain attach, resize, DPI, and device-lost recreate live on
 /// the host so a later 3D presenter can reuse the same panel stack.
-/// Behind <see cref="ViewerSettings.SmoothPresenterEnabled"/> (default off).
 /// </summary>
 internal sealed class SmoothDiligentPresenter : IDisposable
 {
@@ -460,7 +459,7 @@ internal sealed class SmoothDiligentPresenter : IDisposable
         float[]? toneCb16,
         float[]? lutSamples)
     {
-        if (_disposed || _host == 0 || _session is null || !ViewerSettings.SmoothPresenterEnabled)
+        if (_disposed || _host == 0 || _session is null)
         {
             return false;
         }

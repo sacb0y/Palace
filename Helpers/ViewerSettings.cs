@@ -12,12 +12,10 @@ public static class ViewerSettings
     public const string DefaultZoomKey = "ViewerDefaultZoom";
     public const string TouchGesturesKey = "ViewerTouchGestures";
     public const string KeepZoomBetweenImagesKey = "ViewerKeepZoomBetweenImages";
-    public const string SmoothPresenterKey = "ViewerSmoothPresenter";
 
     public const ImageScaling DefaultZoom = ImageScaling.Fit;
     public const bool DefaultTouchGestures = true;
     public const bool DefaultKeepZoomBetweenImages = true;
-    public const bool DefaultSmoothPresenter = false;
 
     public static readonly string[] ZoomOptions =
     [
@@ -32,30 +30,16 @@ public static class ViewerSettings
 
     public static bool KeepZoomBetweenImages { get; private set; } = DefaultKeepZoomBetweenImages;
 
-    /// <summary>
-    /// Experimental Diligent SwapChainPanel presenter (V0). Default off —
-    /// current viewer unchanged when false.
-    /// </summary>
-    public static bool SmoothPresenterEnabled { get; private set; } = DefaultSmoothPresenter;
-
     public static event EventHandler? Changed;
 
     public static void Apply(
         ImageScaling defaultZoom,
         bool touchGestures,
         bool keepZoomBetweenImages)
-        => Apply(defaultZoom, touchGestures, keepZoomBetweenImages, SmoothPresenterEnabled);
-
-    public static void Apply(
-        ImageScaling defaultZoom,
-        bool touchGestures,
-        bool keepZoomBetweenImages,
-        bool smoothPresenter)
     {
         if (DefaultZoomMode == defaultZoom
             && TouchGesturesEnabled == touchGestures
-            && KeepZoomBetweenImages == keepZoomBetweenImages
-            && SmoothPresenterEnabled == smoothPresenter)
+            && KeepZoomBetweenImages == keepZoomBetweenImages)
         {
             return;
         }
@@ -63,7 +47,6 @@ public static class ViewerSettings
         DefaultZoomMode = defaultZoom;
         TouchGesturesEnabled = touchGestures;
         KeepZoomBetweenImages = keepZoomBetweenImages;
-        SmoothPresenterEnabled = smoothPresenter;
         Changed?.Invoke(null, EventArgs.Empty);
     }
 
@@ -138,7 +121,4 @@ public static class ViewerSettings
 
     public static string KeepZoomBetweenImagesCaption { get; } =
         "When on, Fit / Fill / 1:1 carries to the next image. When off, each image opens at Default zoom. HDR stills always show at Fit on screen; your kept zoom returns on the next normal image.";
-
-    public static string SmoothPresenterCaption { get; } =
-        "Experimental Diligent Smooth Viewer (tiles + GPU viewport). Default off — today's viewer is unchanged. When on, GalleryWindow stills use Smooth; GIF/video stay on the current viewer. Open the debug presenter window from this card.";
 }

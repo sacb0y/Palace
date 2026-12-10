@@ -12,7 +12,7 @@
       In-window Smooth still stage (PR C). SwapChainHost + V4 Zoom HUD.
       GalleryWindow chrome (toolbar / Details / nav) stays outside — no layout fork.
       GIF / video / audio stay on GalleryStillSurface / MediaPlayer.
-      Debug toolbar is for SmoothPresenterWindow only (ShowDebugToolbar).
+      Debug toolbar is for debug host only (ShowDebugToolbar).
     -->
     <UserControl.Resources>
         <ResourceDictionary>
@@ -39,7 +39,7 @@
                     <SolidColorBrush x:Key="SmoothZoomHudDimInkBrush" Color="#66FFFFFF" />
                     <SolidColorBrush x:Key="SmoothZoomHudDividerBrush" Color="#33FFFFFF" />
                 </ResourceDictionary>
-                <!-- Light #F3F3F3F0: SmoothPresenterWindow / hosts that follow Palace light.
+                <!-- Light #F3F3F3F0: debug host / hosts that follow Palace light.
                      GalleryWindow forces dark HUD (Isiac 2026-11-30) — see Project store V4 HUD spec. -->
                 <ResourceDictionary x:Key="Light">
                     <SolidColorBrush x:Key="SmoothZoomHudFillBrush" Color="#F0F3F3F3" />
@@ -81,7 +81,7 @@
              Keep Visible so SwapChainPanel still sizes for TryStart. -->
         <controls:SmoothSwapChainHost x:Name="HostSmooth" Opacity="0" />
 
-        <!-- Debug-only toolbar (SmoothPresenterWindow). Collapsed in GalleryWindow. -->
+        <!-- Debug-only toolbar (debug host). Collapsed in GalleryWindow. -->
         <Border
             x:Name="BrdSmoothToolbar"
             Margin="16,16,16,0"

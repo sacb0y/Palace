@@ -45,8 +45,9 @@
                     MediaAutomationId="MpeGalleryWindow"
                     MeshAutomationId="BrdGalleryWindowMesh"
                     Surface="{x:Bind Gallery.Surface, Mode=OneWay}" />
-                <!-- Smooth still stage (PR C). Default off via ViewerSmoothPresenter;
-                     GIF / video / audio stay on ViewerSurfaceHost. Chrome unchanged. -->
+                <!-- Smooth still stage (transition D): GalleryWindow Image stills always.
+                     GIF / cloud-online preview / decode-fail stay on ViewerSurfaceHost still;
+                     video / audio stay MediaPlayerElement. -->
                 <controls:SmoothStillSurface
                     x:Name="SrfSmoothStill"
                     Visibility="Collapsed" />
