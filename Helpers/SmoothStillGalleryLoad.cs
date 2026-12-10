@@ -1,7 +1,15 @@
 namespace Palace.Helpers;
 
 /// <summary>
-/// WinUI-free cancel-and-start for Smooth gallery Working loads (Wimbly R12).
+/// Shared Working-decode Cancel surface for CancelBuildOnly (must not call it).
+/// </summary>
+public interface ISmoothWorkingDecodeCancel
+{
+    void Cancel();
+}
+
+/// <summary>
+/// WinUI-free cancel-and-start for Smooth gallery Working loads (Wimbly R12/R13).
 /// Per-load CTS owns cancel; CancelBuildOnly must not touch shared Working decode.
 /// </summary>
 public static class SmoothStillGalleryLoad
@@ -12,16 +20,13 @@ public static class SmoothStillGalleryLoad
     /// <summary>
     /// Cancel prior load via its CTS, cancel pyramid build only, then run
     /// <paramref name="loadGalleryPathCoreAsync"/> with <paramref name="loadCts"/>.Token.
-    /// <paramref name="sharedWorkingDecodeCancel"/> is injected so tests can count
-    /// calls — this method must never invoke it (stale Cancel would kill current).
     /// </summary>
     public static Task StartAsync(
         CancellationTokenSource? priorLoadCts,
         Task? priorLoadTask,
         Func<Task> cancelBuildOnlyAsync,
         Func<CancellationToken, Task> loadGalleryPathCoreAsync,
-        CancellationTokenSource loadCts,
-        Action? sharedWorkingDecodeCancel)
+        CancellationTokenSource loadCts)
     {
         ArgumentNullException.ThrowIfNull(cancelBuildOnlyAsync);
         ArgumentNullException.ThrowIfNull(loadGalleryPathCoreAsync);
@@ -38,31 +43,24 @@ public static class SmoothStillGalleryLoad
                 .ConfigureAwait(true);
             priorLoadCts?.Dispose();
             await cancelBuildOnlyAsync().ConfigureAwait(true);
-            // Production passes _workingDecode.Cancel here for the seam; invoking
-            // it would cancel the current per-load job. Tear-down calls Cancel.
-            KeepSharedCancelUninvoked(sharedWorkingDecodeCancel);
             await loadGalleryPathCoreAsync(loadCts.Token).ConfigureAwait(true);
         }
     }
 
     /// <summary>
-    /// Holds the injected shared-Cancel seam without calling it. A revert that
-    /// invokes the action fails <c>Start_DoesNotCancelSharedWorkingDecode</c>.
-    /// </summary>
-    private static void KeepSharedCancelUninvoked(Action? sharedWorkingDecodeCancel)
-    {
-        // Intentionally empty — parameter must remain for the inject/count seam.
-        _ = sharedWorkingDecodeCancel;
-    }
-
-    /// <summary>
-    /// Pyramid build cancel only. Must not cancel shared Working decode.
+    /// Pyramid build cancel only. <paramref name="workingDecode"/> is the same
+    /// shared decoder the surface holds — must not call <c>Cancel()</c> here
+    /// (stale build-cancel would kill the current per-load job).
     /// </summary>
     public static async Task CancelBuildOnlyAsync(
+        ISmoothWorkingDecodeCancel? workingDecode,
         Action? cancelBuildCts,
         Func<Task>? awaitBuildTask,
         Action? onBuildCleared)
     {
+        // workingDecode is intentionally in the signature so production and tests
+        // share one object; do not Cancel it on this path.
+        _ = workingDecode;
         cancelBuildCts?.Invoke();
         if (awaitBuildTask is not null)
         {

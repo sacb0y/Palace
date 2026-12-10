@@ -5,104 +5,125 @@ using Xunit;
 namespace Palace.Tests;
 
 /// <summary>
-/// Wimbly R12 — real <see cref="GalleryStillSettledApply.Commit"/> order
-/// (same helper <c>GalleryViewModel.LoadCurrentAsync</c> uses).
+/// Wimbly R13 — StillRevision handler over production
+/// <see cref="GalleryStillChromeApply"/> (same code <c>GalleryViewModel</c> uses).
 /// </summary>
 public sealed class GalleryStillSettledSignalTests
 {
-    private sealed class ApplyState
-    {
-        public bool StillChromeSettled = true;
-        public GallerySurface Surface = GallerySurface.None;
-        public bool IsImage;
-        public string? CurrentPath;
-        public bool CanScrubGif;
-        public ImageScaling Scaling = ImageScaling.Fill;
-        public int StillRevision;
-    }
+    private const string StillPath = @"D:\sfw\glaze.png";
 
-    private static void AssertRevisionHandlerSeesSettledStill(ApplyState s)
+    private static void AssertSettledStillAtRevision(
+        bool stillChromeSettled,
+        GalleryStillChromeSnapshot chrome)
     {
-        Assert.True(s.StillChromeSettled);
-        Assert.Equal(GallerySurface.Still, s.Surface);
-        Assert.True(s.IsImage);
-        Assert.Equal(@"D:\sfw\glaze.png", s.CurrentPath);
-        Assert.False(s.CanScrubGif);
-        Assert.Equal(ImageScaling.Fit, s.Scaling);
-        Assert.True(GalleryStillSettledSignal.MayRestartBeginLoad(s.StillChromeSettled));
+        Assert.True(stillChromeSettled);
+        Assert.Equal(GallerySurface.Still, chrome.Surface);
+        Assert.True(chrome.IsImage);
+        Assert.Equal(StillPath, chrome.CurrentPath);
+        Assert.False(chrome.CanScrubGif);
+        Assert.Equal(ImageScaling.Fit, chrome.Scaling);
     }
 
     [Fact]
-    public void Commit_StillRevisionHandlerSeesFullySettledChrome()
+    public void NoneToStill_RevisionHandlerSeesProductionChrome()
     {
-        var s = new ApplyState();
+        var settled = true;
+        var revision = 0;
+        GalleryStillChromeSnapshot applied = default;
         var handlerRan = false;
 
+        // Prior: empty / None (same ForEmpty VM uses).
+        _ = GalleryStillChromeApply.ForEmpty();
+
         GalleryStillSettledApply.Commit(
-            settled => s.StillChromeSettled = settled,
+            s => settled = s,
             () =>
             {
-                s.CurrentPath = @"D:\sfw\glaze.png";
-                s.Surface = GallerySurface.Still;
-                s.IsImage = true;
-                s.CanScrubGif = false;
-                s.Scaling = ImageScaling.Fit;
+                applied = GalleryStillChromeApply.ForItem(
+                    AssetKind.Image,
+                    playableVideo: false,
+                    itemPath: StillPath,
+                    stillPath: StillPath,
+                    previewUrl: null,
+                    gifCanScrub: false,
+                    gifFrameCount: 0,
+                    priorScaling: ImageScaling.Fill,
+                    keepZoomBetweenImages: false,
+                    defaultZoomMode: ImageScaling.Fit);
             },
             () =>
             {
-                s.StillRevision++;
-                // PropertyChanged(StillRevision) equivalent — must see settled.
-                AssertRevisionHandlerSeesSettledStill(s);
+                revision++;
+                AssertSettledStillAtRevision(settled, applied);
                 handlerRan = true;
             });
 
         Assert.True(handlerRan);
-        Assert.Equal(1, s.StillRevision);
-        Assert.True(s.StillChromeSettled);
+        Assert.Equal(1, revision);
+        Assert.True(settled);
     }
 
     [Fact]
-    public void SettledAfterBump_FailsRevisionHandlerAssertion()
+    public void GifToStill_RevisionHandlerSeesProductionChrome()
     {
-        // R11 bug: StillChromeSettled=true after StillRevision++ → handler sees false.
-        var s = new ApplyState();
-        s.StillChromeSettled = false;
-        s.CurrentPath = @"D:\sfw\glaze.png";
-        s.Surface = GallerySurface.Still;
-        s.IsImage = true;
-        s.CanScrubGif = false;
-        s.Scaling = ImageScaling.Fit;
-        s.StillRevision++;
-        Assert.ThrowsAny<Exception>(() => AssertRevisionHandlerSeesSettledStill(s));
+        var settled = true;
+        var revision = 0;
+        GalleryStillChromeSnapshot applied = default;
+
+        // Prior GIF still chrome (scrub on).
+        var gifChrome = GalleryStillChromeApply.ForItem(
+            AssetKind.Image,
+            playableVideo: false,
+            itemPath: @"D:\sfw\anim.gif",
+            stillPath: @"D:\sfw\anim.gif",
+            previewUrl: null,
+            gifCanScrub: true,
+            gifFrameCount: 12,
+            priorScaling: ImageScaling.Fit,
+            keepZoomBetweenImages: false,
+            defaultZoomMode: ImageScaling.Fit);
+        Assert.True(gifChrome.CanScrubGif);
+        Assert.Equal(GallerySurface.Still, gifChrome.Surface);
+
+        GalleryStillSettledApply.Commit(
+            s => settled = s,
+            () =>
+            {
+                applied = GalleryStillChromeApply.ForItem(
+                    AssetKind.Image,
+                    playableVideo: false,
+                    itemPath: StillPath,
+                    stillPath: StillPath,
+                    previewUrl: null,
+                    gifCanScrub: false,
+                    gifFrameCount: 0,
+                    priorScaling: gifChrome.Scaling,
+                    keepZoomBetweenImages: false,
+                    defaultZoomMode: ImageScaling.Fit);
+            },
+            () =>
+            {
+                revision++;
+                AssertSettledStillAtRevision(settled, applied);
+            });
+
+        Assert.Equal(1, revision);
+        Assert.False(applied.CanScrubGif);
+        Assert.Equal(StillPath, applied.CurrentPath);
     }
 
     [Fact]
-    public void R10BumpBeforeSurface_FailsRevisionHandlerAssertion()
+    public void MidApplyException_FinallyRestoresSettledWithoutRevision()
     {
-        // R10 bug: StillRevision before Surface → handler sees None / !IsImage.
-        var s = new ApplyState { CurrentPath = @"D:\sfw\glaze.png", StillChromeSettled = true };
-        s.StillRevision++;
-        Assert.ThrowsAny<Exception>(() => AssertRevisionHandlerSeesSettledStill(s));
-    }
-
-    [Fact]
-    public void MidApplyException_FinallyRestoresSettled()
-    {
-        var s = new ApplyState();
+        var settled = true;
+        var revision = 0;
         Assert.Throws<InvalidOperationException>(() =>
             GalleryStillSettledApply.Commit(
-                settled => s.StillChromeSettled = settled,
+                s => settled = s,
                 () => throw new InvalidOperationException("mid-apply"),
-                () => s.StillRevision++));
+                () => revision++));
 
-        Assert.True(s.StillChromeSettled);
-        Assert.Equal(0, s.StillRevision);
-    }
-
-    [Fact]
-    public void Restart_RequiresSettledChrome()
-    {
-        Assert.False(GalleryStillSettledSignal.MayRestartBeginLoad(stillChromeSettled: false));
-        Assert.True(GalleryStillSettledSignal.MayRestartBeginLoad(stillChromeSettled: true));
+        Assert.True(settled);
+        Assert.Equal(0, revision);
     }
 }

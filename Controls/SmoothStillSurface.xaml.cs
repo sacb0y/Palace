@@ -228,11 +228,21 @@ public sealed partial class SmoothStillSurface : UserControl
         _armingReloadCount = 0;
         ClaimLoadIdentity(_gallery.StillRevision, _gallery.CurrentPath);
         EnsureSession();
-        // R11: Surface→Bind during LoadCurrentAsync must not begin Working —
+        // R11/R13: Surface→Bind during LoadCurrentAsync must not begin Working —
         // wait for end-of-block settled StillRevision. Unloaded→Loaded revive
-        // already has StillChromeSettled and starts here.
-        if (!GalleryStillSettledSignal.MayRestartBeginLoad(_gallery.StillChromeSettled))
+        // already has StillChromeSettled and starts here. If apply throws,
+        // settled restores without StillRevision — arm watchdog so defer
+        // cannot sit black with no rescue (R13).
+        if (!_gallery.StillChromeSettled)
         {
+            ApplyLifecycle((
+                SmoothStillLifecycle.BeginArming(_life),
+                SmoothStillLifecycleEffect.None));
+            if (_armingWatchSinceQpc == 0)
+            {
+                _armingWatchSinceQpc = System.Diagnostics.Stopwatch.GetTimestamp();
+            }
+
             SmoothPresenterLog.AppendNote(
                 dataDir,
                 $"smooth_decode defer_until_settled rev={_gallery.StillRevision} path={Path.GetFileName(_gallery.CurrentPath)}");
@@ -561,7 +571,6 @@ public sealed partial class SmoothStillSurface : UserControl
         var prevCts = _loadCts;
         var prevTask = _loadTask;
         _loadCts = cts;
-        // Per-load CTS only — sharedWorkingDecodeCancel must not run on this path.
         var task = SmoothStillGalleryLoad.StartAsync(
             prevCts,
             prevTask,
@@ -577,8 +586,7 @@ public sealed partial class SmoothStillSurface : UserControl
                     ClearDecodeInFlight(epoch);
                 }
             },
-            cts,
-            sharedWorkingDecodeCancel: () => _workingDecode?.Cancel());
+            cts);
         _loadTask = task;
         return task;
     }
@@ -827,6 +835,7 @@ public sealed partial class SmoothStillSurface : UserControl
     {
         var buildTask = _buildTask;
         return SmoothStillGalleryLoad.CancelBuildOnlyAsync(
+            workingDecode: _workingDecode,
             cancelBuildCts: () => _buildCts?.Cancel(),
             awaitBuildTask: buildTask is null || buildTask.IsCompleted
                 ? null
@@ -1167,7 +1176,9 @@ public sealed partial class SmoothStillSurface : UserControl
         SmoothWorkingDecodeResult? decoded = null;
         var fatal = false;
 
-        var stage = await SmoothStillLoadSequencer.RunAsync(
+        // StartAsync → LoadGalleryPathCoreAsync(loadToken) → here: loadToken
+        // must reach TryGetSize / DecodeFileStrip / DecodePathAsync (R13).
+        var stage = await SmoothStillFileDecode.RunStagesAsync(
             epoch,
             () => Volatile.Read(ref _bindEpoch),
             async ct =>

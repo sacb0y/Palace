@@ -4,18 +4,17 @@ using Xunit;
 namespace Palace.Tests;
 
 /// <summary>
-/// Wimbly R10–R12 — sequencing + cancel-and-start seam. Timeouts around
-/// CancelPriorLoadAsync itself; production StartAsync wires cts.Token into
-/// load core / size probe; shared Working Cancel must stay at zero on start.
+/// Wimbly R10–R13 — sequencing, cancel-build decoder object, Core→Decode
+/// token path via <see cref="SmoothStillFileDecode"/>.
 /// </summary>
 public sealed class SmoothStillLoadSequencerTests
 {
     private static readonly TimeSpan TestTimeout = TimeSpan.FromSeconds(2);
 
-    private sealed class HoldableFakeDecoder
+    private sealed class HoldableFakeDecoder : ISmoothWorkingDecodeCancel
     {
         public int WorkingStarts;
-        public int SharedCancels;
+        public int CancelCount;
         public readonly TaskCompletionSource SizeProbeHold = new(
             TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -28,7 +27,7 @@ public sealed class SmoothStillLoadSequencerTests
             return Task.CompletedTask;
         }
 
-        public void Cancel() => SharedCancels++;
+        public void Cancel() => CancelCount++;
     }
 
     [Fact]
@@ -97,7 +96,6 @@ public sealed class SmoothStillLoadSequencerTests
             workingDecodeAsync: fake.WorkingAsync,
             loadToken: cts.Token);
 
-        // Timeout around CancelPriorLoadAsync itself — hung cancel fails here.
         await SmoothStillLoadSequencer.CancelPriorLoadAsync(cts, load, TestTimeout)
             .WaitAsync(TestTimeout);
         var result = await load.WaitAsync(TestTimeout);
@@ -106,67 +104,72 @@ public sealed class SmoothStillLoadSequencerTests
     }
 
     [Fact]
-    public async Task Start_PassesLoadCtsToken_IntoCoreAndSizeProbe()
+    public async Task CoreToDecodeFileSource_PassesLoadToken_IntoSizeProbeAndDecode()
     {
-        // Production wiring: StartAsync → loadGalleryPathCoreAsync(cts.Token) →
-        // sequencer size probe observes that same token (not a test-only lambda).
+        // Production: StartAsync → LoadGalleryPathCoreAsync(ct) →
+        // DecodeFileSourceAsync → SmoothStillFileDecode.RunStagesAsync(loadToken).
         var enteredCore = new TaskCompletionSource(
             TaskCreationOptions.RunContinuationsAsynchronously);
         var probeHold = new TaskCompletionSource(
             TaskCreationOptions.RunContinuationsAsynchronously);
         CancellationToken? coreToken = null;
         CancellationToken? probeToken = null;
+        CancellationToken? decodeToken = null;
 
         using var loadCts = new CancellationTokenSource();
-        var expectedLoadToken = loadCts.Token;
+        var expected = loadCts.Token;
         var load = SmoothStillGalleryLoad.StartAsync(
             priorLoadCts: null,
             priorLoadTask: null,
             cancelBuildOnlyAsync: () => Task.CompletedTask,
             loadGalleryPathCoreAsync: async ct =>
             {
+                // LoadGalleryPathCoreAsync(epoch, loadToken) body:
                 coreToken = ct;
                 enteredCore.TrySetResult();
-                var stage = await SmoothStillLoadSequencer.RunAsync(
+                var stage = await SmoothStillFileDecode.RunStagesAsync(
                     loadEpoch: 1,
                     getBindEpoch: () => 1,
                     sizeProbeAsync: async token =>
                     {
+                        // TryGetSizeAndOrientationAsync(path, token)
                         probeToken = token;
                         await probeHold.Task.WaitAsync(token);
                     },
-                    workingDecodeAsync: _ => Task.CompletedTask,
+                    workingDecodeAsync: async token =>
+                    {
+                        // DecodeFileStripAsync / DecodePathAsync(..., token)
+                        decodeToken = token;
+                        await Task.CompletedTask;
+                    },
                     loadToken: ct);
                 Assert.Equal(SmoothStillLoadSequencer.StageResult.Canceled, stage);
             },
-            loadCts,
-            sharedWorkingDecodeCancel: null);
+            loadCts);
 
         await enteredCore.Task.WaitAsync(TestTimeout);
-        Assert.True(coreToken.HasValue);
-        Assert.Equal(expectedLoadToken, coreToken.Value);
+        Assert.Equal(expected, coreToken);
 
-        // Second start cancels prior via production CancelPriorLoadAsync seam
-        // (disposes prior CTS — compare against captured token, not loadCts.Token).
         using var loadCts2 = new CancellationTokenSource();
         var load2 = SmoothStillGalleryLoad.StartAsync(
             priorLoadCts: loadCts,
             priorLoadTask: load,
             cancelBuildOnlyAsync: () => Task.CompletedTask,
             loadGalleryPathCoreAsync: _ => Task.CompletedTask,
-            loadCts2,
-            sharedWorkingDecodeCancel: null);
+            loadCts2);
 
         await load.WaitAsync(TestTimeout);
         await load2.WaitAsync(TestTimeout);
-        Assert.True(probeToken.HasValue);
-        Assert.Equal(expectedLoadToken, probeToken.Value);
+        Assert.Equal(expected, probeToken);
+        Assert.Null(decodeToken); // canceled at probe — never entered working
     }
 
     [Fact]
-    public async Task Start_DoesNotCancelSharedWorkingDecode()
+    public async Task CancelBuildOnly_SameDecoder_CancelCountStaysZeroOnStart()
     {
-        var fake = new HoldableFakeDecoder();
+        // Production CancelBuildOnlyAsync receives the same _workingDecode object.
+        // Calling Cancel() there must fail this test.
+        var decoder = new HoldableFakeDecoder();
         var priorHold = new TaskCompletionSource(
             TaskCreationOptions.RunContinuationsAsynchronously);
         using var priorCts = new CancellationTokenSource();
@@ -174,7 +177,7 @@ public sealed class SmoothStillLoadSequencerTests
             loadEpoch: 1,
             getBindEpoch: () => 1,
             sizeProbeAsync: ct => priorHold.Task.WaitAsync(ct),
-            workingDecodeAsync: fake.WorkingAsync,
+            workingDecodeAsync: decoder.WorkingAsync,
             loadToken: priorCts.Token);
 
         using var loadCts = new CancellationTokenSource();
@@ -182,17 +185,17 @@ public sealed class SmoothStillLoadSequencerTests
             priorLoadCts: priorCts,
             priorLoadTask: priorTask,
             cancelBuildOnlyAsync: () => SmoothStillGalleryLoad.CancelBuildOnlyAsync(
+                workingDecode: decoder,
                 cancelBuildCts: null,
                 awaitBuildTask: null,
                 onBuildCleared: null),
             loadGalleryPathCoreAsync: _ => Task.CompletedTask,
-            loadCts,
-            sharedWorkingDecodeCancel: fake.Cancel);
+            loadCts);
 
         await started.WaitAsync(TestTimeout);
         await priorTask.WaitAsync(TestTimeout);
-        Assert.Equal(0, fake.SharedCancels);
-        Assert.Equal(0, fake.WorkingStarts);
+        Assert.Equal(0, decoder.CancelCount);
+        Assert.Equal(0, decoder.WorkingStarts);
     }
 
     [Fact]
@@ -206,7 +209,7 @@ public sealed class SmoothStillLoadSequencerTests
             sizeProbeAsync: _ => Task.CompletedTask,
             workingDecodeAsync: _ =>
             {
-                bindEpoch = 2; // superseded during decode
+                bindEpoch = 2;
                 return Task.CompletedTask;
             },
             loadToken: cts.Token);

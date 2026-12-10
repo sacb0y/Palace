@@ -1293,6 +1293,7 @@ public partial class GalleryViewModel : ObservableObject
                     settled => StillChromeSettled = settled,
                     () =>
                     {
+                        var chrome = GalleryStillChromeApply.ForEmpty();
                         Current = null;
                         CurrentProbe = HdrProbe.None;
                         _assetDurationMs = null;
@@ -1308,21 +1309,21 @@ public partial class GalleryViewModel : ObservableObject
                         _displayProbe = "";
                         ContentMaxScrgb = 0;
                         _contentMaxScrgbChannel = '\0';
-                        CurrentPath = null;
-                        PreviewImageUri = null;
+                        CurrentPath = chrome.CurrentPath;
+                        PreviewImageUri = chrome.PreviewImageUri;
                         Title = "";
                         PositionLabel = "0 / 0";
-                        Surface = GallerySurface.None;
-                        IsImage = false;
-                        IsVideo = false;
-                        IsMissing = false;
+                        Surface = chrome.Surface;
+                        IsImage = chrome.IsImage;
+                        IsVideo = chrome.IsVideo;
+                        IsMissing = chrome.IsMissing;
                         IsCloudPreview = false;
                         PreviewStatus = "";
                         CanDownloadOriginal = false;
                         CanOpenInExplorer = false;
                         CanGoPrevious = false;
                         CanGoNext = false;
-                        CanScale = false;
+                        CanScale = chrome.CanScale;
                         DetailsText = "";
                         HdrStatus = "";
                         HdrPresented = false;
@@ -1426,6 +1427,17 @@ public partial class GalleryViewModel : ObservableObject
                 settled => StillChromeSettled = settled,
                 () =>
                 {
+                    var chrome = GalleryStillChromeApply.ForItem(
+                        item.Kind,
+                        playableVideo,
+                        item.Path,
+                        stillPath,
+                        previewUrl,
+                        gifCanScrub,
+                        gifInfo?.FrameCount ?? 0,
+                        Scaling,
+                        ViewerSettings.KeepZoomBetweenImages,
+                        ViewerSettings.DefaultZoomMode);
                     Current = item;
                     CurrentProbe = probe;
                     _assetDurationMs = durationMs;
@@ -1445,8 +1457,8 @@ public partial class GalleryViewModel : ObservableObject
                     ContentMaxScrgb = 0;
                     _contentMaxScrgbChannel = '\0';
                     DisplayPeakNits = 0;
-                    CurrentPath = playableVideo ? item.Path : stillPath;
-                    PreviewImageUri = previewUrl ?? stillPath;
+                    CurrentPath = chrome.CurrentPath;
+                    PreviewImageUri = chrome.PreviewImageUri;
                     Title = item.FileName;
                     PositionLabel = $"{CurrentIndex + 1} / {_items.Count}";
                     IsCloudPreview = apiOnly && (previewUrl is not null || previewCache is not null);
@@ -1455,20 +1467,15 @@ public partial class GalleryViewModel : ObservableObject
                         : onlineOnly
                             ? "Online-only file. Opening downloads it."
                             : "";
-                    Surface = AssetKindRegistry.ResolveSurface(
-                        item.Kind,
-                        playableVideo,
-                        hasStillOrPreview: !string.IsNullOrEmpty(PreviewImageUri) || !string.IsNullOrEmpty(stillPath));
-                    IsVideo = Surface == GallerySurface.Video;
-                    IsImage = Surface == GallerySurface.Still;
-                    IsMissing = Surface == GallerySurface.None
-                        && CurrentPath is null
-                        && string.IsNullOrEmpty(PreviewImageUri);
+                    Surface = chrome.Surface;
+                    IsVideo = chrome.IsVideo;
+                    IsImage = chrome.IsImage;
+                    IsMissing = chrome.IsMissing;
                     CanDownloadOriginal = apiOnly && !string.IsNullOrEmpty(item.CloudItemId);
                     CanOpenInExplorer = onDisk && !apiOnly;
                     CanGoPrevious = FindNavigableIndex(CurrentIndex, -1) is not null;
                     CanGoNext = FindNavigableIndex(CurrentIndex, 1) is not null;
-                    CanScale = !playableVideo && (!string.IsNullOrEmpty(PreviewImageUri) || !string.IsNullOrEmpty(stillPath));
+                    CanScale = chrome.CanScale;
                     HdrPresented = false;
                     ClearHistogram();
                     ApplyGifState(gifCanScrub, gifInfo);
@@ -1494,11 +1501,8 @@ public partial class GalleryViewModel : ObservableObject
                         });
                     }
 
-                    // Sticky keep-zoom / default only — HDR Fit is DisplayScaling, not Scaling.
-                    Scaling = GalleryScale.StickyScalingAfterStillOpen(
-                        Scaling,
-                        ViewerSettings.KeepZoomBetweenImages,
-                        ViewerSettings.DefaultZoomMode);
+                    // Sticky keep-zoom from shared chrome apply (HDR Fit is DisplayScaling).
+                    Scaling = chrome.Scaling;
                     SetHdrForcesDisplayFit(probe.CanPresentHdr);
                 },
                 // R12: settled=true already (finally) before this StillRevision++.
