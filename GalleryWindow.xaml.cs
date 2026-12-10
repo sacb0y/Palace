@@ -37,11 +37,18 @@ public sealed partial class GalleryWindow : Window
     private GalleryStillSurface SrfWindowStill => SrfViewer.Still;
     private MediaPlayerElement MpeGallery => SrfViewer.Player;
 
+    private bool PreferLegacyCloudOrOnlinePreview =>
+        Gallery.IsCloudPreview || Gallery.Current?.IsOnlineOnly == true;
+
     private bool UsesSmoothStill =>
         SmoothStillGate.ShouldHostStill(
-            ViewerSettings.SmoothPresenterEnabled,
             Gallery.Surface,
-            Gallery.CurrentKind);
+            Gallery.CurrentKind,
+            PreferLegacyCloudOrOnlinePreview,
+            forceLegacy: _smoothDecodeFailed);
+
+    /// <summary>After Smooth decode fail, stay on legacy until the next still identity.</summary>
+    private bool _smoothDecodeFailed;
 
     public GalleryWindow(GalleryViewModel gallery)
     {
@@ -79,11 +86,17 @@ public sealed partial class GalleryWindow : Window
             if (e.PropertyName is nameof(GalleryViewModel.StillRevision)
                 or nameof(GalleryViewModel.IsVideo)
                 or nameof(GalleryViewModel.IsImage)
-                or nameof(GalleryViewModel.Surface))
+                or nameof(GalleryViewModel.Surface)
+                or nameof(GalleryViewModel.IsCloudPreview))
             {
-                // Smooth owns still→still paging only when already bound. GIF→still
-                // with Smooth ON must RebindStillSurfaces (UsesSmoothStill flips true
-                // while SrfSmoothStill is still unbound).
+                if (e.PropertyName is nameof(GalleryViewModel.StillRevision))
+                {
+                    _smoothDecodeFailed = false;
+                }
+
+                // Smooth owns still→still paging only when already bound. GIF / cloud
+                // preview → still must RebindStillSurfaces (UsesSmoothStill flips while
+                // SrfSmoothStill is still unbound).
                 if (UsesSmoothStill
                     && e.PropertyName is nameof(GalleryViewModel.StillRevision)
                     && SrfSmoothStill.IsGalleryBound)
@@ -100,13 +113,13 @@ public sealed partial class GalleryWindow : Window
             }
         };
 
-        ViewerSettings.Changed += OnViewerSettingsChanged;
+        SrfSmoothStill.DecodeFailedNeedLegacy += OnSmoothDecodeFailedNeedLegacy;
 
         OpenWindows.Add(this);
         Closed += (_, _) =>
         {
             OpenWindows.Remove(this);
-            ViewerSettings.Changed -= OnViewerSettingsChanged;
+            SrfSmoothStill.DecodeFailedNeedLegacy -= OnSmoothDecodeFailedNeedLegacy;
             Gallery.StopGifPlayback();
             SrfWindowStill.ReviewSwipeCommitted -= OnWindowStillSwipe;
             SrfWindowStill.ChipCrossFadeRequested -= OnWindowChipCrossFade;
@@ -205,6 +218,16 @@ public sealed partial class GalleryWindow : Window
             return;
         }
 
+        // Pixel grid (G) — Smooth-only; hidden on GIF / cloud / legacy fallback.
+        if (UsesSmoothStill
+            && SrfSmoothStill.IsGalleryBound
+            && SmoothZoomHud.TogglesGrid(control, (int)e.Key))
+        {
+            SrfSmoothStill.TogglePixelGrid();
+            e.Handled = true;
+            return;
+        }
+
         switch (e.Key)
         {
             case VirtualKey.Escape:
@@ -294,19 +317,12 @@ public sealed partial class GalleryWindow : Window
     }
 
     private int _mediaEpoch;
-    private bool _boundSmoothPresenter = ViewerSettings.SmoothPresenterEnabled;
 
-    private void OnViewerSettingsChanged(object? sender, EventArgs e)
+    private void OnSmoothDecodeFailedNeedLegacy(object? sender, EventArgs e)
     {
-        // Only remount still surfaces when the Smooth toggle itself flips.
-        // Other ViewerSettings changes must not recreate video / MediaPlayer.
-        var smooth = ViewerSettings.SmoothPresenterEnabled;
-        if (smooth == _boundSmoothPresenter)
-        {
-            return;
-        }
-
-        _boundSmoothPresenter = smooth;
+        // Silent fallback to legacy when Smooth cannot decode; error only if legacy
+        // also has nothing to show (Gooey).
+        _smoothDecodeFailed = true;
         RebindStillSurfaces();
     }
 
@@ -322,9 +338,10 @@ public sealed partial class GalleryWindow : Window
             SrfSmoothStill.Bind(null);
             SrfWindowStill.Bind(
                 SmoothStillGate.ShouldBindLegacyStill(
-                    ViewerSettings.SmoothPresenterEnabled,
                     Gallery.Surface,
-                    Gallery.CurrentKind)
+                    Gallery.CurrentKind,
+                    PreferLegacyCloudOrOnlinePreview,
+                    forceLegacy: _smoothDecodeFailed)
                     ? Gallery
                     : null);
         }
@@ -333,7 +350,6 @@ public sealed partial class GalleryWindow : Window
     private async void UpdateMedia()
     {
         var epoch = Interlocked.Increment(ref _mediaEpoch);
-        _boundSmoothPresenter = ViewerSettings.SmoothPresenterEnabled;
         RebindStillSurfaces();
 
         if (Gallery.IsVideo && Gallery.CurrentPath is not null)

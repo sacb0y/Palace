@@ -7,24 +7,51 @@ namespace Palace.Tests;
 public sealed class SmoothStillGateTests
 {
     [Fact]
-    public void SettingOff_NeverHostsSmooth()
+    public void ImageStill_HostsSmooth()
     {
-        Assert.False(SmoothStillGate.ShouldHostStill(false, GallerySurface.Still, AssetKind.Image));
-        Assert.True(SmoothStillGate.ShouldBindLegacyStill(false, GallerySurface.Still, AssetKind.Image));
-        Assert.True(SmoothStillGate.ShouldBindLegacyStill(false, GallerySurface.Still, AssetKind.Gif));
+        Assert.True(SmoothStillGate.ShouldHostStill(
+            GallerySurface.Still, AssetKind.Image, isCloudOrOnlinePreview: false));
+        Assert.False(SmoothStillGate.ShouldBindLegacyStill(
+            GallerySurface.Still, AssetKind.Image, isCloudOrOnlinePreview: false));
     }
 
     [Fact]
-    public void SettingOn_HostsStillImagesOnly()
+    public void Gif_StaysLegacy()
     {
-        Assert.True(SmoothStillGate.ShouldHostStill(true, GallerySurface.Still, AssetKind.Image));
-        Assert.False(SmoothStillGate.ShouldBindLegacyStill(true, GallerySurface.Still, AssetKind.Image));
+        Assert.False(SmoothStillGate.ShouldHostStill(
+            GallerySurface.Still, AssetKind.Gif, isCloudOrOnlinePreview: false));
+        Assert.True(SmoothStillGate.ShouldBindLegacyStill(
+            GallerySurface.Still, AssetKind.Gif, isCloudOrOnlinePreview: false));
+    }
 
-        Assert.False(SmoothStillGate.ShouldHostStill(true, GallerySurface.Still, AssetKind.Gif));
-        Assert.True(SmoothStillGate.ShouldBindLegacyStill(true, GallerySurface.Still, AssetKind.Gif));
+    [Fact]
+    public void CloudOrOnlinePreview_StaysLegacy()
+    {
+        Assert.False(SmoothStillGate.ShouldHostStill(
+            GallerySurface.Still, AssetKind.Image, isCloudOrOnlinePreview: true));
+        Assert.True(SmoothStillGate.ShouldBindLegacyStill(
+            GallerySurface.Still, AssetKind.Image, isCloudOrOnlinePreview: true));
+    }
 
-        Assert.False(SmoothStillGate.ShouldHostStill(true, GallerySurface.Video, AssetKind.Video));
-        Assert.False(SmoothStillGate.ShouldHostStill(true, GallerySurface.Mesh, AssetKind.Model3D));
-        Assert.False(SmoothStillGate.ShouldHostStill(true, GallerySurface.None, AssetKind.Other));
+    [Fact]
+    public void ForceLegacy_DecodeFail_StaysLegacy()
+    {
+        Assert.False(SmoothStillGate.ShouldHostStill(
+            GallerySurface.Still, AssetKind.Image, isCloudOrOnlinePreview: false, forceLegacy: true));
+        Assert.True(SmoothStillGate.ShouldBindLegacyStill(
+            GallerySurface.Still, AssetKind.Image, isCloudOrOnlinePreview: false, forceLegacy: true));
+    }
+
+    [Fact]
+    public void VideoMeshNone_DoNotHost()
+    {
+        Assert.False(SmoothStillGate.ShouldHostStill(
+            GallerySurface.Video, AssetKind.Video, isCloudOrOnlinePreview: false));
+        Assert.False(SmoothStillGate.ShouldHostStill(
+            GallerySurface.Mesh, AssetKind.Model3D, isCloudOrOnlinePreview: false));
+        Assert.False(SmoothStillGate.ShouldHostStill(
+            GallerySurface.None, AssetKind.Other, isCloudOrOnlinePreview: false));
+        Assert.False(SmoothStillGate.ShouldBindLegacyStill(
+            GallerySurface.Video, AssetKind.Video, isCloudOrOnlinePreview: false));
     }
 }

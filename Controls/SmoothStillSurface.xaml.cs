@@ -90,6 +90,12 @@ public sealed partial class SmoothStillSurface : UserControl
 
     public event Action<string>? TilesChanged;
 
+    /// <summary>
+    /// Smooth Working decode failed — GalleryWindow should fall back to legacy
+    /// still silently when possible (transition D / Gooey).
+    /// </summary>
+    public event EventHandler? DecodeFailedNeedLegacy;
+
     private SwapChainPanel ScpSmooth => HostSmooth.Panel;
 
     /// <summary>True while a GalleryViewModel is bound (not debug-only).</summary>
@@ -207,11 +213,7 @@ public sealed partial class SmoothStillSurface : UserControl
             return;
         }
 
-        if (_gallery is null
-            || !SmoothStillGate.ShouldHostStill(
-                ViewerSettings.SmoothPresenterEnabled,
-                _gallery.Surface,
-                _gallery.CurrentKind))
+        if (_gallery is null || !MayHostGalleryStill(_gallery))
         {
             SmoothPresenterLog.AppendNote(
                 dataDir,
@@ -282,10 +284,7 @@ public sealed partial class SmoothStillSurface : UserControl
             return;
         }
 
-        if (!SmoothStillGate.ShouldHostStill(
-                ViewerSettings.SmoothPresenterEnabled,
-                gallery.Surface,
-                gallery.CurrentKind))
+        if (!MayHostGalleryStill(gallery))
         {
             if (_gallery is not null)
             {
@@ -350,11 +349,7 @@ public sealed partial class SmoothStillSurface : UserControl
             or nameof(GalleryViewModel.CurrentPath)
             or nameof(GalleryViewModel.Surface))
         {
-            if (_gallery is null
-                || !SmoothStillGate.ShouldHostStill(
-                    ViewerSettings.SmoothPresenterEnabled,
-                    _gallery.Surface,
-                    _gallery.CurrentKind))
+            if (_gallery is null || !MayHostGalleryStill(_gallery))
             {
                 Interlocked.Increment(ref _bindEpoch);
                 ApplyLifecycle(SmoothStillLifecycle.Suspend(_life));
@@ -1412,7 +1407,16 @@ public sealed partial class SmoothStillSurface : UserControl
         RaiseTiles(SmoothTilePoolPrepPolicy.DecodeFailedMessage);
         RaiseStatus(SmoothTilePoolPrepPolicy.DecodeFailedMessage);
         SyncArmedStageChrome();
+        // Prefer silent legacy fallback (GalleryWindow); keep Failed chrome if host ignores.
+        DecodeFailedNeedLegacy?.Invoke(this, EventArgs.Empty);
     }
+
+    private static bool MayHostGalleryStill(GalleryViewModel gallery) =>
+        SmoothStillGate.ShouldHostStill(
+            gallery.Surface,
+            gallery.CurrentKind,
+            isCloudOrOnlinePreview: gallery.IsCloudPreview
+                || gallery.Current?.IsOnlineOnly == true);
 
     /// <summary>
     /// Safety net only: Arming with no Working and no current-epoch decode in
@@ -1775,11 +1779,6 @@ public sealed partial class SmoothStillSurface : UserControl
         SmoothDiligentPresenter presenter,
         SmoothWorkingDecodeResult working)
     {
-        if (!ViewerSettings.SmoothPresenterEnabled)
-        {
-            return;
-        }
-
         ApplyOrientationToPresenter();
         // Baseline fit before arm; gallery DisplayScaling applied after TryArmV2Viewport.
         ApplyFitTransformFromPanel();

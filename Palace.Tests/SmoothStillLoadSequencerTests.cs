@@ -5,8 +5,8 @@ using Xunit;
 namespace Palace.Tests;
 
 /// <summary>
-/// Wimbly R10–R14 — sequencing + source-scan guards for CancelBuildOnly /
-/// loadToken wiring (no discarded production seams).
+/// Wimbly R10–R14 + Doktor R14 follow-ups — sequencing, StartAsync, source-scans
+/// (strip comments), Cancel allow-list, settled Commit writers. No test-only seams.
 /// </summary>
 public sealed class SmoothStillLoadSequencerTests
 {
@@ -40,8 +40,24 @@ public sealed class SmoothStillLoadSequencerTests
             ?? throw new DirectoryNotFoundException("Palace.csproj not found above the test output");
     }
 
+    private static string ReadRepoFile(params string[] parts) =>
+        File.ReadAllText(Path.Combine(new[] { RepoRoot() }.Concat(parts).ToArray()));
+
+    private static string StripCSharpComments(string source)
+    {
+        var noBlock = Regex.Replace(
+            source,
+            @"/\*.*?\*/",
+            " ",
+            RegexOptions.Singleline);
+        return Regex.Replace(noBlock, @"//.*?$", " ", RegexOptions.Multiline);
+    }
+
     private static string SmoothStillSurfaceSource() =>
-        File.ReadAllText(Path.Combine(RepoRoot(), "Controls", "SmoothStillSurface.xaml.cs"));
+        ReadRepoFile("Controls", "SmoothStillSurface.xaml.cs");
+
+    private static string GalleryViewModelSource() =>
+        ReadRepoFile("ViewModels", "GalleryViewModel.cs");
 
     [Fact]
     public async Task StaleLoad_HeldAtSizeProbe_DoesNotEnterWorking()
@@ -117,27 +133,106 @@ public sealed class SmoothStillLoadSequencerTests
     }
 
     [Fact]
+    public async Task StartAsync_CoreReceivesLoadCtsToken_PriorCancelled_BuildBeforeCore()
+    {
+        var priorHold = new TaskCompletionSource(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+        using var priorCts = new CancellationTokenSource();
+        var priorTask = SmoothStillLoadSequencer.RunAsync(
+            loadEpoch: 1,
+            getBindEpoch: () => 1,
+            sizeProbeAsync: ct => priorHold.Task.WaitAsync(ct),
+            workingDecodeAsync: _ => Task.CompletedTask,
+            loadToken: priorCts.Token);
+
+        var order = 0;
+        var cancelBuildOrder = 0;
+        var coreOrder = 0;
+        CancellationToken? seenCoreToken = null;
+        using var loadCts = new CancellationTokenSource();
+        var expectedToken = loadCts.Token;
+
+        var load = SmoothStillGalleryLoad.StartAsync(
+            priorLoadCts: priorCts,
+            priorLoadTask: priorTask,
+            cancelBuildOnlyAsync: () =>
+            {
+                cancelBuildOrder = Interlocked.Increment(ref order);
+                return Task.CompletedTask;
+            },
+            loadGalleryPathCoreAsync: ct =>
+            {
+                seenCoreToken = ct;
+                coreOrder = Interlocked.Increment(ref order);
+                return Task.CompletedTask;
+            },
+            loadCts);
+
+        await load.WaitAsync(TestTimeout);
+        await priorTask.WaitAsync(TestTimeout);
+
+        Assert.True(priorCts.IsCancellationRequested);
+        Assert.Equal(expectedToken, seenCoreToken);
+        Assert.Equal(1, cancelBuildOrder);
+        Assert.Equal(2, coreOrder);
+    }
+
+    [Fact]
     public void CancelBuildOnlyAsync_Source_DoesNotCancelWorkingDecode()
     {
-        var cs = SmoothStillSurfaceSource();
+        var cs = StripCSharpComments(SmoothStillSurfaceSource());
         var match = Regex.Match(
             cs,
             @"private Task CancelBuildOnlyAsync\(\)\s*\{(?<body>.*?)\r?\n    \}",
             RegexOptions.Singleline);
         Assert.True(match.Success, "CancelBuildOnlyAsync method not found");
-        var body = match.Groups["body"].Value;
         Assert.DoesNotMatch(
-            @"_workingDecode\s*\??\s*\.\s*Cancel\s*\(",
-            body);
+            @"_workingDecode\s*!?\s*\??\s*\.\s*Cancel\s*\(",
+            match.Groups["body"].Value);
+    }
+
+    [Fact]
+    public void WorkingDecodeCancel_OnlyInAllowedMethods()
+    {
+        var allowed = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "TearDownSession",
+            "HandleNeedsRecreate",
+            "CancelPriorLoadAndBuildAsync",
+        };
+
+        var cs = StripCSharpComments(SmoothStillSurfaceSource());
+        var hits = Regex.Matches(
+            cs,
+            @"_workingDecode\s*!?\s*\??\s*\.\s*(Cancel|Dispose)\s*\(");
+        Assert.True(hits.Count >= 1, "expected at least one Cancel/Dispose site");
+
+        foreach (Match hit in hits)
+        {
+            var before = cs[..hit.Index];
+            var method = Regex.Matches(
+                    before,
+                    @"(?:private|internal|public|protected)\s+(?:async\s+)?(?:void|Task(?:<[^>]+>)?)\s+(\w+)\s*\(")
+                .Cast<Match>()
+                .LastOrDefault();
+            Assert.NotNull(method);
+            var name = method!.Groups[1].Value;
+            Assert.True(
+                allowed.Contains(name),
+                $"_workingDecode.Cancel/Dispose only allowed in TearDownSession / HandleNeedsRecreate / CancelPriorLoadAndBuildAsync; found in {name}");
+        }
     }
 
     [Fact]
     public void DecodeFileSource_Source_PassesCtAndLoadToken()
     {
-        // Whitespace-tolerant (\s*) so CRLF checkout on Windows CI still matches.
-        var cs = SmoothStillSurfaceSource();
+        // Strip comments; whitespace-tolerant so CRLF checkout still matches.
+        var cs = StripCSharpComments(SmoothStillSurfaceSource());
         Assert.Matches(
             @"LoadGalleryPathCoreAsync\(\s*epoch,\s*loadToken\s*\)",
+            cs);
+        Assert.Matches(
+            @"DecodeFileSourceAsync\(\s*[^,]+,\s*[^,]+,\s*loadToken\s*\)",
             cs);
         Assert.Matches(
             @"TryGetSizeAndOrientationAsync\(\s*path,\s*ct\s*\)",
@@ -148,11 +243,24 @@ public sealed class SmoothStillLoadSequencerTests
         Assert.Matches(
             @"DecodePathAsync\(\s*path,\s*SmoothSourceLoad\.LoaderForPath\(\s*path\s*\),\s*ct\s*\)",
             cs);
-        Assert.Contains(
-            "SmoothStillLoadSequencer.RunAsync(",
-            cs,
-            StringComparison.Ordinal);
+        Assert.Matches(
+            @"SmoothStillLoadSequencer\.RunAsync\s*\([\s\S]*?,\s*loadToken\s*\)",
+            cs);
         Assert.DoesNotContain("SmoothStillFileDecode", cs, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void GalleryViewModel_LoadCurrentAsync_UsesSettledCommitAndChromeApply()
+    {
+        var cs = StripCSharpComments(GalleryViewModelSource());
+        Assert.True(
+            Regex.Matches(cs, @"GalleryStillSettledApply\.Commit\s*\(").Count >= 2,
+            "expected >=2 GalleryStillSettledApply.Commit call sites");
+        Assert.Contains("GalleryStillChromeApply.ForEmpty()", cs, StringComparison.Ordinal);
+        Assert.Contains("GalleryStillChromeApply.ForItem(", cs, StringComparison.Ordinal);
+
+        // Product writers bump StillRevision only via Commit's bump lambda (two sites).
+        Assert.Equal(2, Regex.Matches(cs, @"StillRevision\+\+").Count);
     }
 
     [Fact]
