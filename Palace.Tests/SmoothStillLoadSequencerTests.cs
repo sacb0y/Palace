@@ -134,23 +134,20 @@ public sealed class SmoothStillLoadSequencerTests
     [Fact]
     public void DecodeFileSource_Source_PassesCtAndLoadToken()
     {
+        // Whitespace-tolerant (\s*) so CRLF checkout on Windows CI still matches.
         var cs = SmoothStillSurfaceSource();
-        Assert.Contains(
-            "LoadGalleryPathCoreAsync(epoch, loadToken)",
-            cs,
-            StringComparison.Ordinal);
-        Assert.Contains(
-            "TryGetSizeAndOrientationAsync(path, ct)",
-            cs,
-            StringComparison.Ordinal);
-        Assert.Contains(
-            "DecodeFileStripAsync(\n                                workingDecode, path, ct)",
-            cs,
-            StringComparison.Ordinal);
-        Assert.Contains(
-            "DecodePathAsync(\n                    path,\n                    SmoothSourceLoad.LoaderForPath(path),\n                    ct)",
-            cs,
-            StringComparison.Ordinal);
+        Assert.Matches(
+            @"LoadGalleryPathCoreAsync\(\s*epoch,\s*loadToken\s*\)",
+            cs);
+        Assert.Matches(
+            @"TryGetSizeAndOrientationAsync\(\s*path,\s*ct\s*\)",
+            cs);
+        Assert.Matches(
+            @"DecodeFileStripAsync\(\s*workingDecode,\s*path,\s*ct\s*\)",
+            cs);
+        Assert.Matches(
+            @"DecodePathAsync\(\s*path,\s*SmoothSourceLoad\.LoaderForPath\(\s*path\s*\),\s*ct\s*\)",
+            cs);
         Assert.Contains(
             "SmoothStillLoadSequencer.RunAsync(",
             cs,
