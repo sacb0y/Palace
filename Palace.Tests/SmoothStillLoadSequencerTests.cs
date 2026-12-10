@@ -295,7 +295,7 @@ public sealed class SmoothStillLoadSequencerTests
             StringComparison.Ordinal);
         Assert.Contains("DecodeFailedNeedLegacy?.Invoke(this, EventArgs.Empty)", cs, StringComparison.Ordinal);
 
-        // D3: defer Invoke so timer tick / decode callers are not torn mid-method.
+        // Defer Invoke so timer tick / decode callers are not torn mid-method.
         var raise = Regex.Match(
             cs,
             @"private void RaiseNeedLegacyFallback\([^)]*\)\s*\{(?<body>.*?)\r?\n    \}",
@@ -305,10 +305,32 @@ public sealed class SmoothStillLoadSequencerTests
         Assert.Contains("TryEnqueue", body, StringComparison.Ordinal);
         Assert.Contains("_bindEpoch", body, StringComparison.Ordinal);
 
-        // D4: dropped enqueue must clear the epoch arm so later failures can raise.
-        Assert.Contains("_legacyFallbackEpoch == epoch", body, StringComparison.Ordinal);
-        Assert.Contains("_legacyFallbackEpoch = int.MinValue", body, StringComparison.Ordinal);
+        // Epoch-compare early return (one arm per bind epoch).
+        Assert.Matches(
+            @"if\s*\(\s*_legacyFallbackEpoch\s*==\s*epoch\s*\)\s*\{\s*return\s*;",
+            body);
+
+        // Dropped enqueue: conditional reset only when arm still matches this epoch.
+        Assert.Matches(
+            @"if\s*\(\s*_legacyFallbackEpoch\s*==\s*epoch\s*\)\s*\{\s*_legacyFallbackEpoch\s*=\s*int\.MinValue\s*;",
+            body);
         Assert.DoesNotContain("_legacyFallbackRaised", cs, StringComparison.Ordinal);
+
+        // TearDownSession clears the arm.
+        var tear = Regex.Match(
+            cs,
+            @"private void TearDownSession\(\)\s*\{(?<body>.*?)\r?\n    \}",
+            RegexOptions.Singleline);
+        Assert.True(tear.Success, "TearDownSession not found");
+        Assert.Contains(
+            "_legacyFallbackEpoch = int.MinValue",
+            tear.Groups["body"].Value,
+            StringComparison.Ordinal);
+
+        // Tick _gpuUnavailable branch must re-raise (dead GPU after dropped page).
+        Assert.Matches(
+            @"if\s*\(\s*_gpuUnavailable\s*\)\s*\{[^}]*RaiseNeedLegacyFallback\(\s*CatalogStore\.DataDir\(\)\s*,\s*""gpu_unavailable""\s*\)",
+            cs);
     }
 
     [Fact]

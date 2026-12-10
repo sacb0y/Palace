@@ -41,7 +41,7 @@ public sealed partial class SmoothStillSurface : UserControl
     private long _nextRecreateDueQpc;
     private bool _gpuUnavailable;
     private int _hostStartFailCount;
-    /// <summary>Bind epoch for which a legacy fallback was already armed (D4).</summary>
+    /// <summary>Bind epoch for which a legacy fallback was already armed.</summary>
     private int _legacyFallbackEpoch = int.MinValue;
     private readonly SwipeZoomRestore _zoomRestore = new();
     private SwipeZoomRestore.Snapshot? _pendingZoomRestore;
@@ -551,6 +551,8 @@ public sealed partial class SmoothStillSurface : UserControl
             if (_gpuUnavailable)
             {
                 RaiseStatus(SmoothDeviceLostRecreatePolicy.ExhaustedMessage);
+                // Per-epoch arm dedups; re-raise after a dropped fallback on page.
+                RaiseNeedLegacyFallback(CatalogStore.DataDir(), "gpu_unavailable");
                 return;
             }
 
@@ -1462,8 +1464,8 @@ public sealed partial class SmoothStillSurface : UserControl
     /// Silent GalleryWindow remount onto legacy when Smooth cannot present.
     /// One raise per bind epoch until TearDown / clear.
     /// Deferred via dispatcher so timer-tick / decode callers are not torn
-    /// down mid-method (D3 — Bind(null) nulls <c>_presenter</c>).
-    /// Dropped enqueues clear the epoch arm so a later still can fall back (D4).
+    /// down mid-method (Bind(null) nulls <c>_presenter</c>).
+    /// Dropped enqueues clear the epoch arm so a later still can fall back.
     /// </summary>
     private void RaiseNeedLegacyFallback(string? dataDir, string reason)
     {
@@ -1491,7 +1493,7 @@ public sealed partial class SmoothStillSurface : UserControl
                 || Volatile.Read(ref _bindEpoch) != epoch
                 || !string.Equals(path, _gallery.CurrentPath, StringComparison.OrdinalIgnoreCase))
             {
-                // Dropped — do not leave later failures blocked on this epoch (D4).
+                // Dropped — do not leave later failures blocked on this epoch.
                 if (_legacyFallbackEpoch == epoch)
                 {
                     _legacyFallbackEpoch = int.MinValue;
@@ -2499,7 +2501,7 @@ public sealed partial class SmoothStillSurface : UserControl
 
     private void ScpSmooth_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
     {
-        // WinUI 3: DoubleTappedRoutedEventArgs.PointerDeviceType (D4 / Doktor).
+        // WinUI 3: DoubleTappedRoutedEventArgs.PointerDeviceType.
         if (!TouchGestures.IsTouchOnly(e.PointerDeviceType == PointerDeviceType.Touch)
             || !ViewerSettings.TouchGesturesEnabled
             || _presenter is null
