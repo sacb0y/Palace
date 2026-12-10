@@ -40,6 +40,17 @@ public sealed partial class SmoothStillSurface : UserControl
     private int _deviceLostRetryCount;
     private long _nextRecreateDueQpc;
     private bool _gpuUnavailable;
+    private int _hostStartFailCount;
+    private bool _legacyFallbackRaised;
+    private readonly SwipeZoomRestore _zoomRestore = new();
+    private SwipeZoomRestore.Snapshot? _pendingZoomRestore;
+    private bool _browseSwipeActive;
+    private double _browseSwipeDx;
+    private double _browseSwipeDy;
+    private double _browseSwipeVx;
+    private double _browseSwipeVy;
+    private bool _afterPinchAwaitingLift;
+    private PointerDeviceType _lastPointerDevice = PointerDeviceType.Mouse;
     /// <summary>Non-zero = that bind epoch's Working decode is in flight.</summary>
     private int _decodeInFlightEpoch;
     private long _armingWatchSinceQpc;
@@ -85,16 +96,22 @@ public sealed partial class SmoothStillSurface : UserControl
     private bool _debugMode;
     private bool _showDebugToolbar;
 
-    /// <summary>Debug / status line for the SmoothPresenterWindow shell.</summary>
+    /// <summary>Debug / status line for the debug host shell.</summary>
     public event Action<string>? StatusChanged;
 
     public event Action<string>? TilesChanged;
 
     /// <summary>
-    /// Smooth Working decode failed — GalleryWindow should fall back to legacy
-    /// still silently when possible (transition D / Gooey).
+    /// Terminal Smooth failure (decode / tile-pool / GPU / host-start) —
+    /// GalleryWindow should fall back to legacy silently when possible (D2 / Gooey).
     /// </summary>
     public event EventHandler? DecodeFailedNeedLegacy;
+
+    /// <summary>Browse / Review swipe commit (same contract as GalleryStillSurface).</summary>
+    public event Action<TouchGestures.SwipeAction>? ReviewSwipeCommitted;
+
+    /// <summary>Title-chip cross-fade at pager commit (docs/specs/swipe-nav.md).</summary>
+    public event Action? ChipCrossFadeRequested;
 
     private SwapChainPanel ScpSmooth => HostSmooth.Panel;
 
@@ -113,7 +130,7 @@ public sealed partial class SmoothStillSurface : UserControl
 
     public bool IsSmoothFailed => _life.IsFailed;
 
-    /// <summary>Show Fit/1:1/Grid debug toolbar (SmoothPresenterWindow only).</summary>
+    /// <summary>Show Fit/1:1/Grid debug toolbar (debug host only).</summary>
     public bool ShowDebugToolbar
     {
         get => _showDebugToolbar;
@@ -331,7 +348,7 @@ public sealed partial class SmoothStillSurface : UserControl
         }
 
         Visibility = Visibility.Visible;
-        BrdZoomHud.RequestedTheme = ElementTheme.Default; // follow SmoothPresenterWindow theme
+        BrdZoomHud.RequestedTheme = ElementTheme.Default; // follow debug host theme
         SyncArmedStageChrome(); // debug keeps host visible (test pattern OK while loading)
         ApplyHudTheme();
         // Clear any gallery session, sync PanelLoaded, Bind via SM (debug hosts as bound).
@@ -389,6 +406,7 @@ public sealed partial class SmoothStillSurface : UserControl
 
             ClaimLoadIdentity(_gallery.StillRevision, _gallery.CurrentPath);
             _armingReloadCount = 0;
+            QueueZoomRestoreForCurrent();
             ApplyLifecycle((
                 SmoothStillLifecycle.BeginArming(_life),
                 SmoothStillLifecycleEffect.None));
@@ -426,6 +444,7 @@ public sealed partial class SmoothStillSurface : UserControl
                 break;
         }
 
+        ApplyPendingZoomRestore();
         SyncZoomHudChrome();
     }
 
@@ -473,6 +492,8 @@ public sealed partial class SmoothStillSurface : UserControl
         panel.ManipulationDelta += ScpSmooth_ManipulationDelta;
         panel.ManipulationCompleted += ScpSmooth_ManipulationCompleted;
         panel.ManipulationInertiaStarting += ScpSmooth_ManipulationInertiaStarting;
+        panel.DoubleTapped += ScpSmooth_DoubleTapped;
+        panel.IsDoubleTapEnabled = true;
     }
 
     private void EnsureSession()
@@ -952,6 +973,11 @@ public sealed partial class SmoothStillSurface : UserControl
         _loadClaimedRevision = int.MinValue;
         _loadClaimedPath = null;
         _gpuUnavailable = false;
+        _hostStartFailCount = 0;
+        _legacyFallbackRaised = false;
+        _browseSwipeActive = false;
+        _afterPinchAwaitingLift = false;
+        _pendingZoomRestore = null;
         _deviceLostRetryCount = 0;
         ClearGestureStateAfterDeviceLost();
         SyncArmedStageChrome();
@@ -1124,6 +1150,7 @@ public sealed partial class SmoothStillSurface : UserControl
         panel.ManipulationDelta -= ScpSmooth_ManipulationDelta;
         panel.ManipulationCompleted -= ScpSmooth_ManipulationCompleted;
         panel.ManipulationInertiaStarting -= ScpSmooth_ManipulationInertiaStarting;
+        panel.DoubleTapped -= ScpSmooth_DoubleTapped;
     }
 
     private void ApplyCoverZoom()
@@ -1389,6 +1416,7 @@ public sealed partial class SmoothStillSurface : UserControl
         RaiseTiles(SmoothTilePoolPrepPolicy.FailedMessage);
         RaiseStatus(SmoothTilePoolPrepPolicy.FailedMessage);
         SyncArmedStageChrome();
+        RaiseNeedLegacyFallback(dataDir, "pool_prep");
     }
 
     private void MarkDecodeFailed(string? dataDir, string reason)
@@ -1407,7 +1435,24 @@ public sealed partial class SmoothStillSurface : UserControl
         RaiseTiles(SmoothTilePoolPrepPolicy.DecodeFailedMessage);
         RaiseStatus(SmoothTilePoolPrepPolicy.DecodeFailedMessage);
         SyncArmedStageChrome();
-        // Prefer silent legacy fallback (GalleryWindow); keep Failed chrome if host ignores.
+        RaiseNeedLegacyFallback(dataDir, "decode:" + reason);
+    }
+
+    /// <summary>
+    /// Silent GalleryWindow remount onto legacy when Smooth cannot present.
+    /// One raise per session/bind until TearDown / clear.
+    /// </summary>
+    private void RaiseNeedLegacyFallback(string? dataDir, string reason)
+    {
+        if (_debugMode || _legacyFallbackRaised || _gallery is null)
+        {
+            return;
+        }
+
+        _legacyFallbackRaised = true;
+        SmoothPresenterLog.AppendNote(
+            dataDir,
+            $"smooth_legacy_fallback reason={reason} phase={_life.ViewportPhase}");
         DecodeFailedNeedLegacy?.Invoke(this, EventArgs.Empty);
     }
 
@@ -1549,6 +1594,7 @@ public sealed partial class SmoothStillSurface : UserControl
             var exhausted = after.ExhaustedStatus ?? SmoothDeviceLostRecreatePolicy.ExhaustedMessage;
             RaiseStatus(exhausted);
             RaiseTiles(exhausted);
+            RaiseNeedLegacyFallback(CatalogStore.DataDir(), "gpu_unavailable");
             return;
         }
 
@@ -1576,14 +1622,21 @@ public sealed partial class SmoothStillSurface : UserControl
             return;
         }
 
+        var dataDir = CatalogStore.DataDir();
         if (!_presenter.TryStart(dipW, dipH, sx, sy))
         {
             RaiseStatus(_presenter.Status);
+            _hostStartFailCount++;
+            if (_hostStartFailCount >= SmoothDeviceLostRecreatePolicy.MaxAttempts)
+            {
+                RaiseNeedLegacyFallback(dataDir, "host_start_exhausted");
+            }
+
             return;
         }
 
+        _hostStartFailCount = 0;
         _hostStarted = true;
-        var dataDir = CatalogStore.DataDir();
         SmoothPresenterLog.AppendNote(
             dataDir,
             $"smooth_pool host_started status={_presenter.Status}");
@@ -2225,7 +2278,13 @@ public sealed partial class SmoothStillSurface : UserControl
         // WinUI also fires Translate manip for Mouse past the drag threshold.
         // Only Touch owns manipulation; Mouse/Pen stay on pointer pan so a
         // click-drag past slop does not EndPointerPanClean mid-drag.
+        _lastPointerDevice = e.PointerDeviceType;
         if (e.PointerDeviceType != PointerDeviceType.Touch)
+        {
+            return;
+        }
+
+        if (!ViewerSettings.AllowsTouchGestures(ViewerSettings.TouchGesturesEnabled))
         {
             return;
         }
@@ -2233,27 +2292,71 @@ public sealed partial class SmoothStillSurface : UserControl
         // Touch pinch/pan owns the gesture — drop any Mouse/Pen pointer pan.
         EndPointerPanClean();
         _pinching = true;
+        _browseSwipeActive = false;
+        _browseSwipeDx = 0;
+        _browseSwipeDy = 0;
         _panSnapApplied = false;
         e.Handled = true;
     }
 
     private void ScpSmooth_ManipulationDelta(object sender, ManipulationDeltaRoutedEventArgs e)
     {
-        // Touch only (incl. 2→1 finger: remaining contact keeps panning here).
-        if (e.PointerDeviceType != PointerDeviceType.Touch
+        _lastPointerDevice = e.PointerDeviceType;
+        var isTouch = e.PointerDeviceType == PointerDeviceType.Touch;
+        var isPen = e.PointerDeviceType == PointerDeviceType.Pen;
+        var isMouse = e.PointerDeviceType == PointerDeviceType.Mouse;
+        if (!GalleryScale.HandlesManipulationDelta(
+                e.IsInertial, isTouch, isPen, isMouse, leftButton: _panning)
             || _presenter is null
-            || !_hostStarted
-            || e.IsInertial)
+            || !_hostStarted)
         {
+            return;
+        }
+
+        // Touch only for pinch / browse-swipe (legacy parity).
+        if (!isTouch)
+        {
+            return;
+        }
+
+        var scale = e.Delta.Scale <= 0 ? 1f : (float)e.Delta.Scale;
+        var didPinch = Math.Abs(scale - 1f) > 1e-4f;
+        if (didPinch)
+        {
+            _afterPinchAwaitingLift = true;
+            _browseSwipeActive = false;
+            _browseSwipeDx = 0;
+            _browseSwipeDy = 0;
+        }
+
+        var zoomed = !SmoothZoomHud.IsAtFit(_zoom, _fitZoom);
+        var dxDip = e.Delta.Translation.X;
+        var dyDip = e.Delta.Translation.Y;
+        var hasPan = dxDip != 0 || dyDip != 0;
+
+        // Fit: single-finger swipe pages (SwipeNav / TouchGestures).
+        if (!didPinch
+            && !zoomed
+            && hasPan
+            && TouchGestures.AllowsSwipe(
+                zoomed: false,
+                fingerCount: 1,
+                afterPinchAwaitingLift: _afterPinchAwaitingLift))
+        {
+            _browseSwipeActive = true;
+            _browseSwipeDx += dxDip;
+            _browseSwipeDy += dyDip;
+            _browseSwipeVx = e.Velocities.Linear.X;
+            _browseSwipeVy = e.Velocities.Linear.Y;
+            e.Handled = true;
             return;
         }
 
         var (_, _, sx, sy) = PanelMetrics();
         var cx = (float)(e.Position.X * sx);
         var cy = (float)(e.Position.Y * sy);
-        var scale = e.Delta.Scale <= 0 ? 1f : (float)e.Delta.Scale;
-        var dx = (float)(e.Delta.Translation.X * sx);
-        var dy = (float)(e.Delta.Translation.Y * sy);
+        var dx = (float)(dxDip * sx);
+        var dy = (float)(dyDip * sy);
         // Scale about centroid, then T += Translation×scale. Do not touch _lastPan
         // (pointer pan is Mouse/Pen only — Isiac two-finger fly-off).
         var next = SmoothViewport.ManipulationScaleTranslate(
@@ -2276,7 +2379,19 @@ public sealed partial class SmoothStillSurface : UserControl
             return;
         }
 
+        if (_browseSwipeActive)
+        {
+            CompleteBrowseSwipe();
+            e.Handled = true;
+            return;
+        }
+
         _pinching = false;
+        if (_afterPinchAwaitingLift)
+        {
+            _afterPinchAwaitingLift = false;
+        }
+
         TrySnapPanAtRest();
         NotifyHudActivity(gestureEnded: true);
         e.Handled = true;
@@ -2291,6 +2406,149 @@ public sealed partial class SmoothStillSurface : UserControl
 
         // No inertia — pinch/pan 1:1 ends on finger lift.
         e.Handled = true;
+    }
+
+    private void CompleteBrowseSwipe()
+    {
+        var dx = _browseSwipeDx;
+        var dy = _browseSwipeDy;
+        var vx = _browseSwipeVx;
+        var vy = _browseSwipeVy;
+        _browseSwipeActive = false;
+        _browseSwipeDx = 0;
+        _browseSwipeDy = 0;
+        _pinching = false;
+
+        if (!ViewerSettings.AllowsTouchGestures(ViewerSettings.TouchGesturesEnabled)
+            || _gallery is null)
+        {
+            return;
+        }
+
+        var width = Math.Max(1, ScpSmooth.ActualWidth);
+        var height = Math.Max(1, ScpSmooth.ActualHeight);
+        var action = SwipeNav.ClassifyBrowseCommit(
+            dx,
+            vx,
+            width,
+            _gallery.CanGoPrevious,
+            _gallery.CanGoNext,
+            travelPy: dy);
+
+        if (action is TouchGestures.SwipeAction.None
+            or TouchGestures.SwipeAction.SpringBack)
+        {
+            return;
+        }
+
+        SaveZoomSnapshotForLeave();
+        if (SwipeNav.ResetsLocalZoomOnCommit(action, ViewerSettings.KeepZoomBetweenImages))
+        {
+            ApplyFitZoom();
+        }
+
+        ChipCrossFadeRequested?.Invoke();
+        ReviewSwipeCommitted?.Invoke(action);
+    }
+
+    private void ScpSmooth_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
+    {
+        if (!TouchGestures.IsTouchOnly(_lastPointerDevice == PointerDeviceType.Touch)
+            || !ViewerSettings.TouchGesturesEnabled
+            || _presenter is null
+            || !_hostStarted)
+        {
+            return;
+        }
+
+        var atFit = SmoothZoomHud.IsAtFit(_zoom, _fitZoom);
+        var step = TouchGestures.NextDoubleTapStep(atFit);
+        MarkHudGestureStart();
+        if (step == TouchGestures.DoubleTapZoomStep.Fit)
+        {
+            ApplyFitZoom();
+        }
+        else
+        {
+            var (_, _, sx, sy) = PanelMetrics();
+            var pt = e.GetPosition(ScpSmooth);
+            var aboutX = (float)(pt.X * sx);
+            var aboutY = (float)(pt.Y * sy);
+            var actualAsFit = _fitZoom > 1e-6f ? SmoothZoomHud.ActualZoom / _fitZoom : 1f;
+            var targetFit = TouchGestures.DoubleTapZoomFitFactor(actualAsFit);
+            float targetZoom;
+            if (Math.Abs(targetFit - actualAsFit) < 0.05 && actualAsFit > TouchGestures.DoubleTapActualMinFit)
+            {
+                targetZoom = SmoothZoomHud.ActualZoom;
+            }
+            else
+            {
+                targetZoom = (float)(_fitZoom * targetFit);
+            }
+
+            var next = SmoothViewport.ZoomAbout(_zoom, _tx, _ty, targetZoom, aboutX, aboutY);
+            _zoom = next.Zoom;
+            _targetZoom = next.Zoom;
+            _tx = next.Tx;
+            _ty = next.Ty;
+            _transformDirty = true;
+            _panSnapApplied = false;
+            NotifyHudActivity(gestureEnded: true);
+            SyncZoomHudChrome();
+        }
+
+        e.Handled = true;
+    }
+
+    private void SaveZoomSnapshotForLeave()
+    {
+        var path = _gallery?.CurrentPath ?? _gallery?.Current?.Path;
+        var scaling = _gallery?.DisplayScaling ?? ImageScaling.Fit;
+        var snap = new SwipeZoomRestore.Snapshot(scaling, _zoom, _tx, _ty);
+        if (SwipeZoomRestore.IsWorthSaving(snap))
+        {
+            _zoomRestore.Save(path, snap);
+        }
+    }
+
+    private void QueueZoomRestoreForCurrent()
+    {
+        var path = _gallery?.CurrentPath ?? _gallery?.Current?.Path;
+        if (!_zoomRestore.TryRestore(path, out var snap))
+        {
+            _pendingZoomRestore = null;
+            return;
+        }
+
+        _pendingZoomRestore = snap;
+        if (_gallery is not null
+            && !ViewerSettings.KeepZoomBetweenImages
+            && snap.Scaling != _gallery.Scaling)
+        {
+            _gallery.Scaling = snap.Scaling;
+        }
+    }
+
+    private void ApplyPendingZoomRestore()
+    {
+        if (_pendingZoomRestore is not { } snap)
+        {
+            return;
+        }
+
+        _pendingZoomRestore = null;
+        if (_presenter is null || !_hostStarted)
+        {
+            return;
+        }
+
+        _zoom = (float)snap.PinchZoom;
+        _targetZoom = _zoom;
+        _tx = (float)snap.OffsetX;
+        _ty = (float)snap.OffsetY;
+        _transformDirty = true;
+        _panSnapApplied = false;
+        SyncZoomHudChrome();
     }
 
     private void ScpSmooth_PointerPressed(object sender, PointerRoutedEventArgs e)

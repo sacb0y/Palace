@@ -47,8 +47,9 @@ public sealed partial class GalleryWindow : Window
             PreferLegacyCloudOrOnlinePreview,
             forceLegacy: _smoothDecodeFailed);
 
-    /// <summary>After Smooth decode fail, stay on legacy until the next still identity.</summary>
+    /// <summary>After terminal Smooth fail, stay on legacy for this path (avoids reload flicker).</summary>
     private bool _smoothDecodeFailed;
+    private string? _smoothFailedPath;
 
     public GalleryWindow(GalleryViewModel gallery)
     {
@@ -79,6 +80,8 @@ public sealed partial class GalleryWindow : Window
         CardViewerDetails.AttachInFlow(GrdGalleryWindow);
         SrfWindowStill.ReviewSwipeCommitted += OnWindowStillSwipe;
         SrfWindowStill.ChipCrossFadeRequested += OnWindowChipCrossFade;
+        SrfSmoothStill.ReviewSwipeCommitted += OnWindowStillSwipe;
+        SrfSmoothStill.ChipCrossFadeRequested += OnWindowChipCrossFade;
 
         Gallery.PropertyChanged += (_, e) =>
         {
@@ -86,12 +89,18 @@ public sealed partial class GalleryWindow : Window
             if (e.PropertyName is nameof(GalleryViewModel.StillRevision)
                 or nameof(GalleryViewModel.IsVideo)
                 or nameof(GalleryViewModel.IsImage)
-                or nameof(GalleryViewModel.Surface)
-                or nameof(GalleryViewModel.IsCloudPreview))
+                or nameof(GalleryViewModel.Surface))
             {
                 if (e.PropertyName is nameof(GalleryViewModel.StillRevision))
                 {
-                    _smoothDecodeFailed = false;
+                    // Same-path reload (TryShowAsset / rename / hydrate): keep legacy
+                    // so Smooth does not remount → fail → flicker (D2).
+                    var path = Gallery.CurrentPath;
+                    if (!string.Equals(_smoothFailedPath, path, StringComparison.OrdinalIgnoreCase))
+                    {
+                        _smoothDecodeFailed = false;
+                        _smoothFailedPath = null;
+                    }
                 }
 
                 // Smooth owns still→still paging only when already bound. GIF / cloud
@@ -123,6 +132,8 @@ public sealed partial class GalleryWindow : Window
             Gallery.StopGifPlayback();
             SrfWindowStill.ReviewSwipeCommitted -= OnWindowStillSwipe;
             SrfWindowStill.ChipCrossFadeRequested -= OnWindowChipCrossFade;
+            SrfSmoothStill.ReviewSwipeCommitted -= OnWindowStillSwipe;
+            SrfSmoothStill.ChipCrossFadeRequested -= OnWindowChipCrossFade;
             SrfWindowStill.Bind(null);
             SrfSmoothStill.Bind(null);
             MpeGallery.Source = null;
@@ -320,9 +331,10 @@ public sealed partial class GalleryWindow : Window
 
     private void OnSmoothDecodeFailedNeedLegacy(object? sender, EventArgs e)
     {
-        // Silent fallback to legacy when Smooth cannot decode; error only if legacy
-        // also has nothing to show (Gooey).
+        // Silent fallback to legacy on any terminal Smooth failure; error only if
+        // legacy also has nothing to show (Gooey / D2).
         _smoothDecodeFailed = true;
+        _smoothFailedPath = Gallery.CurrentPath;
         RebindStillSurfaces();
     }
 

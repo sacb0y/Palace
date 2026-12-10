@@ -186,9 +186,12 @@ public sealed class SmoothStillLoadSequencerTests
             @"private Task CancelBuildOnlyAsync\(\)\s*\{(?<body>.*?)\r?\n    \}",
             RegexOptions.Singleline);
         Assert.True(match.Success, "CancelBuildOnlyAsync method not found");
+        var body = match.Groups["body"].Value;
         Assert.DoesNotMatch(
             @"_workingDecode\s*!?\s*\??\s*\.\s*Cancel\s*\(",
-            match.Groups["body"].Value);
+            body);
+        // Alias / helper / Volatile.Read cancel would still name the field.
+        Assert.DoesNotContain("_workingDecode", body, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -221,6 +224,11 @@ public sealed class SmoothStillLoadSequencerTests
                 allowed.Contains(name),
                 $"_workingDecode.Cancel/Dispose only allowed in TearDownSession / HandleNeedsRecreate / CancelPriorLoadAndBuildAsync; found in {name}");
         }
+
+        // No Volatile.Read(_workingDecode) cancel alias outside the allow-list scan.
+        Assert.DoesNotMatch(
+            @"Volatile\.Read\s*\(\s*ref\s+_workingDecode\s*\)",
+            cs);
     }
 
     [Fact]
@@ -261,6 +269,50 @@ public sealed class SmoothStillLoadSequencerTests
 
         // Product writers bump StillRevision only via Commit's bump lambda (two sites).
         Assert.Equal(2, Regex.Matches(cs, @"StillRevision\+\+").Count);
+
+        // R11 regression: setSettled must assign StillChromeSettled (not a no-op).
+        Assert.Equal(
+            2,
+            Regex.Matches(
+                    cs,
+                    @"GalleryStillSettledApply\.Commit\s*\(\s*settled\s*=>\s*StillChromeSettled\s*=\s*settled")
+                .Count);
+    }
+
+    [Fact]
+    public void TerminalSmoothFailures_RaiseNeedLegacyFallback()
+    {
+        var cs = StripCSharpComments(SmoothStillSurfaceSource());
+        Assert.Contains("RaiseNeedLegacyFallback(dataDir, \"pool_prep\")", cs, StringComparison.Ordinal);
+        Assert.Contains("RaiseNeedLegacyFallback(dataDir, \"decode:\" + reason)", cs, StringComparison.Ordinal);
+        Assert.Contains(
+            "RaiseNeedLegacyFallback(CatalogStore.DataDir(), \"gpu_unavailable\")",
+            cs,
+            StringComparison.Ordinal);
+        Assert.Contains(
+            "RaiseNeedLegacyFallback(dataDir, \"host_start_exhausted\")",
+            cs,
+            StringComparison.Ordinal);
+        Assert.Contains("DecodeFailedNeedLegacy?.Invoke(this, EventArgs.Empty)", cs, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TransitionD_SettingsRowGone_AndGalleryWiresLegacyFallback()
+    {
+        var settings = StripCSharpComments(ReadRepoFile("Pages", "SettingsPage.xaml"));
+        Assert.DoesNotContain("CardSmoothPresenter", settings, StringComparison.Ordinal);
+        Assert.DoesNotContain("TglSmoothPresenter", settings, StringComparison.Ordinal);
+        Assert.DoesNotContain("ViewerSmoothPresenter", settings, StringComparison.Ordinal);
+
+        var gallery = StripCSharpComments(ReadRepoFile("GalleryWindow.xaml.cs"));
+        Assert.Contains(
+            "SrfSmoothStill.DecodeFailedNeedLegacy += OnSmoothDecodeFailedNeedLegacy",
+            gallery,
+            StringComparison.Ordinal);
+        Assert.Contains(
+            "SrfSmoothStill.ReviewSwipeCommitted += OnWindowStillSwipe",
+            gallery,
+            StringComparison.Ordinal);
     }
 
     [Fact]
