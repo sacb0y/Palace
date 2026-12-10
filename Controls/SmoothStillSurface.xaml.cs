@@ -188,11 +188,9 @@ public sealed partial class SmoothStillSurface : UserControl
     }
 
     /// <summary>
-    /// Start / restart presenter + decode when lifecycle says StartSession
-    /// (Loaded after Bind-before-Loaded, Unloaded→Loaded, or Bind while loaded).
-    /// </summary>
-    /// <summary>
     /// StartSession effect only — lifecycle already set SessionLive + Arming.
+    /// Starts / restarts presenter + decode (Loaded after Bind-before-Loaded,
+    /// Unloaded→Loaded, or Bind while loaded).
     /// </summary>
     private void RestartBoundSessionIfNeeded()
     {
@@ -835,7 +833,6 @@ public sealed partial class SmoothStillSurface : UserControl
     {
         var buildTask = _buildTask;
         return SmoothStillGalleryLoad.CancelBuildOnlyAsync(
-            workingDecode: _workingDecode,
             cancelBuildCts: () => _buildCts?.Cancel(),
             awaitBuildTask: buildTask is null || buildTask.IsCompleted
                 ? null
@@ -1177,8 +1174,8 @@ public sealed partial class SmoothStillSurface : UserControl
         var fatal = false;
 
         // StartAsync → LoadGalleryPathCoreAsync(loadToken) → here: loadToken
-        // must reach TryGetSize / DecodeFileStrip / DecodePathAsync (R13).
-        var stage = await SmoothStillFileDecode.RunStagesAsync(
+        // must reach TryGetSize / DecodeFileStrip / DecodePathAsync (R13/R14).
+        var stage = await SmoothStillLoadSequencer.RunAsync(
             epoch,
             () => Volatile.Read(ref _bindEpoch),
             async ct =>

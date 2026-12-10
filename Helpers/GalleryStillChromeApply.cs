@@ -4,7 +4,8 @@ namespace Palace.Helpers;
 
 /// <summary>
 /// Still chrome fields consumers read at the <c>StillRevision</c> signal
-/// (Wimbly R13). <see cref="GalleryViewModel"/> and settled tests share this.
+/// (Wimbly R13/R14). <see cref="GalleryViewModel"/> and settled tests share this.
+/// CanScrubGif stays on the VM via <c>ApplyGifState</c> — not part of this snapshot.
 /// </summary>
 public readonly record struct GalleryStillChromeSnapshot(
     string? CurrentPath,
@@ -13,7 +14,6 @@ public readonly record struct GalleryStillChromeSnapshot(
     bool IsImage,
     bool IsVideo,
     bool IsMissing,
-    bool CanScrubGif,
     bool CanScale,
     ImageScaling Scaling);
 
@@ -31,13 +31,12 @@ public static class GalleryStillChromeApply
             IsImage: false,
             IsVideo: false,
             IsMissing: false,
-            CanScrubGif: false,
             CanScale: false,
             Scaling: ImageScaling.Fit);
 
     /// <summary>
-    /// Item chrome: path / Surface / IsImage / CanScrubGif / Scaling for a
-    /// settled still (or video/mesh when those resolve).
+    /// Item chrome: path / Surface / IsImage / Scaling for a settled still
+    /// (or video/mesh when those resolve).
     /// </summary>
     public static GalleryStillChromeSnapshot ForItem(
         AssetKind kind,
@@ -45,8 +44,6 @@ public static class GalleryStillChromeApply
         string? itemPath,
         string? stillPath,
         string? previewUrl,
-        bool gifCanScrub,
-        int gifFrameCount,
         ImageScaling priorScaling,
         bool keepZoomBetweenImages,
         ImageScaling defaultZoomMode)
@@ -63,7 +60,6 @@ public static class GalleryStillChromeApply
         var isMissing = surface == GallerySurface.None
             && currentPath is null
             && string.IsNullOrEmpty(previewImageUri);
-        var canScrubGif = GifFrames.ShouldShowScrub(gifCanScrub, gifFrameCount);
         var canScale = !playableVideo
             && (!string.IsNullOrEmpty(previewImageUri) || !string.IsNullOrEmpty(stillPath));
         var scaling = GalleryScale.StickyScalingAfterStillOpen(
@@ -77,7 +73,6 @@ public static class GalleryStillChromeApply
             isImage,
             isVideo,
             isMissing,
-            canScrubGif,
             canScale,
             scaling);
     }

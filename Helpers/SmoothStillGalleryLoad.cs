@@ -1,15 +1,7 @@
 namespace Palace.Helpers;
 
 /// <summary>
-/// Shared Working-decode Cancel surface for CancelBuildOnly (must not call it).
-/// </summary>
-public interface ISmoothWorkingDecodeCancel
-{
-    void Cancel();
-}
-
-/// <summary>
-/// WinUI-free cancel-and-start for Smooth gallery Working loads (Wimbly R12/R13).
+/// WinUI-free cancel-and-start for Smooth gallery Working loads (Wimbly R12–R14).
 /// Per-load CTS owns cancel; CancelBuildOnly must not touch shared Working decode.
 /// </summary>
 public static class SmoothStillGalleryLoad
@@ -36,6 +28,8 @@ public static class SmoothStillGalleryLoad
 
         async Task RunAsync()
         {
+            // Cancel first, then await with timeout — Dispose is safe after Cancel
+            // even if the prior probe ignored the token and the await timed out.
             await SmoothStillLoadSequencer.CancelPriorLoadAsync(
                     priorLoadCts,
                     priorLoadTask,
@@ -48,19 +42,14 @@ public static class SmoothStillGalleryLoad
     }
 
     /// <summary>
-    /// Pyramid build cancel only. <paramref name="workingDecode"/> is the same
-    /// shared decoder the surface holds — must not call <c>Cancel()</c> here
+    /// Pyramid build cancel only. Must not call shared Working-decode Cancel
     /// (stale build-cancel would kill the current per-load job).
     /// </summary>
     public static async Task CancelBuildOnlyAsync(
-        ISmoothWorkingDecodeCancel? workingDecode,
         Action? cancelBuildCts,
         Func<Task>? awaitBuildTask,
         Action? onBuildCleared)
     {
-        // workingDecode is intentionally in the signature so production and tests
-        // share one object; do not Cancel it on this path.
-        _ = workingDecode;
         cancelBuildCts?.Invoke();
         if (awaitBuildTask is not null)
         {

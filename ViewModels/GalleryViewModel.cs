@@ -1433,8 +1433,6 @@ public partial class GalleryViewModel : ObservableObject
                         item.Path,
                         stillPath,
                         previewUrl,
-                        gifCanScrub,
-                        gifInfo?.FrameCount ?? 0,
                         Scaling,
                         ViewerSettings.KeepZoomBetweenImages,
                         ViewerSettings.DefaultZoomMode);

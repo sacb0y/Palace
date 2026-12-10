@@ -9,7 +9,7 @@ namespace Palace.Helpers;
 /// Smooth-path budget is <see cref="MaxSmoothWorkingPixels"/> (≥64MP); gutters
 /// sample neighbours via Clamp(ox+cx, 0, w-1).
 /// </summary>
-public sealed class SmoothWorkingDecode : IDisposable, ISmoothWorkingDecodeCancel
+public sealed class SmoothWorkingDecode : IDisposable
 {
     /// <summary>Smooth-path Working budget (Geo ≥64MP). Distinct from Imaging's 16MP eager cap.</summary>
     public const long MaxSmoothWorkingPixels = 64L * 1000L * 1000L;

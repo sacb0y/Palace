@@ -1,20 +1,20 @@
+using System.Text.RegularExpressions;
 using Palace.Helpers;
 using Xunit;
 
 namespace Palace.Tests;
 
 /// <summary>
-/// Wimbly R10–R13 — sequencing, cancel-build decoder object, Core→Decode
-/// token path via <see cref="SmoothStillFileDecode"/>.
+/// Wimbly R10–R14 — sequencing + source-scan guards for CancelBuildOnly /
+/// loadToken wiring (no discarded production seams).
 /// </summary>
 public sealed class SmoothStillLoadSequencerTests
 {
     private static readonly TimeSpan TestTimeout = TimeSpan.FromSeconds(2);
 
-    private sealed class HoldableFakeDecoder : ISmoothWorkingDecodeCancel
+    private sealed class HoldableFakeDecoder
     {
         public int WorkingStarts;
-        public int CancelCount;
         public readonly TaskCompletionSource SizeProbeHold = new(
             TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -26,9 +26,22 @@ public sealed class SmoothStillLoadSequencerTests
             WorkingStarts++;
             return Task.CompletedTask;
         }
-
-        public void Cancel() => CancelCount++;
     }
+
+    private static string RepoRoot()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "Palace.csproj")))
+        {
+            dir = dir.Parent;
+        }
+
+        return dir?.FullName
+            ?? throw new DirectoryNotFoundException("Palace.csproj not found above the test output");
+    }
+
+    private static string SmoothStillSurfaceSource() =>
+        File.ReadAllText(Path.Combine(RepoRoot(), "Controls", "SmoothStillSurface.xaml.cs"));
 
     [Fact]
     public async Task StaleLoad_HeldAtSizeProbe_DoesNotEnterWorking()
@@ -104,98 +117,45 @@ public sealed class SmoothStillLoadSequencerTests
     }
 
     [Fact]
-    public async Task CoreToDecodeFileSource_PassesLoadToken_IntoSizeProbeAndDecode()
+    public void CancelBuildOnlyAsync_Source_DoesNotCancelWorkingDecode()
     {
-        // Production: StartAsync → LoadGalleryPathCoreAsync(ct) →
-        // DecodeFileSourceAsync → SmoothStillFileDecode.RunStagesAsync(loadToken).
-        var enteredCore = new TaskCompletionSource(
-            TaskCreationOptions.RunContinuationsAsynchronously);
-        var probeHold = new TaskCompletionSource(
-            TaskCreationOptions.RunContinuationsAsynchronously);
-        CancellationToken? coreToken = null;
-        CancellationToken? probeToken = null;
-        CancellationToken? decodeToken = null;
-
-        using var loadCts = new CancellationTokenSource();
-        var expected = loadCts.Token;
-        var load = SmoothStillGalleryLoad.StartAsync(
-            priorLoadCts: null,
-            priorLoadTask: null,
-            cancelBuildOnlyAsync: () => Task.CompletedTask,
-            loadGalleryPathCoreAsync: async ct =>
-            {
-                // LoadGalleryPathCoreAsync(epoch, loadToken) body:
-                coreToken = ct;
-                enteredCore.TrySetResult();
-                var stage = await SmoothStillFileDecode.RunStagesAsync(
-                    loadEpoch: 1,
-                    getBindEpoch: () => 1,
-                    sizeProbeAsync: async token =>
-                    {
-                        // TryGetSizeAndOrientationAsync(path, token)
-                        probeToken = token;
-                        await probeHold.Task.WaitAsync(token);
-                    },
-                    workingDecodeAsync: async token =>
-                    {
-                        // DecodeFileStripAsync / DecodePathAsync(..., token)
-                        decodeToken = token;
-                        await Task.CompletedTask;
-                    },
-                    loadToken: ct);
-                Assert.Equal(SmoothStillLoadSequencer.StageResult.Canceled, stage);
-            },
-            loadCts);
-
-        await enteredCore.Task.WaitAsync(TestTimeout);
-        Assert.Equal(expected, coreToken);
-
-        using var loadCts2 = new CancellationTokenSource();
-        var load2 = SmoothStillGalleryLoad.StartAsync(
-            priorLoadCts: loadCts,
-            priorLoadTask: load,
-            cancelBuildOnlyAsync: () => Task.CompletedTask,
-            loadGalleryPathCoreAsync: _ => Task.CompletedTask,
-            loadCts2);
-
-        await load.WaitAsync(TestTimeout);
-        await load2.WaitAsync(TestTimeout);
-        Assert.Equal(expected, probeToken);
-        Assert.Null(decodeToken); // canceled at probe — never entered working
+        var cs = SmoothStillSurfaceSource();
+        var match = Regex.Match(
+            cs,
+            @"private Task CancelBuildOnlyAsync\(\)\s*\{(?<body>.*?)\n    \}",
+            RegexOptions.Singleline);
+        Assert.True(match.Success, "CancelBuildOnlyAsync method not found");
+        var body = match.Groups["body"].Value;
+        Assert.False(
+            Regex.IsMatch(body, @"_workingDecode\s*\??\s*\.\s*Cancel\s*\("),
+            "CancelBuildOnlyAsync must not call _workingDecode.Cancel()");
     }
 
     [Fact]
-    public async Task CancelBuildOnly_SameDecoder_CancelCountStaysZeroOnStart()
+    public void DecodeFileSource_Source_PassesCtAndLoadToken()
     {
-        // Production CancelBuildOnlyAsync receives the same _workingDecode object.
-        // Calling Cancel() there must fail this test.
-        var decoder = new HoldableFakeDecoder();
-        var priorHold = new TaskCompletionSource(
-            TaskCreationOptions.RunContinuationsAsynchronously);
-        using var priorCts = new CancellationTokenSource();
-        var priorTask = SmoothStillLoadSequencer.RunAsync(
-            loadEpoch: 1,
-            getBindEpoch: () => 1,
-            sizeProbeAsync: ct => priorHold.Task.WaitAsync(ct),
-            workingDecodeAsync: decoder.WorkingAsync,
-            loadToken: priorCts.Token);
-
-        using var loadCts = new CancellationTokenSource();
-        var started = SmoothStillGalleryLoad.StartAsync(
-            priorLoadCts: priorCts,
-            priorLoadTask: priorTask,
-            cancelBuildOnlyAsync: () => SmoothStillGalleryLoad.CancelBuildOnlyAsync(
-                workingDecode: decoder,
-                cancelBuildCts: null,
-                awaitBuildTask: null,
-                onBuildCleared: null),
-            loadGalleryPathCoreAsync: _ => Task.CompletedTask,
-            loadCts);
-
-        await started.WaitAsync(TestTimeout);
-        await priorTask.WaitAsync(TestTimeout);
-        Assert.Equal(0, decoder.CancelCount);
-        Assert.Equal(0, decoder.WorkingStarts);
+        var cs = SmoothStillSurfaceSource();
+        Assert.Contains(
+            "LoadGalleryPathCoreAsync(epoch, loadToken)",
+            cs,
+            StringComparison.Ordinal);
+        Assert.Contains(
+            "TryGetSizeAndOrientationAsync(path, ct)",
+            cs,
+            StringComparison.Ordinal);
+        Assert.Contains(
+            "DecodeFileStripAsync(\n                                workingDecode, path, ct)",
+            cs,
+            StringComparison.Ordinal);
+        Assert.Contains(
+            "DecodePathAsync(\n                    path,\n                    SmoothSourceLoad.LoaderForPath(path),\n                    ct)",
+            cs,
+            StringComparison.Ordinal);
+        Assert.Contains(
+            "SmoothStillLoadSequencer.RunAsync(",
+            cs,
+            StringComparison.Ordinal);
+        Assert.DoesNotContain("SmoothStillFileDecode", cs, StringComparison.Ordinal);
     }
 
     [Fact]

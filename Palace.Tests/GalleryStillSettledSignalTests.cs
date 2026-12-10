@@ -5,12 +5,13 @@ using Xunit;
 namespace Palace.Tests;
 
 /// <summary>
-/// Wimbly R13 — StillRevision handler over production
+/// Wimbly R13/R14 — StillRevision handler over production
 /// <see cref="GalleryStillChromeApply"/> (same code <c>GalleryViewModel</c> uses).
 /// </summary>
 public sealed class GalleryStillSettledSignalTests
 {
     private const string StillPath = @"D:\sfw\glaze.png";
+    private const string GifPath = @"D:\sfw\anim.gif";
 
     private static void AssertSettledStillAtRevision(
         bool stillChromeSettled,
@@ -20,7 +21,6 @@ public sealed class GalleryStillSettledSignalTests
         Assert.Equal(GallerySurface.Still, chrome.Surface);
         Assert.True(chrome.IsImage);
         Assert.Equal(StillPath, chrome.CurrentPath);
-        Assert.False(chrome.CanScrubGif);
         Assert.Equal(ImageScaling.Fit, chrome.Scaling);
     }
 
@@ -32,21 +32,23 @@ public sealed class GalleryStillSettledSignalTests
         GalleryStillChromeSnapshot applied = default;
         var handlerRan = false;
 
-        // Prior: empty / None (same ForEmpty VM uses).
-        _ = GalleryStillChromeApply.ForEmpty();
+        // Prior: empty / None (same ForEmpty VM uses) — assert fields, not discard.
+        var empty = GalleryStillChromeApply.ForEmpty();
+        Assert.Equal(GallerySurface.None, empty.Surface);
+        Assert.False(empty.IsImage);
+        Assert.Null(empty.CurrentPath);
 
         GalleryStillSettledApply.Commit(
             s => settled = s,
             () =>
             {
+                Assert.False(settled); // mid-apply: Commit set settled false first
                 applied = GalleryStillChromeApply.ForItem(
                     AssetKind.Image,
                     playableVideo: false,
                     itemPath: StillPath,
                     stillPath: StillPath,
                     previewUrl: null,
-                    gifCanScrub: false,
-                    gifFrameCount: 0,
                     priorScaling: ImageScaling.Fill,
                     keepZoomBetweenImages: false,
                     defaultZoomMode: ImageScaling.Fit);
@@ -70,33 +72,29 @@ public sealed class GalleryStillSettledSignalTests
         var revision = 0;
         GalleryStillChromeSnapshot applied = default;
 
-        // Prior GIF still chrome (scrub on).
         var gifChrome = GalleryStillChromeApply.ForItem(
             AssetKind.Image,
             playableVideo: false,
-            itemPath: @"D:\sfw\anim.gif",
-            stillPath: @"D:\sfw\anim.gif",
+            itemPath: GifPath,
+            stillPath: GifPath,
             previewUrl: null,
-            gifCanScrub: true,
-            gifFrameCount: 12,
             priorScaling: ImageScaling.Fit,
             keepZoomBetweenImages: false,
             defaultZoomMode: ImageScaling.Fit);
-        Assert.True(gifChrome.CanScrubGif);
         Assert.Equal(GallerySurface.Still, gifChrome.Surface);
+        Assert.Equal(GifPath, gifChrome.CurrentPath);
 
         GalleryStillSettledApply.Commit(
             s => settled = s,
             () =>
             {
+                Assert.False(settled);
                 applied = GalleryStillChromeApply.ForItem(
                     AssetKind.Image,
                     playableVideo: false,
                     itemPath: StillPath,
                     stillPath: StillPath,
                     previewUrl: null,
-                    gifCanScrub: false,
-                    gifFrameCount: 0,
                     priorScaling: gifChrome.Scaling,
                     keepZoomBetweenImages: false,
                     defaultZoomMode: ImageScaling.Fit);
@@ -108,8 +106,8 @@ public sealed class GalleryStillSettledSignalTests
             });
 
         Assert.Equal(1, revision);
-        Assert.False(applied.CanScrubGif);
         Assert.Equal(StillPath, applied.CurrentPath);
+        Assert.NotEqual(gifChrome.CurrentPath, applied.CurrentPath);
     }
 
     [Fact]
