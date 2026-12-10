@@ -512,7 +512,10 @@ public static class HdrPixels
         return false;
     }
 
-    /// <summary>Box-average scRGB RGBA downscale. Same size is a no-op.</summary>
+    /// <summary>
+    /// Box-average scRGB RGBA downscale (float fallback when WIC Fant is
+    /// unavailable). Same size is a no-op.
+    /// </summary>
     public static float[] BoxScaleScrgb(float[] src, int srcW, int srcH, int destW, int destH, CancellationToken cancellationToken = default)
     {
         if (srcW <= 0 || srcH <= 0 || destW <= 0 || destH <= 0

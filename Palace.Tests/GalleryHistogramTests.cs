@@ -27,6 +27,66 @@ public sealed class GalleryHistogramTests
     }
 
     [Fact]
+    public async Task FlatEncodedRgb_SharedDecodeEntry_PeaksMatchScrgb()
+    {
+        // Smooth + legacy Info share GalleryHistogramDecode — presented scRGB,
+        // never Working floats. Flat (67,135,203) spikes at those SDR bins.
+        const byte er = 67;
+        const byte eg = 135;
+        const byte eb = 203;
+        HdrColor.EncodedRgbToScrgb(
+            er / 255f,
+            eg / 255f,
+            eb / 255f,
+            HdrTransfer.Srgb,
+            primaries: 1,
+            out var sr,
+            out var sg,
+            out var sb);
+        var rgba = new float[64 * 64 * 4];
+        for (var i = 0; i < rgba.Length; i += 4)
+        {
+            rgba[i] = sr;
+            rgba[i + 1] = sg;
+            rgba[i + 2] = sb;
+            rgba[i + 3] = 1f;
+        }
+
+        var probe = new HdrProbe(HdrKind.None, CicpPrimaries: 1, CicpTransfer: null, MaxCllNits: null);
+        var bins = await GalleryHistogramDecode.AnalyzeAfterLoadAsync(
+            _ => Task.FromResult<(float[]? Rgba, int Width, int Height)?>((rgba, 64, 64)),
+            probe,
+            CancellationToken.None);
+        var (pr, pg, pb) = PeakRgbBins(bins.Histogram);
+        Assert.Equal(er, pr);
+        Assert.Equal(eg, pg);
+        Assert.Equal(eb, pb);
+    }
+
+    /// <summary>Test-only SDR-bin argmax (not product API).</summary>
+    private static (int R, int G, int B) PeakRgbBins(GalleryHistogramBins bins)
+    {
+        static int ArgMaxSdr(int[] counts)
+        {
+            var bestI = 0;
+            var best = -1;
+            var n = Math.Min(HistogramScale.SdrBins, counts.Length);
+            for (var i = 0; i < n; i++)
+            {
+                if (counts[i] > best)
+                {
+                    best = counts[i];
+                    bestI = i;
+                }
+            }
+
+            return bestI;
+        }
+
+        return (ArgMaxSdr(bins.Red), ArgMaxSdr(bins.Green), ArgMaxSdr(bins.Blue));
+    }
+
+    [Fact]
     public void FillHeights_LogKeepsSmallBinsVisible()
     {
         var heights = new float[2];

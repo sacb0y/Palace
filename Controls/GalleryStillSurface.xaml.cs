@@ -1397,32 +1397,29 @@ public sealed partial class GalleryStillSurface : UserControl
             HdrAnalysisResult bins;
             try
             {
-                // R2: histogram only reads ScrgbRgba — skip Working.
-                var loaded = await HdrWicDecode.TryLoadAsync(
-                    path,
+                // Shared Scrgb hist path with Smooth (skip Working).
+                bins = await GalleryHistogramDecode.AnalyzeAfterLoadAsync(
+                    async ct =>
+                    {
+                        var loaded = await HdrWicDecode.TryLoadAsync(
+                            path,
+                            probe,
+                            viewPxW,
+                            viewPxH,
+                            scaling,
+                            ct,
+                            buildWorking: false).ConfigureAwait(false);
+                        var frame = loaded.Frame;
+                        return frame is null
+                            ? null
+                            : (frame.ScrgbRgba, frame.Width, frame.Height);
+                    },
                     probe,
-                    viewPxW,
-                    viewPxH,
-                    scaling,
-                    token,
-                    buildWorking: false).ConfigureAwait(false);
-                var frame = loaded.Frame;
-                bins = frame is null
-                    ? HdrAnalysisResult.Empty
-                    : HdrAnalysis.Analyze(
-                        frame.ScrgbRgba,
-                        frame.Width,
-                        frame.Height,
-                        GalleryPresent.AnalysisPrimaries(probe),
-                        probe.CanPresentHdr);
+                    token).ConfigureAwait(false);
             }
             catch (OperationCanceledException)
             {
                 return;
-            }
-            catch
-            {
-                bins = HdrAnalysisResult.Empty;
             }
 
             await UiDispatch.RunAsync(() =>

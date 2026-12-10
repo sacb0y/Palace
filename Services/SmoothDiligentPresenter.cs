@@ -1,28 +1,21 @@
 using System.Collections.Concurrent;
-using System.Runtime.InteropServices;
-using Microsoft.UI.Xaml.Controls;
+using Palace.Controls;
 using Palace.Helpers;
-using WinRT;
 
 namespace Palace.Services;
 
 /// <summary>
-/// Diligent D3D12/D3D11 host attached to a WinUI <see cref="SwapChainPanel"/>
-/// for Smooth Viewer. Creates a composition DXGI swapchain (RGBA16F scRGB,
-/// latency 1), binds via <c>ISwapChainPanelNative</c>, draws the HDR test
-/// pattern / V2 SmoothImage viewport, and hosts the V1 tile pool / mip path.
+/// Still-image Diligent presenter bound to a <see cref="SmoothSwapChainHost"/>.
+/// Owns tile pool / Working decode upload / V2 SmoothImage viewport / tick.
+/// Composition swapchain attach, resize, DPI, and device-lost recreate live on
+/// the host so a later 3D presenter can reuse the same panel stack.
 /// Behind <see cref="ViewerSettings.SmoothPresenterEnabled"/> (default off).
 /// </summary>
 internal sealed class SmoothDiligentPresenter : IDisposable
 {
-    private readonly SwapChainPanel _panel;
-    private readonly SmoothPresenterLifecycle _life = new();
+    private readonly SmoothSwapChainHost _chain;
     private readonly string? _logDataDir;
     private readonly SmoothTileCrossfade _crossfade = new();
-    private nint _host;
-    private nint _swapChain;
-    private float _matrixScaleX = 1f;
-    private float _matrixScaleY = 1f;
     private bool _disposed;
     private string _status = "idle";
     private string _tileStatus = "tiles idle";
@@ -74,13 +67,15 @@ internal sealed class SmoothDiligentPresenter : IDisposable
         set => _pyramidBuildRunning = value;
     }
 
-    public SmoothDiligentPresenter(SwapChainPanel panel, string? logDataDir = null)
+    public SmoothDiligentPresenter(SmoothSwapChainHost chain, string? logDataDir = null)
     {
-        _panel = panel;
+        _chain = chain ?? throw new ArgumentNullException(nameof(chain));
         _logDataDir = logDataDir;
         // Cached once — avoid per-frame closure alloc for BuildInto.
         _trySlice = TryGetSlice;
     }
+
+    private nint _host => _chain.NativeHost;
 
     private uint? TryGetSlice(SmoothTileId id) =>
         _session is not null && _session.Lru.TryGetSlot(id, out var s) ? (uint)s : null;
@@ -89,7 +84,7 @@ internal sealed class SmoothDiligentPresenter : IDisposable
 
     public string TileStatus => _tileStatus;
 
-    public SmoothPresenterLifecycle Lifecycle => _life;
+    public SmoothPresenterLifecycle Lifecycle => _chain.Lifecycle;
 
     public SmoothPresenterNative.FrameStats LastStats { get; private set; }
 
@@ -99,10 +94,10 @@ internal sealed class SmoothDiligentPresenter : IDisposable
     public bool IsViewportArmed => _viewportArmed;
 
     /// <summary>
-    /// True when the last <see cref="TryStart"/> failed because the adapter was
-    /// still removed (TDR sticky). Drives recreate backoff.
+    /// True when the last attach failed because the adapter was still removed
+    /// (TDR sticky). Drives recreate backoff.
     /// </summary>
-    public bool LastCreateWasDeviceLost { get; private set; }
+    public bool LastCreateWasDeviceLost => _chain.LastCreateWasDeviceLost;
 
     /// <summary>
     /// Debug: always on. Release: <c>PALACE_SMOOTH_GPU_EVIDENCE=1</c>.
@@ -371,105 +366,15 @@ internal sealed class SmoothDiligentPresenter : IDisposable
             return false;
         }
 
-        if (!SmoothPresenterNative.IsSupportedArchitecture)
+        // Drop tile pool before the host recreates the Diligent device.
+        DestroyGpuSession();
+        if (!_chain.TryAttach(dipW, dipH, scaleX, scaleY, _logDataDir))
         {
-            _status = "x64 only — " + SmoothPresenterNative.ArchitectureCaption;
+            _status = _chain.Status;
             return false;
         }
 
-        if (!SmoothPresenterNative.IsAvailable)
-        {
-            _status = SmoothPresenterNative.AvailabilityCaption;
-            return false;
-        }
-
-        DestroyHost();
-        // Path before psv_create so DRED enable / create sticky-lost notes land in
-        // the per-run file (native AppendFormatted no-ops until path is set).
-        // Never delete before harvest — Fenrir continue must not Remove-Item.
-        var runStamp = DateTime.UtcNow.ToString("yyyyMMdd-HHmmss");
-        var debugLogDir = string.IsNullOrWhiteSpace(_logDataDir)
-            ? Path.GetTempPath()
-            : _logDataDir;
-        var debugLog = Path.Combine(debugLogDir, "smooth-diligent-debug-" + runStamp + ".log");
-        _ = SmoothPresenterNative.SetDebugLogPath(debugLog);
-        AppendSmoothEnvNote(debugLog, "PALACE_SMOOTH_DRED");
-        AppendSmoothEnvNote(debugLog, "PALACE_SMOOTH_GPU_EVIDENCE");
-#if DEBUG
-        AppendSmoothEnvNote(debugLog, "PALACE_SMOOTH_TEST_REMOVE_DEVICE");
-#endif
-        try
-        {
-            File.AppendAllText(
-                debugLog,
-                "smooth-debug source=palace severity=NOTE psv=- msg=debugLogPath="
-                + debugLog
-                + " func=- file=- line=0"
-                + Environment.NewLine);
-        }
-        catch
-        {
-            // logging must not block start
-        }
-
-        _host = SmoothPresenterNative.CreateHost(SmoothPresenterNative.Backend.Auto);
-        if (_host == 0)
-        {
-            var createErr = SmoothPresenterNative.LastError(0);
-            _status = "psv_create failed: " + createErr;
-            // Sticky TDR: native SetError("device still removed") before delete.
-            if (createErr.Contains("device still removed", StringComparison.Ordinal))
-            {
-                LastCreateWasDeviceLost = true;
-            }
-
-            return false;
-        }
-
-        LastCreateWasDeviceLost = false;
-        _life.MarkCreated();
-
-        _ = SmoothPresenterNative.SetDpiScale(_host, scaleX, scaleY);
-        _life.TrySetDpi(scaleX, scaleY);
-
-        var (w, h) = SmoothPresenterLifecycle.PhysicalSize(dipW, dipH, scaleX, scaleY);
-        var create = SmoothPresenterNative.CreateCompositionSwapChain(_host, w, h, out _swapChain);
-        if (create == SmoothPresenterNative.StatusCode.DeviceLost)
-        {
-            LastCreateWasDeviceLost = true;
-            _status = $"composition swapchain device lost: {SmoothPresenterNative.LastError(_host)}";
-            DestroyHost();
-            return false;
-        }
-
-        if (create != SmoothPresenterNative.StatusCode.Ok || _swapChain == 0)
-        {
-            _status = $"composition swapchain failed ({create}): {SmoothPresenterNative.LastError(_host)}";
-            DestroyHost();
-            return false;
-        }
-
-        try
-        {
-            var native = _panel.As<ISwapChainPanelNative>();
-            var hr = native.SetSwapChain(_swapChain);
-            if (hr != 0)
-            {
-                _status = $"SetSwapChain HRESULT 0x{hr:X8}";
-                DestroyHost();
-                return false;
-            }
-        }
-        catch (Exception ex)
-        {
-            _status = "SetSwapChain threw " + ex.GetType().Name + ": " + ex.Message;
-            DestroyHost();
-            return false;
-        }
-
-        ApplyCompositionScaleTransform(scaleX, scaleY);
-        _life.MarkAttached(w, h);
-        _status = $"attached {w}x{h} {SmoothPresenterNative.GetBackend(_host)}";
+        _status = _chain.Status;
         return Tick();
     }
 
@@ -524,53 +429,29 @@ internal sealed class SmoothDiligentPresenter : IDisposable
             return;
         }
 
-        _ = SmoothPresenterNative.SetDpiScale(_host, scaleX, scaleY);
-        if (_life.TrySetDpi(scaleX, scaleY))
+        if (!_chain.TryResize(dipW, dipH, scaleX, scaleY))
         {
-            _status = $"dpi {_life.DpiScaleX:F2}x{_life.DpiScaleY:F2}";
-        }
+            _status = _chain.Status;
+            if (_chain.Lifecycle.NeedsRecreate)
+            {
+                // Host already detached for device-lost — clear still GPU session only.
+                _viewportArmed = false;
+                _crossfade.Clear();
+                DestroyGpuSession();
+            }
 
-        // Inverse CompositionScale on SwapChainPanel — same as HdrSwapchainPresenter.
-        // Re-apply on every dpi change even when physical size is unchanged.
-        ApplyCompositionScaleTransform(scaleX, scaleY);
-
-        if (dipW < 2 || dipH < 2)
-        {
             return;
         }
 
-        var (w, h) = SmoothPresenterLifecycle.PhysicalSize(dipW, dipH, scaleX, scaleY);
-        if (!_life.TryResize(w, h))
-        {
-            return;
-        }
-
-        var resize = SmoothPresenterNative.Resize(_host, w, h);
-        if (resize == SmoothPresenterNative.StatusCode.DeviceLost)
-        {
-            HandleDeviceLost();
-            return;
-        }
-
-        if (resize != SmoothPresenterNative.StatusCode.Ok)
-        {
-            _status = $"resize failed ({resize}): {SmoothPresenterNative.LastError(_host)}";
-            return;
-        }
-
-        // ResizeBuffers invalidates the matrix — re-apply (MSDN / HDR present path).
-        ApplyCompositionScaleTransform(scaleX, scaleY);
-
+        _status = _chain.Status;
         // Image-scoped pyramid — ResizeBuffers + present only. Never StartBackgroundPyramid.
-        // Caller (SizeChanged) recomputes fit/transform for the new panel size.
-        _life.CommitResize(w, h);
         _ = Tick();
     }
 
     /// <summary>
     /// Arm V2 SmoothImage pass with fit zoom + tone LUT. Call only from build
     /// completion (never while a pyramid build is running). Panel-sized SC —
-    /// no 8192 DIP zoom. Cleared on device-lost / DestroyHost.
+    /// no 8192 DIP zoom. Cleared on device-lost / DestroyGpuSession.
     /// </summary>
     public bool TryArmV2Viewport(
         float zoom,
@@ -611,6 +492,22 @@ internal sealed class SmoothDiligentPresenter : IDisposable
         var enable = SmoothPresenterNative.ViewportEnable(_host, true);
         _viewportArmed = enable == SmoothPresenterNative.StatusCode.Ok;
         return _viewportArmed;
+    }
+
+    /// <summary>
+    /// Disable the V2 pass so a prior pyramid cannot paint under a new still
+    /// while decode/build runs. Safe while a pyramid build is cancelling.
+    /// </summary>
+    public void DisarmViewport()
+    {
+        if (_disposed || _host == 0)
+        {
+            _viewportArmed = false;
+            return;
+        }
+
+        _ = SmoothPresenterNative.ViewportEnable(_host, false);
+        _viewportArmed = false;
     }
 
     public void SetViewportTransform(float zoom, float tx, float ty)
@@ -704,7 +601,7 @@ internal sealed class SmoothDiligentPresenter : IDisposable
                 _sawArmedPresent = true;
             }
 
-            _life.MarkRunning();
+            _chain.Lifecycle.MarkRunning();
             return true;
         }
         finally
@@ -729,8 +626,8 @@ internal sealed class SmoothDiligentPresenter : IDisposable
             return;
         }
 
-        var w = _life.Width;
-        var h = _life.Height;
+        var w = _chain.Lifecycle.Width;
+        var h = _chain.Lifecycle.Height;
         if (w < 2 || h < 2)
         {
             return;
@@ -965,27 +862,19 @@ internal sealed class SmoothDiligentPresenter : IDisposable
         float scaleY,
         SmoothTileSession? session = null)
     {
-        if (_disposed || !_life.NeedsRecreate)
+        if (_disposed || !_chain.Lifecycle.NeedsRecreate)
         {
             return false;
         }
 
-        _life.BeginRecreate();
-        if (!TryStart(dipW, dipH, scaleX, scaleY))
+        DestroyGpuSession();
+        if (!_chain.TryRecreateAfterDeviceLost(dipW, dipH, scaleX, scaleY, _logDataDir))
         {
-            // Stay in DeviceLost so HandleNeedsRecreate can backoff-retry.
-            if (_life.Phase != SmoothPresenterPhase.DeviceLost)
-            {
-                _life.MarkDeviceLost();
-            }
-
-            if (LastCreateWasDeviceLost)
-            {
-                _status = "device lost — recreate deferred (device still removed)";
-            }
-
+            _status = _chain.Status;
             return false;
         }
+
+        _status = _chain.Status;
 
         var target = session ?? _session;
         if (target is null)
@@ -996,9 +885,10 @@ internal sealed class SmoothDiligentPresenter : IDisposable
         // ApplyVramBudget inside TryPrepare recreates the LRU — no separate Reset.
         if (!TryPrepareV1TilePool(target))
         {
-            if (_life.Phase != SmoothPresenterPhase.DeviceLost)
+            if (_chain.Lifecycle.Phase != SmoothPresenterPhase.DeviceLost)
             {
-                _life.MarkDeviceLost();
+                _chain.DetachForDeviceLost();
+                _status = _chain.Status;
             }
 
             return false;
@@ -1015,172 +905,38 @@ internal sealed class SmoothDiligentPresenter : IDisposable
         }
 
         _disposed = true;
-        try
-        {
-            if (_swapChain != 0)
-            {
-                var native = _panel.As<ISwapChainPanelNative>();
-                _ = native.SetSwapChain(IntPtr.Zero);
-            }
-        }
-        catch
-        {
-            // panel may already be gone
-        }
-
-        DestroyHost();
-        _life.MarkDisposed();
+        DestroyGpuSession();
+        // SmoothSwapChainHost lifetime is owned by the UserControl (debug window /
+        // Gallery still stage) — do not Dispose the chain from the still presenter.
+        _chain.ReleaseAttach();
     }
-
-
-    /// <summary>
-    /// Invert CompositionScale so a physical-pixel buffer is not scaled again
-    /// by XAML (DIP×scale buffer without this transform crops Fit at 150% DPI).
-    /// Mirrors <c>HdrSwapchainPresenter.ApplyCompositionScaleTransform</c>.
-    /// </summary>
-    private void ApplyCompositionScaleTransform(float scaleX, float scaleY)
-    {
-        if (_swapChain == 0 || scaleX <= 0 || scaleY <= 0)
-        {
-            return;
-        }
-
-        _matrixScaleX = scaleX;
-        _matrixScaleY = scaleY;
-        var matrix = new DxgiMatrix3x2F
-        {
-            _11 = 1f / scaleX,
-            _12 = 0,
-            _21 = 0,
-            _22 = 1f / scaleY,
-            _31 = 0,
-            _32 = 0
-        };
-        var hr = CallSetMatrixTransform(_swapChain, ref matrix);
-        SmoothPresenterLog.AppendNote(
-            _logDataDir,
-            $"SetMatrixTransform hr=0x{unchecked((uint)hr):X8} scale={scaleX:0.###}x{scaleY:0.###}");
-    }
-
-    private const int ENoInterface = unchecked((int)0x80004002);
-    private static readonly Guid IidDxgiSwapChain2 = new("a8be2ac4-199f-4946-b331-79599fb98de7");
-
-    private static int CallSetMatrixTransform(nint swapChain, ref DxgiMatrix3x2F matrix)
-    {
-        var swap2 = TryQuery(swapChain, IidDxgiSwapChain2);
-        if (swap2 == 0)
-        {
-            return ENoInterface;
-        }
-
-        try
-        {
-            var fn = Marshal.GetDelegateForFunctionPointer<SetMatrixTransformDelegate>(
-                Vtbl(swap2, GalleryPresent.DxgiSwapChain2SetMatrixTransformVtbl));
-            return fn(swap2, ref matrix);
-        }
-        finally
-        {
-            Release(ref swap2);
-        }
-    }
-
-    private static nint TryQuery(nint unk, Guid iid)
-    {
-        if (unk == 0)
-        {
-            return 0;
-        }
-
-        try
-        {
-            var fn = Marshal.GetDelegateForFunctionPointer<QueryInterfaceDelegate>(Vtbl(unk, 0));
-            var hr = fn(unk, ref iid, out var ppv);
-            return hr < 0 ? 0 : ppv;
-        }
-        catch
-        {
-            return 0;
-        }
-    }
-
-    private static void Release(ref nint unk)
-    {
-        if (unk == 0)
-        {
-            return;
-        }
-
-        var fn = Marshal.GetDelegateForFunctionPointer<ReleaseDelegate>(Vtbl(unk, 2));
-        fn(unk);
-        unk = 0;
-    }
-
-    private static nint Vtbl(nint unk, int index)
-    {
-        var table = Marshal.ReadIntPtr(unk);
-        return Marshal.ReadIntPtr(table, index * nint.Size);
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct DxgiMatrix3x2F
-    {
-        public float _11;
-        public float _12;
-        public float _21;
-        public float _22;
-        public float _31;
-        public float _32;
-    }
-
-    private delegate int QueryInterfaceDelegate(nint self, ref Guid iid, out nint ppv);
-    private delegate uint ReleaseDelegate(nint self);
-    private delegate int SetMatrixTransformDelegate(nint self, ref DxgiMatrix3x2F matrix);
 
     private void HandleDeviceLost()
     {
         _viewportArmed = false;
         _crossfade.Clear();
-        _life.MarkDeviceLost();
-        _status = "device lost — recreate required";
-        try
-        {
-            if (_swapChain != 0)
-            {
-                var native = _panel.As<ISwapChainPanelNative>();
-                _ = native.SetSwapChain(IntPtr.Zero);
-            }
-        }
-        catch
-        {
-            // panel may already be gone
-        }
-
-        DestroyHost();
+        DestroyGpuSession();
+        _chain.DetachForDeviceLost();
+        _status = _chain.Status;
     }
 
     /// <summary>
-    /// Log env visibility into the per-run diligent debug log (Release OK).
-    /// Packaged launches may not inherit launcher env — surface what we see.
+    /// Drop tile pool + stream queues. Diligent device teardown is owned by
+    /// <see cref="SmoothSwapChainHost"/>.
     /// </summary>
-    private static void AppendSmoothEnvNote(string debugLog, string name)
+    private void DestroyGpuSession()
     {
-        var value = Environment.GetEnvironmentVariable(name);
-        var shown = string.IsNullOrEmpty(value) ? "(unset)" : value;
-        try
+        _viewportArmed = false;
+        _sawArmedPresent = false;
+        while (_streamEnsureQueue.TryDequeue(out _))
         {
-            File.AppendAllText(
-                debugLog,
-                "smooth-debug source=palace severity=NOTE psv=- msg="
-                + name
-                + "="
-                + shown
-                + " func=- file=- line=0"
-                + Environment.NewLine);
         }
-        catch
+
+        _streamEnsurePending.Clear();
+        _streamVisibleGen.Clear();
+        if (_host != 0)
         {
-            // logging must not block start
+            SmoothPresenterNative.TilePoolDestroy(_host);
         }
     }
 
@@ -1223,42 +979,5 @@ internal sealed class SmoothDiligentPresenter : IDisposable
             $"level={level} visible={visibleCount} resident={resident} " +
             $"streamPending={pending} streamed={_streamedUploadsSinceLoad} " +
             $"uploads={_lastUploads} gpuMips={_gpuMipCount}";
-    }
-
-    private void DestroyHost()
-    {
-        _viewportArmed = false;
-        _sawArmedPresent = false;
-        while (_streamEnsureQueue.TryDequeue(out _))
-        {
-        }
-
-        _streamEnsurePending.Clear();
-        _streamVisibleGen.Clear();
-        if (_host != 0)
-        {
-            SmoothPresenterNative.TilePoolDestroy(_host);
-        }
-
-        if (_swapChain != 0)
-        {
-            Marshal.Release(_swapChain);
-            _swapChain = 0;
-        }
-
-        if (_host != 0)
-        {
-            SmoothPresenterNative.DestroyHost(_host);
-            _host = 0;
-        }
-    }
-
-    [ComImport]
-    [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-    [Guid("63aad0b8-7c24-40ff-85a8-640d944cc325")]
-    private interface ISwapChainPanelNative
-    {
-        [PreserveSig]
-        int SetSwapChain(IntPtr swapChain);
     }
 }
