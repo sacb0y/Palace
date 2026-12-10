@@ -40,12 +40,6 @@ public static class SmoothStillLoadGate
     public static bool ShouldEnterWorkingDecode(int loadEpoch, int bindEpoch) =>
         loadEpoch == bindEpoch;
 
-    /// <summary>
-    /// Current-epoch cancel: retry once, then Failed (do not wait for watchdog).
-    /// </summary>
-    public static bool ShouldRetryAfterCurrentCancel(int reloadCountAlready, int maxReloads) =>
-        reloadCountAlready < maxReloads;
-
     public static bool PathsEqual(string? a, string? b) =>
         string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 }

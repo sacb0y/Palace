@@ -4,15 +4,18 @@ using Xunit;
 namespace Palace.Tests;
 
 /// <summary>
-/// Wimbly R10/R11 — sequencing with a holdable fake decoder. Fails if the
-/// post-probe epoch gate is removed, shared Cancel returns to CancelBuildOnly,
-/// or per-load CTS no longer cancels a held size probe (timeout, not hang).
+/// Wimbly R10–R12 — sequencing + cancel-and-start seam. Timeouts around
+/// CancelPriorLoadAsync itself; production StartAsync wires cts.Token into
+/// load core / size probe; shared Working Cancel must stay at zero on start.
 /// </summary>
 public sealed class SmoothStillLoadSequencerTests
 {
+    private static readonly TimeSpan TestTimeout = TimeSpan.FromSeconds(2);
+
     private sealed class HoldableFakeDecoder
     {
         public int WorkingStarts;
+        public int SharedCancels;
         public readonly TaskCompletionSource SizeProbeHold = new(
             TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -24,6 +27,8 @@ public sealed class SmoothStillLoadSequencerTests
             WorkingStarts++;
             return Task.CompletedTask;
         }
+
+        public void Cancel() => SharedCancels++;
     }
 
     [Fact]
@@ -40,10 +45,10 @@ public sealed class SmoothStillLoadSequencerTests
             loadToken: cts1.Token);
 
         bindEpoch = 2;
-        await SmoothStillLoadSequencer.CancelPriorLoadAsync(cts1, load1);
+        await SmoothStillLoadSequencer.CancelPriorLoadAsync(cts1, load1, TestTimeout)
+            .WaitAsync(TestTimeout);
 
-        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(2));
-        var r1 = await load1.WaitAsync(timeout.Token);
+        var r1 = await load1.WaitAsync(TestTimeout);
         Assert.Equal(SmoothStillLoadSequencer.StageResult.Canceled, r1);
         Assert.Equal(0, fake.WorkingStarts);
 
@@ -92,64 +97,102 @@ public sealed class SmoothStillLoadSequencerTests
             workingDecodeAsync: fake.WorkingAsync,
             loadToken: cts.Token);
 
-        await SmoothStillLoadSequencer.CancelPriorLoadAsync(cts, load);
-        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(2));
-        var result = await load.WaitAsync(timeout.Token);
+        // Timeout around CancelPriorLoadAsync itself — hung cancel fails here.
+        await SmoothStillLoadSequencer.CancelPriorLoadAsync(cts, load, TestTimeout)
+            .WaitAsync(TestTimeout);
+        var result = await load.WaitAsync(TestTimeout);
         Assert.Equal(SmoothStillLoadSequencer.StageResult.Canceled, result);
         Assert.Equal(0, fake.WorkingStarts);
     }
 
     [Fact]
-    public async Task SizeProbe_MustObserveLoadToken_OrCancelTimesOut()
+    public async Task Start_PassesLoadCtsToken_IntoCoreAndSizeProbe()
     {
-        // Regression: not passing cts.Token into the probe wait → hang on cancel.
-        // Do not await CancelPriorLoadAsync here — that would hang forever on the
-        // ignored probe. Race with a short delay to prove the hang.
-        using var cts = new CancellationTokenSource();
-        var ignoredHold = new TaskCompletionSource(
+        // Production wiring: StartAsync → loadGalleryPathCoreAsync(cts.Token) →
+        // sequencer size probe observes that same token (not a test-only lambda).
+        var enteredCore = new TaskCompletionSource(
             TaskCreationOptions.RunContinuationsAsynchronously);
-        var loadIgnoringToken = SmoothStillLoadSequencer.RunAsync(
-            loadEpoch: 1,
-            getBindEpoch: () => 1,
-            sizeProbeAsync: _ => ignoredHold.Task, // BUG: ignores ct
-            workingDecodeAsync: _ => Task.CompletedTask,
-            loadToken: cts.Token);
+        var probeHold = new TaskCompletionSource(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+        CancellationToken? coreToken = null;
+        CancellationToken? probeToken = null;
 
-        cts.Cancel();
-        var raced = await Task.WhenAny(loadIgnoringToken, Task.Delay(200));
-        Assert.NotSame(loadIgnoringToken, raced); // hung — proves token must be passed
-        ignoredHold.TrySetCanceled(); // cleanup so the ignored load can finish
-        try
-        {
-            await loadIgnoringToken;
-        }
-        catch
-        {
-            // canceled
-        }
+        using var loadCts = new CancellationTokenSource();
+        var expectedLoadToken = loadCts.Token;
+        var load = SmoothStillGalleryLoad.StartAsync(
+            priorLoadCts: null,
+            priorLoadTask: null,
+            cancelBuildOnlyAsync: () => Task.CompletedTask,
+            loadGalleryPathCoreAsync: async ct =>
+            {
+                coreToken = ct;
+                enteredCore.TrySetResult();
+                var stage = await SmoothStillLoadSequencer.RunAsync(
+                    loadEpoch: 1,
+                    getBindEpoch: () => 1,
+                    sizeProbeAsync: async token =>
+                    {
+                        probeToken = token;
+                        await probeHold.Task.WaitAsync(token);
+                    },
+                    workingDecodeAsync: _ => Task.CompletedTask,
+                    loadToken: ct);
+                Assert.Equal(SmoothStillLoadSequencer.StageResult.Canceled, stage);
+            },
+            loadCts,
+            sharedWorkingDecodeCancel: null);
 
-        // Correct probe observes ct and completes as Canceled within timeout.
-        using var cts2 = new CancellationTokenSource();
-        var hold = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var load = SmoothStillLoadSequencer.RunAsync(
-            loadEpoch: 2,
-            getBindEpoch: () => 2,
-            sizeProbeAsync: ct => hold.Task.WaitAsync(ct),
-            workingDecodeAsync: _ => Task.CompletedTask,
-            loadToken: cts2.Token);
-        await SmoothStillLoadSequencer.CancelPriorLoadAsync(cts2, load);
-        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(2));
-        Assert.Equal(
-            SmoothStillLoadSequencer.StageResult.Canceled,
-            await load.WaitAsync(timeout.Token));
+        await enteredCore.Task.WaitAsync(TestTimeout);
+        Assert.True(coreToken.HasValue);
+        Assert.Equal(expectedLoadToken, coreToken.Value);
+
+        // Second start cancels prior via production CancelPriorLoadAsync seam
+        // (disposes prior CTS — compare against captured token, not loadCts.Token).
+        using var loadCts2 = new CancellationTokenSource();
+        var load2 = SmoothStillGalleryLoad.StartAsync(
+            priorLoadCts: loadCts,
+            priorLoadTask: load,
+            cancelBuildOnlyAsync: () => Task.CompletedTask,
+            loadGalleryPathCoreAsync: _ => Task.CompletedTask,
+            loadCts2,
+            sharedWorkingDecodeCancel: null);
+
+        await load.WaitAsync(TestTimeout);
+        await load2.WaitAsync(TestTimeout);
+        Assert.True(probeToken.HasValue);
+        Assert.Equal(expectedLoadToken, probeToken.Value);
     }
 
     [Fact]
-    public void CancelBuildOnly_MustNotCancelSharedWorkingDecode()
+    public async Task Start_DoesNotCancelSharedWorkingDecode()
     {
-        // If CancelBuildOnlyAsync reintroduces _workingDecode?.Cancel(), flip
-        // this constant when fixing the race — until then the test fails the revert.
-        Assert.False(SmoothStillCancelBuildPolicy.CancelsSharedWorkingDecode);
+        var fake = new HoldableFakeDecoder();
+        var priorHold = new TaskCompletionSource(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+        using var priorCts = new CancellationTokenSource();
+        var priorTask = SmoothStillLoadSequencer.RunAsync(
+            loadEpoch: 1,
+            getBindEpoch: () => 1,
+            sizeProbeAsync: ct => priorHold.Task.WaitAsync(ct),
+            workingDecodeAsync: fake.WorkingAsync,
+            loadToken: priorCts.Token);
+
+        using var loadCts = new CancellationTokenSource();
+        var started = SmoothStillGalleryLoad.StartAsync(
+            priorLoadCts: priorCts,
+            priorLoadTask: priorTask,
+            cancelBuildOnlyAsync: () => SmoothStillGalleryLoad.CancelBuildOnlyAsync(
+                cancelBuildCts: null,
+                awaitBuildTask: null,
+                onBuildCleared: null),
+            loadGalleryPathCoreAsync: _ => Task.CompletedTask,
+            loadCts,
+            sharedWorkingDecodeCancel: fake.Cancel);
+
+        await started.WaitAsync(TestTimeout);
+        await priorTask.WaitAsync(TestTimeout);
+        Assert.Equal(0, fake.SharedCancels);
+        Assert.Equal(0, fake.WorkingStarts);
     }
 
     [Fact]

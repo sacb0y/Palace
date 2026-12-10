@@ -4,7 +4,7 @@ namespace Palace.Helpers;
 /// WinUI-free Working-load sequencing for Smooth first-open / paging.
 /// Per-load CTS covers size probe; epoch gate before working decode; prior
 /// load is canceled via its CTS only — never a shared <c>Cancel()</c> that
-/// can kill the current job (Wimbly R9–R11).
+/// can kill the current job (Wimbly R9–R12).
 /// </summary>
 public static class SmoothStillLoadSequencer
 {
@@ -67,22 +67,31 @@ public static class SmoothStillLoadSequencer
 
     /// <summary>
     /// Cancel prior load CTS and await it (size probe included). Does <b>not</b>
-    /// call a shared working-decode Cancel — that would kill the current job.
+    /// call a shared working-decode Cancel. When <paramref name="awaitTimeout"/>
+    /// is positive, a hung prior (probe ignoring token) cannot block forever.
     /// </summary>
     public static async Task CancelPriorLoadAsync(
         CancellationTokenSource? priorCts,
-        Task? priorTask)
+        Task? priorTask,
+        TimeSpan awaitTimeout = default)
     {
         priorCts?.Cancel();
         if (priorTask is not null && !priorTask.IsCompleted)
         {
             try
             {
-                await priorTask;
+                if (awaitTimeout > TimeSpan.Zero)
+                {
+                    await priorTask.WaitAsync(awaitTimeout);
+                }
+                else
+                {
+                    await priorTask;
+                }
             }
             catch
             {
-                // canceled / faulted
+                // canceled / faulted / timed out
             }
         }
     }

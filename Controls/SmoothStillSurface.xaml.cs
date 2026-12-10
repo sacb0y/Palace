@@ -561,26 +561,26 @@ public sealed partial class SmoothStillSurface : UserControl
         var prevCts = _loadCts;
         var prevTask = _loadTask;
         _loadCts = cts;
-        var task = RunAsync();
+        // Per-load CTS only — sharedWorkingDecodeCancel must not run on this path.
+        var task = SmoothStillGalleryLoad.StartAsync(
+            prevCts,
+            prevTask,
+            CancelBuildOnlyAsync,
+            async loadToken =>
+            {
+                try
+                {
+                    await LoadGalleryPathCoreAsync(epoch, loadToken).ConfigureAwait(true);
+                }
+                finally
+                {
+                    ClearDecodeInFlight(epoch);
+                }
+            },
+            cts,
+            sharedWorkingDecodeCancel: () => _workingDecode?.Cancel());
         _loadTask = task;
         return task;
-
-        async Task RunAsync()
-        {
-            // Per-load CTS only — never _workingDecode.Cancel() here (R9/R10).
-            await SmoothStillLoadSequencer.CancelPriorLoadAsync(prevCts, prevTask)
-                .ConfigureAwait(true);
-            prevCts?.Dispose();
-            await CancelBuildOnlyAsync().ConfigureAwait(true);
-            try
-            {
-                await LoadGalleryPathCoreAsync(epoch, cts.Token).ConfigureAwait(true);
-            }
-            finally
-            {
-                ClearDecodeInFlight(epoch);
-            }
-        }
     }
 
     private void SetDecodeInFlight(int epoch) =>
@@ -822,35 +822,23 @@ public sealed partial class SmoothStillSurface : UserControl
     /// <summary>
     /// Cancel pyramid build only. Working decode is owned by the per-load CTS —
     /// do not call <c>_workingDecode.Cancel()</c> here (stale would kill current).
-    /// See <see cref="SmoothStillCancelBuildPolicy.CancelsSharedWorkingDecode"/>.
     /// </summary>
-    private async Task CancelBuildOnlyAsync()
+    private Task CancelBuildOnlyAsync()
     {
-        // Policy lock: keep CancelsSharedWorkingDecode false — no _workingDecode.Cancel().
-        if (SmoothStillCancelBuildPolicy.CancelsSharedWorkingDecode)
-        {
-            _workingDecode?.Cancel();
-        }
-
-        _buildCts?.Cancel();
-        var task = _buildTask;
-        if (task is not null && !task.IsCompleted)
-        {
-            try
+        var buildTask = _buildTask;
+        return SmoothStillGalleryLoad.CancelBuildOnlyAsync(
+            cancelBuildCts: () => _buildCts?.Cancel(),
+            awaitBuildTask: buildTask is null || buildTask.IsCompleted
+                ? null
+                : async () => await buildTask.ConfigureAwait(true),
+            onBuildCleared: () =>
             {
-                await task.ConfigureAwait(true);
-            }
-            catch
-            {
-                // cancelled / faulted — continue
-            }
-        }
-
-        _buildTask = null;
-        if (_presenter is not null)
-        {
-            _presenter.PyramidBuildRunning = false;
-        }
+                _buildTask = null;
+                if (_presenter is not null)
+                {
+                    _presenter.PyramidBuildRunning = false;
+                }
+            });
     }
 
     /// <summary>Tear-down / debug restart: cancel load (incl. size probe) + build + decoder.</summary>

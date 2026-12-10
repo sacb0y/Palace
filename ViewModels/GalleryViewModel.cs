@@ -200,14 +200,11 @@ public partial class GalleryViewModel : ObservableObject
 
     /// <summary>
     /// False while <see cref="LoadCurrentAsync"/> UI apply is in flight; true
-    /// after the end-of-block <see cref="StillRevision"/> bump. Smooth Restart
-    /// waits for this so Surface Bind does not begin Working early (R11).
+    /// immediately before the end-of-block <see cref="StillRevision"/> bump
+    /// (R12). Smooth Restart waits for this so Surface Bind does not begin
+    /// Working early; StillRevision handlers always see settled chrome.
     /// </summary>
     public bool StillChromeSettled { get; private set; } = true;
-
-    /// <summary>Snapshot at the settled StillRevision signal (tests + hosts).</summary>
-    public GalleryStillSettledSnapshot CaptureSettledSnapshot() =>
-        new(Surface, IsImage, CurrentPath, CanScrubGif, Scaling);
 
     public bool HdrPresented { get; private set; }
 
@@ -1292,48 +1289,51 @@ public partial class GalleryViewModel : ObservableObject
                     return;
                 }
 
-                StillChromeSettled = false;
-                Current = null;
-                CurrentProbe = HdrProbe.None;
-                _assetDurationMs = null;
-                _cameraExif = CameraExif.None;
-                _genSampler = null;
-                _genSteps = null;
-                CanShowHeatmap = false;
-                _headerPixelWidth = 0;
-                _headerPixelHeight = 0;
-                _nativePixelWidth = 0;
-                _nativePixelHeight = 0;
-                _nativeHdrStats = false;
-                _displayProbe = "";
-                ContentMaxScrgb = 0;
-                _contentMaxScrgbChannel = '\0';
-                CurrentPath = null;
-                PreviewImageUri = null;
-                Title = "";
-                PositionLabel = "0 / 0";
-                Surface = GallerySurface.None;
-                IsImage = false;
-                IsVideo = false;
-                IsMissing = false;
-                IsCloudPreview = false;
-                PreviewStatus = "";
-                CanDownloadOriginal = false;
-                CanOpenInExplorer = false;
-                CanGoPrevious = false;
-                CanGoNext = false;
-                CanScale = false;
-                DetailsText = "";
-                HdrStatus = "";
-                HdrPresented = false;
-                SetHdrForcesDisplayFit(false);
-                ClearHistogram();
-                ApplyGifState(false, null);
-                RefreshImageInfo();
-                ApplyGenerationPreview(GenerationFields.ForPreview(null, null, null, null));
-                Tags.Clear();
-                StillRevision++;
-                StillChromeSettled = true;
+                GalleryStillSettledApply.Commit(
+                    settled => StillChromeSettled = settled,
+                    () =>
+                    {
+                        Current = null;
+                        CurrentProbe = HdrProbe.None;
+                        _assetDurationMs = null;
+                        _cameraExif = CameraExif.None;
+                        _genSampler = null;
+                        _genSteps = null;
+                        CanShowHeatmap = false;
+                        _headerPixelWidth = 0;
+                        _headerPixelHeight = 0;
+                        _nativePixelWidth = 0;
+                        _nativePixelHeight = 0;
+                        _nativeHdrStats = false;
+                        _displayProbe = "";
+                        ContentMaxScrgb = 0;
+                        _contentMaxScrgbChannel = '\0';
+                        CurrentPath = null;
+                        PreviewImageUri = null;
+                        Title = "";
+                        PositionLabel = "0 / 0";
+                        Surface = GallerySurface.None;
+                        IsImage = false;
+                        IsVideo = false;
+                        IsMissing = false;
+                        IsCloudPreview = false;
+                        PreviewStatus = "";
+                        CanDownloadOriginal = false;
+                        CanOpenInExplorer = false;
+                        CanGoPrevious = false;
+                        CanGoNext = false;
+                        CanScale = false;
+                        DetailsText = "";
+                        HdrStatus = "";
+                        HdrPresented = false;
+                        SetHdrForcesDisplayFit(false);
+                        ClearHistogram();
+                        ApplyGifState(false, null);
+                        RefreshImageInfo();
+                        ApplyGenerationPreview(GenerationFields.ForPreview(null, null, null, null));
+                        Tags.Clear();
+                    },
+                    () => StillRevision++);
             });
             return;
         }
@@ -1422,86 +1422,87 @@ public partial class GalleryViewModel : ObservableObject
                 return;
             }
 
-            Current = item;
-            CurrentProbe = probe;
-            _assetDurationMs = durationMs;
-            _cameraExif = camera;
-            _genSampler = sampler;
-            _genSteps = steps;
-            CanShowHeatmap = false;
-            _headerPixelWidth = headerPixels?.Width ?? 0;
-            _headerPixelHeight = headerPixels?.Height ?? 0;
-            _nativePixelWidth = 0;
-            _nativePixelHeight = 0;
-            _nativeHdrStats = false;
-            _displayProbe = "";
-            ContentMaxNits = 0;
-            ContentAvgNits = 0;
-            ContentMinNits = 0;
-            ContentMaxScrgb = 0;
-            _contentMaxScrgbChannel = '\0';
-            DisplayPeakNits = 0;
-            // Mid-apply: Smooth Restart must not begin Working until StillRevision.
-            StillChromeSettled = false;
-            CurrentPath = playableVideo ? item.Path : stillPath;
-            PreviewImageUri = previewUrl ?? stillPath;
-            Title = item.FileName;
-            PositionLabel = $"{CurrentIndex + 1} / {_items.Count}";
-            IsCloudPreview = apiOnly && (previewUrl is not null || previewCache is not null);
-            PreviewStatus = IsCloudPreview
-                ? "Online preview — the original stays in the cloud."
-                : onlineOnly
-                    ? "Online-only file. Opening downloads it."
-                    : "";
-            Surface = AssetKindRegistry.ResolveSurface(
-                item.Kind,
-                playableVideo,
-                hasStillOrPreview: !string.IsNullOrEmpty(PreviewImageUri) || !string.IsNullOrEmpty(stillPath));
-            IsVideo = Surface == GallerySurface.Video;
-            IsImage = Surface == GallerySurface.Still;
-            IsMissing = Surface == GallerySurface.None
-                && CurrentPath is null
-                && string.IsNullOrEmpty(PreviewImageUri);
-            CanDownloadOriginal = apiOnly && !string.IsNullOrEmpty(item.CloudItemId);
-            CanOpenInExplorer = onDisk && !apiOnly;
-            CanGoPrevious = FindNavigableIndex(CurrentIndex, -1) is not null;
-            CanGoNext = FindNavigableIndex(CurrentIndex, 1) is not null;
-            CanScale = !playableVideo && (!string.IsNullOrEmpty(PreviewImageUri) || !string.IsNullOrEmpty(stillPath));
-            HdrPresented = false;
-            ClearHistogram();
-            ApplyGifState(gifCanScrub, gifInfo);
-            var detailsPixels = GalleryPresent.FilePixelSize(
-                null, null, _headerPixelWidth, _headerPixelHeight, item.Width, item.Height, item.Undecodable);
-            DetailsText = GalleryPresent.DetailsLine(
-                item.FileName, detailsPixels?.Width, detailsPixels?.Height, item.Kind, item.FileSize);
-            HdrStatus = GalleryPresent.StatusLine(probe, false, false, GalleryPeak.Enabled, GalleryPeak.Nits) ?? "";
-            ApplyGenerationPreview(generation);
-            RefreshImageInfo();
-
-            Tags.Clear();
-            foreach (var tag in assigned)
-            {
-                Tags.Add(new AssignedTagItem
+            GalleryStillSettledApply.Commit(
+                settled => StillChromeSettled = settled,
+                () =>
                 {
-                    TagId = tag.TagId,
-                    TagName = tag.TagName,
-                    Display = tag.TagName,
-                    Source = tag.Source,
-                    SourceLabel = tag.Source == TagSource.Implied ? "Implied" : tag.Source.ToString(),
-                    EffectiveColor = tag.EffectiveColor
-                });
-            }
+                    Current = item;
+                    CurrentProbe = probe;
+                    _assetDurationMs = durationMs;
+                    _cameraExif = camera;
+                    _genSampler = sampler;
+                    _genSteps = steps;
+                    CanShowHeatmap = false;
+                    _headerPixelWidth = headerPixels?.Width ?? 0;
+                    _headerPixelHeight = headerPixels?.Height ?? 0;
+                    _nativePixelWidth = 0;
+                    _nativePixelHeight = 0;
+                    _nativeHdrStats = false;
+                    _displayProbe = "";
+                    ContentMaxNits = 0;
+                    ContentAvgNits = 0;
+                    ContentMinNits = 0;
+                    ContentMaxScrgb = 0;
+                    _contentMaxScrgbChannel = '\0';
+                    DisplayPeakNits = 0;
+                    CurrentPath = playableVideo ? item.Path : stillPath;
+                    PreviewImageUri = previewUrl ?? stillPath;
+                    Title = item.FileName;
+                    PositionLabel = $"{CurrentIndex + 1} / {_items.Count}";
+                    IsCloudPreview = apiOnly && (previewUrl is not null || previewCache is not null);
+                    PreviewStatus = IsCloudPreview
+                        ? "Online preview — the original stays in the cloud."
+                        : onlineOnly
+                            ? "Online-only file. Opening downloads it."
+                            : "";
+                    Surface = AssetKindRegistry.ResolveSurface(
+                        item.Kind,
+                        playableVideo,
+                        hasStillOrPreview: !string.IsNullOrEmpty(PreviewImageUri) || !string.IsNullOrEmpty(stillPath));
+                    IsVideo = Surface == GallerySurface.Video;
+                    IsImage = Surface == GallerySurface.Still;
+                    IsMissing = Surface == GallerySurface.None
+                        && CurrentPath is null
+                        && string.IsNullOrEmpty(PreviewImageUri);
+                    CanDownloadOriginal = apiOnly && !string.IsNullOrEmpty(item.CloudItemId);
+                    CanOpenInExplorer = onDisk && !apiOnly;
+                    CanGoPrevious = FindNavigableIndex(CurrentIndex, -1) is not null;
+                    CanGoNext = FindNavigableIndex(CurrentIndex, 1) is not null;
+                    CanScale = !playableVideo && (!string.IsNullOrEmpty(PreviewImageUri) || !string.IsNullOrEmpty(stillPath));
+                    HdrPresented = false;
+                    ClearHistogram();
+                    ApplyGifState(gifCanScrub, gifInfo);
+                    var detailsPixels = GalleryPresent.FilePixelSize(
+                        null, null, _headerPixelWidth, _headerPixelHeight, item.Width, item.Height, item.Undecodable);
+                    DetailsText = GalleryPresent.DetailsLine(
+                        item.FileName, detailsPixels?.Width, detailsPixels?.Height, item.Kind, item.FileSize);
+                    HdrStatus = GalleryPresent.StatusLine(probe, false, false, GalleryPeak.Enabled, GalleryPeak.Nits) ?? "";
+                    ApplyGenerationPreview(generation);
+                    RefreshImageInfo();
 
-            // Sticky keep-zoom / default only — HDR Fit is DisplayScaling, not Scaling.
-            Scaling = GalleryScale.StickyScalingAfterStillOpen(
-                Scaling,
-                ViewerSettings.KeepZoomBetweenImages,
-                ViewerSettings.DefaultZoomMode);
-            SetHdrForcesDisplayFit(probe.CanPresentHdr);
-            // Wimbly R11: single settled signal LAST — legacy + Smooth Bind/Refresh
-            // see Surface, IsImage, path, CanScrubGif, Scaling already set.
-            StillRevision++;
-            StillChromeSettled = true;
+                    Tags.Clear();
+                    foreach (var tag in assigned)
+                    {
+                        Tags.Add(new AssignedTagItem
+                        {
+                            TagId = tag.TagId,
+                            TagName = tag.TagName,
+                            Display = tag.TagName,
+                            Source = tag.Source,
+                            SourceLabel = tag.Source == TagSource.Implied ? "Implied" : tag.Source.ToString(),
+                            EffectiveColor = tag.EffectiveColor
+                        });
+                    }
+
+                    // Sticky keep-zoom / default only — HDR Fit is DisplayScaling, not Scaling.
+                    Scaling = GalleryScale.StickyScalingAfterStillOpen(
+                        Scaling,
+                        ViewerSettings.KeepZoomBetweenImages,
+                        ViewerSettings.DefaultZoomMode);
+                    SetHdrForcesDisplayFit(probe.CanPresentHdr);
+                },
+                // R12: settled=true already (finally) before this StillRevision++.
+                () => StillRevision++);
         });
 
         if (!apiOnly && onDisk && onlineOnly)

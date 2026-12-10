@@ -63,13 +63,6 @@ public sealed class SmoothStillLoadGateTests
     }
 
     [Fact]
-    public void CurrentEpochCancel_RetriesOnceThenStops()
-    {
-        Assert.True(SmoothStillLoadGate.ShouldRetryAfterCurrentCancel(0, maxReloads: 1));
-        Assert.False(SmoothStillLoadGate.ShouldRetryAfterCurrentCancel(1, maxReloads: 1));
-    }
-
-    [Fact]
     public void SessionNotLive_PropertyChangedDoesNotStartLoad()
     {
         Assert.False(SmoothStillLoadGate.ShouldStartPropertyChangedLoad(

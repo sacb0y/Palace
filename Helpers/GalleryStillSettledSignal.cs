@@ -1,35 +1,48 @@
-using Palace.Models;
-
 namespace Palace.Helpers;
 
 /// <summary>
-/// Settled still chrome snapshot at the <c>StillRevision</c> signal.
-/// <c>LoadCurrentAsync</c> bumps revision only after Surface / IsImage / path /
-/// CanScrubGif / Scaling are set (Wimbly R11 — legacy Bind must not see None).
+/// Settled StillRevision apply order for gallery chrome (Wimbly R11/R12).
+/// <c>StillChromeSettled</c> becomes true in <c>finally</c> <b>before</b>
+/// <c>StillRevision++</c> so StillRevision handlers (and Restart after Bind)
+/// always see settled chrome.
 /// </summary>
-public readonly record struct GalleryStillSettledSnapshot(
-    GallerySurface Surface,
-    bool IsImage,
-    string? CurrentPath,
-    bool CanScrubGif,
-    ImageScaling Scaling);
+public static class GalleryStillSettledApply
+{
+    /// <summary>
+    /// <paramref name="setStillChromeSettled"/>(false) → apply chrome →
+    /// settled true (always, via finally) → <paramref name="bumpStillRevision"/>.
+    /// Mid-apply exceptions cannot leave settled false forever.
+    /// </summary>
+    public static void Commit(
+        Action<bool> setStillChromeSettled,
+        Action applyChrome,
+        Action bumpStillRevision)
+    {
+        ArgumentNullException.ThrowIfNull(setStillChromeSettled);
+        ArgumentNullException.ThrowIfNull(applyChrome);
+        ArgumentNullException.ThrowIfNull(bumpStillRevision);
 
-/// <summary>Pure checks for the settled StillRevision consumer contract.</summary>
+        setStillChromeSettled(false);
+        try
+        {
+            applyChrome();
+        }
+        finally
+        {
+            setStillChromeSettled(true);
+        }
+
+        bumpStillRevision();
+    }
+}
+
+/// <summary>Pure Restart gate: begin Working only when chrome is settled.</summary>
 public static class GalleryStillSettledSignal
 {
     /// <summary>
-    /// True when a still consumer (legacy or Smooth) may Bind/Refresh from the
-    /// revision signal — Surface/IsImage/path are coherent for a still.
-    /// </summary>
-    public static bool IsSettledStill(GalleryStillSettledSnapshot s) =>
-        s.Surface == GallerySurface.Still
-        && s.IsImage
-        && !string.IsNullOrEmpty(s.CurrentPath);
-
-    /// <summary>
     /// Smooth Restart may begin Working only when chrome is already settled
-    /// (Unloaded→Loaded revive). Mid-<c>LoadCurrentAsync</c> Surface Bind must
-    /// wait for the end-of-block StillRevision.
+    /// (Unloaded→Loaded revive, or end-of-block StillRevision). Mid-apply
+    /// Surface Bind must wait.
     /// </summary>
     public static bool MayRestartBeginLoad(bool stillChromeSettled) =>
         stillChromeSettled;
