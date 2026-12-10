@@ -522,12 +522,28 @@ public sealed partial class SmoothStillSurface : UserControl
             if (!_hostStarted)
             {
                 TryStartWhenPanelSized();
+                // Fallback may have torn the session down (deferred, but also
+                // guard if TearDown raced); never NRE on Status.
+                if (_presenter is null)
+                {
+                    return;
+                }
+
                 RaiseStatus(_presenter.Status);
                 return;
             }
 
             TryRetryTilePoolPrep();
+            if (_presenter is null)
+            {
+                return;
+            }
+
             TickArmingWatchdog();
+            if (_presenter is null)
+            {
+                return;
+            }
 
             TickTransformEase();
             TickZoomHud();
@@ -541,6 +557,10 @@ public sealed partial class SmoothStillSurface : UserControl
             if (_presenter.Lifecycle.NeedsRecreate)
             {
                 HandleNeedsRecreate();
+                if (_presenter is null)
+                {
+                    return;
+                }
             }
             else if (_debugMode || _presenter.IsViewportArmed)
             {
@@ -1441,6 +1461,8 @@ public sealed partial class SmoothStillSurface : UserControl
     /// <summary>
     /// Silent GalleryWindow remount onto legacy when Smooth cannot present.
     /// One raise per session/bind until TearDown / clear.
+    /// Deferred via dispatcher so timer-tick / decode callers are not torn
+    /// down mid-method (D3 — Bind(null) nulls <c>_presenter</c>).
     /// </summary>
     private void RaiseNeedLegacyFallback(string? dataDir, string reason)
     {
@@ -1453,7 +1475,21 @@ public sealed partial class SmoothStillSurface : UserControl
         SmoothPresenterLog.AppendNote(
             dataDir,
             $"smooth_legacy_fallback reason={reason} phase={_life.ViewportPhase}");
-        DecodeFailedNeedLegacy?.Invoke(this, EventArgs.Empty);
+
+        var epoch = Volatile.Read(ref _bindEpoch);
+        var path = _gallery.CurrentPath;
+        var queue = DispatcherQueue;
+        _ = queue.TryEnqueue(() =>
+        {
+            if (_gallery is null
+                || Volatile.Read(ref _bindEpoch) != epoch
+                || !string.Equals(path, _gallery.CurrentPath, StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            DecodeFailedNeedLegacy?.Invoke(this, EventArgs.Empty);
+        });
     }
 
     private static bool MayHostGalleryStill(GalleryViewModel gallery) =>
@@ -2453,6 +2489,8 @@ public sealed partial class SmoothStillSurface : UserControl
 
     private void ScpSmooth_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
     {
+        // DoubleTappedRoutedEventArgs has no PointerDeviceType — use the device
+        // from PointerPressed that completed this tap (set above; not Manipulation).
         if (!TouchGestures.IsTouchOnly(_lastPointerDevice == PointerDeviceType.Touch)
             || !ViewerSettings.TouchGesturesEnabled
             || _presenter is null
@@ -2553,7 +2591,10 @@ public sealed partial class SmoothStillSurface : UserControl
 
     private void ScpSmooth_PointerPressed(object sender, PointerRoutedEventArgs e)
     {
+        // Always record device (incl. touch) so DoubleTapped sees the press
+        // that completed the tap — not a stale Manipulation Touch (D3 / legacy).
         var device = e.Pointer.PointerDeviceType;
+        _lastPointerDevice = device;
         var isMouseOrPen = device is PointerDeviceType.Mouse or PointerDeviceType.Pen;
         var pt = e.GetCurrentPoint(ScpSmooth);
         if (!SmoothViewport.AllowsPointerPanBegin(isMouseOrPen, pt.Properties.IsLeftButtonPressed))

@@ -294,6 +294,40 @@ public sealed class SmoothStillLoadSequencerTests
             cs,
             StringComparison.Ordinal);
         Assert.Contains("DecodeFailedNeedLegacy?.Invoke(this, EventArgs.Empty)", cs, StringComparison.Ordinal);
+
+        // D3: defer Invoke so timer tick / decode callers are not torn mid-method.
+        var raise = Regex.Match(
+            cs,
+            @"private void RaiseNeedLegacyFallback\([^)]*\)\s*\{(?<body>.*?)\r?\n    \}",
+            RegexOptions.Singleline);
+        Assert.True(raise.Success, "RaiseNeedLegacyFallback not found");
+        Assert.Contains("TryEnqueue", raise.Groups["body"].Value, StringComparison.Ordinal);
+        Assert.Contains("_bindEpoch", raise.Groups["body"].Value, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void DoubleTap_RecordsPointerDeviceOnPress_NotOnlyManipulation()
+    {
+        var cs = StripCSharpComments(SmoothStillSurfaceSource());
+        var press = Regex.Match(
+            cs,
+            @"private void ScpSmooth_PointerPressed\([^)]*\)\s*\{(?<body>.*?)\r?\n    \}",
+            RegexOptions.Singleline);
+        Assert.True(press.Success, "ScpSmooth_PointerPressed not found");
+        // Device must be recorded before early-return for touch (pan is mouse/pen only).
+        Assert.Matches(
+            @"_lastPointerDevice\s*=\s*device",
+            press.Groups["body"].Value);
+
+        var dbl = Regex.Match(
+            cs,
+            @"private void ScpSmooth_DoubleTapped\([^)]*\)\s*\{(?<body>.*?)\r?\n    \}",
+            RegexOptions.Singleline);
+        Assert.True(dbl.Success, "ScpSmooth_DoubleTapped not found");
+        Assert.Contains(
+            "TouchGestures.IsTouchOnly(_lastPointerDevice == PointerDeviceType.Touch)",
+            dbl.Groups["body"].Value,
+            StringComparison.Ordinal);
     }
 
     [Fact]
