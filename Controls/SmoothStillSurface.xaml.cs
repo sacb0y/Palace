@@ -41,7 +41,8 @@ public sealed partial class SmoothStillSurface : UserControl
     private long _nextRecreateDueQpc;
     private bool _gpuUnavailable;
     private int _hostStartFailCount;
-    private bool _legacyFallbackRaised;
+    /// <summary>Bind epoch for which a legacy fallback was already armed (D4).</summary>
+    private int _legacyFallbackEpoch = int.MinValue;
     private readonly SwipeZoomRestore _zoomRestore = new();
     private SwipeZoomRestore.Snapshot? _pendingZoomRestore;
     private bool _browseSwipeActive;
@@ -50,7 +51,6 @@ public sealed partial class SmoothStillSurface : UserControl
     private double _browseSwipeVx;
     private double _browseSwipeVy;
     private bool _afterPinchAwaitingLift;
-    private PointerDeviceType _lastPointerDevice = PointerDeviceType.Mouse;
     /// <summary>Non-zero = that bind epoch's Working decode is in flight.</summary>
     private int _decodeInFlightEpoch;
     private long _armingWatchSinceQpc;
@@ -994,7 +994,7 @@ public sealed partial class SmoothStillSurface : UserControl
         _loadClaimedPath = null;
         _gpuUnavailable = false;
         _hostStartFailCount = 0;
-        _legacyFallbackRaised = false;
+        _legacyFallbackEpoch = int.MinValue;
         _browseSwipeActive = false;
         _afterPinchAwaitingLift = false;
         _pendingZoomRestore = null;
@@ -1460,23 +1460,29 @@ public sealed partial class SmoothStillSurface : UserControl
 
     /// <summary>
     /// Silent GalleryWindow remount onto legacy when Smooth cannot present.
-    /// One raise per session/bind until TearDown / clear.
+    /// One raise per bind epoch until TearDown / clear.
     /// Deferred via dispatcher so timer-tick / decode callers are not torn
     /// down mid-method (D3 — Bind(null) nulls <c>_presenter</c>).
+    /// Dropped enqueues clear the epoch arm so a later still can fall back (D4).
     /// </summary>
     private void RaiseNeedLegacyFallback(string? dataDir, string reason)
     {
-        if (_debugMode || _legacyFallbackRaised || _gallery is null)
+        if (_debugMode || _gallery is null)
         {
             return;
         }
 
-        _legacyFallbackRaised = true;
+        var epoch = Volatile.Read(ref _bindEpoch);
+        if (_legacyFallbackEpoch == epoch)
+        {
+            return;
+        }
+
+        _legacyFallbackEpoch = epoch;
         SmoothPresenterLog.AppendNote(
             dataDir,
             $"smooth_legacy_fallback reason={reason} phase={_life.ViewportPhase}");
 
-        var epoch = Volatile.Read(ref _bindEpoch);
         var path = _gallery.CurrentPath;
         var queue = DispatcherQueue;
         _ = queue.TryEnqueue(() =>
@@ -1485,6 +1491,12 @@ public sealed partial class SmoothStillSurface : UserControl
                 || Volatile.Read(ref _bindEpoch) != epoch
                 || !string.Equals(path, _gallery.CurrentPath, StringComparison.OrdinalIgnoreCase))
             {
+                // Dropped — do not leave later failures blocked on this epoch (D4).
+                if (_legacyFallbackEpoch == epoch)
+                {
+                    _legacyFallbackEpoch = int.MinValue;
+                }
+
                 return;
             }
 
@@ -2314,7 +2326,6 @@ public sealed partial class SmoothStillSurface : UserControl
         // WinUI also fires Translate manip for Mouse past the drag threshold.
         // Only Touch owns manipulation; Mouse/Pen stay on pointer pan so a
         // click-drag past slop does not EndPointerPanClean mid-drag.
-        _lastPointerDevice = e.PointerDeviceType;
         if (e.PointerDeviceType != PointerDeviceType.Touch)
         {
             return;
@@ -2337,7 +2348,6 @@ public sealed partial class SmoothStillSurface : UserControl
 
     private void ScpSmooth_ManipulationDelta(object sender, ManipulationDeltaRoutedEventArgs e)
     {
-        _lastPointerDevice = e.PointerDeviceType;
         var isTouch = e.PointerDeviceType == PointerDeviceType.Touch;
         var isPen = e.PointerDeviceType == PointerDeviceType.Pen;
         var isMouse = e.PointerDeviceType == PointerDeviceType.Mouse;
@@ -2489,9 +2499,8 @@ public sealed partial class SmoothStillSurface : UserControl
 
     private void ScpSmooth_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
     {
-        // DoubleTappedRoutedEventArgs has no PointerDeviceType — use the device
-        // from PointerPressed that completed this tap (set above; not Manipulation).
-        if (!TouchGestures.IsTouchOnly(_lastPointerDevice == PointerDeviceType.Touch)
+        // WinUI 3: DoubleTappedRoutedEventArgs.PointerDeviceType (D4 / Doktor).
+        if (!TouchGestures.IsTouchOnly(e.PointerDeviceType == PointerDeviceType.Touch)
             || !ViewerSettings.TouchGesturesEnabled
             || _presenter is null
             || !_hostStarted)
@@ -2591,10 +2600,7 @@ public sealed partial class SmoothStillSurface : UserControl
 
     private void ScpSmooth_PointerPressed(object sender, PointerRoutedEventArgs e)
     {
-        // Always record device (incl. touch) so DoubleTapped sees the press
-        // that completed the tap — not a stale Manipulation Touch (D3 / legacy).
         var device = e.Pointer.PointerDeviceType;
-        _lastPointerDevice = device;
         var isMouseOrPen = device is PointerDeviceType.Mouse or PointerDeviceType.Pen;
         var pt = e.GetCurrentPoint(ScpSmooth);
         if (!SmoothViewport.AllowsPointerPanBegin(isMouseOrPen, pt.Properties.IsLeftButtonPressed))

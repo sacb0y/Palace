@@ -301,33 +301,30 @@ public sealed class SmoothStillLoadSequencerTests
             @"private void RaiseNeedLegacyFallback\([^)]*\)\s*\{(?<body>.*?)\r?\n    \}",
             RegexOptions.Singleline);
         Assert.True(raise.Success, "RaiseNeedLegacyFallback not found");
-        Assert.Contains("TryEnqueue", raise.Groups["body"].Value, StringComparison.Ordinal);
-        Assert.Contains("_bindEpoch", raise.Groups["body"].Value, StringComparison.Ordinal);
+        var body = raise.Groups["body"].Value;
+        Assert.Contains("TryEnqueue", body, StringComparison.Ordinal);
+        Assert.Contains("_bindEpoch", body, StringComparison.Ordinal);
+
+        // D4: dropped enqueue must clear the epoch arm so later failures can raise.
+        Assert.Contains("_legacyFallbackEpoch == epoch", body, StringComparison.Ordinal);
+        Assert.Contains("_legacyFallbackEpoch = int.MinValue", body, StringComparison.Ordinal);
+        Assert.DoesNotContain("_legacyFallbackRaised", cs, StringComparison.Ordinal);
     }
 
     [Fact]
-    public void DoubleTap_RecordsPointerDeviceOnPress_NotOnlyManipulation()
+    public void DoubleTap_UsesEventPointerDeviceType()
     {
         var cs = StripCSharpComments(SmoothStillSurfaceSource());
-        var press = Regex.Match(
-            cs,
-            @"private void ScpSmooth_PointerPressed\([^)]*\)\s*\{(?<body>.*?)\r?\n    \}",
-            RegexOptions.Singleline);
-        Assert.True(press.Success, "ScpSmooth_PointerPressed not found");
-        // Device must be recorded before early-return for touch (pan is mouse/pen only).
-        Assert.Matches(
-            @"_lastPointerDevice\s*=\s*device",
-            press.Groups["body"].Value);
-
         var dbl = Regex.Match(
             cs,
             @"private void ScpSmooth_DoubleTapped\([^)]*\)\s*\{(?<body>.*?)\r?\n    \}",
             RegexOptions.Singleline);
         Assert.True(dbl.Success, "ScpSmooth_DoubleTapped not found");
         Assert.Contains(
-            "TouchGestures.IsTouchOnly(_lastPointerDevice == PointerDeviceType.Touch)",
+            "TouchGestures.IsTouchOnly(e.PointerDeviceType == PointerDeviceType.Touch)",
             dbl.Groups["body"].Value,
             StringComparison.Ordinal);
+        Assert.DoesNotContain("_lastPointerDevice", cs, StringComparison.Ordinal);
     }
 
     [Fact]
