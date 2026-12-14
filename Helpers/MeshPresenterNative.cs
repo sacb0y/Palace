@@ -133,8 +133,22 @@ public static class MeshPresenterNative
         public int EmbeddedTextures;
         public float MinX, MinY, MinZ;
         public float MaxX, MaxY, MaxZ;
-        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 64)]
-        public string AxisUnits;
+        [MarshalAs(UnmanagedType.ByValArray, SizeConst = 64)]
+        public byte[] AxisUnitsUtf8;
+
+        public string AxisUnits
+        {
+            get
+            {
+                if (AxisUnitsUtf8 is null)
+                {
+                    return "";
+                }
+
+                var n = Array.IndexOf(AxisUnitsUtf8, (byte)0);
+                return Encoding.UTF8.GetString(AxisUnitsUtf8, 0, n < 0 ? AxisUnitsUtf8.Length : n);
+            }
+        }
         public int Large;
         public int LoadStatus;
     }
