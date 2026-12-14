@@ -181,7 +181,7 @@ public sealed class ThumbnailService
     private bool IsCachedCurrent(string dest, string filePath, Models.AssetKind kind) =>
         File.Exists(dest) && !ShouldRegenerate(dest, filePath)
         && !(kind == Models.AssetKind.Image && IsStaleGeneration(dest, filePath))
-        && !NeedsLargePreviewBackfill(kind, filePath);
+        && !NeedsLargePreviewBackfill(kind, filePath, dest);
 
     public string PathForHash(string hash, string? suffix = null) =>
         Path.Combine(_root, ThumbFileName.FileName(hash, suffix));
@@ -591,12 +591,10 @@ public sealed class ThumbnailService
             return null;
         }
 
-        var digest = Convert.ToHexString(System.Security.Cryptography.SHA1.HashData(
-            System.Text.Encoding.UTF8.GetBytes(filePath.ToUpperInvariant())));
-        return PathForHash("p" + digest, LargePreviewSuffix);
+        return Path.Combine(_root, ThumbLargePreview.LargePreviewFileName(filePath));
     }
 
-    private bool NeedsLargePreviewBackfill(Models.AssetKind kind, string filePath) =>
+    private bool NeedsLargePreviewBackfill(Models.AssetKind kind, string filePath, string mosaicDest) =>
         kind == Models.AssetKind.Image
         && ExistingLargePreviewForPath(filePath) is null
         && (StillDecode.HandlesPath(filePath)
@@ -605,7 +603,14 @@ public sealed class ThumbnailService
             || PathSafe.IsJxl(filePath)
             // Shelf metadata under a .bmp/.tif name: full view needs the per-path preview
             // even when an identical file's hash-keyed mosaic thumb is already cached.
-            || (!CloudFile.IsOnlineOnly(filePath) && SubstanceShelfFile.IsShelfMetadataFile(filePath)));
+            || (!CloudFile.IsOnlineOnly(filePath) && SubstanceShelfFile.IsShelfMetadataFile(filePath))
+            // Undecodable still whose content-hash placeholder is already cached
+            // from another path (or an indexed Undecodable row missing _lg): the
+            // path-keyed _lg must still be written. Same cheap mosaic+ThumbStatus
+            // gate that ScanFastPath.NeedsCurrentThumb uses (no decode).
+            || (!CloudFile.IsOnlineOnly(filePath)
+                && ThumbLargePreview.NeedsPathKeyedPlaceholderFromMosaic(
+                    mosaicDest, LargePreviewPathFor(filePath))));
 
     /// <summary>
     /// Custom still paths: EXR / Radiance / TGA / Clip decoders, HDR stills

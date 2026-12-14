@@ -207,6 +207,7 @@
     <Compile Include="..\Helpers\TagSelection.cs" Link="TagSelection.cs" />
     <Compile Include="..\Helpers\TagSiblings.cs" Link="TagSiblings.cs" />
     <Compile Include="..\Helpers\ThumbFileName.cs" Link="ThumbFileName.cs" />
+    <Compile Include="..\Helpers\ThumbLargePreview.cs" Link="ThumbLargePreview.cs" />
     <Compile Include="..\Helpers\ThumbFileReplace.cs" Link="ThumbFileReplace.cs" />
     <Compile Include="..\Helpers\ThumbSlotGate.cs" Link="ThumbSlotGate.cs" />
     <Compile Include="..\Helpers\ThumbMemoryCache.cs" Link="ThumbMemoryCache.cs" />

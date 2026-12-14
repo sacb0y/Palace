@@ -195,11 +195,15 @@ public sealed class ScanService
         var isNew = existing is null;
         var onlineOnly = CloudFile.IsOnlineOnly(attrs);
         var kind = PathSafe.KindFromExt(info.Extension);
+        var pathKeyedLg = ThumbLargePreview.LargePreviewPath(_thumbs.Root, file);
+        var mosaicPath = existing?.ContentHash is { Length: > 0 } contentHash
+            ? _thumbs.PathForHash(contentHash)
+            : null;
         if (ScanFastPath.IsUnchanged(existing, info.Length, info.LastWriteTimeUtc, onlineOnly)
             && existing!.Kind == kind
             && (!LibrarySettings.GenerateThumbsOnScan
                 || !ScanContent.MayGenerateScanThumbnail(attrs)
-                || !ScanFastPath.NeedsCurrentThumb(existing)
+                || !ScanFastPath.NeedsCurrentThumb(existing, mosaicPath, pathKeyedLg)
                 || _thumbs.IsCachedThumbCurrent(file, existing.ContentHash!, kind)))
         {
             // Unchanged since the last full index: skip hash / metadata / thumb / write.
@@ -211,7 +215,7 @@ public sealed class ScanService
             && ScanContent.MayReadOriginal(attrs)
             && (!LibrarySettings.GenerateThumbsOnScan
                 || !ScanContent.MayGenerateScanThumbnail(attrs)
-                || !ScanFastPath.NeedsCurrentThumb(existing)
+                || !ScanFastPath.NeedsCurrentThumb(existing, mosaicPath, pathKeyedLg)
                 || _thumbs.IsCachedThumbCurrent(file, existing.ContentHash!, kind)))
         {
             // Version 2–3 unchanged: refresh generation (+ DateTaken) only — no re-hash / thumb.
