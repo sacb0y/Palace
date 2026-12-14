@@ -11,7 +11,8 @@ namespace Palace.Helpers;
 /// probe, kind mapping) so every file is indexed once more.
 /// Version 2 records <see cref="Asset.Undecodable"/>, so a rescan that skips an unchanged
 /// placeholder file still lists it in the scan notice. An unchanged undecodable row skips the
-/// size and cached-thumbnail checks (<see cref="NeedsCurrentThumb"/>).
+/// size and cached-thumbnail checks (<see cref="NeedsCurrentThumb"/>) once its path-keyed
+/// large preview exists; a missing <c>_lg</c> for an Undecodable image still needs a thumb pass.
 /// Version 3 adds <see cref="Asset.DateTaken"/>; a version 2 row that is otherwise unchanged only
 /// gets its EXIF date read (<see cref="NeedsDateTakenOnly"/>), not a full re-index.
 /// Version 4 fixes EXIF UserComment UNICODE decode. Unchanged version 2–3 rows refresh generation
@@ -85,12 +86,31 @@ public static class ScanFastPath
 
     /// <summary>
     /// The fast path also needs a current cached thumbnail, except for a file already recorded as
-    /// undecodable (re-decoding the same bytes cannot succeed; videos with no shell/ffmpeg thumb
-    /// have neither size nor JPEG) or a <see cref="SkipsPixelSize"/> kind (Model3D — no still
-    /// thumb until D1). Such a file is retried once it changes or <see cref="IndexVersion"/> bumps.
+    /// undecodable with a path-keyed large preview already present (re-decoding the same bytes
+    /// cannot succeed; videos with no shell/ffmpeg thumb have neither size nor JPEG) or a
+    /// <see cref="SkipsPixelSize"/> kind (Model3D — no still thumb until D1). An Undecodable
+    /// <see cref="AssetKind.Image"/> whose path-keyed <c>_lg</c> is missing still needs a thumb
+    /// pass so the placeholder writer can create it — <paramref name="largePreviewPath"/> is
+    /// checked with <see cref="ThumbLargePreview.MissingPathKeyedLargePreview"/> only (no decode).
+    /// Such a file is otherwise retried once it changes or <see cref="IndexVersion"/> bumps.
     /// </summary>
-    public static bool NeedsCurrentThumb(Asset existing) =>
-        !existing.Undecodable && !SkipsPixelSize(existing.Kind);
+    public static bool NeedsCurrentThumb(Asset existing, string? largePreviewPath = null)
+    {
+        if (SkipsPixelSize(existing.Kind))
+        {
+            return false;
+        }
+
+        if (!existing.Undecodable)
+        {
+            return true;
+        }
+
+        // Undecodable image without path-keyed _lg: force IsCachedThumbCurrent so the
+        // NeedsLargePreviewBackfill clause can miss cache and write the placeholder.
+        return existing.Kind == AssetKind.Image
+            && ThumbLargePreview.MissingPathKeyedLargePreview(largePreviewPath);
+    }
 
     /// <summary>
     /// Cloud API rescan: the item's size and modified time match its row, so the rescan only

@@ -605,7 +605,9 @@ public sealed class ThumbnailService
             // even when an identical file's hash-keyed mosaic thumb is already cached.
             || (!CloudFile.IsOnlineOnly(filePath) && SubstanceShelfFile.IsShelfMetadataFile(filePath))
             // Undecodable still whose content-hash placeholder is already cached
-            // from another path: the path-keyed _lg must still be written.
+            // from another path (or an indexed Undecodable row missing _lg): the
+            // path-keyed _lg must still be written. Same MissingPathKeyedLargePreview
+            // half that ScanFastPath.NeedsCurrentThumb uses for Undecodable images.
             || (!CloudFile.IsOnlineOnly(filePath)
                 && ThumbLargePreview.NeedsPathKeyedPlaceholder(
                     filePath, mosaicDest, LargePreviewPathFor(filePath))));

@@ -12,6 +12,10 @@ namespace Palace.Helpers;
 /// the corrupt original. ThumbnailService folds this into
 /// <c>NeedsLargePreviewBackfill</c> so a missing path-keyed <c>_lg</c> makes
 /// the cache miss and the existing placeholder-tile writer runs.
+/// <see cref="MissingPathKeyedLargePreview"/> is the cheap File.Exists-only
+/// half of that decision — also used by <c>ScanFastPath.NeedsCurrentThumb</c>
+/// for catalog Undecodable image rows so a rescan regenerates the missing
+/// <c>_lg</c> without decoding on the fast path.
 /// </summary>
 public static class ThumbLargePreview
 {
@@ -28,6 +32,14 @@ public static class ThumbLargePreview
         Path.Combine(thumbsRoot, LargePreviewFileName(filePath));
 
     /// <summary>
+    /// Cheap half of the path-keyed placeholder decision: no decode, File.Exists only.
+    /// Shared by <see cref="NeedsPathKeyedPlaceholder"/> and scan
+    /// <c>NeedsCurrentThumb</c> for Undecodable image rows.
+    /// </summary>
+    public static bool MissingPathKeyedLargePreview(string? largePreviewPath) =>
+        string.IsNullOrEmpty(largePreviewPath) || !File.Exists(largePreviewPath);
+
+    /// <summary>
     /// True when this still is undecodable (placeholder mosaic, or header is
     /// not the claimed image format) and the path-keyed large preview is missing.
     /// </summary>
@@ -38,7 +50,7 @@ public static class ThumbLargePreview
             return false;
         }
 
-        if (!string.IsNullOrEmpty(largePreviewPath) && File.Exists(largePreviewPath))
+        if (!MissingPathKeyedLargePreview(largePreviewPath))
         {
             return false;
         }
