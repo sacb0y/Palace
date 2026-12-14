@@ -82,6 +82,9 @@ public sealed partial class SmoothStillSurface : UserControl
     private int _storedH = 1;
     private int _previewBmpW;
     private int _previewBmpH;
+    private int _probedOrientation = 1;
+    private int _probedStorageW;
+    private int _probedStorageH;
     private bool _previewViewEstablished;
     private bool _preArmRotated;
     private long _previewShownQpc;
@@ -677,6 +680,9 @@ public sealed partial class SmoothStillSurface : UserControl
         _storedW = 1;
         _storedH = 1;
         _exifOrientation = 1;
+        _probedOrientation = 1;
+        _probedStorageW = 0;
+        _probedStorageH = 0;
         _previewViewEstablished = false;
         _preArmRotated = false;
         UnarmViewport();
@@ -1224,8 +1230,24 @@ public sealed partial class SmoothStillSurface : UserControl
             largeExists = false;
         }
 
+        try
+        {
+            _probedOrientation = ExifOrientation.TryRead(filePath);
+            if (ImageDimensions.TryRead(filePath) is { } storage)
+            {
+                _probedStorageW = storage.Width;
+                _probedStorageH = storage.Height;
+            }
+        }
+        catch
+        {
+            _probedOrientation = 1;
+        }
+
         var thumbPath = item?.ThumbPath;
-        var thumbExists = !string.IsNullOrEmpty(thumbPath) && File.Exists(thumbPath);
+        var thumbExists = !string.IsNullOrEmpty(thumbPath)
+            && File.Exists(thumbPath)
+            && !SmoothArmPreview.SkipMosaicThumbForOrientation(_probedOrientation);
         var chosen = SmoothArmPreview.SelectArmPreviewThumbPath(
             largePath, largeExists, thumbPath, thumbExists);
         if (chosen is null)
@@ -1297,7 +1319,12 @@ public sealed partial class SmoothStillSurface : UserControl
             _previewFailed = false;
             var userMoved = _panning || _pinching
                 || (_previewViewEstablished && !SmoothZoomHud.IsAtFit(_zoom, _fitZoom));
-            if (!upgrade && SmoothArmPreview.ShouldSeedOpeningView(_previewViewEstablished, userMoved))
+            if (SmoothArmPreview.ShouldSeedOpeningView(_previewViewEstablished, userMoved)
+                || (upgrade && !userMoved && SmoothZoomHud.IsAtFit(_zoom, _fitZoom) && !_panning && !_pinching))
+            {
+                SeedPreviewOpeningView();
+            }
+            else if (!_previewViewEstablished && !userMoved)
             {
                 SeedPreviewOpeningView();
             }
@@ -1948,6 +1975,11 @@ public sealed partial class SmoothStillSurface : UserControl
 
         _hostStartFailCount = 0;
         _hostStarted = true;
+        if (ImgArmPreview?.Source is not null && !_previewViewEstablished)
+        {
+            SeedPreviewOpeningView();
+            SyncArmPreviewTransform();
+        }
         SmoothPresenterLog.AppendNote(
             dataDir,
             $"smooth_pool host_started status={_presenter.Status}");
@@ -2212,12 +2244,15 @@ public sealed partial class SmoothStillSurface : UserControl
     /// </summary>
     private void ApplyFitTransformFromPanel()
     {
-        if (_presenter is null)
+        if (_presenter is null && !_life.ShowsArmPreview)
         {
             return;
         }
 
-        ApplyOrientationToPresenter();
+        if (_presenter is not null)
+        {
+            ApplyOrientationToPresenter();
+        }
         var (orientW, orientH) = PreviewOrientedSize();
         var (dipW, dipH, sx, sy) = PanelMetrics();
         var panelW = (float)(dipW * sx);
@@ -2232,7 +2267,7 @@ public sealed partial class SmoothStillSurface : UserControl
         _ty = fit.Ty;
         _panelDevW = panelW;
         _panelDevH = panelH;
-        if (_presenter.IsViewportArmed)
+        if (_presenter is not null && _presenter.IsViewportArmed)
         {
             _presenter.SetViewportTransform(_zoom, _tx, _ty);
             _transformDirty = false;
@@ -3126,16 +3161,18 @@ public sealed partial class SmoothStillSurface : UserControl
         var (fullW, fullH) = PreviewFitSourceSize();
         var previewUp = ImgArmPreview?.Source is not null
             && (_life.ShowsArmPreview || _crossfadeActive || _previewFailed);
-        var orientKey = previewUp ? 1 : _exifOrientation;
-        var orient = SmoothViewport.ExifOrient.FromExif(orientKey, fullW, fullH);
-        var w = Math.Max(1, orient.OrientedWidth);
-        var h = Math.Max(1, orient.OrientedHeight);
         if (previewUp)
         {
-            (w, h) = SmoothArmPreview.AlignFullResToPreviewAspect(w, h, _previewBmpW, _previewBmpH);
+            return SmoothArmPreview.OrientedPreviewSize(
+                fullW,
+                fullH,
+                _probedStorageW,
+                _probedStorageH,
+                _probedOrientation);
         }
 
-        return (w, h);
+        var orient = SmoothViewport.ExifOrient.FromExif(_exifOrientation, fullW, fullH);
+        return (Math.Max(1, orient.OrientedWidth), Math.Max(1, orient.OrientedHeight));
     }
 
     private void CnvArmPreviewHost_SizeChanged(object sender, SizeChangedEventArgs e)
@@ -3190,7 +3227,7 @@ public sealed partial class SmoothStillSurface : UserControl
 
         var (mapW, mapH) = PreviewOrientedSize();
         var (_, _, sx, sy) = PanelMetrics();
-        var mapped = SmoothArmPreview.PreviewTransform(
+        var mapped = SmoothArmPreview.PreviewLetterboxTransform(
             _zoom,
             _tx,
             _ty,
@@ -3443,7 +3480,8 @@ public sealed partial class SmoothStillSurface : UserControl
 
         _crossfadeActive = true;
         _crossfadeStartQpc = System.Diagnostics.Stopwatch.GetTimestamp();
-        HostSmooth.Opacity = 0;
+        // Keep the armed swap-chain opaque so the letterbox never dips through black.
+        HostSmooth.Opacity = 1;
         ImgArmPreview.Opacity = 1;
         SetArmPreviewVisible(ImgArmPreview.Source is not null);
         BrdSmoothLoadError.Visibility = Visibility.Collapsed;
@@ -3462,7 +3500,7 @@ public sealed partial class SmoothStillSurface : UserControl
         var t = duration <= 0 ? 1 : Math.Clamp(ElapsedMs(_crossfadeStartQpc) / duration, 0, 1);
         // Ease similar to cubic-bezier(0.1, 0.9, 0.2, 1): fast-out.
         var eased = 1 - Math.Pow(1 - t, 3);
-        HostSmooth.Opacity = eased;
+        HostSmooth.Opacity = 1;
         ImgArmPreview.Opacity = 1 - eased;
         SyncArmPreviewTransform();
         if (t >= 1)

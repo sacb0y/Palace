@@ -45,6 +45,50 @@ public sealed class SmoothArmPreviewTests
     }
 
     [Fact]
+    public void InterimFit_Orientation6_MatchesFinalFitRect()
+    {
+        const float panelW = 1600f;
+        const float panelH = 900f;
+        var oriented = SmoothArmPreview.OrientedPreviewSize(
+            layoutW: 12000,
+            layoutH: 8000,
+            storageW: 12000,
+            storageH: 8000,
+            orientation: 6);
+        Assert.Equal((8000, 12000), oriented);
+
+        var interim = SmoothArmPreview.FitDestinationRect(panelW, panelH, oriented.Width, oriented.Height);
+        var finalFit = SmoothViewportArmPolicy.FitCentered(panelW, panelH, 8000, 12000);
+        Assert.Equal(finalFit.Tx, interim.Left, 3);
+        Assert.Equal(finalFit.Ty, interim.Top, 3);
+        Assert.Equal(8000 * finalFit.Zoom, interim.Width, 3);
+        Assert.Equal(12000 * finalFit.Zoom, interim.Height, 3);
+
+        var placed = SmoothArmPreview.PreviewLetterboxTransform(
+            finalFit.Zoom,
+            finalFit.Tx,
+            finalFit.Ty,
+            1f,
+            1f,
+            oriented.Width,
+            oriented.Height,
+            previewW: 512,
+            previewH: 768);
+        Assert.Equal(placed.ScaleX, placed.ScaleY, 4);
+        Assert.True(placed.ScaleX > 0);
+    }
+
+    [Fact]
+    public void MosaicThumb_SkippedForExifOrientations5To8()
+    {
+        Assert.True(SmoothArmPreview.SkipMosaicThumbForOrientation(6));
+        Assert.True(SmoothArmPreview.SkipMosaicThumbForOrientation(8));
+        Assert.False(SmoothArmPreview.SkipMosaicThumbForOrientation(1));
+        Assert.Null(SmoothArmPreview.SelectArmPreviewThumbPath(
+            null, largePreviewExists: false, @"C:\thumbs\hash.jpg", thumbExists: false));
+    }
+
+    [Fact]
     public void ArmPreviewThumb_PrefersExistingLargePreview()
     {
         Assert.Equal(

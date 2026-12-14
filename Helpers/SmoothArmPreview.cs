@@ -335,4 +335,84 @@ public static class SmoothArmPreview
     /// </summary>
     public static bool ShouldRefitAtArm(bool previewViewEstablished, bool preArmRotated) =>
         preArmRotated || !previewViewEstablished;
+
+    /// <summary>Mosaic thumbs for EXIF 5–8 are unreliable; do not show them full-screen.</summary>
+    public static bool SkipMosaicThumbForOrientation(int orientation) =>
+        orientation is >= 5 and <= 8;
+
+    /// <summary>
+    /// Oriented pixel size for an interim preview. Uses probed storage size
+    /// when known; otherwise orients the layout size when it still matches storage.
+    /// </summary>
+    public static (int Width, int Height) OrientedPreviewSize(
+        int layoutW,
+        int layoutH,
+        int storageW,
+        int storageH,
+        int orientation)
+    {
+        var orient = orientation is >= 1 and <= 8 ? orientation : 1;
+        if (storageW > 1 && storageH > 1)
+        {
+            var sized = HdrPixels.OrientedSize(storageW, storageH, (uint)orient);
+            return (Math.Max(1, sized.Width), Math.Max(1, sized.Height));
+        }
+
+        if (layoutW > 1 && layoutH > 1)
+        {
+            var sized = HdrPixels.OrientedSize(layoutW, layoutH, (uint)orient);
+            return (Math.Max(1, sized.Width), Math.Max(1, sized.Height));
+        }
+
+        return (Math.Max(1, layoutW), Math.Max(1, layoutH));
+    }
+
+    public readonly record struct FitRect(float Left, float Top, float Width, float Height);
+
+    /// <summary>Centered letterboxed fit rect in the same device space as Smooth Fit.</summary>
+    public static FitRect FitDestinationRect(
+        float panelW,
+        float panelH,
+        int orientedW,
+        int orientedH)
+    {
+        var fit = SmoothViewportArmPolicy.FitCentered(
+            panelW, panelH, Math.Max(1, orientedW), Math.Max(1, orientedH));
+        return new FitRect(
+            fit.Tx,
+            fit.Ty,
+            Math.Max(1, orientedW) * fit.Zoom,
+            Math.Max(1, orientedH) * fit.Zoom);
+    }
+
+    /// <summary>
+    /// Place a preview bitmap inside the current view rect with uniform scale
+    /// and letterboxing. Never stretches.
+    /// </summary>
+    public static (float ScaleX, float ScaleY, float TranslateXDip, float TranslateYDip) PreviewLetterboxTransform(
+        float zoom,
+        float tx,
+        float ty,
+        float dpiScaleX,
+        float dpiScaleY,
+        int orientedW,
+        int orientedH,
+        int previewW,
+        int previewH)
+    {
+        var sx = dpiScaleX > 0.01f ? dpiScaleX : 1f;
+        var sy = dpiScaleY > 0.01f ? dpiScaleY : 1f;
+        var destW = Math.Max(1, orientedW) * zoom / sx;
+        var destH = Math.Max(1, orientedH) * zoom / sy;
+        var pw = Math.Max(1, previewW);
+        var ph = Math.Max(1, previewH);
+        var scale = MathF.Min(destW / pw, destH / ph);
+        var drawW = pw * scale;
+        var drawH = ph * scale;
+        return (
+            scale,
+            scale,
+            tx / sx + (destW - drawW) * 0.5f,
+            ty / sy + (destH - drawH) * 0.5f);
+    }
 }
