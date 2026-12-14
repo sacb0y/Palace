@@ -6,6 +6,7 @@
 #include <cstdio>
 #include <cstring>
 #include <mutex>
+#include <new>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -756,6 +757,7 @@ PM3_API int pm3_resize(void* raw, unsigned width, unsigned height)
 
 PM3_API void* pm3_parse_fbx(const char* utf8Path, pm3_mesh_info* outInfo, char* error, int errorBytes)
 {
+    try {
     auto* parsed = new MeshParsed();
     if (!MeshParseFbx(utf8Path, *parsed)) {
         if (outInfo) {
@@ -775,6 +777,23 @@ PM3_API void* pm3_parse_fbx(const char* utf8Path, pm3_mesh_info* outInfo, char* 
         error[0] = 0;
     }
     return parsed;
+    } catch (const std::bad_alloc&) {
+        if (outInfo) {
+            outInfo->load_status = PM3_TOO_LARGE;
+        }
+        if (error && errorBytes > 0) {
+            std::snprintf(error, static_cast<size_t>(errorBytes), "%s", "Model too large to preview");
+        }
+        return nullptr;
+    } catch (...) {
+        if (outInfo) {
+            outInfo->load_status = PM3_LOAD_FAILED;
+        }
+        if (error && errorBytes > 0) {
+            std::snprintf(error, static_cast<size_t>(errorBytes), "%s", "Couldn't open this model");
+        }
+        return nullptr;
+    }
 }
 
 PM3_API void pm3_free_parsed(void* parsed)
@@ -787,20 +806,28 @@ PM3_API int pm3_attach_mesh(void* raw, void* parsedRaw)
     auto* host = static_cast<MeshHost*>(raw);
     auto* parsed = static_cast<MeshParsed*>(parsedRaw);
     if (!host || !parsed) return PM3_BAD_ARGUMENT;
+    try {
 #if defined(PALACE_MESH3D_WITH_DILIGENT)
-    if (!host->ready || !host->swapChain) {
-        MeshSetError(host, "mesh presenter not attached");
-        return PM3_NOT_ATTACHED;
-    }
+        if (!host->ready || !host->swapChain) {
+            MeshSetError(host, "mesh presenter not attached");
+            return PM3_NOT_ATTACHED;
+        }
 #endif
-    if (parsed->status != PM3_OK) {
-        MeshSetError(host, parsed->error);
-        return parsed->status;
+        if (parsed->status != PM3_OK) {
+            MeshSetError(host, parsed->error);
+            return parsed->status;
+        }
+        host->cpu = parsed->cpu;
+        host->gpuDirty = true;
+        MeshSetError(host, "");
+        return PM3_OK;
+    } catch (const std::bad_alloc&) {
+        MeshSetError(host, "Model too large to preview");
+        return PM3_TOO_LARGE;
+    } catch (...) {
+        MeshSetError(host, "Couldn't open this model");
+        return PM3_LOAD_FAILED;
     }
-    host->cpu = parsed->cpu;
-    host->gpuDirty = true;
-    MeshSetError(host, "");
-    return PM3_OK;
 }
 
 PM3_API int pm3_load_fbx(void* raw, const char* utf8Path)

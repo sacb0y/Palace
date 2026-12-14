@@ -32,7 +32,6 @@
     <!-- Smooth Viewer V0 Diligent presenter (CI / FENRIR-STUDIO cmake Native/smooth). -->
     <Content Include="Native\smooth\win-x64\palace_smooth.dll" Link="palace_smooth.dll" CopyToOutputDirectory="PreserveNewest" Condition="Exists('Native\smooth\win-x64\palace_smooth.dll')" />
     <Content Include="Native\mesh3d\win-x64\palace_mesh3d.dll" Link="palace_mesh3d.dll" CopyToOutputDirectory="PreserveNewest" Condition="Exists('Native\mesh3d\win-x64\palace_mesh3d.dll')" />
-    <Content Include="Native\mesh3d\shaders\MeshSurface.hlsl" Link="shaders\MeshSurface.hlsl" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Native\mesh3d\third_party\ufbx\LICENSE" Link="ThirdParty\ufbx\LICENSE" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Native\mesh3d\THIRD_PARTY.md" Link="mesh3d\THIRD_PARTY.md" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Native\smooth\win-x64\SOURCE.txt" Link="smooth\SOURCE.txt" CopyToOutputDirectory="PreserveNewest" />

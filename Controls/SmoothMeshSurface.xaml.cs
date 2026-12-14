@@ -73,6 +73,7 @@ public sealed partial class SmoothMeshSurface : UserControl
         MeshGpuSlot.Release(MeshGpuSlot.Mesh, _gpuToken);
         _gpuToken = 0;
         _drawDirty = false;
+        _waitingForSlot = false;
         _timer?.Stop();
         BrdMeshWarning.Visibility = Visibility.Collapsed;
     }
@@ -271,6 +272,13 @@ public sealed partial class SmoothMeshSurface : UserControl
 
     private void MeshTimer_Tick(DispatcherQueueTimer sender, object args)
     {
+        if (_waitingForSlot && MeshGpuSlot.Owner is null)
+        {
+            _waitingForSlot = false;
+            LoadCurrent();
+            return;
+        }
+
         var now = DateTime.UtcNow;
         var dt = (float)(now - _lastTick).TotalSeconds;
         _lastTick = now;
@@ -297,7 +305,7 @@ public sealed partial class SmoothMeshSurface : UserControl
             return;
         }
 
-        if (MeshViewerSession.Turntable.State == MeshTurntableState.Running || _drawDirty)
+        if (_waitingForSlot || MeshViewerSession.Turntable.State == MeshTurntableState.Running || _drawDirty)
         {
             if (!_timer.IsRunning)
             {
@@ -311,10 +319,31 @@ public sealed partial class SmoothMeshSurface : UserControl
         }
     }
 
+    private bool _waitingForSlot;
+
     private async void LoadCurrent()
     {
         var epoch = ++_loadEpoch;
-        ReleaseDeviceCore();
+        _waitingForSlot = false;
+        var dllAvailable = false;
+        try
+        {
+            dllAvailable = MeshPresenterNative.IsAvailable;
+        }
+        catch (DllNotFoundException)
+        {
+            dllAvailable = false;
+        }
+
+        var keep = MeshDeviceReuse.KeepsLiveDevice(_native != 0 && _attached, _path, dllAvailable);
+        if (!keep)
+        {
+            ReleaseDeviceCore();
+        }
+        else
+        {
+            BrdMeshWarning.Visibility = Visibility.Collapsed;
+        }
 
         if (string.IsNullOrWhiteSpace(_path))
         {
@@ -329,7 +358,7 @@ public sealed partial class SmoothMeshSurface : UserControl
             return;
         }
 
-        if (!MeshPresenterNative.IsAvailable)
+        if (!dllAvailable)
         {
             AbandonLoad("3D preview");
             return;
@@ -341,7 +370,9 @@ public sealed partial class SmoothMeshSurface : UserControl
             _gpuToken = MeshGpuSlot.TryClaim(MeshGpuSlot.Mesh, _gpuToken);
             if (_gpuToken == 0)
             {
-                AbandonLoad("3D preview");
+                ShowPlaceholder("Close the other 3D view to preview here");
+                _waitingForSlot = true;
+                SyncTimer();
                 return;
             }
 
@@ -351,7 +382,6 @@ public sealed partial class SmoothMeshSurface : UserControl
                 return;
             }
 
-            var pillAt = DateTime.UtcNow.AddMilliseconds(400);
             var parseTask = Task.Run(() =>
             {
                 var parsed = MeshPresenterNative.ParseFbx(path!, out var info, out var error);
@@ -442,16 +472,21 @@ public sealed partial class SmoothMeshSurface : UserControl
             _deviceLostRetried = false;
             ToolbarChanged?.Invoke();
             RequestDraw();
-            _ = pillAt;
         }
         catch (DllNotFoundException)
         {
-            AbandonLoad("3D preview");
+            if (epoch == _loadEpoch)
+            {
+                AbandonLoad("3D preview");
+            }
         }
         catch (Exception ex)
         {
-            AbandonLoad("Couldn't open this model");
-            Helpers.ErrorReporter.LogOnly("mesh-load", ex);
+            if (epoch == _loadEpoch)
+            {
+                AbandonLoad("Couldn't open this model");
+                Helpers.ErrorReporter.LogOnly("mesh-load", ex);
+            }
         }
     }
 

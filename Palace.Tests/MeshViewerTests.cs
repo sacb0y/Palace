@@ -116,6 +116,33 @@ public sealed class MeshViewerTests
     }
 
     [Fact]
+    public void Gpu_slot_reentry_refuses_a_wrong_token_or_a_wrong_owner()
+    {
+        var held = MeshGpuSlot.TryClaim(MeshGpuSlot.Mesh);
+        Assert.NotEqual(0, held);
+        Assert.Equal(0, MeshGpuSlot.TryClaim(MeshGpuSlot.Mesh, held + 1));
+        Assert.Equal(0, MeshGpuSlot.TryClaim(MeshGpuSlot.Still, held));
+        Assert.Equal(held, MeshGpuSlot.TryClaim(MeshGpuSlot.Mesh, held));
+        Assert.Equal(MeshGpuSlot.Mesh, MeshGpuSlot.Owner);
+        MeshGpuSlot.Release(MeshGpuSlot.Mesh, held);
+        Assert.Null(MeshGpuSlot.Owner);
+    }
+
+    [Fact]
+    public void Opening_another_fbx_keeps_one_device_and_a_glb_releases_it()
+    {
+        var life = new MeshDeviceLifetime();
+        life.Open("first.fbx");
+        Assert.True(life.Live);
+        var generation = life.Generation;
+        life.Open("second.fbx");
+        Assert.True(life.Live);
+        Assert.Equal(generation, life.Generation);
+        life.Open("other.glb");
+        Assert.False(life.Live);
+    }
+
+    [Fact]
     public void Phase1_background_defaults_keep_hdri_modes_unavailable()
     {
         Assert.True(MeshBackground.AvailableInPhase1(MeshBackgroundMode.ThemeGradient));

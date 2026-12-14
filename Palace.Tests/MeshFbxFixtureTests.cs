@@ -67,6 +67,17 @@ public sealed class MeshFbxFixtureTests
             Assert.True(info.Meshes >= 1);
             Assert.True(info.Vertices > 0);
             Assert.True(File.ReadAllText(Fixture("kenney-floor-half.LICENSE.txt")).Contains("CC0", StringComparison.Ordinal));
+            var height = info.MaxY - info.MinY;
+            var span = Math.Max(info.MaxX - info.MinX, info.MaxZ - info.MinZ);
+            Assert.True(span > 0.01f);
+            Assert.True(height < span * 0.25f);
+            Assert.Equal(0f, info.MinY, 3);
+            var camera = new MeshCamera();
+            camera.Frame(info.MinX, info.MinY, info.MinZ, info.MaxX, info.MaxY, info.MaxZ, resetOrientation: true);
+            Assert.True(float.IsFinite(camera.Distance));
+            Assert.True(camera.Distance > camera.MinDistance);
+            Assert.True(camera.BoundsRadius > 0.001f);
+            Assert.InRange(camera.PivotY, info.MinY - 0.001f, info.MaxY + 0.001f);
         }
         finally
         {
