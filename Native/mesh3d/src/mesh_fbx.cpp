@@ -151,11 +151,22 @@ void CountTextures(const ufbx_scene* scene, const char* fbxPath, MeshCpu& cpu)
             name = slash + 1;
         }
         const size_t used = std::strlen(cpu.info.missing_names);
-        if (used + 1 < sizeof(cpu.info.missing_names)) {
+        const size_t room = sizeof(cpu.info.missing_names) - used - 1;
+        const size_t sep = used > 0 ? 2 : 0;
+        if (room > sep) {
             if (used > 0) {
-                std::strncat(cpu.info.missing_names, ", ", sizeof(cpu.info.missing_names) - used - 1);
+                std::memcpy(cpu.info.missing_names + used, ", ", 2);
             }
-            std::strncat(cpu.info.missing_names, name, sizeof(cpu.info.missing_names) - std::strlen(cpu.info.missing_names) - 1);
+            size_t take = std::strlen(name);
+            const size_t budget = room - sep;
+            if (take > budget) {
+                take = budget;
+                while (take > 0 && (static_cast<unsigned char>(name[take]) & 0xC0) == 0x80) {
+                    take--;
+                }
+            }
+            std::memcpy(cpu.info.missing_names + used + sep, name, take);
+            cpu.info.missing_names[used + sep + take] = 0;
         }
     }
     cpu.info.missing_textures = missing;

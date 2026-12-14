@@ -385,6 +385,21 @@
                                     Text="{x:Bind Gallery.DetailsText, Mode=OneWay}"
                                     TextWrapping="Wrap"
                                     Visibility="{x:Bind helpers:BindHelpers.StringToVisibility(Gallery.DetailsText), Mode=OneWay}" />
+                            </StackPanel>
+                        </Expander>
+
+                        <Expander
+                            x:Name="ExpMesh"
+                            Style="{StaticResource ViewerDetailsExpanderStyle}"
+                            AutomationProperties.AutomationId="ExpDetailsMesh"
+                            ExpandDirection="Down"
+                            IsExpanded="True"
+                            Tag="mesh"
+                            Visibility="Collapsed">
+                            <Expander.Header>
+                                <TextBlock Style="{StaticResource ViewerDetailsSectionHeaderStyle}" Text="Model" />
+                            </Expander.Header>
+                            <StackPanel Spacing="2">
                                 <TextBlock
                                     Style="{StaticResource ViewerDetailsSectionHeaderStyle}"
                                     Text="Geometry"

@@ -17,7 +17,6 @@ public static class MeshDeviceReuse
     }
 }
 
-/// <summary>Maps a native attach result to the surface action.</summary>
 public static class MeshDetailsFormat
 {
     public static string Geometry(int triangles, int vertices, int meshes, float dx, float dy, float dz) =>
@@ -37,6 +36,33 @@ public static class MeshDetailsFormat
     }
 
     public static string Animation(int clips) => clips > 0 ? $"{clips} clips" : "";
+}
+
+public sealed class MeshDetailsState
+{
+    public string Geometry { get; private set; } = "";
+    public string Materials { get; private set; } = "";
+    public string Textures { get; private set; } = "";
+    public string Animation { get; private set; } = "";
+
+    public void Apply(string geometry, string materials, string textures, string animation)
+    {
+        Geometry = geometry;
+        Materials = materials;
+        Textures = textures;
+        Animation = animation;
+    }
+
+    public void Clear()
+    {
+        Geometry = "";
+        Materials = "";
+        Textures = "";
+        Animation = "";
+    }
+
+    public bool ShowsSections(bool isModel) =>
+        isModel && Geometry.Length > 0;
 }
 
 public static class MeshAttachResult

@@ -126,9 +126,12 @@ public partial class GalleryViewModel : ObservableObject
         MeshAnimation = animation;
     }
 
-    public void ApplyMeshDetails(string fileLine)
+    public void ClearMeshDetails()
     {
-        DetailsText = fileLine;
+        MeshGeometry = "";
+        MeshMaterials = "";
+        MeshTextures = "";
+        MeshAnimation = "";
     }
 
     [ObservableProperty]
@@ -869,6 +872,7 @@ public partial class GalleryViewModel : ObservableObject
         _nativePixelWidth = width;
         _nativePixelHeight = height;
         DetailsText = GalleryPresent.DetailsLine(item.FileName, width, height, item.Kind, item.FileSize);
+        ClearMeshDetails();
         RefreshImageInfo();
     }
 
@@ -1355,6 +1359,7 @@ public partial class GalleryViewModel : ObservableObject
                         CanGoNext = false;
                         CanScale = chrome.CanScale;
                         DetailsText = "";
+                        ClearMeshDetails();
                         HdrStatus = "";
                         HdrPresented = false;
                         SetHdrForcesDisplayFit(false);
@@ -1511,6 +1516,10 @@ public partial class GalleryViewModel : ObservableObject
                         null, null, _headerPixelWidth, _headerPixelHeight, item.Width, item.Height, item.Undecodable);
                     DetailsText = GalleryPresent.DetailsLine(
                         item.FileName, detailsPixels?.Width, detailsPixels?.Height, item.Kind, item.FileSize);
+                    if (item.Kind != AssetKind.Model3D)
+                    {
+                        ClearMeshDetails();
+                    }
                     HdrStatus = GalleryPresent.StatusLine(probe, false, false, GalleryPeak.Enabled, GalleryPeak.Nits) ?? "";
                     ApplyGenerationPreview(generation);
                     RefreshImageInfo();

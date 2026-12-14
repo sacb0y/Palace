@@ -70,6 +70,7 @@ public static class MeshGpuSlot
         if (_meshWaiters == 0)
         {
             _meshReserved = false;
+            Released?.Invoke();
         }
     }
 

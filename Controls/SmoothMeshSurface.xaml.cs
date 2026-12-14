@@ -81,7 +81,24 @@ public sealed partial class SmoothMeshSurface : UserControl
     private void AbandonLoad(string message)
     {
         ReleaseDeviceCore();
+        MeshSectionsReady?.Invoke("", "", "", "");
         ShowPlaceholder(message);
+    }
+
+    public void Detach()
+    {
+        MeshGpuSlot.Released -= OnGpuSlotReleased;
+        if (_timer is not null)
+        {
+            _timer.Stop();
+            _timer.Tick -= MeshTimer_Tick;
+            _timer = null;
+        }
+
+        CancelSlotWait();
+        ImgMeshThumb.Source = null;
+        ReleaseDevice();
+        UnsubscribeAppTheme();
     }
 
     private string? _thumbPath;
@@ -274,8 +291,32 @@ public sealed partial class SmoothMeshSurface : UserControl
         _timer.Interval = TimeSpan.FromMilliseconds(16);
         _timer.Tick += MeshTimer_Tick;
         ApplyMotionPreference();
+        SubscribeAppTheme();
         LoadCurrent();
     }
+
+    private FrameworkElement? _themeRoot;
+
+    private void SubscribeAppTheme()
+    {
+        UnsubscribeAppTheme();
+        if (App.Window?.Content is FrameworkElement root)
+        {
+            _themeRoot = root;
+            _themeRoot.ActualThemeChanged += OnAppThemeChanged;
+        }
+    }
+
+    private void UnsubscribeAppTheme()
+    {
+        if (_themeRoot is not null)
+        {
+            _themeRoot.ActualThemeChanged -= OnAppThemeChanged;
+            _themeRoot = null;
+        }
+    }
+
+    private void OnAppThemeChanged(FrameworkElement sender, object args) => RequestDraw();
 
     private void SmoothMeshSurface_Unloaded(object sender, RoutedEventArgs e)
     {
@@ -670,7 +711,7 @@ public sealed partial class SmoothMeshSurface : UserControl
         _camera.ViewProj(m);
         _camera.Eye(out var ex, out var ey, out var ez);
         _ = MeshPresenterNative.SetCamera(_native, m, ex, ey, ez);
-        var light = AppThemeIsLight();
+        var light = MeshBackground.ThemeGradient(AppThemeIsLight()).TopR == 0x5A;
         _ = MeshPresenterNative.SetView(
             _native,
             (int)MeshViewerSession.Shading,

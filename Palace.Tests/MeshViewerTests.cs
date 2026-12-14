@@ -199,6 +199,75 @@ public sealed class MeshViewerTests
     }
 
     [Fact]
+    public void Still_claim_stays_refused_while_a_waiter_has_not_taken_the_released_slot()
+    {
+        var mesh = MeshGpuSlot.TryClaim(MeshGpuSlot.Mesh);
+        Assert.NotEqual(0, mesh);
+        MeshGpuSlot.WaitForMesh();
+        try
+        {
+            MeshGpuSlot.Release(MeshGpuSlot.Mesh, mesh);
+            Assert.Null(MeshGpuSlot.Owner);
+            Assert.Equal(0, MeshGpuSlot.TryClaim(MeshGpuSlot.Still));
+        }
+        finally
+        {
+            MeshGpuSlot.CancelMeshWait();
+        }
+    }
+
+    [Fact]
+    public void Still_claim_succeeds_after_the_last_waiter_cancels()
+    {
+        var mesh = MeshGpuSlot.TryClaim(MeshGpuSlot.Mesh);
+        Assert.NotEqual(0, mesh);
+        MeshGpuSlot.WaitForMesh();
+        MeshGpuSlot.Release(MeshGpuSlot.Mesh, mesh);
+        Assert.Equal(0, MeshGpuSlot.TryClaim(MeshGpuSlot.Still));
+        MeshGpuSlot.CancelMeshWait();
+        var still = MeshGpuSlot.TryClaim(MeshGpuSlot.Still);
+        Assert.NotEqual(0, still);
+        MeshGpuSlot.Release(MeshGpuSlot.Still, still);
+        Assert.Null(MeshGpuSlot.Owner);
+    }
+
+    [Fact]
+    public void Two_waiting_mesh_views_keep_the_still_claim_refused_until_both_leave()
+    {
+        var mesh = MeshGpuSlot.TryClaim(MeshGpuSlot.Mesh);
+        Assert.NotEqual(0, mesh);
+        MeshGpuSlot.WaitForMesh();
+        MeshGpuSlot.WaitForMesh();
+        MeshGpuSlot.Release(MeshGpuSlot.Mesh, mesh);
+        Assert.Equal(0, MeshGpuSlot.TryClaim(MeshGpuSlot.Still));
+        MeshGpuSlot.CancelMeshWait();
+        Assert.Equal(0, MeshGpuSlot.TryClaim(MeshGpuSlot.Still));
+        var waiter = MeshGpuSlot.TryClaim(MeshGpuSlot.Mesh);
+        Assert.NotEqual(0, waiter);
+        MeshGpuSlot.Release(MeshGpuSlot.Mesh, waiter);
+        Assert.Equal(0, MeshGpuSlot.TryClaim(MeshGpuSlot.Still));
+        MeshGpuSlot.CancelMeshWait();
+        var still = MeshGpuSlot.TryClaim(MeshGpuSlot.Still);
+        Assert.NotEqual(0, still);
+        MeshGpuSlot.Release(MeshGpuSlot.Still, still);
+        Assert.Null(MeshGpuSlot.Owner);
+    }
+
+    [Fact]
+    public void Mesh_details_clear_when_the_item_is_no_longer_a_model()
+    {
+        var details = new MeshDetailsState();
+        details.Apply("12 triangles", "2", "1", "1 clips");
+        Assert.True(details.ShowsSections(isModel: true));
+        details.Clear();
+        Assert.Equal("", details.Geometry);
+        Assert.Equal("", details.Materials);
+        Assert.Equal("", details.Textures);
+        Assert.Equal("", details.Animation);
+        Assert.False(details.ShowsSections(isModel: false));
+    }
+
+    [Fact]
     public void Phase1_background_defaults_keep_hdri_modes_unavailable()
     {
         Assert.True(MeshBackground.AvailableInPhase1(MeshBackgroundMode.ThemeGradient));

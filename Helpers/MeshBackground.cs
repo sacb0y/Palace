@@ -39,7 +39,6 @@ public static class MeshBackground
             ? new MeshGradient(0x5A, 0x62, 0x70, 0x23, 0x27, 0x2F)
             : new MeshGradient(0x2C, 0x35, 0x50, 0x0B, 0x0E, 0x16);
 
-    public static bool GradientUsesLightStops(bool appThemeIsLight) => appThemeIsLight;
 }
 
 public readonly record struct MeshGradient(
