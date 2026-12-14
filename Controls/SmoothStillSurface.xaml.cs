@@ -1265,13 +1265,13 @@ public sealed partial class SmoothStillSurface : UserControl
         return SmoothArmPreview.FallbackThumbIsCurrent(sourcePath, thumbPath, recorded);
     }
 
-    private void RememberSourceLength(string sourcePath)
+    private void RememberSourceLength(string sourcePath, long length)
     {
         _ = Task.Run(() =>
         {
             try
             {
-                _fallbackSourceLength[sourcePath] = new FileInfo(sourcePath).Length;
+                _fallbackSourceLength[sourcePath] = length;
                 if (_fallbackSourceLength.Count <= FallbackSourceLengthCap)
                 {
                     return;
@@ -1337,9 +1337,7 @@ public sealed partial class SmoothStillSurface : UserControl
                 var serve = false;
                 lock (_armPreviewCacheGate)
                 {
-                    var matches = _armPreviewCache.ShouldServe(filePath, stamp.Value);
-                    serve = SmoothArmPreview.CachedPreviewBlocksThumbDecode(
-                        _armPreviewCache.Contains(filePath), matches);
+                    serve = _armPreviewCache.ContainsValid(filePath, stamp.Value);
                     if (serve)
                     {
                         probe = _armPreviewCache.ProbeForShow(filePath, stamp.Value);
@@ -1371,7 +1369,7 @@ public sealed partial class SmoothStillSurface : UserControl
                 _probedOrientation = probe.Orientation;
                 _probedStorageW = probe.StorageW;
                 _probedStorageH = probe.StorageH;
-                RememberSourceLength(filePath);
+                RememberSourceLength(filePath, stamp.Value.Length);
                 ApplyArmPreviewBitmap(cached.Bgra, cached.Width, cached.Height, upgrade: false);
             });
         });
@@ -1430,14 +1428,11 @@ public sealed partial class SmoothStillSurface : UserControl
 
         var indices = SmoothArmPreviewPrefetch.Indices(current, count, direction, Navigable);
         var snapshot = new List<(AssetItem Item, string Path, int Index)>();
-        var navigable = new List<int>();
-        for (var i = 0; i < count; i++)
-        {
-            if (Navigable(i))
-            {
-                navigable.Add(i);
-            }
-        }
+        // Step out from the current item instead of scanning the whole gallery.
+        // Radius 4 covers the eviction window, and a farther navigable entry
+        // still measures outside that window.
+        var navigable = SmoothArmPreviewPrefetch.Neighborhood(
+            current, count, Navigable, SmoothArmPreviewPrefetch.Radius + 1);
 
         foreach (var index in indices)
         {
@@ -1555,6 +1550,7 @@ public sealed partial class SmoothStillSurface : UserControl
             return;
         }
 
+        var lengthBeforeDecode = stamp.Value.Length;
         try
         {
             var decoded = await DecodeThumbCappedAsync(
@@ -1568,7 +1564,7 @@ public sealed partial class SmoothStillSurface : UserControl
 
             var (bgra, w, h) = decoded.Value;
             RememberArmPreview(filePath, bgra, w, h, orientation, storageW, storageH, index, stamp.Value);
-            RememberSourceLength(filePath);
+            RememberSourceLength(filePath, lengthBeforeDecode);
         }
         catch (OperationCanceledException)
         {
@@ -1649,6 +1645,7 @@ public sealed partial class SmoothStillSurface : UserControl
                 return;
             }
 
+            var lengthBeforeDecode = stamp.Value.Length;
             try
             {
                 var decoded = await DecodeThumbCappedAsync(
@@ -1683,7 +1680,7 @@ public sealed partial class SmoothStillSurface : UserControl
                         storageH,
                         gallery.CurrentIndex,
                         stamp.Value);
-                    RememberSourceLength(filePath);
+                    RememberSourceLength(filePath, lengthBeforeDecode);
                     _probedOrientation = orientation;
                     _probedStorageW = storageW;
                     _probedStorageH = storageH;
@@ -3935,7 +3932,9 @@ public sealed partial class SmoothStillSurface : UserControl
 
         SmoothPresenterLog.AppendNote(
             CatalogStore.DataDir(),
-            $"smooth_life {stage} MarkArmed phase={_life.ViewportPhase} path={_sourcePath}"
+            (stage == "MarkArmed"
+                ? $"smooth_life MarkArmed phase={_life.ViewportPhase} path={_sourcePath}"
+                : $"smooth_life arm phase={_life.ViewportPhase} path={_sourcePath}")
             + $" panel={dipW.ToString("F0", CultureInfo.InvariantCulture)}x{dipH.ToString("F0", CultureInfo.InvariantCulture)}"
             + $" zoom={_zoom.ToString("G6", CultureInfo.InvariantCulture)}"
             + $" previewVisible={ImgArmPreview?.Visibility} previewOpacity={ImgArmPreview?.Opacity.ToString("G4", CultureInfo.InvariantCulture)}"

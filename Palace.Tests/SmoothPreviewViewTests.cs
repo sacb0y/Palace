@@ -138,9 +138,9 @@ public sealed class SmoothPreviewViewTests
     [Fact]
     public void Fit_ArmTime_SmallOpen_UsesPresenterOrientedSize()
     {
-        var largeZoom = SmoothArmPreview.ArmFitZoom(1280f, 840f, 12200, 8100);
-        var presenterFit = SmoothArmPreview.ArmFitZoom(520f, 400f, 12200, 8100);
-        var previewFit = SmoothArmPreview.ArmFitZoom(520f, 400f, 2048, 1360);
+        var largeZoom = SmoothViewportArmPolicy.FitCentered(1280f, 840f, 12200, 8100).Zoom;
+        var presenterFit = SmoothViewportArmPolicy.FitCentered(520f, 400f, 12200, 8100).Zoom;
+        var previewFit = SmoothViewportArmPolicy.FitCentered(520f, 400f, 2048, 1360).Zoom;
         Assert.NotEqual(largeZoom, presenterFit);
         Assert.NotEqual(previewFit, presenterFit);
         Assert.True(SmoothArmPreview.ArmFitIsStale(
@@ -155,7 +155,7 @@ public sealed class SmoothPreviewViewTests
             armedWidth: 12200,
             armedHeight: 8100);
         Assert.Equal((12200, 8100), chosen);
-        var applied = SmoothArmPreview.ArmFitZoom(520f, 400f, chosen.Width, chosen.Height);
+        var applied = SmoothViewportArmPolicy.FitCentered(520f, 400f, chosen.Width, chosen.Height).Zoom;
         Assert.Equal(presenterFit, applied, 5);
         Assert.True(chosen.Width * applied <= 520.5f);
         Assert.True(chosen.Height * applied <= 400.5f);
@@ -172,13 +172,42 @@ public sealed class SmoothPreviewViewTests
             armedHeight: 8100);
         Assert.Equal(12200, chosen.Width);
         Assert.Equal(8100, chosen.Height);
-        var zoom = SmoothArmPreview.ArmFitZoom(640f, 420f, chosen.Width, chosen.Height);
-        var ignored = SmoothArmPreview.ArmFitZoom(640f, 420f, 2048, 1360);
+        var zoom = SmoothViewportArmPolicy.FitCentered(640f, 420f, chosen.Width, chosen.Height).Zoom;
+        var ignored = SmoothViewportArmPolicy.FitCentered(640f, 420f, 2048, 1360).Zoom;
         Assert.NotEqual(ignored, zoom);
         Assert.True(chosen.Width * zoom <= 640.5f);
         Assert.True(chosen.Height * zoom <= 420.5f);
         Assert.True(SmoothArmPreview.ArmFitIsStale(
             ignored, 640f, 420f, 640f, 420f, chosen.Width, chosen.Height));
+    }
+
+    [Fact]
+    public void ArmFit_UnsizedPanel_IsNotStale()
+    {
+        Assert.False(SmoothArmPreview.ArmFitIsStale(
+            currentZoom: 1f,
+            panelW: 1f,
+            panelH: 400f,
+            recordedPanelW: 1280f,
+            recordedPanelH: 840f,
+            orientedW: 12200,
+            orientedH: 8100));
+        Assert.False(SmoothArmPreview.ArmFitIsStale(
+            currentZoom: 1f,
+            panelW: 520f,
+            panelH: 1f,
+            recordedPanelW: 1280f,
+            recordedPanelH: 840f,
+            orientedW: 12200,
+            orientedH: 8100));
+        Assert.True(SmoothArmPreview.ArmFitIsStale(
+            currentZoom: 1f,
+            panelW: 520f,
+            panelH: 400f,
+            recordedPanelW: 1280f,
+            recordedPanelH: 840f,
+            orientedW: 12200,
+            orientedH: 8100));
     }
 
     [Fact]

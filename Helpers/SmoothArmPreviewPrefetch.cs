@@ -50,6 +50,32 @@ public static class SmoothArmPreviewPrefetch
         }
     }
 
+    /// <summary>
+    /// Navigable indices within <paramref name="radius"/> steps of current,
+    /// walking outward and skipping items that cannot be shown.
+    /// </summary>
+    public static List<int> Neighborhood(
+        int current,
+        int count,
+        Func<int, bool> navigable,
+        int radius = Radius + 1)
+    {
+        var result = new List<int>();
+        if (count <= 0 || current < 0 || current >= count || radius <= 0)
+        {
+            return result;
+        }
+
+        if (navigable(current))
+        {
+            result.Add(current);
+        }
+
+        Collect(result, current, count, 1, radius, navigable);
+        Collect(result, current, count, -1, radius, navigable);
+        return result;
+    }
+
     public static int NavigableDistance(int index, int current, IReadOnlyList<int>? navigableIndices)
     {
         if (navigableIndices is null || navigableIndices.Count == 0)

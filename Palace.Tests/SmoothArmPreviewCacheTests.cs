@@ -94,16 +94,48 @@ public sealed class SmoothArmPreviewCacheTests
             var cache = new SmoothArmPreviewCache();
             cache.Store(path, new byte[] { 9, 9, 9, 9 }, 2, 2, 1, 40, 30, 1, stamp.Value);
             Assert.True(cache.Contains(path));
-            Assert.True(SmoothArmPreview.CachedPreviewBlocksThumbDecode(true, cache.ShouldServe(path, stamp.Value)));
+            Assert.True(cache.ContainsValid(path, stamp.Value));
 
             File.WriteAllBytes(path, new byte[] { 8, 8, 8, 8 });
             File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddMinutes(3));
             var edited = SmoothArmPreviewCache.ReadStamp(path);
             Assert.NotNull(edited);
-            Assert.True(cache.Contains(path));
-            Assert.False(cache.ShouldServe(path, edited.Value));
-            Assert.False(SmoothArmPreview.CachedPreviewBlocksThumbDecode(
-                entryExists: true, stampMatches: false));
+            Assert.False(cache.ContainsValid(path, edited.Value));
+            Assert.False(cache.Contains(path));
+        }
+        finally
+        {
+            if (File.Exists(path))
+            {
+                File.Delete(path);
+            }
+        }
+    }
+
+    [Fact]
+    public void StampMiss_FallsThroughToThumbDecode()
+    {
+        var path = Path.Combine(Path.GetTempPath(), "palace-n1-direct-" + Guid.NewGuid().ToString("N") + ".bin");
+        try
+        {
+            File.WriteAllBytes(path, new byte[] { 1, 2, 3, 4 });
+            var stamp = SmoothArmPreviewCache.ReadStamp(path);
+            Assert.NotNull(stamp);
+            var cache = new SmoothArmPreviewCache();
+            cache.Store(path, new byte[] { 7, 7, 7, 7 }, 2, 2, 6, 80, 60, 3, stamp.Value);
+
+            File.WriteAllBytes(path, new byte[] { 1, 2, 3, 4, 5 });
+            File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddMinutes(4));
+            var edited = SmoothArmPreviewCache.ReadStamp(path);
+            Assert.NotNull(edited);
+
+            var showCached = cache.ContainsValid(path, edited.Value);
+            Assert.False(showCached);
+            var fallThroughToThumbDecode = !showCached;
+            Assert.True(fallThroughToThumbDecode);
+            var probe = cache.ProbeForShow(path, edited.Value);
+            Assert.False(probe.Hit);
+            Assert.Equal(0, probe.Orientation);
         }
         finally
         {

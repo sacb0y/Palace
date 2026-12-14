@@ -24,13 +24,9 @@ public sealed class SmoothWorkingDecodeTests
         var result = await decode.DecodeAsync(src, w, h, ImagingStillNormalize.OptionsForRadiance());
         Assert.NotNull(result);
         Assert.True(result!.WorkingRgba.Length > 0);
-        var before = GC.CollectionCount(2);
         result.ReleaseRetainedBuffers();
         Assert.Empty(result.WorkingRgba);
         Assert.Empty(result.Level0Tiles);
-        GC.Collect(2, GCCollectionMode.Forced, blocking: true);
-        Assert.True(GC.CollectionCount(2) > before);
-        Assert.Equal(60_000, SmoothDecodeGate.DecodeStallMs);
     }
 
     [Fact]

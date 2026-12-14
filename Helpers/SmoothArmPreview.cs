@@ -279,13 +279,6 @@ public static class SmoothArmPreview
     }
 
     /// <summary>
-    /// Fit zoom for the armed presenter size. A still opened small must use
-    /// this size, not the preview-oriented size.
-    /// </summary>
-    public static float ArmFitZoom(float panelW, float panelH, int orientedW, int orientedH) =>
-        SmoothViewportArmPolicy.FitCentered(panelW, panelH, orientedW, orientedH).Zoom;
-
-    /// <summary>
     /// True when the live Fit zoom or recorded panel no longer matches the
     /// presenter-oriented fit for the current panel.
     /// </summary>
@@ -303,18 +296,11 @@ public static class SmoothArmPreview
             return false;
         }
 
-        var fit = ArmFitZoom(panelW, panelH, orientedW, orientedH);
+        var fit = SmoothViewportArmPolicy.FitCentered(panelW, panelH, orientedW, orientedH).Zoom;
         return MathF.Abs(fit - currentZoom) > 1e-4f
             || MathF.Abs(panelW - recordedPanelW) > 1f
             || MathF.Abs(panelH - recordedPanelH) > 1f;
     }
-
-    /// <summary>
-    /// A cached arm preview may replace the thumb decode only when the stamp
-    /// still matches. A present but stale entry must fall through.
-    /// </summary>
-    public static bool CachedPreviewBlocksThumbDecode(bool entryExists, bool stampMatches) =>
-        entryExists && stampMatches;
 
     /// <summary>
     /// Length used to judge a fallback thumb. A recorded length wins; otherwise

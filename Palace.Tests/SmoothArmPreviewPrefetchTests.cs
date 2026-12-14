@@ -58,6 +58,23 @@ public sealed class SmoothArmPreviewPrefetchTests
     }
 
     [Fact]
+    public void Neighborhood_StepsOutFourNavigableItems_AndSkipsHeaders()
+    {
+        bool Navigable(int i) => i is not (0 or 2 or 5);
+        var near = SmoothArmPreviewPrefetch.Neighborhood(4, 16, Navigable);
+        Assert.Contains(4, near);
+        Assert.DoesNotContain(0, near);
+        Assert.DoesNotContain(2, near);
+        Assert.DoesNotContain(5, near);
+        Assert.DoesNotContain(15, near);
+        Assert.True(near.Count <= 9);
+        foreach (var index in near)
+        {
+            Assert.True(Navigable(index));
+        }
+    }
+
+    [Fact]
     public void Evict_FarEntryMissingFromList_IsEvicted()
     {
         // Far index 20 is absent. Only the current item and the prefetched
