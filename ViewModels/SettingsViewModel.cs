@@ -1095,9 +1095,9 @@ public partial class SettingsViewModel : ObservableObject
             {
                 Id = kind,
                 Name = ShellBackground.PresetDisplayName(kind),
-                SelectionKey = ShellPresetSelection.KeyFor(kind),
-                Swatch = BuildPresetSwatch(kind)
+                SelectionKey = ShellPresetSelection.KeyFor(kind)
             };
+            item.Swatch = BuildPresetSwatch(kind, item);
             BackgroundPresets.Add(item);
             BucketFor(kind).Add(item);
         }
@@ -1131,7 +1131,7 @@ public partial class SettingsViewModel : ObservableObject
             }
             else
             {
-                item.Swatch = BuildPresetSwatch(item.Id);
+                item.Swatch = BuildPresetSwatch(item.Id, item);
             }
         }
     }
@@ -1218,16 +1218,29 @@ public partial class SettingsViewModel : ObservableObject
         return ShellBackground.IsLightChrome(SelectedTheme, systemLight);
     }
 
-    private Brush BuildPresetSwatch(ShellPresetKind kind)
+    private Brush BuildPresetSwatch(ShellPresetKind kind, ShellPresetItem? item)
     {
         var light = PresetSwatchLightChrome();
         if (ShellBackground.IsPackagedImagePreset(kind))
         {
-            return new ImageBrush
+            var bmp = new BitmapImage(new Uri(ShellBackground.PackagedThumbUri(kind, light)));
+            var brush = new ImageBrush
             {
-                ImageSource = new BitmapImage(new Uri(ShellBackground.PackagedThumbUri(kind, light))),
+                ImageSource = bmp,
                 Stretch = Stretch.UniformToFill
             };
+            if (item is not null)
+            {
+                bmp.ImageFailed += (_, _) =>
+                {
+                    if (ReferenceEquals(item.Swatch, brush))
+                    {
+                        item.Swatch = BuildBrokenCustomSwatch();
+                    }
+                };
+            }
+
+            return brush;
         }
 
         if (kind == ShellPresetKind.Custom && HasWallpaper && !string.IsNullOrWhiteSpace(WallpaperPath))

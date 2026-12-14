@@ -23,7 +23,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Content Include="Assets\**\*.*" />
+    <!-- Copy into bin so a loose register of bin\...\AppxManifest.xml can resolve ms-appx:///Assets/... -->
+    <Content Include="Assets\**\*.*" CopyToOutputDirectory="PreserveNewest" />
     <!-- Bundled OpenEXR (all compressions, tiled, multi-part): tools/openexr/build-openexr.sh. -->
     <Content Include="Native\openexr\win-x64\palace_exr.dll" Link="palace_exr.dll" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Native\openexr\win-x64\LICENSE.txt" Link="openexr\LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
@@ -107,6 +108,27 @@
   <PropertyGroup>
     <_PalaceStarwardExtraNatives>uhdr.dll;lcms2.dll;VP9DecoderMFT.dll;avifdec.exe;avifenc.exe;avifgainmaputil.exe;cjxl.exe;djxl.exe;jxlinfo.exe</_PalaceStarwardExtraNatives>
   </PropertyGroup>
+  <!-- Loose-file package root is the build output. Fail the build if Assets did not land there. -->
+  <Target Name="PalaceVerifyCopiedAssets" AfterTargets="CopyFilesToOutputDirectory">
+    <Error
+      Condition="!Exists('$(OutDir)Assets\Backgrounds\ribbons-dark-thumb.jpg')"
+      Text="Assets\Backgrounds\ribbons-dark-thumb.jpg missing from $(OutDir). Loose-file registration needs Assets copied to the build output." />
+    <Error
+      Condition="!Exists('$(OutDir)Assets\StoreLogo.png')"
+      Text="Assets\StoreLogo.png missing from $(OutDir)." />
+    <Error
+      Condition="!Exists('$(OutDir)Assets\Square150x150Logo.png')"
+      Text="Assets\Square150x150Logo.png missing from $(OutDir)." />
+    <Error
+      Condition="!Exists('$(OutDir)Assets\Square44x44Logo.png')"
+      Text="Assets\Square44x44Logo.png missing from $(OutDir)." />
+    <Error
+      Condition="!Exists('$(OutDir)Assets\Wide310x150Logo.png')"
+      Text="Assets\Wide310x150Logo.png missing from $(OutDir)." />
+    <Error
+      Condition="!Exists('$(OutDir)Assets\SplashScreen.png')"
+      Text="Assets\SplashScreen.png missing from $(OutDir)." />
+  </Target>
   <Target Name="PalaceStripStarwardExtras" AfterTargets="CopyFilesToOutputDirectory">
     <ItemGroup>
       <_PalaceExtra Include="$(_PalaceStarwardExtraNatives)" />

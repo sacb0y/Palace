@@ -160,6 +160,41 @@ jobs:
           dotnet build Palace.csproj -c Debug -p:Platform=x64 -r win-x64
           --no-restore --no-incremental
 
+      # Loose register uses bin\...\AppxManifest.xml, so Assets must sit beside Palace.exe.
+      - name: Verify Assets copied to win-x64 build output
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem -Path bin -Recurse -Filter Palace.exe -ErrorAction SilentlyContinue |
+            Where-Object { $_.DirectoryName -match 'win-x64' -and $_.FullName -match '\\Debug\\' } |
+            Select-Object -First 1
+          if (-not $exe) { throw "Palace.exe missing under bin\\...\\Debug\\...\\win-x64 after Debug build" }
+          $out = $exe.DirectoryName
+          Write-Host "Build output: $out"
+          $thumb = Join-Path $out "Assets\Backgrounds\ribbons-dark-thumb.jpg"
+          if (-not (Test-Path -LiteralPath $thumb)) { throw "Missing $thumb" }
+          foreach ($logo in @(
+            "Assets\StoreLogo.png",
+            "Assets\Square150x150Logo.png",
+            "Assets\Square44x44Logo.png",
+            "Assets\Wide310x150Logo.png",
+            "Assets\SplashScreen.png"
+          )) {
+            $p = Join-Path $out $logo
+            if (-not (Test-Path -LiteralPath $p)) { throw "Missing manifest logo $p" }
+            Write-Host "OK: $p"
+          }
+          $bg = Join-Path $out "Assets\Backgrounds"
+          $files = @(Get-ChildItem -LiteralPath $bg -File | Sort-Object Name)
+          Write-Host "Assets\Backgrounds file count: $($files.Count)"
+          $files | ForEach-Object { Write-Host $_.Name }
+          if ($files.Count -ne 80) { throw "Expected 80 files in $bg, found $($files.Count)" }
+          foreach ($native in @("palace_exr.dll", "palace_smooth.dll")) {
+            $np = Join-Path $out $native
+            if (-not (Test-Path -LiteralPath $np)) { throw "Native content missing after Assets copy: $np" }
+            Write-Host "OK: $np"
+          }
+          Write-Host "OK: $thumb"
+
       # Packaged path used by BuildAndRun.ps1 / winapp (single-project MSIX).
       # Unsigned: no cert secret required; still exercises GenerateAppxPackageOnBuild.
       - name: Setup MSBuild
@@ -198,6 +233,26 @@ jobs:
               throw "palace_smooth.dll not at MSIX package root. Found: $($any -join '; ')"
             }
             Write-Host "OK: palace_smooth.dll at MSIX package root"
+            $thumbHits = @($names | Where-Object { $_ -eq "Assets/Backgrounds/ribbons-dark-thumb.jpg" })
+            if ($thumbHits.Count -ne 1) {
+              $anyThumb = @($names | Where-Object { $_ -match "ribbons-dark-thumb\.jpg$" })
+              throw "ribbons-dark-thumb.jpg must appear once in the MSIX (count $($thumbHits.Count)). Found: $($anyThumb -join '; ')"
+            }
+            $assetDupes = @($names | Where-Object { $_ -match "(^|/)Assets/" } | Group-Object | Where-Object { $_.Count -gt 1 })
+            if ($assetDupes.Count -gt 0) {
+              throw "Duplicate Assets entries in MSIX: $($assetDupes.Name -join '; ')"
+            }
+            foreach ($logo in @(
+              "Assets/StoreLogo.png",
+              "Assets/Square150x150Logo.png",
+              "Assets/Square44x44Logo.png",
+              "Assets/Wide310x150Logo.png",
+              "Assets/SplashScreen.png"
+            )) {
+              $hits = @($names | Where-Object { $_ -eq $logo })
+              if ($hits.Count -ne 1) { throw "MSIX logo $logo count $($hits.Count)" }
+            }
+            Write-Host "OK: MSIX Assets packaged once, manifest logos present"
           } finally {
             $zip.Dispose()
           }
