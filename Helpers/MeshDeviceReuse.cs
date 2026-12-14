@@ -38,19 +38,37 @@ public static class MeshDetailsFormat
     public static string Animation(int clips) => clips > 0 ? $"{clips} clips" : "";
 }
 
-public sealed class MeshDetailsFields
+public readonly record struct MeshDetailsSnapshot(
+    string Geometry,
+    string Materials,
+    string Textures,
+    string Animation)
 {
-    public string Geometry { get; set; } = "";
-    public string Materials { get; set; } = "";
-    public string Textures { get; set; } = "";
-    public string Animation { get; set; } = "";
+    public static MeshDetailsSnapshot Empty { get; } = new("", "", "", "");
+}
 
-    public void Clear()
+/// <summary>
+/// Mesh details stay only for a 3D model whose details have loaded.
+/// Any other item, a refused slot, or a failed load clears them.
+/// </summary>
+public static class MeshDetailsPolicy
+{
+    public static MeshDetailsSnapshot Resolve(
+        bool isModel,
+        bool loaded,
+        bool slotRefused,
+        bool loadFailed,
+        string geometry,
+        string materials,
+        string textures,
+        string animation)
     {
-        Geometry = "";
-        Materials = "";
-        Textures = "";
-        Animation = "";
+        if (!isModel || !loaded || slotRefused || loadFailed || string.IsNullOrEmpty(geometry))
+        {
+            return MeshDetailsSnapshot.Empty;
+        }
+
+        return new MeshDetailsSnapshot(geometry, materials, textures, animation);
     }
 }
 

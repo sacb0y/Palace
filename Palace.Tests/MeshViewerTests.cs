@@ -254,20 +254,53 @@ public sealed class MeshViewerTests
     }
 
     [Fact]
-    public void Mesh_details_clear_when_the_item_is_no_longer_a_model()
+    public void Loaded_model_details_stay_visible()
     {
-        var details = new MeshDetailsFields
-        {
-            Geometry = "12 triangles",
-            Materials = "2",
-            Textures = "1",
-            Animation = "1 clips"
-        };
-        details.Clear();
-        Assert.Equal("", details.Geometry);
-        Assert.Equal("", details.Materials);
-        Assert.Equal("", details.Textures);
-        Assert.Equal("", details.Animation);
+        var shown = MeshDetailsPolicy.Resolve(true, true, false, false, "12 triangles", "2", "1", "1 clips");
+        Assert.Equal("12 triangles", shown.Geometry);
+        Assert.Equal("2", shown.Materials);
+        Assert.Equal("1", shown.Textures);
+        Assert.Equal("1 clips", shown.Animation);
+    }
+
+    [Fact]
+    public void Non_model_item_clears_mesh_details()
+    {
+        var shown = MeshDetailsPolicy.Resolve(false, true, false, false, "12 triangles", "2", "1", "1 clips");
+        Assert.Equal("", shown.Geometry);
+        Assert.Equal("", shown.Materials);
+        Assert.Equal("", shown.Textures);
+        Assert.Equal("", shown.Animation);
+    }
+
+    [Fact]
+    public void Model_without_loaded_details_clears_mesh_details()
+    {
+        var shown = MeshDetailsPolicy.Resolve(true, false, false, false, "12 triangles", "2", "1", "1 clips");
+        Assert.Equal("", shown.Geometry);
+        Assert.Equal("", shown.Materials);
+        Assert.Equal("", shown.Textures);
+        Assert.Equal("", shown.Animation);
+    }
+
+    [Fact]
+    public void Refused_slot_clears_mesh_details()
+    {
+        var shown = MeshDetailsPolicy.Resolve(true, true, true, false, "12 triangles", "2", "1", "1 clips");
+        Assert.Equal("", shown.Geometry);
+        Assert.Equal("", shown.Materials);
+        Assert.Equal("", shown.Textures);
+        Assert.Equal("", shown.Animation);
+    }
+
+    [Fact]
+    public void Failed_model_load_clears_mesh_details()
+    {
+        var shown = MeshDetailsPolicy.Resolve(true, true, false, true, "12 triangles", "2", "1", "1 clips");
+        Assert.Equal("", shown.Geometry);
+        Assert.Equal("", shown.Materials);
+        Assert.Equal("", shown.Textures);
+        Assert.Equal("", shown.Animation);
     }
 
     [Fact]

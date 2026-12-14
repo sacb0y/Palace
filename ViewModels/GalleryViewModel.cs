@@ -120,25 +120,62 @@ public partial class GalleryViewModel : ObservableObject
 
     public void ApplyMeshDetails(string geometry, string materials, string textures, string animation)
     {
-        MeshGeometry = geometry;
-        MeshMaterials = materials;
-        MeshTextures = textures;
-        MeshAnimation = animation;
+        WriteMeshDetails(MeshDetailsPolicy.Resolve(
+            isModel: true,
+            loaded: true,
+            slotRefused: false,
+            loadFailed: false,
+            geometry,
+            materials,
+            textures,
+            animation));
     }
-
-    private readonly MeshDetailsFields _meshDetails = new();
 
     public void ClearMeshDetails()
     {
-        _meshDetails.Geometry = MeshGeometry;
-        _meshDetails.Materials = MeshMaterials;
-        _meshDetails.Textures = MeshTextures;
-        _meshDetails.Animation = MeshAnimation;
-        _meshDetails.Clear();
-        MeshGeometry = _meshDetails.Geometry;
-        MeshMaterials = _meshDetails.Materials;
-        MeshTextures = _meshDetails.Textures;
-        MeshAnimation = _meshDetails.Animation;
+        WriteMeshDetails(MeshDetailsPolicy.Resolve(
+            isModel: false,
+            loaded: false,
+            slotRefused: false,
+            loadFailed: false,
+            MeshGeometry,
+            MeshMaterials,
+            MeshTextures,
+            MeshAnimation));
+    }
+
+    public void ClearMeshDetailsForRefusal()
+    {
+        WriteMeshDetails(MeshDetailsPolicy.Resolve(
+            isModel: true,
+            loaded: false,
+            slotRefused: true,
+            loadFailed: false,
+            MeshGeometry,
+            MeshMaterials,
+            MeshTextures,
+            MeshAnimation));
+    }
+
+    public void ClearMeshDetailsForFailure()
+    {
+        WriteMeshDetails(MeshDetailsPolicy.Resolve(
+            isModel: true,
+            loaded: false,
+            slotRefused: false,
+            loadFailed: true,
+            MeshGeometry,
+            MeshMaterials,
+            MeshTextures,
+            MeshAnimation));
+    }
+
+    private void WriteMeshDetails(MeshDetailsSnapshot details)
+    {
+        MeshGeometry = details.Geometry;
+        MeshMaterials = details.Materials;
+        MeshTextures = details.Textures;
+        MeshAnimation = details.Animation;
     }
 
     [ObservableProperty]
@@ -1523,6 +1560,7 @@ public partial class GalleryViewModel : ObservableObject
                         null, null, _headerPixelWidth, _headerPixelHeight, item.Width, item.Height, item.Undecodable);
                     DetailsText = GalleryPresent.DetailsLine(
                         item.FileName, detailsPixels?.Width, detailsPixels?.Height, item.Kind, item.FileSize);
+                    ClearMeshDetails();
                     if (item.Kind != AssetKind.Model3D)
                     {
                         ClearMeshDetails();

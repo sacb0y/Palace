@@ -87,6 +87,8 @@ public sealed partial class GalleryWindow : Window
         SrfViewer.Mesh.ToolbarChanged += SyncMeshToolbar;
         SrfViewer.Mesh.DetailsReady += OnMeshDetailsReady;
         SrfViewer.Mesh.MeshSectionsReady += OnMeshSectionsReady;
+        SrfViewer.Mesh.MeshDetailsCleared += OnMeshDetailsCleared;
+        SrfViewer.Mesh.MeshDetailsFailed += OnMeshDetailsFailed;
 
         Gallery.PropertyChanged += (_, e) =>
         {
@@ -145,6 +147,8 @@ public sealed partial class GalleryWindow : Window
             SrfViewer.Mesh.ToolbarChanged -= SyncMeshToolbar;
             SrfViewer.Mesh.DetailsReady -= OnMeshDetailsReady;
             SrfViewer.Mesh.MeshSectionsReady -= OnMeshSectionsReady;
+            SrfViewer.Mesh.MeshDetailsCleared -= OnMeshDetailsCleared;
+            SrfViewer.Mesh.MeshDetailsFailed -= OnMeshDetailsFailed;
             SrfViewer.Mesh.Detach();
             MeshGpuSlot.Released -= OnGpuSlotReleasedForStill;
             SrfSmoothStill.Bind(null);
@@ -441,6 +445,10 @@ public sealed partial class GalleryWindow : Window
 
     private void OnMeshSectionsReady(string geometry, string materials, string textures, string animation) =>
         Gallery.ApplyMeshDetails(geometry, materials, textures, animation);
+
+    private void OnMeshDetailsCleared() => Gallery.ClearMeshDetailsForRefusal();
+
+    private void OnMeshDetailsFailed() => Gallery.ClearMeshDetailsForFailure();
 
     private void SyncMeshToolbar()
     {

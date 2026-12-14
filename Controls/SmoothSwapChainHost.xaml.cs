@@ -139,7 +139,15 @@ public sealed partial class SmoothSwapChainHost : UserControl, IDisposable
         try
         {
             var native = ScpSmooth.As<ISwapChainPanelNative>();
-            var hr = native.SetSwapChain(_swapChain);
+            int hr;
+            try
+            {
+                hr = native.SetSwapChain(_swapChain);
+            }
+            finally
+            {
+                ReleasePanelNative(native);
+            }
             if (hr != 0)
             {
                 Status = $"SetSwapChain HRESULT 0x{hr:X8}";
@@ -244,7 +252,14 @@ public sealed partial class SmoothSwapChainHost : UserControl, IDisposable
             if (_swapChain != 0)
             {
                 var native = ScpSmooth.As<ISwapChainPanelNative>();
-                _ = native.SetSwapChain(IntPtr.Zero);
+                try
+                {
+                    _ = native.SetSwapChain(IntPtr.Zero);
+                }
+                finally
+                {
+                    ReleasePanelNative(native);
+                }
             }
         }
         catch
@@ -311,7 +326,15 @@ public sealed partial class SmoothSwapChainHost : UserControl, IDisposable
         try
         {
             var native = ScpSmooth.As<ISwapChainPanelNative>();
-            var hr = native.SetSwapChain(_swapChain);
+            int hr;
+            try
+            {
+                hr = native.SetSwapChain(_swapChain);
+            }
+            finally
+            {
+                ReleasePanelNative(native);
+            }
             if (hr != 0)
             {
                 Status = $"mesh SetSwapChain HRESULT 0x{hr:X8}";
@@ -349,7 +372,14 @@ public sealed partial class SmoothSwapChainHost : UserControl, IDisposable
         try
         {
             var native = ScpSmooth.As<ISwapChainPanelNative>();
-            _ = native.SetSwapChain(IntPtr.Zero);
+            try
+            {
+                _ = native.SetSwapChain(IntPtr.Zero);
+            }
+            finally
+            {
+                ReleasePanelNative(native);
+            }
         }
         catch
         {
@@ -383,7 +413,14 @@ public sealed partial class SmoothSwapChainHost : UserControl, IDisposable
             if (_swapChain != 0)
             {
                 var native = ScpSmooth.As<ISwapChainPanelNative>();
-                _ = native.SetSwapChain(IntPtr.Zero);
+                try
+                {
+                    _ = native.SetSwapChain(IntPtr.Zero);
+                }
+                finally
+                {
+                    ReleasePanelNative(native);
+                }
             }
         }
         catch
@@ -420,6 +457,14 @@ public sealed partial class SmoothSwapChainHost : UserControl, IDisposable
         SmoothPresenterLog.AppendNote(
             _logDataDir,
             $"SetMatrixTransform hr=0x{unchecked((uint)hr):X8} scale={scaleX:0.###}x{scaleY:0.###}");
+    }
+
+    private static void ReleasePanelNative(ISwapChainPanelNative native)
+    {
+        if (native is not null && Marshal.IsComObject(native))
+        {
+            Marshal.ReleaseComObject(native);
+        }
     }
 
     private void ReleaseDevice()

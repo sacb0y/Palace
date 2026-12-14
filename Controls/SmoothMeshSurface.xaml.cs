@@ -81,7 +81,7 @@ public sealed partial class SmoothMeshSurface : UserControl
     private void AbandonLoad(string message)
     {
         ReleaseDeviceCore();
-        MeshSectionsReady?.Invoke("", "", "", "");
+        MeshDetailsFailed?.Invoke();
         ShowPlaceholder(message);
     }
 
@@ -111,6 +111,8 @@ public sealed partial class SmoothMeshSurface : UserControl
     public event Action? ToolbarChanged;
     public event Action<string>? DetailsReady;
     public event Action<string, string, string, string>? MeshSectionsReady;
+    public event Action? MeshDetailsCleared;
+    public event Action? MeshDetailsFailed;
 
     private static bool AppThemeIsLight()
     {
@@ -330,6 +332,7 @@ public sealed partial class SmoothMeshSurface : UserControl
         MeshGpuSlot.Released -= OnGpuSlotReleased;
         CancelSlotWait();
         ImgMeshThumb.Source = null;
+        UnsubscribeAppTheme();
         ReleaseDevice();
     }
 
@@ -467,6 +470,7 @@ public sealed partial class SmoothMeshSurface : UserControl
             if (_gpuToken == 0)
             {
                 ShowPlaceholder("Close the other 3D view to preview here");
+                MeshDetailsCleared?.Invoke();
                 BeginSlotWait();
                 return;
             }
