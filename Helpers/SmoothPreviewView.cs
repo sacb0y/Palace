@@ -180,25 +180,6 @@ public sealed class SmoothPreviewView
             return;
         }
 
-        if (ScaleMode == SmoothPreviewScaleMode.Actual)
-        {
-            var kept = SmoothViewportArmPolicy.AfterPanelResize(
-                PanelDevW,
-                PanelDevH,
-                newPanelW,
-                newPanelH,
-                Zoom,
-                TargetZoom,
-                Tx,
-                Ty,
-                FitZoom,
-                orientedW,
-                orientedH);
-            Apply(kept.Zoom, kept.Zoom, kept.Tx, kept.Ty, kept.FitZoom, newPanelW, newPanelH);
-            ScaleMode = SmoothPreviewScaleMode.Actual;
-            return;
-        }
-
         var next = SmoothViewportArmPolicy.AfterPanelResize(
             PanelDevW,
             PanelDevH,

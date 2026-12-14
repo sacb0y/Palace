@@ -106,6 +106,38 @@ public sealed class SmoothPreviewViewTests
     }
 
     [Fact]
+    public void Fit_SmallViewport_KeepsWholeImageInside_AndPicksValidMip()
+    {
+        var view = new SmoothPreviewView();
+        Assert.True(view.TrySeedFit(1280f, 840f, 12200, 8100));
+        view.Resize(520f, 400f, 12200, 8100);
+        var fit = SmoothViewportArmPolicy.FitCentered(520f, 400f, 12200, 8100);
+        Assert.Equal(fit.Zoom, view.Zoom, 5);
+        Assert.InRange(view.Zoom, 0.03f, 0.05f);
+        Assert.Equal(fit.Tx, view.Tx, 2);
+        Assert.Equal(fit.Ty, view.Ty, 2);
+        Assert.True(12200f * view.Zoom <= 520.5f);
+        Assert.True(8100f * view.Zoom <= 400.5f);
+        Assert.True(view.Tx >= -0.5f);
+        Assert.True(view.Ty >= -0.5f);
+
+        view.Resize(640f, 420f, 12200, 8100);
+        var fit640 = SmoothViewportArmPolicy.FitCentered(640f, 420f, 12200, 8100);
+        Assert.Equal(fit640.Zoom, view.Zoom, 5);
+        Assert.True(12200f * view.Zoom <= 640.5f);
+        Assert.True(8100f * view.Zoom <= 420.5f);
+
+        var maxLevel = SmoothTileMath.MaxLevel(12200, 8100);
+        var level = SmoothViewport.LevelForZoom(view.Zoom, maxLevel);
+        Assert.InRange(level, 1, maxLevel);
+        Assert.True(SmoothTileMath.LevelWidth(12200, level) >= 1);
+        Assert.True(SmoothTileMath.LevelHeight(8100, level) >= 1);
+        var levelScale = 1 << level;
+        var zoomTexel = view.Zoom * levelScale;
+        Assert.InRange(zoomTexel, 0.5f, 1.01f);
+    }
+
+    [Fact]
     public void Actual_KeepsPanAcrossResize()
     {
         var view = new SmoothPreviewView();

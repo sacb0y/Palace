@@ -15,6 +15,36 @@ public sealed class SmoothArmPreviewPrefetchTests
     }
 
     [Fact]
+    public void Evict_UsesNavigableNeighbourhood_NotRawIndexDistance()
+    {
+        // Index 6 is 5 raw steps from 1, but only 3 navigable steps when 0, 2, and 5 are skipped.
+        var navigable = new[] { 1, 3, 4, 6, 7 };
+        var kept = SmoothArmPreviewPrefetch.Evict(
+            new (string Key, int Index, int Bytes)[]
+            {
+                ("near", 1, 100),
+                ("edge", 6, 100),
+            },
+            current: 1,
+            maxCount: 16,
+            maxBytes: 10_000,
+            navigableIndices: navigable);
+        Assert.DoesNotContain("edge", kept);
+
+        var dropped = SmoothArmPreviewPrefetch.Evict(
+            new (string Key, int Index, int Bytes)[]
+            {
+                ("near", 1, 100),
+                ("far", 7, 100),
+            },
+            current: 1,
+            maxCount: 16,
+            maxBytes: 10_000,
+            navigableIndices: navigable);
+        Assert.Contains("far", dropped);
+    }
+
+    [Fact]
     public void Indices_SkipNonNavigableItems()
     {
         // 0 header, 1 image, 2 orphan, 3 image, 4 image, 5 header, 6 image, 7 image, 8 image

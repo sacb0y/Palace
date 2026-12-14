@@ -50,8 +50,37 @@ public static class SmoothArmPreviewPrefetch
         }
     }
 
-    public static bool OutsideWindow(int index, int current, int radius = Radius) =>
-        Math.Abs(index - current) > radius;
+    public static int NavigableDistance(int index, int current, IReadOnlyList<int>? navigableIndices)
+    {
+        if (navigableIndices is null || navigableIndices.Count == 0)
+        {
+            return Math.Abs(index - current);
+        }
+
+        var lo = Math.Min(index, current);
+        var hi = Math.Max(index, current);
+        var steps = 0;
+        foreach (var i in navigableIndices)
+        {
+            if (i > lo && i <= hi && index >= current)
+            {
+                steps++;
+            }
+            else if (i >= lo && i < hi && index < current)
+            {
+                steps++;
+            }
+        }
+
+        return steps;
+    }
+
+    public static bool OutsideWindow(
+        int index,
+        int current,
+        int radius = Radius,
+        IReadOnlyList<int>? navigableIndices = null) =>
+        NavigableDistance(index, current, navigableIndices) > radius;
 
     /// <summary>
     /// Keys to drop: first anything outside the current window, then the
@@ -62,13 +91,14 @@ public static class SmoothArmPreviewPrefetch
         int current,
         int maxCount = MaxCount,
         int maxBytes = MaxBytes,
-        int radius = Radius)
+        int radius = Radius,
+        IReadOnlyList<int>? navigableIndices = null)
     {
         var drop = new List<string>();
         var keep = new List<(string Key, int Index, int Bytes)>();
         foreach (var entry in entries)
         {
-            if (OutsideWindow(entry.Index, current, radius))
+            if (OutsideWindow(entry.Index, current, radius, navigableIndices))
             {
                 drop.Add(entry.Key);
             }

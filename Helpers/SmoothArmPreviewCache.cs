@@ -92,6 +92,8 @@ public sealed class SmoothArmPreviewCache
         return new Probe(true, entry.Orientation, entry.StorageW, entry.StorageH);
     }
 
+    public bool Contains(string path) => _entries.ContainsKey(path);
+
     public bool ContainsValid(string path, Stamp stamp) => TryGet(path, stamp, out _);
 
     public bool Remove(string path) => _entries.Remove(path);

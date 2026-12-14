@@ -1229,30 +1229,88 @@ public sealed partial class SmoothStillSurface : UserControl
         }, token);
     }
 
-    private bool TryShowCachedArmPreview(string filePath)
+    private readonly Dictionary<string, long> _fallbackSourceLength = new(StringComparer.OrdinalIgnoreCase);
+    private List<int> _prefetchNavigable = [];
+
+    private bool FallbackIsFresh(string sourcePath, string thumbPath)
     {
-        var stamp = SmoothArmPreviewCache.ReadStamp(filePath);
-        if (stamp is null)
+        long recorded;
+        try
+        {
+            recorded = _fallbackSourceLength.TryGetValue(sourcePath, out var known)
+                ? known
+                : new FileInfo(sourcePath).Length;
+        }
+        catch
         {
             return false;
         }
 
-        SmoothArmPreviewCache.Entry? cached;
-        SmoothArmPreviewCache.Probe probe;
+        return SmoothArmPreview.FallbackThumbIsCurrent(sourcePath, thumbPath, recorded);
+    }
+
+    private void RememberSourceLength(string sourcePath)
+    {
+        try
+        {
+            _fallbackSourceLength[sourcePath] = new FileInfo(sourcePath).Length;
+        }
+        catch
+        {
+        }
+    }
+
+    private bool TryShowCachedArmPreview(string filePath)
+    {
         lock (_armPreviewCacheGate)
         {
-            probe = _armPreviewCache.ProbeForShow(filePath, stamp.Value);
-            if (!probe.Hit || !_armPreviewCache.TryGet(filePath, stamp.Value, out cached))
+            if (!_armPreviewCache.Contains(filePath))
             {
                 return false;
             }
         }
 
-        _probedOrientation = probe.Orientation;
-        _probedStorageW = probe.StorageW;
-        _probedStorageH = probe.StorageH;
-        ApplyArmPreviewBitmap(cached.Bgra, cached.Width, cached.Height, upgrade: false);
-        return ImgArmPreview?.Source is not null;
+        var epoch = Volatile.Read(ref _histEpoch);
+        var gallery = _gallery;
+        _ = Task.Run(() =>
+        {
+            var stamp = SmoothArmPreviewCache.ReadStamp(filePath);
+            _ = DispatcherQueue.TryEnqueue(() =>
+            {
+                if (epoch != Volatile.Read(ref _histEpoch) || !ReferenceEquals(_gallery, gallery))
+                {
+                    return;
+                }
+
+                if (stamp is null)
+                {
+                    return;
+                }
+
+                SmoothArmPreviewCache.Entry? cached;
+                SmoothArmPreviewCache.Probe probe;
+                lock (_armPreviewCacheGate)
+                {
+                    probe = _armPreviewCache.ProbeForShow(filePath, stamp.Value);
+                    if (!probe.Hit || !_armPreviewCache.TryGet(filePath, stamp.Value, out cached))
+                    {
+                        return;
+                    }
+                }
+
+                if (!_life.ShowsArmPreview || ImgArmPreview?.Source is not null)
+                {
+                    return;
+                }
+
+                _probedOrientation = probe.Orientation;
+                _probedStorageW = probe.StorageW;
+                _probedStorageH = probe.StorageH;
+                RememberSourceLength(filePath);
+                ApplyArmPreviewBitmap(cached.Bgra, cached.Width, cached.Height, upgrade: false);
+            });
+        });
+        return true;
     }
 
     private void RememberArmPreview(
@@ -1263,25 +1321,21 @@ public sealed partial class SmoothStillSurface : UserControl
         int orientation,
         int storageW,
         int storageH,
-        int index)
+        int index,
+        SmoothArmPreviewCache.Stamp stamp)
     {
-        var stamp = SmoothArmPreviewCache.ReadStamp(filePath);
-        if (stamp is null)
-        {
-            return;
-        }
-
         lock (_armPreviewCacheGate)
         {
             _armPreviewCache.Store(
-                filePath, bgra, width, height, orientation, storageW, storageH, index, stamp.Value);
+                filePath, bgra, width, height, orientation, storageW, storageH, index, stamp);
 
             var current = _gallery?.CurrentIndex ?? index;
             foreach (var key in SmoothArmPreviewPrefetch.Evict(
                          _armPreviewCache.Snapshot(),
                          current,
                          SmoothArmPreviewPrefetch.MaxCount,
-                         SmoothArmPreviewPrefetch.MaxBytes))
+                         SmoothArmPreviewPrefetch.MaxBytes,
+                         navigableIndices: _prefetchNavigable))
             {
                 _armPreviewCache.Remove(key);
             }
@@ -1303,15 +1357,15 @@ public sealed partial class SmoothStillSurface : UserControl
         _prefetchCts = new CancellationTokenSource();
         var token = _prefetchCts.Token;
         var count = gallery.ItemCount;
-        var navigable = new bool[count];
-        var snapshot = new List<(AssetItem Item, string Path, int Index)>();
-        for (var i = 0; i < count; i++)
+        bool Navigable(int i)
         {
-            var item = gallery.ItemAt(i);
-            navigable[i] = item is not null && !item.IsFolderHeader && !item.IsOrphan;
+            var candidate = gallery.ItemAt(i);
+            return candidate is not null && !candidate.IsFolderHeader && !candidate.IsOrphan;
         }
 
-        var indices = SmoothArmPreviewPrefetch.Indices(current, count, direction, i => navigable[i]);
+        var indices = SmoothArmPreviewPrefetch.Indices(current, count, direction, Navigable);
+        var snapshot = new List<(AssetItem Item, string Path, int Index)>();
+        var navigable = new List<int> { current };
         foreach (var index in indices)
         {
             var item = gallery.ItemAt(index);
@@ -1321,8 +1375,11 @@ public sealed partial class SmoothStillSurface : UserControl
                 continue;
             }
 
+            navigable.Add(index);
             snapshot.Add((item, path, index));
         }
+
+        _prefetchNavigable = navigable;
 
         _ = Task.Run(async () =>
         {
@@ -1406,9 +1463,22 @@ public sealed partial class SmoothStillSurface : UserControl
         var thumbExists = !string.IsNullOrEmpty(thumbPath)
             && File.Exists(thumbPath)
             && !SmoothArmPreview.SkipMosaicThumbForOrientation(orientation);
-        var chosen = SmoothArmPreview.SelectArmPreviewThumbPath(
-            largePath, largeExists, thumbPath, thumbExists);
+        var chosen = SmoothArmPreview.SelectPrefetchThumbPath(
+            filePath, largePath, largeExists, thumbPath, thumbExists, orientation);
+        if (chosen is not null
+            && !string.Equals(chosen, filePath, StringComparison.OrdinalIgnoreCase)
+            && !FallbackIsFresh(filePath, chosen))
+        {
+            chosen = SmoothArmPreview.SkipMosaicThumbForOrientation(orientation) ? filePath : null;
+        }
+
         if (chosen is null)
+        {
+            return;
+        }
+
+        var stamp = SmoothArmPreviewCache.ReadStamp(filePath);
+        if (stamp is null)
         {
             return;
         }
@@ -1425,7 +1495,8 @@ public sealed partial class SmoothStillSurface : UserControl
             }
 
             var (bgra, w, h) = decoded.Value;
-            RememberArmPreview(filePath, bgra, w, h, orientation, storageW, storageH, index);
+            RememberArmPreview(filePath, bgra, w, h, orientation, storageW, storageH, index, stamp.Value);
+            RememberSourceLength(filePath);
         }
         catch (OperationCanceledException)
         {
@@ -1486,9 +1557,22 @@ public sealed partial class SmoothStillSurface : UserControl
             var thumbExists = !string.IsNullOrEmpty(thumbPath)
                 && File.Exists(thumbPath)
                 && !SmoothArmPreview.SkipMosaicThumbForOrientation(orientation);
-            var chosen = SmoothArmPreview.SelectArmPreviewThumbPath(
-                largePath, largeExists, thumbPath, thumbExists);
+            var chosen = SmoothArmPreview.SelectPrefetchThumbPath(
+                filePath, largePath, largeExists, thumbPath, thumbExists, orientation);
+            if (chosen is not null
+                && !string.Equals(chosen, filePath, StringComparison.OrdinalIgnoreCase)
+                && !FallbackIsFresh(filePath, chosen))
+            {
+                chosen = SmoothArmPreview.SkipMosaicThumbForOrientation(orientation) ? filePath : null;
+            }
+
             if (chosen is null)
+            {
+                return;
+            }
+
+            var stamp = SmoothArmPreviewCache.ReadStamp(filePath);
+            if (stamp is null)
             {
                 return;
             }
@@ -1525,7 +1609,9 @@ public sealed partial class SmoothStillSurface : UserControl
                         orientation,
                         storageW,
                         storageH,
-                        gallery.CurrentIndex);
+                        gallery.CurrentIndex,
+                        stamp.Value);
+                    RememberSourceLength(filePath);
                     _probedOrientation = orientation;
                     _probedStorageW = storageW;
                     _probedStorageH = storageH;
@@ -2438,6 +2524,30 @@ public sealed partial class SmoothStillSurface : UserControl
         SmoothWorkingDecodeResult working)
     {
         ApplyOrientationToPresenter();
+        if (_view.ScaleMode == SmoothPreviewScaleMode.Fit)
+        {
+            var (armDipW, armDipH, armSx, armSy) = PanelMetrics();
+            var armW = (float)(armDipW * armSx);
+            var armH = (float)(armDipH * armSy);
+            var (armOrientW, armOrientH) = PreviewOrientedSize();
+            if (_presenter is not null && presenter.OrientedWidth > 1 && presenter.OrientedHeight > 1)
+            {
+                armOrientW = presenter.OrientedWidth;
+                armOrientH = presenter.OrientedHeight;
+            }
+
+            if (SmoothPreviewView.PanelSized(armW, armH))
+            {
+                var fit = SmoothViewportArmPolicy.FitCentered(armW, armH, armOrientW, armOrientH);
+                if (MathF.Abs(fit.Zoom - _zoom) > 1e-4f
+                    || MathF.Abs(armW - _panelDevW) > 1f
+                    || MathF.Abs(armH - _panelDevH) > 1f)
+                {
+                    ApplyFitTransformFromPanel();
+                }
+            }
+        }
+
         // Keep the live preview transform across the swap when the preview already framed this still.
         // Pre-arm R leaves the preview unrotated, so refit from the presenter's oriented size.
         if (SmoothArmPreview.ShouldRefitAtArm(_previewViewEstablished, _preArmRotated))
@@ -2577,6 +2687,11 @@ public sealed partial class SmoothStillSurface : UserControl
         if (_presenter.IsViewportArmed)
         {
             ApplyOrientationToPresenter();
+            if (_presenter.OrientedWidth > 1 && _presenter.OrientedHeight > 1)
+            {
+                orientW = _presenter.OrientedWidth;
+                orientH = _presenter.OrientedHeight;
+            }
         }
 
         _view.Resize(newPanelW, newPanelH, orientW, orientH);

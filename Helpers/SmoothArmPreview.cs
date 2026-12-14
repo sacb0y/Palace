@@ -263,6 +263,75 @@ public static class SmoothArmPreview
     /// Prefer the path-keyed large preview when that file exists; otherwise
     /// the library mosaic thumb. Missing files are skipped.
     /// </summary>
+    /// <summary>
+    /// Thumb path for the arm preview. EXIF 5–8 mosaic thumbs are unreliable,
+    /// so those sources decode from the file itself, which respects orientation.
+    /// </summary>
+    public static string? SelectPrefetchThumbPath(
+        string sourcePath,
+        string? largePreviewPath,
+        bool largePreviewExists,
+        string? thumbPath,
+        bool thumbExists,
+        int orientation)
+    {
+        var mosaicOk = thumbExists && !SkipMosaicThumbForOrientation(orientation);
+        var chosen = SelectArmPreviewThumbPath(
+            largePreviewPath, largePreviewExists, thumbPath, mosaicOk);
+        if (chosen is not null)
+        {
+            return chosen;
+        }
+
+        if (SkipMosaicThumbForOrientation(orientation) && !string.IsNullOrEmpty(sourcePath))
+        {
+            return sourcePath;
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// A Library fallback thumb is usable only while it is at least as new as
+    /// the source and the source length still matches the length recorded for it.
+    /// </summary>
+    public static bool FallbackThumbIsCurrent(
+        DateTime sourceMtimeUtc,
+        long sourceLength,
+        DateTime thumbMtimeUtc,
+        long recordedSourceLength)
+    {
+        if (thumbMtimeUtc < sourceMtimeUtc)
+        {
+            return false;
+        }
+
+        return recordedSourceLength == sourceLength;
+    }
+
+    public static bool FallbackThumbIsCurrent(string sourcePath, string thumbPath, long recordedSourceLength)
+    {
+        try
+        {
+            if (!File.Exists(sourcePath) || !File.Exists(thumbPath))
+            {
+                return false;
+            }
+
+            var source = new FileInfo(sourcePath);
+            var thumb = new FileInfo(thumbPath);
+            return FallbackThumbIsCurrent(
+                source.LastWriteTimeUtc,
+                source.Length,
+                thumb.LastWriteTimeUtc,
+                recordedSourceLength);
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
     public static string? SelectArmPreviewThumbPath(
         string? largePreviewPath,
         bool largePreviewExists,

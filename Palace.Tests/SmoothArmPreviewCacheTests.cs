@@ -6,6 +6,83 @@ namespace Palace.Tests;
 public sealed class SmoothArmPreviewCacheTests
 {
     [Fact]
+    public void Prefetch_Exif6Source_StoresOrientedEntry_AndHitsOnRevisit()
+    {
+        var chosen = SmoothArmPreview.SelectPrefetchThumbPath(
+            "C:\\photos\\exif6.jpg",
+            largePreviewPath: null,
+            largePreviewExists: false,
+            thumbPath: "C:\\thumbs\\mosaic.jpg",
+            thumbExists: true,
+            orientation: 6);
+        Assert.Equal("C:\\photos\\exif6.jpg", chosen);
+
+        var path = Path.Combine(Path.GetTempPath(), "palace-exif6-" + Guid.NewGuid().ToString("N") + ".jpg");
+        try
+        {
+            File.WriteAllBytes(path, new byte[] { 4, 5, 6, 7 });
+            var stamp = SmoothArmPreviewCache.ReadStamp(path);
+            Assert.NotNull(stamp);
+            var cache = new SmoothArmPreviewCache();
+            // Oriented EXIF 6 preview is stored with swapped display size.
+            cache.Store(path, new byte[] { 1, 2, 3, 4 }, 800, 1200, 6, 12000, 8000, 2, stamp.Value);
+            var first = cache.ProbeForShow(path, stamp.Value);
+            Assert.True(first.Hit);
+            Assert.Equal(6, first.Orientation);
+            Assert.Equal(12000, first.StorageW);
+            Assert.Equal(8000, first.StorageH);
+            Assert.True(cache.TryGet(path, stamp.Value, out var entry));
+            Assert.Equal(800, entry.Width);
+            Assert.Equal(1200, entry.Height);
+
+            var revisit = cache.ProbeForShow(path, stamp.Value);
+            Assert.True(revisit.Hit);
+            Assert.Equal(6, revisit.Orientation);
+            Assert.True(cache.ContainsValid(path, stamp.Value));
+        }
+        finally
+        {
+            if (File.Exists(path))
+            {
+                File.Delete(path);
+            }
+        }
+    }
+
+    [Fact]
+    public void StaleLargePreview_ForEditedPath_IsNotUsed()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "palace-stale-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        var source = Path.Combine(dir, "edited.jpg");
+        var thumb = Path.Combine(dir, "edited_lg.jpg");
+        try
+        {
+            File.WriteAllBytes(source, new byte[] { 1, 2, 3, 4 });
+            File.WriteAllBytes(thumb, new byte[] { 9, 9, 9 });
+            File.SetLastWriteTimeUtc(thumb, DateTime.UtcNow);
+            var recorded = new FileInfo(source).Length;
+            Assert.True(SmoothArmPreview.FallbackThumbIsCurrent(source, thumb, recorded));
+
+            File.WriteAllBytes(source, new byte[] { 1, 2, 3, 4, 5, 6, 7, 8 });
+            File.SetLastWriteTimeUtc(source, DateTime.UtcNow.AddMinutes(1));
+            Assert.False(SmoothArmPreview.FallbackThumbIsCurrent(source, thumb, recorded));
+            Assert.False(SmoothArmPreview.FallbackThumbIsCurrent(
+                DateTime.UtcNow,
+                8,
+                DateTime.UtcNow,
+                recordedSourceLength: 4));
+        }
+        finally
+        {
+            if (Directory.Exists(dir))
+            {
+                Directory.Delete(dir, recursive: true);
+            }
+        }
+    }
+
+    [Fact]
     public void EditedFile_SamePath_MissesAndDoesNotReturnStaleOrientationOrAspect()
     {
         var path = Path.Combine(Path.GetTempPath(), "palace-arm-cache-" + Guid.NewGuid().ToString("N") + ".bin");
@@ -46,6 +123,19 @@ public sealed class SmoothArmPreviewCacheTests
             Assert.Equal(0, mtimeMiss.Orientation);
             Assert.Equal(0, mtimeMiss.StorageW);
             Assert.Equal(0, mtimeMiss.StorageH);
+
+            cache.Store(path, new byte[] { 2 }, 1, 1, 6, 12000, 8000, 1, newer.Value);
+            var sameTime = File.GetLastWriteTimeUtc(path);
+            File.WriteAllBytes(path, new byte[] { 1, 2, 3 });
+            File.SetLastWriteTimeUtc(path, sameTime);
+            var lengthStamp = SmoothArmPreviewCache.ReadStamp(path);
+            Assert.NotNull(lengthStamp);
+            Assert.Equal(newer.Value.MtimeUtcTicks, lengthStamp.Value.MtimeUtcTicks);
+            Assert.NotEqual(newer.Value.Length, lengthStamp.Value.Length);
+            Assert.False(cache.ContainsValid(path, lengthStamp.Value));
+            var lengthMiss = cache.ProbeForShow(path, lengthStamp.Value);
+            Assert.False(lengthMiss.Hit);
+            Assert.Equal(0, lengthMiss.Orientation);
         }
         finally
         {
