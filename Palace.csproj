@@ -110,24 +110,18 @@
   </PropertyGroup>
   <!-- Loose-file package root is the build output. Fail the build if Assets did not land there. -->
   <Target Name="PalaceVerifyCopiedAssets" AfterTargets="CopyFilesToOutputDirectory">
+    <ItemGroup>
+      <_PalaceBgSource Include="Assets\Backgrounds\*.*" />
+      <_PalaceBgMissing Include="@(_PalaceBgSource)" Condition="!Exists('$(OutDir)%(Identity)')" />
+      <_PalaceLogoSource Include="Assets\StoreLogo.png;Assets\Square150x150Logo.png;Assets\Square44x44Logo.png;Assets\Wide310x150Logo.png;Assets\SplashScreen.png" />
+      <_PalaceLogoMissing Include="@(_PalaceLogoSource)" Condition="!Exists('$(OutDir)%(Identity)')" />
+    </ItemGroup>
     <Error
-      Condition="!Exists('$(OutDir)Assets\Backgrounds\ribbons-dark-thumb.jpg')"
-      Text="Assets\Backgrounds\ribbons-dark-thumb.jpg missing from $(OutDir). Loose-file registration needs Assets copied to the build output." />
+      Condition="'@(_PalaceBgMissing)' != ''"
+      Text="Assets\Backgrounds not fully copied to $(OutDir). Missing: @(_PalaceBgMissing)" />
     <Error
-      Condition="!Exists('$(OutDir)Assets\StoreLogo.png')"
-      Text="Assets\StoreLogo.png missing from $(OutDir)." />
-    <Error
-      Condition="!Exists('$(OutDir)Assets\Square150x150Logo.png')"
-      Text="Assets\Square150x150Logo.png missing from $(OutDir)." />
-    <Error
-      Condition="!Exists('$(OutDir)Assets\Square44x44Logo.png')"
-      Text="Assets\Square44x44Logo.png missing from $(OutDir)." />
-    <Error
-      Condition="!Exists('$(OutDir)Assets\Wide310x150Logo.png')"
-      Text="Assets\Wide310x150Logo.png missing from $(OutDir)." />
-    <Error
-      Condition="!Exists('$(OutDir)Assets\SplashScreen.png')"
-      Text="Assets\SplashScreen.png missing from $(OutDir)." />
+      Condition="'@(_PalaceLogoMissing)' != ''"
+      Text="Manifest logo Assets missing from $(OutDir). Missing: @(_PalaceLogoMissing)" />
   </Target>
   <Target Name="PalaceStripStarwardExtras" AfterTargets="CopyFilesToOutputDirectory">
     <ItemGroup>

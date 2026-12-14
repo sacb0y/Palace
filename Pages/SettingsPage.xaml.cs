@@ -55,42 +55,62 @@ public sealed partial class SettingsPage : Page
         // Color tint LabeledBy once here (not also in XAML) — x:Bind can miss
         // AutomationProperties.LabeledBy at compile time on some WASDK builds.
         AutomationProperties.SetLabeledBy(TglShellTint, TxtShellTintLabel);
-        // System theme (or late ActualTheme) must flip packaged light/dark preset thumbs.
-        ActualThemeChanged += (_, _) =>
-        {
-            ViewModel.RefreshBackgroundPresetSwatches();
-            RefreshShellPreview();
-        };
         SizeChanged += SettingsPage_SizeChanged;
-        Loaded += async (_, _) =>
-        {
-            ViewModel.RequestPickCloudFolder = PickCloudFolderAsync;
-            ViewModel.RequestConfirm = AskConfirmAsync;
-            await ErrorReporter.RunAsync("Load settings", null, ViewModel.LoadAsync);
-            SyncTintPicker();
-            ViewModel.RefreshBackgroundPresetSwatches();
-            SyncPresetGridSelection();
-            ApplyContentCap(ActualWidth);
-            EnsureSearchHighlightHosts();
-            ApplyDensity(ViewModel.SelectedDensity);
-            RestoreLastSection(scrollToTop: true);
-            ShellBackground.Changed += ShellBackground_PreviewChanged;
-            ShellBackground.LiveAmountsChanged += ShellBackground_PreviewLiveAmounts;
-            RefreshShellPreview();
-        };
-        Unloaded += (_, _) =>
-        {
-            ViewModel.FlushShellPersist();
-            ShellBackground.Changed -= ShellBackground_PreviewChanged;
-            ShellBackground.LiveAmountsChanged -= ShellBackground_PreviewLiveAmounts;
-            ShellBackdrop.DetachPreview();
-            ViewModel.RequestPickCloudFolder = null;
-            ViewModel.RequestConfirm = null;
-            ViewModel.PropertyChanged -= ViewModelOnPropertyChanged;
-            ClearSearchHighlight();
-            _highlightTimer?.Stop();
-        };
+        Loaded += SettingsPage_Loaded;
+        Unloaded += SettingsPage_Unloaded;
+    }
+
+    private async void SettingsPage_Loaded(object sender, RoutedEventArgs e)
+    {
+        // Arm before LoadAsync so EnsureBackgroundPresets may build ImageBrush swatches.
+        ViewModel.PresetSwatchesArmed = true;
+        ActualThemeChanged += SettingsPage_ActualThemeChanged;
         ViewModel.PropertyChanged += ViewModelOnPropertyChanged;
+        ViewModel.RequestPickCloudFolder = PickCloudFolderAsync;
+        ViewModel.RequestConfirm = AskConfirmAsync;
+        await ErrorReporter.RunAsync("Load settings", null, ViewModel.LoadAsync);
+        // LoadAsync awaits catalog / cloud work; Unloaded may already have fired.
+        if (!IsLoaded)
+        {
+            return;
+        }
+
+        SyncTintPicker();
+        ViewModel.RefreshBackgroundPresetSwatches();
+        SyncPresetGridSelection();
+        ApplyContentCap(ActualWidth);
+        EnsureSearchHighlightHosts();
+        ApplyDensity(ViewModel.SelectedDensity);
+        RestoreLastSection(scrollToTop: true);
+        ShellBackground.Changed += ShellBackground_PreviewChanged;
+        ShellBackground.LiveAmountsChanged += ShellBackground_PreviewLiveAmounts;
+        RefreshShellPreview();
+    }
+
+    private void SettingsPage_Unloaded(object sender, RoutedEventArgs e)
+    {
+        ViewModel.PresetSwatchesArmed = false;
+        ActualThemeChanged -= SettingsPage_ActualThemeChanged;
+        ViewModel.FlushShellPersist();
+        ShellBackground.Changed -= ShellBackground_PreviewChanged;
+        ShellBackground.LiveAmountsChanged -= ShellBackground_PreviewLiveAmounts;
+        ShellBackdrop.DetachPreview();
+        ViewModel.RequestPickCloudFolder = null;
+        ViewModel.RequestConfirm = null;
+        ViewModel.PropertyChanged -= ViewModelOnPropertyChanged;
+        ClearSearchHighlight();
+        _highlightTimer?.Stop();
+    }
+
+    private void SettingsPage_ActualThemeChanged(FrameworkElement sender, object args)
+    {
+        if (!IsLoaded)
+        {
+            return;
+        }
+
+        ViewModel.RefreshBackgroundPresetSwatches();
+        RefreshShellPreview();
     }
 
     private void ShellBackground_PreviewChanged(object? sender, EventArgs e) => RefreshShellPreview();
