@@ -7,6 +7,9 @@ namespace Palace.Helpers;
 public static class SmoothArmPreview
 {
     public const int ShowDelayMs = 400;
+
+    /// <summary>Long-edge cap for the cached thumb / large-preview arm decode.</summary>
+    public const int ArmPreviewDecodeMaxSide = 2048;
     public const int MinVisibleMs = 400;
     public const int FadeInMs = 80;
     public const int FadeOutMs = 200;
@@ -252,11 +255,51 @@ public static class SmoothArmPreview
         return LoadFailureRoute.Dedup;
     }
 
+    /// <summary>
+    /// Prefer the path-keyed large preview when that file exists; otherwise
+    /// the library mosaic thumb. Missing files are skipped.
+    /// </summary>
+    public static string? SelectArmPreviewThumbPath(
+        string? largePreviewPath,
+        bool largePreviewExists,
+        string? thumbPath,
+        bool thumbExists)
+    {
+        if (largePreviewExists && !string.IsNullOrEmpty(largePreviewPath))
+        {
+            return largePreviewPath;
+        }
+
+        if (thumbExists && !string.IsNullOrEmpty(thumbPath))
+        {
+            return thumbPath;
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Seed the opening view only when the preview has not framed this still
+    /// and the user has not already zoomed or panned.
+    /// </summary>
+    public static bool ShouldSeedOpeningView(bool previewViewEstablished, bool userZoomedOrPanned) =>
+        !previewViewEstablished && !userZoomedOrPanned;
+
+    /// <summary>
+    /// Pill reveal is timed from load start (page or open), whether or not a
+    /// preview bitmap is up yet.
+    /// </summary>
+    public static bool ShouldRevealLoadingPill(
+        double loadAgeMs,
+        bool smoothReady,
+        bool failed) =>
+        !smoothReady && !failed && loadAgeMs >= ShowDelayMs;
+
     public static bool ShouldRevealIndicator(
         double previewAgeMs,
         bool smoothReady,
         bool failed) =>
-        !smoothReady && !failed && previewAgeMs >= ShowDelayMs;
+        ShouldRevealLoadingPill(previewAgeMs, smoothReady, failed);
 
     public static bool MayStartCrossfade(
         bool indicatorShown,

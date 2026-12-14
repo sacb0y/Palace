@@ -45,6 +45,48 @@ public sealed class SmoothArmPreviewTests
     }
 
     [Fact]
+    public void ArmPreviewThumb_PrefersExistingLargePreview()
+    {
+        Assert.Equal(
+            @"C:\thumbs\pABC_lg.jpg",
+            SmoothArmPreview.SelectArmPreviewThumbPath(
+                @"C:\thumbs\pABC_lg.jpg",
+                largePreviewExists: true,
+                @"C:\thumbs\hash.jpg",
+                thumbExists: true));
+        Assert.Equal(
+            @"C:\thumbs\hash.jpg",
+            SmoothArmPreview.SelectArmPreviewThumbPath(
+                @"C:\thumbs\pABC_lg.jpg",
+                largePreviewExists: false,
+                @"C:\thumbs\hash.jpg",
+                thumbExists: true));
+        Assert.Null(SmoothArmPreview.SelectArmPreviewThumbPath(
+            @"C:\thumbs\pABC_lg.jpg",
+            largePreviewExists: false,
+            @"C:\thumbs\hash.jpg",
+            thumbExists: false));
+    }
+
+    [Fact]
+    public void OpeningView_DoesNotReseedAfterZoomOrPan()
+    {
+        Assert.True(SmoothArmPreview.ShouldSeedOpeningView(previewViewEstablished: false, userZoomedOrPanned: false));
+        Assert.False(SmoothArmPreview.ShouldSeedOpeningView(previewViewEstablished: true, userZoomedOrPanned: false));
+        Assert.False(SmoothArmPreview.ShouldSeedOpeningView(previewViewEstablished: false, userZoomedOrPanned: true));
+        Assert.False(SmoothArmPreview.ShouldSeedOpeningView(previewViewEstablished: true, userZoomedOrPanned: true));
+    }
+
+    [Fact]
+    public void LoadingPill_RevealsFromLoadStartWithoutWaitingForPreview()
+    {
+        Assert.False(SmoothArmPreview.ShouldRevealLoadingPill(399, smoothReady: false, failed: false));
+        Assert.True(SmoothArmPreview.ShouldRevealLoadingPill(400, smoothReady: false, failed: false));
+        Assert.False(SmoothArmPreview.ShouldRevealLoadingPill(800, smoothReady: true, failed: false));
+        Assert.False(SmoothArmPreview.ShouldRevealLoadingPill(800, smoothReady: false, failed: true));
+    }
+
+    [Fact]
     public void Indicator_WaitsShowDelay_AndHonorsMinVisible()
     {
         Assert.False(SmoothArmPreview.ShouldRevealIndicator(399, smoothReady: false, failed: false));
