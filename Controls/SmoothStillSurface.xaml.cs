@@ -1214,12 +1214,13 @@ public sealed partial class SmoothStillSurface : UserControl
         {
             if (AppServices.Thumbnails is { } thumbs)
             {
-                largePath = ThumbLargePreview.LargePreviewPath(thumbs.Root, filePath);
-                largeExists = File.Exists(largePath);
+                largePath = thumbs.ExistingLargePreviewForPath(filePath);
+                largeExists = largePath is not null;
             }
         }
         catch
         {
+            largePath = null;
             largeExists = false;
         }
 
@@ -1341,7 +1342,7 @@ public sealed partial class SmoothStillSurface : UserControl
             transform.ScaledHeight = (uint)Math.Max(1, (int)Math.Round(h * scale));
         }
 
-        var software = await decoder.GetSoftwareBitmapAsync(
+        using var software = await decoder.GetSoftwareBitmapAsync(
             Windows.Graphics.Imaging.BitmapPixelFormat.Bgra8,
             Windows.Graphics.Imaging.BitmapAlphaMode.Premultiplied,
             transform,
@@ -1352,7 +1353,6 @@ public sealed partial class SmoothStillSurface : UserControl
         var outH = software.PixelHeight;
         var bytes = new byte[outW * outH * 4];
         software.CopyToBuffer(bytes.AsBuffer());
-        software.Dispose();
         return (bytes, outW, outH);
     }
 
