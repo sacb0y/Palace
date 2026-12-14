@@ -64,7 +64,9 @@ public sealed partial class SmoothStillSurface : UserControl
     private SmoothStillLifecycleState _life = SmoothStillLifecycle.Idle;
 
     private readonly SmoothPreviewView _view = new();
-    private readonly SemaphoreSlim _workingDecodeGate = new(1, 1);
+    private readonly SmoothDecodeGate _workingDecodeGate = new();
+    private readonly Dictionary<string, CachedArmPreview> _armPreviewCache = new(StringComparer.OrdinalIgnoreCase);
+    private long _decodeStartedQpc;
     private float _zoom { get => _view.Zoom; set => _view.Zoom = value; }
     private float _tx { get => _view.Tx; set => _view.Tx = value; }
     private float _ty { get => _view.Ty; set => _view.Ty = value; }
@@ -545,7 +547,6 @@ public sealed partial class SmoothStillSurface : UserControl
         var dataDir = CatalogStore.DataDir();
         _workingDecode = new SmoothWorkingDecode();
         _presenter = new SmoothDiligentPresenter(HostSmooth, dataDir);
-        ApplyPendingZoomRestore();
         TryStartWhenPanelSized();
 
         _timer = DispatcherQueue.CreateTimer();
@@ -693,8 +694,11 @@ public sealed partial class SmoothStillSurface : UserControl
         QueueArmPreviewAndAnalysis();
     }
 
-    private void SetDecodeInFlight(int epoch) =>
+    private void SetDecodeInFlight(int epoch)
+    {
+        _decodeStartedQpc = System.Diagnostics.Stopwatch.GetTimestamp();
         Interlocked.Exchange(ref _decodeInFlightEpoch, epoch);
+    }
 
     private void ClearDecodeInFlight(int epoch) =>
         Interlocked.CompareExchange(ref _decodeInFlightEpoch, 0, epoch);
@@ -1218,6 +1222,47 @@ public sealed partial class SmoothStillSurface : UserControl
         }, token);
     }
 
+    private sealed record CachedArmPreview(
+        byte[] Bgra,
+        int Width,
+        int Height,
+        int Orientation,
+        int StorageW,
+        int StorageH);
+
+    private bool TryShowCachedArmPreview(string filePath)
+    {
+        if (!_armPreviewCache.TryGetValue(filePath, out var cached))
+        {
+            return false;
+        }
+
+        _probedOrientation = cached.Orientation;
+        _probedStorageW = cached.StorageW;
+        _probedStorageH = cached.StorageH;
+        ApplyArmPreviewBitmap(cached.Bgra, cached.Width, cached.Height, upgrade: false);
+        return ImgArmPreview?.Source is not null;
+    }
+
+    private void RememberArmPreview(
+        string filePath,
+        byte[] bgra,
+        int width,
+        int height,
+        int orientation,
+        int storageW,
+        int storageH)
+    {
+        if (_armPreviewCache.Count >= 24 && !_armPreviewCache.ContainsKey(filePath))
+        {
+            var oldest = _armPreviewCache.Keys.First();
+            _armPreviewCache.Remove(oldest);
+        }
+
+        _armPreviewCache[filePath] = new CachedArmPreview(
+            bgra, width, height, orientation, storageW, storageH);
+    }
+
     private void QueueCachedArmPreviewThumb(
         GalleryViewModel gallery,
         AssetItem? item,
@@ -1226,6 +1271,11 @@ public sealed partial class SmoothStillSurface : UserControl
         CancellationToken token)
     {
         var thumbPath = item?.ThumbPath;
+        if (TryShowCachedArmPreview(filePath))
+        {
+            return;
+        }
+
         _ = Task.Run(async () =>
         {
             string? largePath = null;
@@ -1295,6 +1345,7 @@ public sealed partial class SmoothStillSurface : UserControl
                         return;
                     }
 
+                    RememberArmPreview(filePath, bgra, w, h, orientation, storageW, storageH);
                     _probedOrientation = orientation;
                     _probedStorageW = storageW;
                     _probedStorageH = storageH;
@@ -1486,7 +1537,16 @@ public sealed partial class SmoothStillSurface : UserControl
             },
             async ct =>
             {
-                await _workingDecodeGate.WaitAsync(ct).ConfigureAwait(true);
+                var entered = await _workingDecodeGate.WaitAsync(ct).ConfigureAwait(true);
+                if (!entered)
+                {
+                    fatal = true;
+                    RaiseNeedLegacyFallback(
+                        CatalogStore.DataDir(),
+                        SmoothArmPreview.LoadFailureReason.DecodeFatal);
+                    return;
+                }
+
                 try
                 {
                     var decodeQpc = System.Diagnostics.Stopwatch.GetTimestamp();
@@ -1825,7 +1885,13 @@ public sealed partial class SmoothStillSurface : UserControl
     /// </summary>
     private void TickArmingWatchdog()
     {
-        var decodeInFlight = IsDecodeInFlightForCurrent();
+        var decodeElapsedMs = _decodeStartedQpc == 0
+            ? 0
+            : (System.Diagnostics.Stopwatch.GetTimestamp() - _decodeStartedQpc) * 1000.0
+                / System.Diagnostics.Stopwatch.Frequency;
+        var decodeInFlight = SmoothArmingWatchdog.DecodeSuppressesWatchdog(
+            IsDecodeInFlightForCurrent(),
+            decodeElapsedMs);
         if (_debugMode
             || !_life.IsArming
             || decodeInFlight
@@ -1993,8 +2059,7 @@ public sealed partial class SmoothStillSurface : UserControl
 
         _hostStartFailCount = 0;
         _hostStarted = true;
-        if (ImgArmPreview?.Source is not null
-            && (!_previewViewEstablished || _previewFramePending))
+        if (ImgArmPreview?.Source is not null && _view.NeedsOpeningSeed)
         {
             SeedPreviewOpeningView();
             SetArmPreviewVisible(_previewViewEstablished && !_previewFramePending);
@@ -3094,7 +3159,7 @@ public sealed partial class SmoothStillSurface : UserControl
             TryStartWhenPanelSized();
         }
 
-        if (_previewFramePending || !_previewViewEstablished)
+        if (_view.NeedsOpeningSeed)
         {
             if (ImgArmPreview?.Source is not null)
             {

@@ -151,6 +151,7 @@
     <Compile Include="..\Helpers\SmoothStillGalleryLoad.cs" Link="SmoothStillGalleryLoad.cs" />
     <Compile Include="..\Helpers\SmoothArmPreview.cs" Link="SmoothArmPreview.cs" />
     <Compile Include="..\Helpers\SmoothPreviewView.cs" Link="SmoothPreviewView.cs" />
+    <Compile Include="..\Helpers\SmoothDecodeGate.cs" Link="SmoothDecodeGate.cs" />
     <Compile Include="..\Helpers\GalleryStillSettledSignal.cs" Link="GalleryStillSettledSignal.cs" />
     <Compile Include="..\Helpers\GalleryStillChromeApply.cs" Link="GalleryStillChromeApply.cs" />
     <Compile Include="..\Helpers\GalleryHistogramDecode.cs" Link="GalleryHistogramDecode.cs" />

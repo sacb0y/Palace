@@ -376,6 +376,21 @@ public sealed class SmoothArmPreviewTests
     }
 
     [Fact]
+    public void StageChrome_PreviewReadyForcedTrue_WouldShowPendingPreview()
+    {
+        var pending = SmoothArmPreview.ResolveStageChrome(
+            debugMode: false,
+            viewportArmed: false,
+            pendingArmReveal: false,
+            crossfadeActive: false,
+            previewFailed: false,
+            hasPreviewSource: true,
+            showsArmPreview: true,
+            previewReady: false);
+        Assert.False(pending.ShowPreview);
+    }
+
+    [Fact]
     public void StageChrome_HidesPreviewUntilReady()
     {
         var hidden = SmoothArmPreview.ResolveStageChrome(

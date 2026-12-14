@@ -19,6 +19,9 @@ public sealed class SmoothPreviewView
 
     public bool ShouldShowPreview => Established && !PendingFrame;
 
+    /// <summary>SizeChanged and host start must seed until this still has a framed view.</summary>
+    public bool NeedsOpeningSeed => !Established || PendingFrame;
+
     public static bool PanelSized(float panelDevW, float panelDevH) =>
         panelDevW >= 2f && panelDevH >= 2f;
 
@@ -112,6 +115,29 @@ public sealed class SmoothPreviewView
     {
         if (!Established || !PanelSized(newPanelW, newPanelH))
         {
+            return;
+        }
+
+        var cover = SmoothViewportArmPolicy.CoverCentered(
+            PanelDevW, PanelDevH, orientedW, orientedH);
+        var atCover = SmoothViewportArmPolicy.IsAtFit(Zoom, cover.Zoom)
+            || SmoothViewportArmPolicy.IsAtFit(TargetZoom, cover.Zoom);
+        var atActual = SmoothViewportArmPolicy.IsAtFit(Zoom, SmoothZoomHud.ActualZoom);
+        if (atCover && !atActual)
+        {
+            var filled = SmoothViewportArmPolicy.CoverCentered(
+                newPanelW, newPanelH, orientedW, orientedH);
+            Apply(filled.Zoom, filled.Zoom, filled.Tx, filled.Ty, filled.FitZoom, newPanelW, newPanelH);
+            return;
+        }
+
+        var atFit = SmoothViewportArmPolicy.IsAtFit(Zoom, FitZoom)
+            || SmoothViewportArmPolicy.IsAtFit(TargetZoom, FitZoom);
+        if (atFit)
+        {
+            var fitted = SmoothViewportArmPolicy.FitCentered(
+                newPanelW, newPanelH, orientedW, orientedH);
+            Apply(fitted.Zoom, fitted.Zoom, fitted.Tx, fitted.Ty, fitted.FitZoom, newPanelW, newPanelH);
             return;
         }
 
