@@ -4,28 +4,6 @@ using Xunit;
 
 namespace Palace.Tests;
 
-public sealed class ShellPresetSwatchLifeTests
-{
-    [Theory]
-    [InlineData(true, true)]
-    [InlineData(false, false)]
-    public void ShouldRebuild_OnlyWhenPageLive(bool pageLive, bool expected) =>
-        Assert.Equal(expected, ShellPresetSwatchLife.ShouldRebuild(pageLive));
-
-    [Theory]
-    [InlineData(true, true, true)]
-    [InlineData(true, false, false)]
-    [InlineData(false, true, false)]
-    [InlineData(false, false, false)]
-    public void ShouldApplyImageFailed_RequiresLivePageAndCurrentSwatch(
-        bool pageLive,
-        bool swatchStillCurrent,
-        bool expected) =>
-        Assert.Equal(
-            expected,
-            ShellPresetSwatchLife.ShouldApplyImageFailed(pageLive, swatchStillCurrent));
-}
-
 public sealed class WinrtClosedObjectTests
 {
     [Fact]

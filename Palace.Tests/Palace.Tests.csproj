@@ -124,7 +124,6 @@
     <Compile Include="..\Helpers\ShellBackground.cs" Link="ShellBackground.cs" />
     <Compile Include="..\Helpers\ShellBackdrop.Ready.cs" Link="ShellBackdrop.Ready.cs" />
     <Compile Include="..\Helpers\ShellBackgroundPersist.cs" Link="ShellBackgroundPersist.cs" />
-    <Compile Include="..\Helpers\ShellPresetSwatchLife.cs" Link="ShellPresetSwatchLife.cs" />
     <Compile Include="..\Helpers\WinrtClosedObject.cs" Link="WinrtClosedObject.cs" />
     <Compile Include="..\Helpers\StableIdentityList.cs" Link="StableIdentityList.cs" />
     <Compile Include="..\Helpers\RecentCustomBackgrounds.cs" Link="RecentCustomBackgrounds.cs" />

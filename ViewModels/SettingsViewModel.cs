@@ -1103,7 +1103,7 @@ public partial class SettingsViewModel : ObservableObject
                 Name = ShellBackground.PresetDisplayName(kind),
                 SelectionKey = ShellPresetSelection.KeyFor(kind)
             };
-            if (ShellPresetSwatchLife.ShouldRebuild(PresetSwatchesArmed))
+            if (PresetSwatchesArmed)
             {
                 try
                 {
@@ -1135,7 +1135,7 @@ public partial class SettingsViewModel : ObservableObject
 
     private void RefreshPresetSwatches()
     {
-        if (!ShellPresetSwatchLife.ShouldRebuild(PresetSwatchesArmed))
+        if (!PresetSwatchesArmed)
         {
             return;
         }
@@ -1266,9 +1266,7 @@ public partial class SettingsViewModel : ObservableObject
             {
                 bmp.ImageFailed += (_, _) =>
                 {
-                    if (!ShellPresetSwatchLife.ShouldApplyImageFailed(
-                            PresetSwatchesArmed,
-                            ReferenceEquals(item.Swatch, brush)))
+                    if (!PresetSwatchesArmed || !ReferenceEquals(item.Swatch, brush))
                     {
                         return;
                     }

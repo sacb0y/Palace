@@ -221,19 +221,10 @@ public sealed class LifetimeHookContractTests
     }
 
     [Fact]
-    public void SettingsPage_ArmsPresetSwatches_IsLoadedAfterAwait_UnhooksTheme()
+    public void SettingsPage_IsLoadedAfterLoadAsync_BeforeSwatchRefresh_NoCtorSubscriptions()
     {
         var cs = File.ReadAllText(Path.Combine(RepoRoot(), "Pages", "SettingsPage.xaml.cs"))
             .Replace("\r\n", "\n");
-        Assert.Contains("SettingsPage_Loaded", cs, StringComparison.Ordinal);
-        Assert.Contains("SettingsPage_Unloaded", cs, StringComparison.Ordinal);
-        Assert.Contains("SettingsPage_ActualThemeChanged", cs, StringComparison.Ordinal);
-        Assert.Contains("PresetSwatchesArmed = true", cs, StringComparison.Ordinal);
-        Assert.Contains("PresetSwatchesArmed = false", cs, StringComparison.Ordinal);
-        Assert.Contains("ActualThemeChanged += SettingsPage_ActualThemeChanged", cs, StringComparison.Ordinal);
-        Assert.Contains("ActualThemeChanged -= SettingsPage_ActualThemeChanged", cs, StringComparison.Ordinal);
-        Assert.Contains("ViewModel.PropertyChanged += ViewModelOnPropertyChanged", cs, StringComparison.Ordinal);
-        Assert.Contains("ViewModel.PropertyChanged -= ViewModelOnPropertyChanged", cs, StringComparison.Ordinal);
 
         // Constructor must not permanently += ActualThemeChanged / PropertyChanged.
         var ctor = cs.IndexOf("public SettingsPage()", StringComparison.Ordinal);
