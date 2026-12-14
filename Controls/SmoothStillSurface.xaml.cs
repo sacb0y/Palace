@@ -83,6 +83,7 @@ public sealed partial class SmoothStillSurface : UserControl
     private int _previewBmpW;
     private int _previewBmpH;
     private bool _previewViewEstablished;
+    private bool _preArmRotated;
     private long _previewShownQpc;
     private long _indicatorShownQpc;
     private bool _indicatorShown;
@@ -675,6 +676,7 @@ public sealed partial class SmoothStillSurface : UserControl
         _storedH = 1;
         _exifOrientation = 1;
         _previewViewEstablished = false;
+        _preArmRotated = false;
         UnarmViewport();
         _working = null;
         QueueArmPreviewAndAnalysis();
@@ -1424,6 +1426,8 @@ public sealed partial class SmoothStillSurface : UserControl
                 {
                     _zoom = SmoothArmPreview.ScaleZoomForFullSizeChange(
                         _zoom, oldOriented.W, newOriented.W);
+                    _fitZoom = SmoothArmPreview.ScaleZoomForFullSizeChange(
+                        _fitZoom, oldOriented.W, newOriented.W);
                     _targetZoom = _zoom;
                     _transformDirty = true;
                 }
@@ -2009,9 +2013,19 @@ public sealed partial class SmoothStillSurface : UserControl
     {
         ApplyOrientationToPresenter();
         // Keep the live preview transform across the swap when the preview already framed this still.
-        if (SmoothArmPreview.ShouldReapplyOpeningScale(_previewViewEstablished))
+        // Pre-arm R leaves the preview unrotated, so refit from the presenter's oriented size.
+        if (SmoothArmPreview.ShouldRefitAtArm(_previewViewEstablished, _preArmRotated))
         {
-            ApplyFitTransformFromPanel();
+            if (_preArmRotated)
+            {
+                ApplyFitFromOrientedSize(presenter.OrientedWidth, presenter.OrientedHeight);
+                _preArmRotated = false;
+                _previewViewEstablished = true;
+            }
+            else
+            {
+                ApplyFitTransformFromPanel();
+            }
         }
 
         // DisplayTarget from Windows HDR probe. Peak unknown → DisplayForPresent
@@ -2095,6 +2109,38 @@ public sealed partial class SmoothStillSurface : UserControl
         {
             _transformDirty = true;
             SyncArmPreviewTransform();
+        }
+    }
+
+    /// <summary>Fit using the presenter's oriented size after SetOrientation.</summary>
+    private void ApplyFitFromOrientedSize(int orientedWidth, int orientedHeight)
+    {
+        if (_presenter is null)
+        {
+            return;
+        }
+
+        var (dipW, dipH, sx, sy) = PanelMetrics();
+        var panelW = (float)(dipW * sx);
+        var panelH = (float)(dipH * sy);
+        var fit = SmoothViewportArmPolicy.FitCentered(
+            panelW, panelH, Math.Max(1, orientedWidth), Math.Max(1, orientedHeight));
+        _previewViewEstablished = true;
+        _fitZoom = fit.FitZoom;
+        _zoom = fit.Zoom;
+        _targetZoom = fit.Zoom;
+        _tx = fit.Tx;
+        _ty = fit.Ty;
+        _panelDevW = panelW;
+        _panelDevH = panelH;
+        if (_presenter.IsViewportArmed)
+        {
+            _presenter.SetViewportTransform(_zoom, _tx, _ty);
+            _transformDirty = false;
+        }
+        else
+        {
+            _transformDirty = true;
         }
     }
 
@@ -2377,6 +2423,7 @@ public sealed partial class SmoothStillSurface : UserControl
                 _presenter.IsViewportArmed,
                 _presenter.PyramidBuildRunning))
         {
+            _preArmRotated = true;
             return;
         }
 
@@ -3110,6 +3157,7 @@ public sealed partial class SmoothStillSurface : UserControl
         _crossfadeStartQpc = 0;
         _pendingArmReveal = false;
         _previewViewEstablished = false;
+        _preArmRotated = false;
         if (BrdSmoothLoadPill is not null)
         {
             BrdSmoothLoadPill.Visibility = Visibility.Collapsed;
@@ -3352,6 +3400,7 @@ public sealed partial class SmoothStillSurface : UserControl
         _indicatorFadingOut = false;
         _loadingAnnounced = false;
         _previewShownQpc = System.Diagnostics.Stopwatch.GetTimestamp();
+        _armingReloadCount = 0;
         ApplyLifecycle((
             SmoothStillLifecycle.BeginArming(_life),
             SmoothStillLifecycleEffect.None));

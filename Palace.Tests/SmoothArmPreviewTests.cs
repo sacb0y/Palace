@@ -97,6 +97,27 @@ public sealed class SmoothArmPreviewTests
     }
 
     [Fact]
+    public void PreArmRotate_RefitsFromRotatedOrientedSize()
+    {
+        Assert.True(SmoothArmPreview.ShouldRefitAtArm(previewViewEstablished: true, preArmRotated: true));
+        Assert.False(SmoothArmPreview.ShouldRefitAtArm(previewViewEstablished: true, preArmRotated: false));
+        Assert.True(SmoothArmPreview.ShouldRefitAtArm(previewViewEstablished: false, preArmRotated: false));
+
+        const float panelW = 1200f;
+        const float panelH = 800f;
+        var unrotated = SmoothViewportArmPolicy.FitCentered(panelW, panelH, 3000, 2000);
+        var rotated = SmoothViewport.ExifOrient.FromExif(
+            SmoothViewport.ExifOrient.Rotate90(1, clockwise: true), 3000, 2000);
+        Assert.Equal(2000, rotated.OrientedWidth);
+        Assert.Equal(3000, rotated.OrientedHeight);
+        var afterRotate = SmoothViewportArmPolicy.FitCentered(
+            panelW, panelH, rotated.OrientedWidth, rotated.OrientedHeight);
+        Assert.NotEqual(unrotated.Zoom, afterRotate.Zoom);
+        Assert.True(afterRotate.Zoom < unrotated.Zoom);
+        Assert.NotEqual(unrotated.Tx, afterRotate.Tx);
+    }
+
+    [Fact]
     public void ResolveFullResSize_NeverUsesPreviewPixelsAsFullRes()
     {
         var (w, h) = SmoothArmPreview.ResolveFullResSize(

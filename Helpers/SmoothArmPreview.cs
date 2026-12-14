@@ -285,4 +285,11 @@ public static class SmoothArmPreview
     /// </summary>
     public static bool ShouldReapplyOpeningScale(bool previewViewEstablished) =>
         !previewViewEstablished;
+
+    /// <summary>
+    /// At arm, keep the live preview transform unless the preview never framed
+    /// this still, or R was stored before arm (preview stayed unrotated).
+    /// </summary>
+    public static bool ShouldRefitAtArm(bool previewViewEstablished, bool preArmRotated) =>
+        preArmRotated || !previewViewEstablished;
 }

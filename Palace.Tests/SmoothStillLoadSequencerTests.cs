@@ -308,15 +308,27 @@ public sealed class SmoothStillLoadSequencerTests
         Assert.Contains("TryEnqueue", body, StringComparison.Ordinal);
         Assert.Contains("_bindEpoch", body, StringComparison.Ordinal);
 
-        // Epoch membership is evaluated, then ResolveEpochFailure may override a
-        // prior Retry pill with legacy. Preview reads happen for routing, not as a
-        // shortcut that skips host failures.
-        var epochGuard = body.IndexOf("_legacyFallbackEpoch == epoch", StringComparison.Ordinal);
-        Assert.True(epochGuard >= 0, "epoch check missing");
-        Assert.Contains("ResolveEpochFailure", body, StringComparison.Ordinal);
-        Assert.True(
-            body.IndexOf("ShowPreviewLoadFailure", StringComparison.Ordinal) > epochGuard,
-            "ShowPreviewLoadFailure must follow the epoch check");
+        // Dedup return and epoch arm store, both before the pill branch.
+        Assert.Matches(
+            @"if\s*\(\s*route\s*==\s*SmoothArmPreview\.LoadFailureRoute\.Dedup\s*\)\s*\{\s*return\s*;",
+            body);
+        Assert.Matches(
+            @"_legacyFallbackEpoch\s*=\s*epoch\s*;",
+            body);
+        var dedupAt = body.IndexOf("LoadFailureRoute.Dedup", StringComparison.Ordinal);
+        var armAt = body.IndexOf("_legacyFallbackEpoch = epoch", StringComparison.Ordinal);
+        var pillAt = body.IndexOf("ShowPreviewLoadFailure", StringComparison.Ordinal);
+        Assert.True(dedupAt >= 0 && armAt > dedupAt && pillAt > armAt,
+            "Dedup return and epoch arm must precede the Retry pill branch");
+
+        var showFail = Regex.Match(
+            cs,
+            @"private void ShowPreviewLoadFailure\(\)\s*\{(?<body>.*?)\r?\n    \}",
+            RegexOptions.Singleline);
+        Assert.True(showFail.Success, "ShowPreviewLoadFailure not found");
+        Assert.Matches(
+            @"if\s*\(\s*_previewFailed\s*&&\s*BrdSmoothLoadError is not null\s*&&\s*BrdSmoothLoadError\.Visibility\s*==\s*Visibility\.Visible\s*\)\s*\{\s*return\s*;",
+            showFail.Groups["body"].Value);
 
         // Dropped enqueue: conditional reset only when arm still matches this epoch.
         Assert.Matches(
