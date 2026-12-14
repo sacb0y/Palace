@@ -5,11 +5,13 @@ namespace Palace.Helpers;
 
 /// <summary>
 /// Path-keyed large-preview cache names and the undecodable-placeholder
-/// backfill used when a content-hash mosaic thumb is already cached from
-/// another path. The mosaic JPEG is hash-keyed and shared; the large preview
-/// is <c>p&lt;SHA1(upper(full path))&gt;_lg.jpg</c> and must exist per path so
-/// the legacy viewer shows the gray-X tile instead of BitmapImaging the
-/// corrupt original.
+/// backfill predicate used when a content-hash mosaic thumb is already cached
+/// from another path. The mosaic JPEG is hash-keyed and shared; the large
+/// preview is <c>p&lt;SHA1(upper(full path))&gt;_lg.jpg</c> and must exist per
+/// path so the legacy viewer shows the gray-X tile instead of BitmapImaging
+/// the corrupt original. ThumbnailService folds this into
+/// <c>NeedsLargePreviewBackfill</c> so a missing path-keyed <c>_lg</c> makes
+/// the cache miss and the existing placeholder-tile writer runs.
 /// </summary>
 public static class ThumbLargePreview
 {
@@ -47,48 +49,6 @@ public static class ThumbLargePreview
         }
 
         return HeaderIsNotAnImage(filePath);
-    }
-
-    /// <summary>
-    /// When the content-hash mosaic thumb is already a placeholder and this
-    /// path has no large preview, copy that placeholder tile to the path-keyed
-    /// <c>_lg</c>. The mosaic JPEG was produced by the existing placeholder-tile
-    /// writer. Returns the large-preview path when it exists afterwards.
-    /// </summary>
-    public static string? EnsurePathKeyedPlaceholder(string thumbsRoot, string filePath, string mosaicThumbPath)
-    {
-        if (string.IsNullOrEmpty(thumbsRoot) || string.IsNullOrEmpty(filePath))
-        {
-            return null;
-        }
-
-        var dest = LargePreviewPath(thumbsRoot, filePath);
-        if (File.Exists(dest))
-        {
-            return dest;
-        }
-
-        if (!NeedsPathKeyedPlaceholder(filePath, mosaicThumbPath, dest))
-        {
-            return null;
-        }
-
-        if (!File.Exists(mosaicThumbPath))
-        {
-            return null;
-        }
-
-        try
-        {
-            Directory.CreateDirectory(thumbsRoot);
-            File.Copy(mosaicThumbPath, dest, overwrite: false);
-            ThumbStatus.Write(dest, isPlaceholder: true);
-            return File.Exists(dest) ? dest : null;
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            return File.Exists(dest) ? dest : null;
-        }
     }
 
     private static bool HeaderIsNotAnImage(string filePath)

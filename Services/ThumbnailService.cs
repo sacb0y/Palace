@@ -270,11 +270,6 @@ public sealed class ThumbnailService
         if (IsCachedCurrent(dest, filePath, kind)
             && !(requireKnownStatus && kind == Models.AssetKind.Image && ThumbStatus.Read(dest) is null))
         {
-            if (kind == Models.AssetKind.Image)
-            {
-                await EnsureUndecodablePathKeyedPlaceholderAsync(filePath, dest).ConfigureAwait(false);
-            }
-
             TouchLastAccess(dest);
             return ReadCached(hash) ?? new ThumbnailInfo(dest, 0, 0, ThumbStatus.Read(dest) == true);
         }
@@ -614,31 +609,6 @@ public sealed class ThumbnailService
             || (!CloudFile.IsOnlineOnly(filePath)
                 && ThumbLargePreview.NeedsPathKeyedPlaceholder(
                     filePath, mosaicDest, LargePreviewPathFor(filePath))));
-
-    /// <summary>
-    /// Cache hit for an undecodable still: write the path-keyed large preview
-    /// placeholder with the existing placeholder-tile writer when it is missing.
-    /// </summary>
-    private async Task EnsureUndecodablePathKeyedPlaceholderAsync(string filePath, string mosaicDest)
-    {
-        var lg = LargePreviewPathFor(filePath);
-        if (lg is null
-            || CloudFile.IsOnlineOnly(filePath)
-            || !ThumbLargePreview.NeedsPathKeyedPlaceholder(filePath, mosaicDest, lg))
-        {
-            return;
-        }
-
-        var ph = StillDecode.Placeholder();
-        await EncodeBgraJpegAsync(ph.Bgra!, ph.Width, ph.Height, lg).ConfigureAwait(false);
-        if (File.Exists(lg))
-        {
-            ThumbStatus.Write(lg, isPlaceholder: true);
-            return;
-        }
-
-        ThumbLargePreview.EnsurePathKeyedPlaceholder(_root, filePath, mosaicDest);
-    }
 
     /// <summary>
     /// Custom still paths: EXR / Radiance / TGA / Clip decoders, HDR stills
