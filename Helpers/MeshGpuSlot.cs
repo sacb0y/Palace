@@ -6,6 +6,8 @@ namespace Palace.Helpers;
 /// The current holder may re-enter with the token it already holds.
 /// Release succeeds only for that holder's live token.
 /// A waiting 3D view is offered a released slot before a still presenter may claim it.
+/// The waiter count stays raised until that view claims or leaves, so a still
+/// cannot take the slot in between. A separate reservation flag is unnecessary.
 /// </summary>
 public static class MeshGpuSlot
 {
@@ -19,7 +21,6 @@ public static class MeshGpuSlot
     private static int _nextToken;
     private static int _liveToken;
     private static int _meshWaiters;
-    private static bool _meshReserved;
 
     public static int MeshWaiters => _meshWaiters;
 
@@ -29,7 +30,7 @@ public static class MeshGpuSlot
     /// <summary>
     /// Re-enter when <paramref name="heldToken"/> is the live token for this owner.
     /// Otherwise claim only when no device is live.
-    /// A still claim is refused while a 3D view is waiting or reserved for that view.
+    /// A still claim is refused while a 3D view is waiting.
     /// </summary>
     public static int TryClaim(string owner, int heldToken)
     {
@@ -43,14 +44,9 @@ public static class MeshGpuSlot
             return 0;
         }
 
-        if (owner == Still && (_meshWaiters > 0 || _meshReserved))
+        if (owner == Still && _meshWaiters > 0)
         {
             return 0;
-        }
-
-        if (owner == Mesh)
-        {
-            _meshReserved = false;
         }
 
         Owner = owner;
@@ -58,8 +54,24 @@ public static class MeshGpuSlot
         return _liveToken;
     }
 
+    /// <summary>
+    /// Claim for a view that is already waiting. The waiter count drops only
+    /// after the claim succeeds, so a still handler cannot take the slot first.
+    /// </summary>
+    public static int ClaimWaitingMesh()
+    {
+        var token = TryClaim(Mesh, 0);
+        if (token != 0 && _meshWaiters > 0)
+        {
+            _meshWaiters--;
+        }
+
+        return token;
+    }
+
     public static void WaitForMesh() => _meshWaiters++;
 
+    /// <summary>A waiter that leaves. The last one notifies still views that the slot is free.</summary>
     public static void CancelMeshWait()
     {
         if (_meshWaiters > 0)
@@ -69,7 +81,6 @@ public static class MeshGpuSlot
 
         if (_meshWaiters == 0)
         {
-            _meshReserved = false;
             Released?.Invoke();
         }
     }
@@ -80,7 +91,6 @@ public static class MeshGpuSlot
         {
             Owner = null;
             _liveToken = 0;
-            _meshReserved = _meshWaiters > 0;
             Released?.Invoke();
         }
     }

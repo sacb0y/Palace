@@ -164,6 +164,98 @@ public sealed class MeshViewerTests
         Assert.Equal("#0B0E16", dark.BottomHex);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Waiting_mesh_claims_the_released_slot_before_a_still_handler(bool stillFirst)
+    {
+        var mesh = MeshGpuSlot.TryClaim(MeshGpuSlot.Mesh);
+        Assert.NotEqual(0, mesh);
+        MeshGpuSlot.WaitForMesh();
+        var waiterToken = 0;
+        var stillToken = 0;
+        void Waiter()
+        {
+            waiterToken = MeshGpuSlot.ClaimWaitingMesh();
+        }
+
+        void Still()
+        {
+            stillToken = MeshGpuSlot.TryClaim(MeshGpuSlot.Still);
+        }
+
+        if (stillFirst)
+        {
+            MeshGpuSlot.Released += Still;
+            MeshGpuSlot.Released += Waiter;
+        }
+        else
+        {
+            MeshGpuSlot.Released += Waiter;
+            MeshGpuSlot.Released += Still;
+        }
+
+        try
+        {
+            MeshGpuSlot.Release(MeshGpuSlot.Mesh, mesh);
+            Assert.NotEqual(0, waiterToken);
+            Assert.Equal(0, stillToken);
+            Assert.Equal(MeshGpuSlot.Mesh, MeshGpuSlot.Owner);
+        }
+        finally
+        {
+            MeshGpuSlot.Released -= Still;
+            MeshGpuSlot.Released -= Waiter;
+            if (waiterToken != 0)
+            {
+                MeshGpuSlot.Release(MeshGpuSlot.Mesh, waiterToken);
+            }
+
+            if (stillToken != 0)
+            {
+                MeshGpuSlot.Release(MeshGpuSlot.Still, stillToken);
+            }
+
+            if (MeshGpuSlot.MeshWaiters > 0)
+            {
+                MeshGpuSlot.CancelMeshWait();
+            }
+        }
+    }
+
+    [Fact]
+    public void Last_waiter_cancel_notifies_a_still_handler_to_claim()
+    {
+        var mesh = MeshGpuSlot.TryClaim(MeshGpuSlot.Mesh);
+        Assert.NotEqual(0, mesh);
+        MeshGpuSlot.WaitForMesh();
+        MeshGpuSlot.Release(MeshGpuSlot.Mesh, mesh);
+        var stillToken = 0;
+        void Still()
+        {
+            if (MeshGpuSlot.Owner is null)
+            {
+                stillToken = MeshGpuSlot.TryClaim(MeshGpuSlot.Still);
+            }
+        }
+
+        MeshGpuSlot.Released += Still;
+        try
+        {
+            MeshGpuSlot.CancelMeshWait();
+            Assert.NotEqual(0, stillToken);
+            Assert.Equal(MeshGpuSlot.Still, MeshGpuSlot.Owner);
+        }
+        finally
+        {
+            MeshGpuSlot.Released -= Still;
+            if (stillToken != 0)
+            {
+                MeshGpuSlot.Release(MeshGpuSlot.Still, stillToken);
+            }
+        }
+    }
+
     [Fact]
     public void Released_slot_goes_to_a_waiting_mesh_before_a_still_claim()
     {

@@ -343,7 +343,15 @@ public sealed partial class SmoothMeshSurface : UserControl
             return;
         }
 
-        CancelSlotWait();
+        _waitingForSlot = false;
+        var token = MeshGpuSlot.ClaimWaitingMesh();
+        if (token == 0)
+        {
+            BeginSlotWait();
+            return;
+        }
+
+        _gpuToken = token;
         LoadCurrent();
     }
 

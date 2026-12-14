@@ -149,9 +149,8 @@ public sealed partial class GalleryWindow : Window
             SrfViewer.Mesh.MeshSectionsReady -= OnMeshSectionsReady;
             SrfViewer.Mesh.MeshDetailsCleared -= OnMeshDetailsCleared;
             SrfViewer.Mesh.MeshDetailsFailed -= OnMeshDetailsFailed;
-            SrfViewer.Mesh.Detach();
             MeshGpuSlot.Released -= OnGpuSlotReleasedForStill;
-            SrfSmoothStill.Bind(null);
+            SrfViewer.Mesh.Detach();
             MeshGpuSlot.Release(MeshGpuSlot.Still, _stillGpuToken);
             _stillGpuToken = 0;
             MpeGallery.Source = null;
@@ -430,15 +429,7 @@ public sealed partial class GalleryWindow : Window
             return;
         }
 
-        _rebindingStill = true;
-        try
-        {
-            RebindStillSurfaces();
-        }
-        finally
-        {
-            _rebindingStill = false;
-        }
+        RebindStillSurfaces();
     }
 
     private void OnMeshDetailsReady(string text) => Gallery.DetailsText = text;
@@ -465,6 +456,24 @@ public sealed partial class GalleryWindow : Window
     }
 
     private void RebindStillSurfaces()
+    {
+        if (_rebindingStill)
+        {
+            return;
+        }
+
+        _rebindingStill = true;
+        try
+        {
+            RebindStillSurfacesCore();
+        }
+        finally
+        {
+            _rebindingStill = false;
+        }
+    }
+
+    private void RebindStillSurfacesCore()
     {
         if (Gallery.IsMesh)
         {
