@@ -9,6 +9,7 @@ using Windows.Storage;
 using Windows.System;
 using Windows.UI.Core;
 using Microsoft.UI.Dispatching;
+using DispatcherQueueTimer = Microsoft.UI.Dispatching.DispatcherQueueTimer;
 
 namespace Palace.Controls;
 
