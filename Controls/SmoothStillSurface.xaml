@@ -69,18 +69,25 @@
 
     <Grid x:Name="GrdSmoothStillRoot" Background="Black">
         <!-- Low-res Fit preview under the swap-chain while Smooth arms (same reduced
-             decode as Info hist). Hidden after present-before-show reveal. -->
-        <Image
-            x:Name="ImgArmPreview"
-            HorizontalAlignment="Left"
-            VerticalAlignment="Top"
-            IsHitTestVisible="False"
-            Stretch="Fill"
-            Visibility="Collapsed">
-            <Image.RenderTransform>
-                <CompositeTransform />
-            </Image.RenderTransform>
-        </Image>
+             decode as Info hist). Canvas host so WinUI does not layout-clip the
+             native-px Image before RenderTransform (150% DPI / M1). -->
+        <Canvas
+            x:Name="CnvArmPreviewHost"
+            HorizontalAlignment="Stretch"
+            VerticalAlignment="Stretch"
+            IsHitTestVisible="False">
+            <Image
+                x:Name="ImgArmPreview"
+                Canvas.Left="0"
+                Canvas.Top="0"
+                IsHitTestVisible="False"
+                Stretch="Fill"
+                Visibility="Collapsed">
+                <Image.RenderTransform>
+                    <CompositeTransform />
+                </Image.RenderTransform>
+            </Image>
+        </Canvas>
         <!-- Opacity 0 until V2 armed in Gallery (skip Tick too) — dark stage, no test pattern.
              Keep Visible so SwapChainPanel still sizes for TryStart. -->
         <controls:SmoothSwapChainHost x:Name="HostSmooth" Opacity="0" />

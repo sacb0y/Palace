@@ -305,10 +305,19 @@ public sealed class SmoothStillLoadSequencerTests
         Assert.Contains("TryEnqueue", body, StringComparison.Ordinal);
         Assert.Contains("_bindEpoch", body, StringComparison.Ordinal);
 
-        // Epoch-compare early return (one arm per bind epoch).
+        // Epoch-compare early return (one arm per bind epoch) BEFORE any preview-state branch.
         Assert.Matches(
             @"if\s*\(\s*_legacyFallbackEpoch\s*==\s*epoch\s*\)\s*\{\s*return\s*;",
             body);
+        var epochGuard = body.IndexOf("_legacyFallbackEpoch == epoch", StringComparison.Ordinal);
+        Assert.True(epochGuard >= 0, "epoch guard missing");
+        var previewBeforeEpoch = body.IndexOf("ImgArmPreview", StringComparison.Ordinal);
+        Assert.True(
+            previewBeforeEpoch < 0 || previewBeforeEpoch > epochGuard,
+            "RaiseNeedLegacyFallback must not read preview state before the epoch check");
+        Assert.True(
+            body.IndexOf("ShowPreviewLoadFailure", StringComparison.Ordinal) > epochGuard,
+            "ShowPreviewLoadFailure must follow the epoch check");
 
         // Dropped enqueue: conditional reset only when arm still matches this epoch.
         Assert.Matches(

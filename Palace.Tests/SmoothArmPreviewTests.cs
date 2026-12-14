@@ -1,5 +1,4 @@
 using Palace.Helpers;
-using Palace.Models;
 using Xunit;
 
 namespace Palace.Tests;
@@ -80,6 +79,145 @@ public sealed class SmoothArmPreviewTests
     {
         Assert.False(SmoothArmPreview.ShouldReapplyOpeningScale(previewViewEstablished: true));
         Assert.True(SmoothArmPreview.ShouldReapplyOpeningScale(previewViewEstablished: false));
-        Assert.Equal(ImageScaling.Fill, SmoothArmPreview.OpeningScaling(ImageScaling.Fill));
+    }
+
+    [Fact]
+    public void ResolveFullResSize_NeverUsesPreviewPixelsAsFullRes()
+    {
+        var (w, h) = SmoothArmPreview.ResolveFullResSize(
+            storedW: 1,
+            storedH: 1,
+            catalogW: null,
+            catalogH: null,
+            previewW: 384,
+            previewH: 256);
+        Assert.NotEqual(384, w);
+        Assert.NotEqual(256, h);
+        Assert.Equal(SmoothArmPreview.AspectStandInLongEdge, w);
+        Assert.Equal(Math.Max(1, (int)MathF.Round(SmoothArmPreview.AspectStandInLongEdge / (384f / 256f))), h);
+
+        var catalog = SmoothArmPreview.ResolveFullResSize(1, 1, 3072, 2048, 384, 256);
+        Assert.Equal((3072, 2048), catalog);
+
+        var stored = SmoothArmPreview.ResolveFullResSize(4000, 3000, 3072, 2048, 384, 256);
+        Assert.Equal((4000, 3000), stored);
+    }
+
+    [Fact]
+    public void StageChrome_PendingRevealCountsAsNotArmed()
+    {
+        var pending = SmoothArmPreview.ResolveStageChrome(
+            debugMode: false,
+            viewportArmed: true,
+            pendingArmReveal: true,
+            crossfadeActive: false,
+            previewFailed: false,
+            hasPreviewSource: true,
+            showsArmPreview: true);
+        Assert.Equal(0f, pending.HostOpacity);
+        Assert.False(pending.ShowHud);
+        Assert.True(pending.ShowPreview);
+
+        var armed = SmoothArmPreview.ResolveStageChrome(
+            debugMode: false,
+            viewportArmed: true,
+            pendingArmReveal: false,
+            crossfadeActive: false,
+            previewFailed: false,
+            hasPreviewSource: true,
+            showsArmPreview: true);
+        Assert.Equal(1f, armed.HostOpacity);
+        Assert.True(armed.ShowHud);
+        Assert.False(armed.ShowPreview);
+    }
+
+    [Fact]
+    public void RouteLoadFailure_HostFailuresGoLegacy_WatchdogGetsPill()
+    {
+        Assert.Equal(
+            SmoothArmPreview.LoadFailureRoute.LegacyFallback,
+            SmoothArmPreview.RouteLoadFailure(
+                "gpu_unavailable",
+                debugMode: false,
+                galleryBound: true,
+                alreadyRaisedThisEpoch: false,
+                viewportArmed: true,
+                hasPreviewSource: true,
+                showsArmPreview: true));
+
+        Assert.Equal(
+            SmoothArmPreview.LoadFailureRoute.LegacyFallback,
+            SmoothArmPreview.RouteLoadFailure(
+                "decode:null",
+                debugMode: false,
+                galleryBound: true,
+                alreadyRaisedThisEpoch: false,
+                viewportArmed: false,
+                hasPreviewSource: true,
+                showsArmPreview: true));
+
+        Assert.Equal(
+            SmoothArmPreview.LoadFailureRoute.LegacyFallback,
+            SmoothArmPreview.RouteLoadFailure(
+                "host_start_exhausted",
+                debugMode: false,
+                galleryBound: true,
+                alreadyRaisedThisEpoch: false,
+                viewportArmed: false,
+                hasPreviewSource: false,
+                showsArmPreview: false));
+
+        Assert.Equal(
+            SmoothArmPreview.LoadFailureRoute.PreviewRetryPill,
+            SmoothArmPreview.RouteLoadFailure(
+                "watchdog",
+                debugMode: false,
+                galleryBound: true,
+                alreadyRaisedThisEpoch: false,
+                viewportArmed: false,
+                hasPreviewSource: true,
+                showsArmPreview: true));
+
+        // Pill never over a black/armed stage.
+        Assert.Equal(
+            SmoothArmPreview.LoadFailureRoute.LegacyFallback,
+            SmoothArmPreview.RouteLoadFailure(
+                "watchdog",
+                debugMode: false,
+                galleryBound: true,
+                alreadyRaisedThisEpoch: false,
+                viewportArmed: true,
+                hasPreviewSource: true,
+                showsArmPreview: true));
+
+        Assert.Equal(
+            SmoothArmPreview.LoadFailureRoute.Dedup,
+            SmoothArmPreview.RouteLoadFailure(
+                "gpu_unavailable",
+                debugMode: false,
+                galleryBound: true,
+                alreadyRaisedThisEpoch: true,
+                viewportArmed: false,
+                hasPreviewSource: false,
+                showsArmPreview: false));
+    }
+
+    [Fact]
+    public void OnScreenRects_MatchAtSwap_WhenFullResKnown()
+    {
+        const float zoom = 0.25f;
+        const float tx = 40f;
+        const float ty = 60f;
+        const float dpi = 1.5f;
+        const int fullW = 3072;
+        const int fullH = 2048;
+        const int previewW = 384;
+        const int previewH = 256;
+
+        var preview = SmoothArmPreview.PreviewOnScreenRect(
+            zoom, tx, ty, dpi, dpi, fullW, fullH, previewW, previewH);
+        var armed = SmoothArmPreview.ArmedOnScreenRect(
+            zoom, tx, ty, dpi, dpi, fullW, fullH);
+        Assert.True(SmoothArmPreview.OnScreenRectsEqual(preview, armed));
     }
 }
