@@ -289,6 +289,67 @@ public sealed partial class SmoothSwapChainHost : UserControl, IDisposable
         return true;
     }
 
+    /// <summary>
+    /// Bind a composition swapchain created by the mesh presenter to this panel.
+    /// Does not create the still Diligent device.
+    /// </summary>
+    public bool BindExternalSwapChain(nint swapChain, float scaleX, float scaleY)
+    {
+        if (_disposed || swapChain == 0)
+        {
+            Status = "mesh swapchain missing";
+            return false;
+        }
+
+        ReleaseAttach();
+        _swapChain = swapChain;
+        try
+        {
+            var native = ScpSmooth.As<ISwapChainPanelNative>();
+            var hr = native.SetSwapChain(_swapChain);
+            if (hr != 0)
+            {
+                Status = $"mesh SetSwapChain HRESULT 0x{hr:X8}";
+                _swapChain = 0;
+                return false;
+            }
+        }
+        catch (Exception ex)
+        {
+            Status = "mesh SetSwapChain threw " + ex.GetType().Name + ": " + ex.Message;
+            _swapChain = 0;
+            return false;
+        }
+
+        _life.MarkCreated();
+        _life.MarkAttached(2, 2);
+        ApplyCompositionScaleTransform(scaleX <= 0 ? 1f : scaleX, scaleY <= 0 ? 1f : scaleY);
+        Status = "mesh attached";
+        return true;
+    }
+
+    public void UnbindExternalSwapChain()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        try
+        {
+            var native = ScpSmooth.As<ISwapChainPanelNative>();
+            _ = native.SetSwapChain(IntPtr.Zero);
+        }
+        catch
+        {
+            // panel may already be gone
+        }
+
+        // The mesh presenter owns the swapchain lifetime.
+        _swapChain = 0;
+        Status = "idle";
+    }
+
     public void MarkRunning() => _life.MarkRunning();
 
     public void Dispose()

@@ -31,24 +31,9 @@
         <Border
             x:Name="BrdMesh"
             AutomationProperties.AutomationId="{x:Bind MeshAutomationId, Mode=OneWay}"
-            Background="#E01C1C1C"
+            Background="Transparent"
             Visibility="{x:Bind helpers:BindHelpers.SurfaceToVisibility(Surface, helpers:GallerySurfaceBind.Mesh), Mode=OneWay}">
-            <StackPanel
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"
-                Spacing="8">
-                <ic:FluentIcon
-                    HorizontalAlignment="Center"
-                    Icon="Cube"
-                    IconVariant="Regular"
-                    IconSize="48"
-                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                <TextBlock
-                    HorizontalAlignment="Center"
-                    Style="{StaticResource BodyTextBlockStyle}"
-                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                    Text="3D preview" />
-            </StackPanel>
+            <controls:SmoothMeshSurface x:Name="SrfMesh" />
         </Border>
     </Grid>
 </UserControl>

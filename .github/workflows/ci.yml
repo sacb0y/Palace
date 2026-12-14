@@ -78,6 +78,18 @@ jobs:
           Copy-Item -Force $dll.FullName Native/smooth/win-x64/palace_smooth.dll
           Write-Host "Packaged $($dll.FullName) -> Native/smooth/win-x64/palace_smooth.dll"
 
+      - name: Build palace_mesh3d.dll (Diligent + ufbx)
+        shell: pwsh
+        run: |
+          $build = "Native/mesh3d/build"
+          cmake -S Native/mesh3d -B $build -A x64 -DCMAKE_BUILD_TYPE=Release -DPALACE_MESH3D_WITH_DILIGENT=ON
+          cmake --build $build --config Release --parallel --target palace_mesh3d
+          New-Item -ItemType Directory -Force -Path Native/mesh3d/win-x64 | Out-Null
+          $dll = Get-ChildItem -Path $build -Recurse -Filter palace_mesh3d.dll | Select-Object -First 1
+          if (-not $dll) { throw "palace_mesh3d.dll not found after cmake build" }
+          Copy-Item -Force $dll.FullName Native/mesh3d/win-x64/palace_mesh3d.dll
+          Write-Host "Packaged $($dll.FullName) -> Native/mesh3d/win-x64/palace_mesh3d.dll"
+
       - name: Save DiligentCore _deps cache
         if: always() && steps.cache-diligent.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4

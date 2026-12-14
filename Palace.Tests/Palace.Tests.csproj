@@ -145,6 +145,11 @@
     <Compile Include="..\Helpers\SmoothViewport.cs" Link="SmoothViewport.cs" />
     <Compile Include="..\Helpers\SmoothZoomHud.cs" Link="SmoothZoomHud.cs" />
     <Compile Include="..\Helpers\SmoothStillGate.cs" Link="SmoothStillGate.cs" />
+    <Compile Include="..\Helpers\MeshCamera.cs" Link="MeshCamera.cs" />
+    <Compile Include="..\Helpers\MeshTurntable.cs" Link="MeshTurntable.cs" />
+    <Compile Include="..\Helpers\MeshPaging.cs" Link="MeshPaging.cs" />
+    <Compile Include="..\Helpers\MeshBackground.cs" Link="MeshBackground.cs" />
+    <Compile Include="..\Helpers\MeshViewerSession.cs" Link="MeshViewerSession.cs" />
     <Compile Include="..\Helpers\SmoothStillLifecycle.cs" Link="SmoothStillLifecycle.cs" />
     <Compile Include="..\Helpers\SmoothStillLoadGate.cs" Link="SmoothStillLoadGate.cs" />
     <Compile Include="..\Helpers\SmoothStillLoadSequencer.cs" Link="SmoothStillLoadSequencer.cs" />

@@ -163,6 +163,42 @@ public sealed partial class GalleryWindow : Window
 
     private void BtnGalleryWindowClose_Click(object sender, RoutedEventArgs e) => Close();
 
+    private void BtnGalleryWindowMeshFrame_Click(object sender, RoutedEventArgs e) =>
+        SrfViewer.Mesh.FrameModel();
+
+    private void BtnGalleryWindowMeshReset_Click(object sender, RoutedEventArgs e) =>
+        SrfViewer.Mesh.ResetView();
+
+    private void BtnGalleryWindowMeshWireframe_Click(object sender, RoutedEventArgs e) =>
+        SrfViewer.Mesh.ToggleWireframe();
+
+    private void BtnGalleryWindowMeshTurntable_Click(object sender, RoutedEventArgs e) =>
+        SrfViewer.Mesh.ToggleTurntable();
+
+    private void MeshShadingLit_Click(object sender, RoutedEventArgs e) =>
+        SrfViewer.Mesh.SetShading(MeshShadingMode.Lit);
+
+    private void MeshShadingBase_Click(object sender, RoutedEventArgs e) =>
+        SrfViewer.Mesh.SetShading(MeshShadingMode.BaseColour);
+
+    private void MeshShadingToon_Click(object sender, RoutedEventArgs e) =>
+        SrfViewer.Mesh.SetShading(MeshShadingMode.Toon);
+
+    private void MeshBackgroundTheme_Click(object sender, RoutedEventArgs e) =>
+        SrfViewer.Mesh.SetBackground(MeshBackgroundMode.ThemeGradient);
+
+    private void MeshBackgroundNeutral_Click(object sender, RoutedEventArgs e) =>
+        SrfViewer.Mesh.SetBackground(MeshBackgroundMode.NeutralGrey);
+
+    private void MeshBackgroundDark_Click(object sender, RoutedEventArgs e) =>
+        SrfViewer.Mesh.SetBackground(MeshBackgroundMode.Dark);
+
+    private void MeshBackgroundLight_Click(object sender, RoutedEventArgs e) =>
+        SrfViewer.Mesh.SetBackground(MeshBackgroundMode.Light);
+
+    private void MeshBackgroundChecker_Click(object sender, RoutedEventArgs e) =>
+        SrfViewer.Mesh.SetBackground(MeshBackgroundMode.Checker);
+
     private void ViewerToolbar_Holding(object sender, HoldingRoutedEventArgs e)
     {
         // Gaps between toolbar buttons must not open the asset context menu.
@@ -237,6 +273,27 @@ public sealed partial class GalleryWindow : Window
             && SmoothZoomHud.TogglesGrid(control, (int)e.Key))
         {
             SrfSmoothStill.TogglePixelGrid();
+            e.Handled = true;
+            return;
+        }
+
+        if (Gallery.IsMesh && SrfViewer.Mesh.HandleKey(e.Key, shift, control))
+        {
+            e.Handled = true;
+            return;
+        }
+
+        if (Gallery.IsMesh && e.Key is VirtualKey.PageUp or VirtualKey.PageDown)
+        {
+            if (e.Key == VirtualKey.PageUp)
+            {
+                Gallery.GoPreviousCommand.Execute(null);
+            }
+            else
+            {
+                Gallery.GoNextCommand.Execute(null);
+            }
+
             e.Handled = true;
             return;
         }
@@ -365,6 +422,14 @@ public sealed partial class GalleryWindow : Window
     {
         var epoch = Interlocked.Increment(ref _mediaEpoch);
         RebindStillSurfaces();
+        if (Gallery.IsMesh)
+        {
+            SrfViewer.Mesh.ShowModel(Gallery.CurrentPath);
+            BtnGalleryWindowPrev.MinWidth = MeshPaging.ModelNavHitDip;
+            BtnGalleryWindowPrev.MinHeight = MeshPaging.ModelNavHitDip;
+            BtnGalleryWindowNext.MinWidth = MeshPaging.ModelNavHitDip;
+            BtnGalleryWindowNext.MinHeight = MeshPaging.ModelNavHitDip;
+        }
 
         if (Gallery.IsVideo && Gallery.CurrentPath is not null)
         {
