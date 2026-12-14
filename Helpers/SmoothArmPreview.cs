@@ -20,24 +20,29 @@ public static class SmoothArmPreview
     /// </summary>
     public const int AspectStandInLongEdge = 10000;
 
+    public enum LoadFailureReason
+    {
+        PathNull = 0,
+        DecodeFatal = 1,
+        DecodeNull = 2,
+        Exception = 3,
+        WatchdogTimeout = 4,
+        PoolPrep = 5,
+        GpuUnavailable = 6,
+        HostStartExhausted = 7,
+    }
+
     public enum LoadFailureRoute
     {
-        Ignore = 0,
-        Dedup = 1,
-        LegacyFallback = 2,
-        PreviewRetryPill = 3,
+        Dedup = 0,
+        LegacyFallback = 1,
+        PreviewRetryPill = 2,
     }
 
     public readonly record struct StageChrome(
         float HostOpacity,
         bool ShowHud,
         bool ShowPreview);
-
-    public readonly record struct OnScreenRect(
-        float Left,
-        float Top,
-        float Width,
-        float Height);
 
     /// <summary>
     /// Preview bitmap is drawn at native pixels, then scaled so one preview
@@ -67,14 +72,15 @@ public static class SmoothArmPreview
     }
 
     /// <summary>
-    /// Full-res size for preview transform: current-load stored dims, else catalog,
-    /// else aspect stand-in from the preview bitmap (never preview pixel size as full-res).
+    /// Full-res size for preview transform: current-load stored dims, else
+    /// <c>GalleryViewModel.LayoutPixelSize</c> (native, then header, then catalog),
+    /// else aspect stand-in from the preview bitmap.
     /// </summary>
     public static (int Width, int Height) ResolveFullResSize(
         int storedW,
         int storedH,
-        int? catalogW,
-        int? catalogH,
+        int? layoutW,
+        int? layoutH,
         int previewW,
         int previewH)
     {
@@ -83,9 +89,9 @@ public static class SmoothArmPreview
             return (storedW, storedH);
         }
 
-        if (catalogW is > 1 && catalogH is > 1)
+        if (layoutW is > 1 && layoutH is > 1)
         {
-            return (catalogW.Value, catalogH.Value);
+            return (layoutW.Value, layoutH.Value);
         }
 
         if (previewW > 0 && previewH > 0)
@@ -100,6 +106,45 @@ public static class SmoothArmPreview
         }
 
         return (1, 1);
+    }
+
+    /// <summary>
+    /// When the full-res size used for the preview differs from Working, scale
+    /// zoom so the on-screen width stays put.
+    /// </summary>
+    public static float ScaleZoomForFullSizeChange(float zoom, int oldOrientedW, int newOrientedW)
+    {
+        if (oldOrientedW <= 0 || newOrientedW <= 0 || oldOrientedW == newOrientedW)
+        {
+            return zoom;
+        }
+
+        return zoom * (oldOrientedW / (float)newOrientedW);
+    }
+
+    /// <summary>
+    /// If oriented full-res axes disagree with the already-upright preview
+    /// bitmap, swap so scale stays uniform (no squash).
+    /// </summary>
+    public static (int Width, int Height) AlignFullResToPreviewAspect(
+        int fullW,
+        int fullH,
+        int previewW,
+        int previewH)
+    {
+        if (fullW < 2 || fullH < 2 || previewW < 2 || previewH < 2)
+        {
+            return (Math.Max(1, fullW), Math.Max(1, fullH));
+        }
+
+        if (fullW == fullH || previewW == previewH)
+        {
+            return (fullW, fullH);
+        }
+
+        var previewWide = previewW > previewH;
+        var fullWide = fullW > fullH;
+        return previewWide == fullWide ? (fullW, fullH) : (fullH, fullW);
     }
 
     /// <summary>
@@ -140,30 +185,41 @@ public static class SmoothArmPreview
             ShowPreview: !effectivelyArmed && hasPreviewSource && showsArmPreview);
     }
 
+    public static LoadFailureReason ReasonForDecodeFailure(string decodeReason) =>
+        decodeReason switch
+        {
+            "path_null" => LoadFailureReason.PathNull,
+            "decode_fatal" => LoadFailureReason.DecodeFatal,
+            "decode_null" => LoadFailureReason.DecodeNull,
+            "watchdog" => LoadFailureReason.WatchdogTimeout,
+            _ => LoadFailureReason.Exception,
+        };
+
+    public static string LogLabel(LoadFailureReason reason) =>
+        reason switch
+        {
+            LoadFailureReason.PathNull => "decode:path_null",
+            LoadFailureReason.DecodeFatal => "decode:decode_fatal",
+            LoadFailureReason.DecodeNull => "decode:decode_null",
+            LoadFailureReason.Exception => "decode:exception",
+            LoadFailureReason.WatchdogTimeout => "decode:watchdog",
+            LoadFailureReason.PoolPrep => "pool_prep",
+            LoadFailureReason.GpuUnavailable => "gpu_unavailable",
+            LoadFailureReason.HostStartExhausted => "host_start_exhausted",
+            _ => throw new ArgumentOutOfRangeException(nameof(reason), reason, null),
+        };
+
     /// <summary>
-    /// Host failures → legacy. Transient retryables (watchdog) → preview pill only
-    /// when Smooth is not armed and a live arming preview exists. Epoch dedup first.
+    /// WatchdogTimeout → preview Retry pill when unarmed with a live preview.
+    /// Every other typed reason goes to legacy.
     /// </summary>
     public static LoadFailureRoute RouteLoadFailure(
-        string reason,
-        bool debugMode,
-        bool galleryBound,
-        bool alreadyRaisedThisEpoch,
+        LoadFailureReason reason,
         bool viewportArmed,
         bool hasPreviewSource,
         bool showsArmPreview)
     {
-        if (debugMode || !galleryBound)
-        {
-            return LoadFailureRoute.Ignore;
-        }
-
-        if (alreadyRaisedThisEpoch)
-        {
-            return LoadFailureRoute.Dedup;
-        }
-
-        if (IsTransientRetryable(reason)
+        if (reason == LoadFailureReason.WatchdogTimeout
             && !viewportArmed
             && hasPreviewSource
             && showsArmPreview)
@@ -174,9 +230,27 @@ public static class SmoothArmPreview
         return LoadFailureRoute.LegacyFallback;
     }
 
-    public static bool IsTransientRetryable(string reason) =>
-        reason.StartsWith("watchdog", StringComparison.OrdinalIgnoreCase)
-        || reason.StartsWith("cancel", StringComparison.OrdinalIgnoreCase);
+    /// <summary>
+    /// Same-epoch host failure after the Retry pill overrides the pill and
+    /// goes to legacy. Repeat of the same route stays deduped.
+    /// </summary>
+    public static LoadFailureRoute ResolveEpochFailure(
+        bool alreadyRaisedThisEpoch,
+        bool priorWasRetryPill,
+        LoadFailureRoute incoming)
+    {
+        if (!alreadyRaisedThisEpoch)
+        {
+            return incoming;
+        }
+
+        if (priorWasRetryPill && incoming == LoadFailureRoute.LegacyFallback)
+        {
+            return LoadFailureRoute.LegacyFallback;
+        }
+
+        return LoadFailureRoute.Dedup;
+    }
 
     public static bool ShouldRevealIndicator(
         double previewAgeMs,
@@ -211,55 +285,4 @@ public static class SmoothArmPreview
     /// </summary>
     public static bool ShouldReapplyOpeningScale(bool previewViewEstablished) =>
         !previewViewEstablished;
-
-    /// <summary>
-    /// On-screen DIP rect for the preview bitmap under <see cref="PreviewTransform"/>.
-    /// </summary>
-    public static OnScreenRect PreviewOnScreenRect(
-        float zoom,
-        float tx,
-        float ty,
-        float dpiScaleX,
-        float dpiScaleY,
-        int fullResWidth,
-        int fullResHeight,
-        int previewWidth,
-        int previewHeight)
-    {
-        var t = PreviewTransform(
-            zoom, tx, ty, dpiScaleX, dpiScaleY,
-            fullResWidth, fullResHeight, previewWidth, previewHeight);
-        return new OnScreenRect(
-            t.TranslateXDip,
-            t.TranslateYDip,
-            previewWidth * t.ScaleX,
-            previewHeight * t.ScaleY);
-    }
-
-    /// <summary>
-    /// On-screen DIP rect for an armed Fit/cover transform (device pan ÷ DPI).
-    /// </summary>
-    public static OnScreenRect ArmedOnScreenRect(
-        float zoom,
-        float tx,
-        float ty,
-        float dpiScaleX,
-        float dpiScaleY,
-        int orientedWidth,
-        int orientedHeight)
-    {
-        var sx = dpiScaleX > 0.01f ? dpiScaleX : 1f;
-        var sy = dpiScaleY > 0.01f ? dpiScaleY : 1f;
-        return new OnScreenRect(
-            tx / sx,
-            ty / sy,
-            orientedWidth * zoom / sx,
-            orientedHeight * zoom / sy);
-    }
-
-    public static bool OnScreenRectsEqual(OnScreenRect a, OnScreenRect b, float epsilon = 0.75f) =>
-        MathF.Abs(a.Left - b.Left) <= epsilon
-        && MathF.Abs(a.Top - b.Top) <= epsilon
-        && MathF.Abs(a.Width - b.Width) <= epsilon
-        && MathF.Abs(a.Height - b.Height) <= epsilon;
 }

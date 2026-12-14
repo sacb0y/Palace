@@ -43,6 +43,8 @@ public sealed partial class SmoothStillSurface : UserControl
     private int _hostStartFailCount;
     /// <summary>Bind epoch for which a legacy fallback was already armed.</summary>
     private int _legacyFallbackEpoch = int.MinValue;
+    /// <summary>True when this epoch's arm was the transient Retry pill, not legacy.</summary>
+    private bool _legacyFallbackWasRetryPill;
     private readonly SwipeZoomRestore _zoomRestore = new();
     private SwipeZoomRestore.Snapshot? _pendingZoomRestore;
     private bool _browseSwipeActive;
@@ -109,6 +111,7 @@ public sealed partial class SmoothStillSurface : UserControl
     private bool _debugMode;
     private bool _showDebugToolbar;
     private Windows.UI.ViewManagement.UISettings? _uiSettings;
+    private Windows.Foundation.TypedEventHandler<Windows.UI.ViewManagement.UISettings, object>? _animationsChangedHandler;
     private bool _animationsEnabled = true;
 
     /// <summary>Debug / status line for the debug host shell.</summary>
@@ -191,6 +194,7 @@ public sealed partial class SmoothStillSurface : UserControl
 
     private void SmoothStillSurface_Unloaded(object sender, RoutedEventArgs e)
     {
+        UnhookUiSettings();
         UnhookSmoothPanel();
         SmoothPresenterLog.AppendNote(
             CatalogStore.DataDir(),
@@ -580,7 +584,7 @@ public sealed partial class SmoothStillSurface : UserControl
             {
                 RaiseStatus(SmoothDeviceLostRecreatePolicy.ExhaustedMessage);
                 // Per-epoch arm dedups; re-raise after a dropped fallback on page.
-                RaiseNeedLegacyFallback(CatalogStore.DataDir(), "gpu_unavailable");
+                RaiseNeedLegacyFallback(CatalogStore.DataDir(), SmoothArmPreview.LoadFailureReason.GpuUnavailable);
                 return;
             }
 
@@ -733,7 +737,7 @@ public sealed partial class SmoothStillSurface : UserControl
         if (_sourcePath is null)
         {
             LogDecodeExit("path_null_after_arming", epoch);
-            MarkDecodeFailed(dataDir, "path_null");
+            MarkDecodeFailed(dataDir, SmoothArmPreview.ReasonForDecodeFailure("path_null"));
             return;
         }
 
@@ -753,7 +757,7 @@ public sealed partial class SmoothStillSurface : UserControl
                     $"fatal={fatal} decodedNull={decoded is null} canceled={loadToken.IsCancellationRequested}");
                 if (fatal && epoch == _bindEpoch && !loadToken.IsCancellationRequested)
                 {
-                    MarkDecodeFailed(dataDir, "decode_fatal");
+                    MarkDecodeFailed(dataDir, SmoothArmPreview.ReasonForDecodeFailure("decode_fatal"));
                 }
 
                 return;
@@ -766,7 +770,7 @@ public sealed partial class SmoothStillSurface : UserControl
                     dataDir,
                     "smooth_pool decode_done failed path=" + Path.GetFileName(_sourcePath));
                 LogDecodeExit("decode_null", epoch);
-                MarkDecodeFailed(dataDir, "decode_null");
+                MarkDecodeFailed(dataDir, SmoothArmPreview.ReasonForDecodeFailure("decode_null"));
                 return;
             }
 
@@ -791,7 +795,7 @@ public sealed partial class SmoothStillSurface : UserControl
             LogDecodeExit("exception", epoch, ex.GetType().Name + ":" + ex.Message);
             if (epoch == _bindEpoch)
             {
-                MarkDecodeFailed(dataDir, "exception");
+                MarkDecodeFailed(dataDir, SmoothArmPreview.ReasonForDecodeFailure("exception"));
             }
         }
         finally
@@ -1053,6 +1057,7 @@ public sealed partial class SmoothStillSurface : UserControl
         _gpuUnavailable = false;
         _hostStartFailCount = 0;
         _legacyFallbackEpoch = int.MinValue;
+        _legacyFallbackWasRetryPill = false;
         _browseSwipeActive = false;
         _afterPinchAwaitingLift = false;
         _pendingZoomRestore = null;
@@ -1256,10 +1261,9 @@ public sealed partial class SmoothStillSurface : UserControl
         var (dipW, dipH, sx, sy) = PanelMetrics();
         var panelW = (float)(dipW * sx);
         var panelH = (float)(dipH * sy);
-        var (fitW, fitH) = PreviewFitSourceSize();
-        var orient = SmoothViewport.ExifOrient.FromExif(_exifOrientation, fitW, fitH);
-        var coverW = _presenter.IsViewportArmed ? _presenter.OrientedWidth : orient.OrientedWidth;
-        var coverH = _presenter.IsViewportArmed ? _presenter.OrientedHeight : orient.OrientedHeight;
+        var (orientW, orientH) = PreviewOrientedSize();
+        var coverW = _presenter.IsViewportArmed ? _presenter.OrientedWidth : orientW;
+        var coverH = _presenter.IsViewportArmed ? _presenter.OrientedHeight : orientH;
         var cover = SmoothViewportArmPolicy.CoverCentered(
             panelW,
             panelH,
@@ -1404,6 +1408,7 @@ public sealed partial class SmoothStillSurface : UserControl
     private Task ApplyWorkingResultAsync(SmoothWorkingDecodeResult result)
     {
         _working = result;
+        var oldOriented = PreviewOrientedSize();
         _storedW = result.Width;
         _storedH = result.Height;
         if (ImgArmPreview?.Source is not null && _life.ShowsArmPreview)
@@ -1411,6 +1416,17 @@ public sealed partial class SmoothStillSurface : UserControl
             if (SmoothZoomHud.IsAtFit(_zoom, _fitZoom) && !_panning && !_pinching)
             {
                 SeedPreviewOpeningView();
+            }
+            else if (_previewViewEstablished)
+            {
+                var newOriented = PreviewOrientedSize();
+                if (oldOriented.W != newOriented.W)
+                {
+                    _zoom = SmoothArmPreview.ScaleZoomForFullSizeChange(
+                        _zoom, oldOriented.W, newOriented.W);
+                    _targetZoom = _zoom;
+                    _transformDirty = true;
+                }
             }
 
             SyncArmPreviewTransform();
@@ -1528,10 +1544,10 @@ public sealed partial class SmoothStillSurface : UserControl
         RaiseTiles(SmoothTilePoolPrepPolicy.FailedMessage);
         RaiseStatus(SmoothTilePoolPrepPolicy.FailedMessage);
         SyncArmedStageChrome();
-        RaiseNeedLegacyFallback(dataDir, "pool_prep");
+        RaiseNeedLegacyFallback(dataDir, SmoothArmPreview.LoadFailureReason.PoolPrep);
     }
 
-    private void MarkDecodeFailed(string? dataDir, string reason)
+    private void MarkDecodeFailed(string? dataDir, SmoothArmPreview.LoadFailureReason reason)
     {
         if (_life.IsFailed || _life.IsArmed || !_life.SessionLive)
         {
@@ -1543,11 +1559,11 @@ public sealed partial class SmoothStillSurface : UserControl
             SmoothStillLifecycleEffect.None));
         SmoothPresenterLog.AppendNote(
             dataDir,
-            $"smooth_pool MarkFailed reason=decode:{reason} phase={_life.ViewportPhase}");
+            $"smooth_pool MarkFailed reason={SmoothArmPreview.LogLabel(reason)} phase={_life.ViewportPhase}");
         RaiseTiles(SmoothTilePoolPrepPolicy.DecodeFailedMessage);
         RaiseStatus(SmoothTilePoolPrepPolicy.DecodeFailedMessage);
         SyncArmedStageChrome();
-        RaiseNeedLegacyFallback(dataDir, "decode:" + reason);
+        RaiseNeedLegacyFallback(dataDir, reason);
     }
 
     /// <summary>
@@ -1557,7 +1573,7 @@ public sealed partial class SmoothStillSurface : UserControl
     /// down mid-method (Bind(null) nulls <c>_presenter</c>).
     /// Dropped enqueues clear the epoch arm so a later still can fall back.
     /// </summary>
-    private void RaiseNeedLegacyFallback(string? dataDir, string reason)
+    private void RaiseNeedLegacyFallback(string? dataDir, SmoothArmPreview.LoadFailureReason reason)
     {
         if (_debugMode || _gallery is null)
         {
@@ -1565,22 +1581,23 @@ public sealed partial class SmoothStillSurface : UserControl
         }
 
         var epoch = Volatile.Read(ref _bindEpoch);
-        if (_legacyFallbackEpoch == epoch)
+        var incoming = SmoothArmPreview.RouteLoadFailure(
+            reason,
+            viewportArmed: _presenter?.IsViewportArmed == true && !_pendingArmReveal,
+            hasPreviewSource: ImgArmPreview?.Source is not null,
+            showsArmPreview: _life.ShowsArmPreview);
+        var route = SmoothArmPreview.ResolveEpochFailure(
+            alreadyRaisedThisEpoch: _legacyFallbackEpoch == epoch,
+            priorWasRetryPill: _legacyFallbackWasRetryPill,
+            incoming);
+        if (route == SmoothArmPreview.LoadFailureRoute.Dedup)
         {
             return;
         }
 
-        var route = SmoothArmPreview.RouteLoadFailure(
-            reason,
-            debugMode: false,
-            galleryBound: true,
-            alreadyRaisedThisEpoch: false,
-            viewportArmed: _presenter?.IsViewportArmed == true && !_pendingArmReveal,
-            hasPreviewSource: ImgArmPreview?.Source is not null,
-            showsArmPreview: _life.ShowsArmPreview);
-
         // One arm per bind epoch for both legacy and the transient retry pill.
         _legacyFallbackEpoch = epoch;
+        _legacyFallbackWasRetryPill = route == SmoothArmPreview.LoadFailureRoute.PreviewRetryPill;
 
         if (route == SmoothArmPreview.LoadFailureRoute.PreviewRetryPill)
         {
@@ -1604,6 +1621,7 @@ public sealed partial class SmoothStillSurface : UserControl
                 if (_legacyFallbackEpoch == epoch)
                 {
                     _legacyFallbackEpoch = int.MinValue;
+                    _legacyFallbackWasRetryPill = false;
                 }
 
                 return;
@@ -1668,7 +1686,7 @@ public sealed partial class SmoothStillSurface : UserControl
                 dataDir,
                 $"smooth_decode watchdog fail stallMs={elapsedMs:F0} reloads={_armingReloadCount}");
             _armingWatchSinceQpc = 0;
-            MarkDecodeFailed(dataDir, "watchdog");
+            MarkDecodeFailed(dataDir, SmoothArmPreview.ReasonForDecodeFailure("watchdog"));
         }
     }
 
@@ -1751,7 +1769,7 @@ public sealed partial class SmoothStillSurface : UserControl
             var exhausted = after.ExhaustedStatus ?? SmoothDeviceLostRecreatePolicy.ExhaustedMessage;
             RaiseStatus(exhausted);
             RaiseTiles(exhausted);
-            RaiseNeedLegacyFallback(CatalogStore.DataDir(), "gpu_unavailable");
+            RaiseNeedLegacyFallback(CatalogStore.DataDir(), SmoothArmPreview.LoadFailureReason.GpuUnavailable);
             return;
         }
 
@@ -1786,7 +1804,7 @@ public sealed partial class SmoothStillSurface : UserControl
             _hostStartFailCount++;
             if (_hostStartFailCount >= SmoothDeviceLostRecreatePolicy.MaxAttempts)
             {
-                RaiseNeedLegacyFallback(dataDir, "host_start_exhausted");
+                RaiseNeedLegacyFallback(dataDir, SmoothArmPreview.LoadFailureReason.HostStartExhausted);
             }
 
             return;
@@ -2054,13 +2072,12 @@ public sealed partial class SmoothStillSurface : UserControl
         }
 
         ApplyOrientationToPresenter();
-        var (fitW, fitH) = PreviewFitSourceSize();
-        var orient = SmoothViewport.ExifOrient.FromExif(_exifOrientation, fitW, fitH);
+        var (orientW, orientH) = PreviewOrientedSize();
         var (dipW, dipH, sx, sy) = PanelMetrics();
         var panelW = (float)(dipW * sx);
         var panelH = (float)(dipH * sy);
         var fit = SmoothViewportArmPolicy.FitCentered(
-            panelW, panelH, orient.OrientedWidth, orient.OrientedHeight);
+            panelW, panelH, orientW, orientH);
         _previewViewEstablished = true;
         _fitZoom = fit.FitZoom;
         _zoom = fit.Zoom;
@@ -2092,8 +2109,7 @@ public sealed partial class SmoothStillSurface : UserControl
             return;
         }
 
-        var (fitW, fitH) = PreviewFitSourceSize();
-        var orient = SmoothViewport.ExifOrient.FromExif(_exifOrientation, fitW, fitH);
+        var (orientW, orientH) = PreviewOrientedSize();
         if (_presenter.IsViewportArmed)
         {
             ApplyOrientationToPresenter();
@@ -2109,8 +2125,8 @@ public sealed partial class SmoothStillSurface : UserControl
             _tx,
             _ty,
             _fitZoom,
-            orient.OrientedWidth,
-            orient.OrientedHeight);
+            orientW,
+            orientH);
         _fitZoom = next.FitZoom;
         _zoom = next.Zoom;
         _targetZoom = next.Zoom;
@@ -2354,24 +2370,13 @@ public sealed partial class SmoothStillSurface : UserControl
     public void RotateView(bool clockwise)
     {
         _exifOrientation = SmoothViewport.ExifOrient.Rotate90(_exifOrientation, clockwise);
-        // Before arm / during build: store orientation only — except when the arm
-        // preview is up: pre-arm R must rotate the preview (B2).
-        if (_presenter is null)
-        {
-            return;
-        }
-
-        if (!SmoothViewportArmPolicy.MayApplyRotateTransform(
+        // Before arm / during build: store orientation only. ArmV2Viewport at build
+        // completion applies SetOrientation + fit. Never re-arm tone/LUT on rotate.
+        if (_presenter is null
+            || !SmoothViewportArmPolicy.MayApplyRotateTransform(
                 _presenter.IsViewportArmed,
                 _presenter.PyramidBuildRunning))
         {
-            if (PreviewIsInteractive())
-            {
-                SeedPreviewOpeningView();
-                SyncArmPreviewTransform();
-                PublishPreviewZoomChrome();
-            }
-
             return;
         }
 
@@ -2923,14 +2928,45 @@ public sealed partial class SmoothStillSurface : UserControl
 
     private (int W, int H) PreviewFitSourceSize()
     {
-        var item = _gallery?.Current;
+        var layout = _gallery?.LayoutPixelSize;
         return SmoothArmPreview.ResolveFullResSize(
             _storedW,
             _storedH,
-            item?.Width,
-            item?.Height,
+            layout?.Width,
+            layout?.Height,
             _previewBmpW,
             _previewBmpH);
+    }
+
+    /// <summary>
+    /// Oriented size used for preview fit/transform. Pending pre-arm R is stored
+    /// on <c>_exifOrientation</c> for arm; the upright preview keeps the bitmap aspect.
+    /// </summary>
+    private (int W, int H) PreviewOrientedSize()
+    {
+        var (fullW, fullH) = PreviewFitSourceSize();
+        var previewUp = ImgArmPreview?.Source is not null
+            && (_life.ShowsArmPreview || _crossfadeActive || _previewFailed);
+        var orientKey = previewUp ? 1 : _exifOrientation;
+        var orient = SmoothViewport.ExifOrient.FromExif(orientKey, fullW, fullH);
+        var w = Math.Max(1, orient.OrientedWidth);
+        var h = Math.Max(1, orient.OrientedHeight);
+        if (previewUp)
+        {
+            (w, h) = SmoothArmPreview.AlignFullResToPreviewAspect(w, h, _previewBmpW, _previewBmpH);
+        }
+
+        return (w, h);
+    }
+
+    private void CnvArmPreviewHost_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (RctArmPreviewClip is null)
+        {
+            return;
+        }
+
+        RctArmPreviewClip.Rect = new Windows.Foundation.Rect(0, 0, e.NewSize.Width, e.NewSize.Height);
     }
 
     private void SeedPreviewOpeningView()
@@ -2973,8 +3009,7 @@ public sealed partial class SmoothStillSurface : UserControl
             ImgArmPreview.RenderTransform = xf;
         }
 
-        var (fullW, fullH) = PreviewFitSourceSize();
-        var orient = SmoothViewport.ExifOrient.FromExif(_exifOrientation, fullW, fullH);
+        var (mapW, mapH) = PreviewOrientedSize();
         var (_, _, sx, sy) = PanelMetrics();
         var mapped = SmoothArmPreview.PreviewTransform(
             _zoom,
@@ -2982,8 +3017,8 @@ public sealed partial class SmoothStillSurface : UserControl
             _ty,
             sx,
             sy,
-            Math.Max(1, orient.OrientedWidth),
-            Math.Max(1, orient.OrientedHeight),
+            mapW,
+            mapH,
             _previewBmpW,
             _previewBmpH);
         xf.ScaleX = mapped.ScaleX;
@@ -3009,6 +3044,17 @@ public sealed partial class SmoothStillSurface : UserControl
         return _animationsEnabled;
     }
 
+    private void UnhookUiSettings()
+    {
+        if (_uiSettings is not null && _animationsChangedHandler is not null)
+        {
+            _uiSettings.AnimationsEnabledChanged -= _animationsChangedHandler;
+        }
+
+        _animationsChangedHandler = null;
+        _uiSettings = null;
+    }
+
     private void EnsureUiSettings()
     {
         if (_uiSettings is not null)
@@ -3020,7 +3066,7 @@ public sealed partial class SmoothStillSurface : UserControl
         {
             _uiSettings = new Windows.UI.ViewManagement.UISettings();
             _animationsEnabled = _uiSettings.AnimationsEnabled;
-            _uiSettings.AnimationsEnabledChanged += (_, _) =>
+            _animationsChangedHandler = (_, _) =>
             {
                 try
                 {
@@ -3031,6 +3077,7 @@ public sealed partial class SmoothStillSurface : UserControl
                     _animationsEnabled = true;
                 }
             };
+            _uiSettings.AnimationsEnabledChanged += _animationsChangedHandler;
         }
         catch
         {

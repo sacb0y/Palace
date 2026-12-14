@@ -283,14 +283,17 @@ public sealed class SmoothStillLoadSequencerTests
     public void TerminalSmoothFailures_RaiseNeedLegacyFallback()
     {
         var cs = StripCSharpComments(SmoothStillSurfaceSource());
-        Assert.Contains("RaiseNeedLegacyFallback(dataDir, \"pool_prep\")", cs, StringComparison.Ordinal);
-        Assert.Contains("RaiseNeedLegacyFallback(dataDir, \"decode:\" + reason)", cs, StringComparison.Ordinal);
         Assert.Contains(
-            "RaiseNeedLegacyFallback(CatalogStore.DataDir(), \"gpu_unavailable\")",
+            "RaiseNeedLegacyFallback(dataDir, SmoothArmPreview.LoadFailureReason.PoolPrep)",
+            cs,
+            StringComparison.Ordinal);
+        Assert.Contains("RaiseNeedLegacyFallback(dataDir, reason)", cs, StringComparison.Ordinal);
+        Assert.Contains(
+            "RaiseNeedLegacyFallback(CatalogStore.DataDir(), SmoothArmPreview.LoadFailureReason.GpuUnavailable)",
             cs,
             StringComparison.Ordinal);
         Assert.Contains(
-            "RaiseNeedLegacyFallback(dataDir, \"host_start_exhausted\")",
+            "RaiseNeedLegacyFallback(dataDir, SmoothArmPreview.LoadFailureReason.HostStartExhausted)",
             cs,
             StringComparison.Ordinal);
         Assert.Contains("DecodeFailedNeedLegacy?.Invoke(this, EventArgs.Empty)", cs, StringComparison.Ordinal);
@@ -305,16 +308,12 @@ public sealed class SmoothStillLoadSequencerTests
         Assert.Contains("TryEnqueue", body, StringComparison.Ordinal);
         Assert.Contains("_bindEpoch", body, StringComparison.Ordinal);
 
-        // Epoch-compare early return (one arm per bind epoch) BEFORE any preview-state branch.
-        Assert.Matches(
-            @"if\s*\(\s*_legacyFallbackEpoch\s*==\s*epoch\s*\)\s*\{\s*return\s*;",
-            body);
+        // Epoch membership is evaluated, then ResolveEpochFailure may override a
+        // prior Retry pill with legacy. Preview reads happen for routing, not as a
+        // shortcut that skips host failures.
         var epochGuard = body.IndexOf("_legacyFallbackEpoch == epoch", StringComparison.Ordinal);
-        Assert.True(epochGuard >= 0, "epoch guard missing");
-        var previewBeforeEpoch = body.IndexOf("ImgArmPreview", StringComparison.Ordinal);
-        Assert.True(
-            previewBeforeEpoch < 0 || previewBeforeEpoch > epochGuard,
-            "RaiseNeedLegacyFallback must not read preview state before the epoch check");
+        Assert.True(epochGuard >= 0, "epoch check missing");
+        Assert.Contains("ResolveEpochFailure", body, StringComparison.Ordinal);
         Assert.True(
             body.IndexOf("ShowPreviewLoadFailure", StringComparison.Ordinal) > epochGuard,
             "ShowPreviewLoadFailure must follow the epoch check");
@@ -338,7 +337,7 @@ public sealed class SmoothStillLoadSequencerTests
 
         // Tick _gpuUnavailable branch must re-raise (dead GPU after dropped page).
         Assert.Matches(
-            @"if\s*\(\s*_gpuUnavailable\s*\)\s*\{[^}]*RaiseNeedLegacyFallback\(\s*CatalogStore\.DataDir\(\)\s*,\s*""gpu_unavailable""\s*\)",
+            @"if\s*\(\s*_gpuUnavailable\s*\)\s*\{[^}]*RaiseNeedLegacyFallback\(\s*CatalogStore\.DataDir\(\)\s*,\s*SmoothArmPreview\.LoadFailureReason\.GpuUnavailable\s*\)",
             cs);
     }
 

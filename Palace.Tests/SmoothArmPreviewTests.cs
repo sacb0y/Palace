@@ -59,6 +59,21 @@ public sealed class SmoothArmPreviewTests
     }
 
     [Fact]
+    public void MayFinishIndicatorHide_RequiresMinVisibleUnlessFading()
+    {
+        Assert.False(SmoothArmPreview.MayFinishIndicatorHide(
+            indicatorShown: true, indicatorShownForMs: 50, smoothReady: true, fadingOut: false));
+        Assert.True(SmoothArmPreview.MayFinishIndicatorHide(
+            indicatorShown: true, indicatorShownForMs: 400, smoothReady: true, fadingOut: false));
+        Assert.False(SmoothArmPreview.MayFinishIndicatorHide(
+            indicatorShown: true, indicatorShownForMs: 400, smoothReady: false, fadingOut: false));
+        Assert.False(SmoothArmPreview.MayFinishIndicatorHide(
+            indicatorShown: false, indicatorShownForMs: 400, smoothReady: true, fadingOut: false));
+        Assert.True(SmoothArmPreview.MayFinishIndicatorHide(
+            indicatorShown: false, indicatorShownForMs: 0, smoothReady: false, fadingOut: true));
+    }
+
+    [Fact]
     public void Crossfade_IsInstantCutBudgetWhenAnimationsOff()
     {
         Assert.Equal(220, SmoothArmPreview.CrossfadeDurationMs(animationsEnabled: true));
@@ -87,8 +102,8 @@ public sealed class SmoothArmPreviewTests
         var (w, h) = SmoothArmPreview.ResolveFullResSize(
             storedW: 1,
             storedH: 1,
-            catalogW: null,
-            catalogH: null,
+            layoutW: null,
+            layoutH: null,
             previewW: 384,
             previewH: 256);
         Assert.NotEqual(384, w);
@@ -96,8 +111,8 @@ public sealed class SmoothArmPreviewTests
         Assert.Equal(SmoothArmPreview.AspectStandInLongEdge, w);
         Assert.Equal(Math.Max(1, (int)MathF.Round(SmoothArmPreview.AspectStandInLongEdge / (384f / 256f))), h);
 
-        var catalog = SmoothArmPreview.ResolveFullResSize(1, 1, 3072, 2048, 384, 256);
-        Assert.Equal((3072, 2048), catalog);
+        var layout = SmoothArmPreview.ResolveFullResSize(1, 1, 3072, 2048, 384, 256);
+        Assert.Equal((3072, 2048), layout);
 
         var stored = SmoothArmPreview.ResolveFullResSize(4000, 3000, 3072, 2048, 384, 256);
         Assert.Equal((4000, 3000), stored);
@@ -132,92 +147,116 @@ public sealed class SmoothArmPreviewTests
     }
 
     [Fact]
-    public void RouteLoadFailure_HostFailuresGoLegacy_WatchdogGetsPill()
+    public void RouteLoadFailure_UsesTypedReasonsFromDecodeAndHost()
     {
-        Assert.Equal(
-            SmoothArmPreview.LoadFailureRoute.LegacyFallback,
-            SmoothArmPreview.RouteLoadFailure(
-                "gpu_unavailable",
-                debugMode: false,
-                galleryBound: true,
-                alreadyRaisedThisEpoch: false,
-                viewportArmed: true,
-                hasPreviewSource: true,
-                showsArmPreview: true));
+        var gpu = SmoothArmPreview.LoadFailureReason.GpuUnavailable;
+        var host = SmoothArmPreview.LoadFailureReason.HostStartExhausted;
+        var pool = SmoothArmPreview.LoadFailureReason.PoolPrep;
+        var decodeNull = SmoothArmPreview.ReasonForDecodeFailure("decode_null");
+        var decodeFatal = SmoothArmPreview.ReasonForDecodeFailure("decode_fatal");
+        var pathNull = SmoothArmPreview.ReasonForDecodeFailure("path_null");
+        var exception = SmoothArmPreview.ReasonForDecodeFailure("exception");
+        var watchdog = SmoothArmPreview.ReasonForDecodeFailure("watchdog");
 
-        Assert.Equal(
-            SmoothArmPreview.LoadFailureRoute.LegacyFallback,
-            SmoothArmPreview.RouteLoadFailure(
-                "decode:null",
-                debugMode: false,
-                galleryBound: true,
-                alreadyRaisedThisEpoch: false,
-                viewportArmed: false,
-                hasPreviewSource: true,
-                showsArmPreview: true));
+        Assert.Equal(SmoothArmPreview.LoadFailureReason.DecodeNull, decodeNull);
+        Assert.Equal(SmoothArmPreview.LoadFailureReason.WatchdogTimeout, watchdog);
 
-        Assert.Equal(
-            SmoothArmPreview.LoadFailureRoute.LegacyFallback,
-            SmoothArmPreview.RouteLoadFailure(
-                "host_start_exhausted",
-                debugMode: false,
-                galleryBound: true,
-                alreadyRaisedThisEpoch: false,
-                viewportArmed: false,
-                hasPreviewSource: false,
-                showsArmPreview: false));
+        foreach (var reason in new[] { gpu, host, pool, decodeNull, decodeFatal, pathNull, exception })
+        {
+            Assert.Equal(
+                SmoothArmPreview.LoadFailureRoute.LegacyFallback,
+                SmoothArmPreview.RouteLoadFailure(
+                    reason,
+                    viewportArmed: false,
+                    hasPreviewSource: true,
+                    showsArmPreview: true));
+        }
 
         Assert.Equal(
             SmoothArmPreview.LoadFailureRoute.PreviewRetryPill,
             SmoothArmPreview.RouteLoadFailure(
-                "watchdog",
-                debugMode: false,
-                galleryBound: true,
-                alreadyRaisedThisEpoch: false,
+                watchdog,
                 viewportArmed: false,
                 hasPreviewSource: true,
                 showsArmPreview: true));
 
-        // Pill never over a black/armed stage.
         Assert.Equal(
             SmoothArmPreview.LoadFailureRoute.LegacyFallback,
             SmoothArmPreview.RouteLoadFailure(
-                "watchdog",
-                debugMode: false,
-                galleryBound: true,
-                alreadyRaisedThisEpoch: false,
+                watchdog,
                 viewportArmed: true,
                 hasPreviewSource: true,
                 showsArmPreview: true));
 
-        Assert.Equal(
-            SmoothArmPreview.LoadFailureRoute.Dedup,
+        var pill = SmoothArmPreview.RouteLoadFailure(
+            watchdog,
+            viewportArmed: false,
+            hasPreviewSource: true,
+            showsArmPreview: true);
+        Assert.Equal(SmoothArmPreview.LoadFailureRoute.PreviewRetryPill, pill);
+
+        var afterPillGpu = SmoothArmPreview.ResolveEpochFailure(
+            alreadyRaisedThisEpoch: true,
+            priorWasRetryPill: true,
             SmoothArmPreview.RouteLoadFailure(
-                "gpu_unavailable",
-                debugMode: false,
-                galleryBound: true,
-                alreadyRaisedThisEpoch: true,
+                gpu,
                 viewportArmed: false,
-                hasPreviewSource: false,
-                showsArmPreview: false));
+                hasPreviewSource: true,
+                showsArmPreview: true));
+        Assert.Equal(SmoothArmPreview.LoadFailureRoute.LegacyFallback, afterPillGpu);
+
+        var repeatGpu = SmoothArmPreview.ResolveEpochFailure(
+            alreadyRaisedThisEpoch: true,
+            priorWasRetryPill: false,
+            SmoothArmPreview.RouteLoadFailure(
+                gpu,
+                viewportArmed: true,
+                hasPreviewSource: true,
+                showsArmPreview: true));
+        Assert.Equal(SmoothArmPreview.LoadFailureRoute.Dedup, repeatGpu);
     }
 
     [Fact]
-    public void OnScreenRects_MatchAtSwap_WhenFullResKnown()
+    public void Swap_KeepsOnScreenRect_WhenFullSizeChanges()
     {
-        const float zoom = 0.25f;
+        const float zoom = 0.42f;
         const float tx = 40f;
         const float ty = 60f;
         const float dpi = 1.5f;
-        const int fullW = 3072;
-        const int fullH = 2048;
         const int previewW = 384;
         const int previewH = 256;
+        // LayoutPixelSize / header before Working arrives.
+        const int oldW = 3000;
+        const int oldH = 2000;
+        // Working decode native size at swap.
+        const int newW = 3072;
+        const int newH = 2048;
 
-        var preview = SmoothArmPreview.PreviewOnScreenRect(
-            zoom, tx, ty, dpi, dpi, fullW, fullH, previewW, previewH);
-        var armed = SmoothArmPreview.ArmedOnScreenRect(
-            zoom, tx, ty, dpi, dpi, fullW, fullH);
-        Assert.True(SmoothArmPreview.OnScreenRectsEqual(preview, armed));
+        var before = SmoothArmPreview.PreviewTransform(
+            zoom, tx, ty, dpi, dpi, oldW, oldH, previewW, previewH);
+        var beforeW = previewW * before.ScaleX;
+        var beforeH = previewH * before.ScaleY;
+
+        var scaled = SmoothArmPreview.ScaleZoomForFullSizeChange(zoom, oldW, newW);
+        var after = SmoothArmPreview.PreviewTransform(
+            scaled, tx, ty, dpi, dpi, newW, newH, previewW, previewH);
+        var afterW = previewW * after.ScaleX;
+        var afterH = previewH * after.ScaleY;
+
+        Assert.Equal(beforeW, afterW, 3);
+        Assert.Equal(before.TranslateXDip, after.TranslateXDip, 3);
+        Assert.Equal(before.TranslateYDip, after.TranslateYDip, 3);
+        // Same aspect: height stays put as well.
+        Assert.Equal(beforeH, afterH, 2);
+        Assert.NotEqual(zoom, scaled);
+    }
+
+    [Fact]
+    public void AlignFullResToPreviewAspect_SwapsWhenAxesDisagree()
+    {
+        var aligned = SmoothArmPreview.AlignFullResToPreviewAspect(4000, 3000, 300, 400);
+        Assert.Equal((3000, 4000), aligned);
+        var same = SmoothArmPreview.AlignFullResToPreviewAspect(4000, 3000, 400, 300);
+        Assert.Equal((4000, 3000), same);
     }
 }

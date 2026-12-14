@@ -75,7 +75,11 @@
             x:Name="CnvArmPreviewHost"
             HorizontalAlignment="Stretch"
             VerticalAlignment="Stretch"
-            IsHitTestVisible="False">
+            IsHitTestVisible="False"
+            SizeChanged="CnvArmPreviewHost_SizeChanged">
+            <Canvas.Clip>
+                <RectangleGeometry x:Name="RctArmPreviewClip" />
+            </Canvas.Clip>
             <Image
                 x:Name="ImgArmPreview"
                 Canvas.Left="0"
