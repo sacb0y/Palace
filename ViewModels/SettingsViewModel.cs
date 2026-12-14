@@ -25,6 +25,12 @@ public partial class SettingsViewModel : ObservableObject
     private readonly ICloudLibraryFactory _libraries;
     private readonly LoadGate _load = new();
 
+    /// <summary>
+    /// Settings page sets this on Loaded / Unloaded. Swatch ImageBrush rebuild must not run
+    /// after the page (or window) is gone — that throws COMException 0x800710DD.
+    /// </summary>
+    public bool PresetSwatchesArmed { get; set; }
+
     public SettingsViewModel(
         CatalogService catalog,
         AccessService access,
@@ -931,13 +937,17 @@ public partial class SettingsViewModel : ObservableObject
             item.IsBroken = broken;
             item.ToolTipText = RecentCustomBackgrounds.Tooltip(entry.DisplayName, entry.DateAddedUtc);
             // Thumbs: DecodePixelWidth once, cached on the item. Never blur/darken tiles.
-            if (broken)
+            // Skip brush work after Unloaded (same closed-window class as packaged presets).
+            if (PresetSwatchesArmed)
             {
-                item.Swatch = BuildBrokenCustomSwatch();
-            }
-            else if (item.Swatch is null || pathChanged)
-            {
-                item.Swatch = BuildRecentCustomSwatch(path!);
+                if (broken)
+                {
+                    item.Swatch = BuildBrokenCustomSwatch();
+                }
+                else if (item.Swatch is null || pathChanged)
+                {
+                    item.Swatch = BuildRecentCustomSwatch(path!);
+                }
             }
 
             ordered.Add(item);
@@ -1095,9 +1105,20 @@ public partial class SettingsViewModel : ObservableObject
             {
                 Id = kind,
                 Name = ShellBackground.PresetDisplayName(kind),
-                SelectionKey = ShellPresetSelection.KeyFor(kind),
-                Swatch = BuildPresetSwatch(kind)
+                SelectionKey = ShellPresetSelection.KeyFor(kind)
             };
+            if (PresetSwatchesArmed)
+            {
+                try
+                {
+                    item.Swatch = BuildPresetSwatch(kind, item);
+                }
+                catch (Exception ex) when (WinrtClosedObject.Matches(ex))
+                {
+                    // Leave this swatch null; keep Armed so a still-live page can refresh later.
+                }
+            }
+
             BackgroundPresets.Add(item);
             BucketFor(kind).Add(item);
         }
@@ -1117,22 +1138,35 @@ public partial class SettingsViewModel : ObservableObject
 
     private void RefreshPresetSwatches()
     {
-        foreach (var item in BackgroundPresets)
+        if (!PresetSwatchesArmed)
         {
-            if (item.IsAddCustom)
+            return;
+        }
+
+        try
+        {
+            foreach (var item in BackgroundPresets)
             {
-                item.Swatch = BuildAddCustomSwatch();
+                if (item.IsAddCustom)
+                {
+                    item.Swatch = BuildAddCustomSwatch();
+                }
+                else if (item.IsRecentCustom)
+                {
+                    item.Swatch = item.IsBroken || string.IsNullOrWhiteSpace(item.RecentImagePath)
+                        ? BuildBrokenCustomSwatch()
+                        : BuildRecentCustomSwatch(item.RecentImagePath!);
+                }
+                else
+                {
+                    item.Swatch = BuildPresetSwatch(item.Id, item);
+                }
             }
-            else if (item.IsRecentCustom)
-            {
-                item.Swatch = item.IsBroken || string.IsNullOrWhiteSpace(item.RecentImagePath)
-                    ? BuildBrokenCustomSwatch()
-                    : BuildRecentCustomSwatch(item.RecentImagePath!);
-            }
-            else
-            {
-                item.Swatch = BuildPresetSwatch(item.Id);
-            }
+        }
+        catch (Exception ex) when (WinrtClosedObject.Matches(ex))
+        {
+            // Page/window closed mid-rebuild (LoadAsync or theme flip after Unloaded).
+            PresetSwatchesArmed = false;
         }
     }
 
@@ -1218,16 +1252,40 @@ public partial class SettingsViewModel : ObservableObject
         return ShellBackground.IsLightChrome(SelectedTheme, systemLight);
     }
 
-    private Brush BuildPresetSwatch(ShellPresetKind kind)
+    private Brush BuildPresetSwatch(ShellPresetKind kind, ShellPresetItem? item)
     {
         var light = PresetSwatchLightChrome();
         if (ShellBackground.IsPackagedImagePreset(kind))
         {
-            return new ImageBrush
+            // Callers must not reach here when PresetSwatchesArmed is false (RefreshPresetSwatches
+            // / EnsureBackgroundPresets gate). Creating BitmapImage after Unloaded throws 0x800710DD.
+            var bmp = new BitmapImage(new Uri(ShellBackground.PackagedThumbUri(kind, light)));
+            var brush = new ImageBrush
             {
-                ImageSource = new BitmapImage(new Uri(ShellBackground.PackagedThumbUri(kind, light))),
+                ImageSource = bmp,
                 Stretch = Stretch.UniformToFill
             };
+            if (item is not null)
+            {
+                bmp.ImageFailed += (_, _) =>
+                {
+                    if (!PresetSwatchesArmed || !ReferenceEquals(item.Swatch, brush))
+                    {
+                        return;
+                    }
+
+                    try
+                    {
+                        item.Swatch = BuildBrokenCustomSwatch();
+                    }
+                    catch (Exception ex) when (WinrtClosedObject.Matches(ex))
+                    {
+                        PresetSwatchesArmed = false;
+                    }
+                };
+            }
+
+            return brush;
         }
 
         if (kind == ShellPresetKind.Custom && HasWallpaper && !string.IsNullOrWhiteSpace(WallpaperPath))
@@ -1244,9 +1302,14 @@ public partial class SettingsViewModel : ObservableObject
                     Stretch = Stretch.UniformToFill
                 };
             }
+            catch (Exception ex) when (WinrtClosedObject.Matches(ex))
+            {
+                PresetSwatchesArmed = false;
+                throw;
+            }
             catch
             {
-                // Fall through to solid placeholder.
+                // Missing/unreadable custom file — solid placeholder below.
             }
         }
 

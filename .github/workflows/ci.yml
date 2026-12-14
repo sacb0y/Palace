@@ -160,6 +160,7 @@ jobs:
           dotnet build Palace.csproj -c Debug -p:Platform=x64 -r win-x64
           --no-restore --no-incremental
 
+      # Assets loose-output copy is asserted by PalaceVerifyCopiedAssets in Palace.csproj.
       # Packaged path used by BuildAndRun.ps1 / winapp (single-project MSIX).
       # Unsigned: no cert secret required; still exercises GenerateAppxPackageOnBuild.
       - name: Setup MSBuild
@@ -198,6 +199,26 @@ jobs:
               throw "palace_smooth.dll not at MSIX package root. Found: $($any -join '; ')"
             }
             Write-Host "OK: palace_smooth.dll at MSIX package root"
+            $thumbHits = @($names | Where-Object { $_ -eq "Assets/Backgrounds/ribbons-dark-thumb.jpg" })
+            if ($thumbHits.Count -ne 1) {
+              $anyThumb = @($names | Where-Object { $_ -match "ribbons-dark-thumb\.jpg$" })
+              throw "ribbons-dark-thumb.jpg must appear once in the MSIX (count $($thumbHits.Count)). Found: $($anyThumb -join '; ')"
+            }
+            $assetDupes = @($names | Where-Object { $_ -match "(^|/)Assets/" } | Group-Object | Where-Object { $_.Count -gt 1 })
+            if ($assetDupes.Count -gt 0) {
+              throw "Duplicate Assets entries in MSIX: $($assetDupes.Name -join '; ')"
+            }
+            foreach ($logo in @(
+              "Assets/StoreLogo.png",
+              "Assets/Square150x150Logo.png",
+              "Assets/Square44x44Logo.png",
+              "Assets/Wide310x150Logo.png",
+              "Assets/SplashScreen.png"
+            )) {
+              $hits = @($names | Where-Object { $_ -eq $logo })
+              if ($hits.Count -ne 1) { throw "MSIX logo $logo count $($hits.Count)" }
+            }
+            Write-Host "OK: MSIX Assets packaged once, manifest logos present"
           } finally {
             $zip.Dispose()
           }

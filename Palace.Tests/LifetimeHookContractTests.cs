@@ -221,6 +221,32 @@ public sealed class LifetimeHookContractTests
     }
 
     [Fact]
+    public void SettingsPage_IsLoadedAfterLoadAsync_BeforeSwatchRefresh_NoCtorSubscriptions()
+    {
+        var cs = File.ReadAllText(Path.Combine(RepoRoot(), "Pages", "SettingsPage.xaml.cs"))
+            .Replace("\r\n", "\n");
+
+        // Constructor must not permanently += ActualThemeChanged / PropertyChanged.
+        var ctor = cs.IndexOf("public SettingsPage()", StringComparison.Ordinal);
+        var loaded = cs.IndexOf("private async void SettingsPage_Loaded", ctor, StringComparison.Ordinal);
+        Assert.True(ctor >= 0 && loaded > ctor);
+        var ctorBody = cs[ctor..loaded];
+        Assert.DoesNotContain("ActualThemeChanged +=", ctorBody, StringComparison.Ordinal);
+        Assert.DoesNotContain("ViewModel.PropertyChanged +=", ctorBody, StringComparison.Ordinal);
+
+        // Scope to SettingsPage_Loaded only — ActualThemeChanged also has if (!IsLoaded).
+        var loadedEnd = cs.IndexOf("\n    private ", loaded + 1, StringComparison.Ordinal);
+        Assert.True(loadedEnd > loaded);
+        var loadedBody = cs[loaded..loadedEnd];
+        var loadAsync = loadedBody.IndexOf("ViewModel.LoadAsync", StringComparison.Ordinal);
+        var loadedGate = loadedBody.IndexOf("if (!IsLoaded)", loadAsync, StringComparison.Ordinal);
+        var refresh = loadedBody.IndexOf("RefreshBackgroundPresetSwatches", loadedGate, StringComparison.Ordinal);
+        Assert.True(
+            loadAsync >= 0 && loadedGate > loadAsync && refresh > loadedGate,
+            "SettingsPage_Loaded must check IsLoaded after LoadAsync before rebuilding swatches");
+    }
+
+    [Fact]
     public void GalleryStillSurface_RehooksWheelAndDpiOnLoaded()
     {
         var cs = File.ReadAllText(Path.Combine(RepoRoot(), "Controls", "GalleryStillSurface.xaml.cs"));
