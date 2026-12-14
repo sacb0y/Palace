@@ -55,6 +55,47 @@ public sealed class SmoothPreviewViewTests
     }
 
     [Fact]
+    public void Restore_AtUnsizedPanel_StaysUnset_ThenSizedRestoreRecordsPanel()
+    {
+        var view = new SmoothPreviewView();
+        Assert.False(view.TryRestore(2.4f, 10f, 20f, 0f, 0f));
+        Assert.False(view.Established);
+        Assert.Equal(1f, view.PanelDevW);
+        Assert.Equal(1f, view.PanelDevH);
+
+        Assert.True(view.TryRestore(2.4f, 10f, 20f, 1600f, 900f));
+        Assert.True(view.Established);
+        Assert.Equal(2.4f, view.Zoom);
+        Assert.Equal(1600f, view.PanelDevW);
+        Assert.Equal(900f, view.PanelDevH);
+        Assert.True(view.ShouldShowPreview);
+    }
+
+    [Fact]
+    public void Reset_ClearsPendingFrame()
+    {
+        var view = new SmoothPreviewView();
+        Assert.False(view.TrySeedFit(0f, 0f, 1280, 850));
+        Assert.True(view.PendingFrame);
+        Assert.False(view.ShouldShowPreview);
+        view.Reset();
+        Assert.False(view.PendingFrame);
+        Assert.False(view.Established);
+        Assert.False(view.ShouldShowPreview);
+    }
+
+    [Fact]
+    public void Preview_HiddenWhileFramePending()
+    {
+        var view = new SmoothPreviewView();
+        Assert.False(view.TrySeedCover(0f, 0f, 4000, 3000));
+        Assert.True(view.PendingFrame);
+        Assert.False(view.ShouldShowPreview);
+        Assert.True(view.TrySeedCover(1600f, 900f, 4000, 3000));
+        Assert.True(view.ShouldShowPreview);
+    }
+
+    [Fact]
     public void ActualThenResize_KeepsImageCentered()
     {
         var view = new SmoothPreviewView();

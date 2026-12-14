@@ -6,9 +6,6 @@ namespace Palace.Helpers;
 /// </summary>
 public static class SmoothStillGalleryLoad
 {
-    /// <summary>Bound how long cancel awaits a prior load (size probe included).</summary>
-    public static readonly TimeSpan PriorLoadAwaitTimeout = TimeSpan.FromSeconds(5);
-
     /// <summary>
     /// Cancel prior load via its CTS, cancel pyramid build only, then run
     /// <paramref name="loadGalleryPathCoreAsync"/> with <paramref name="loadCts"/>.Token.

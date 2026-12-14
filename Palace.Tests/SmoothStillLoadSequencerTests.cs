@@ -133,6 +133,32 @@ public sealed class SmoothStillLoadSequencerTests
     }
 
     [Fact]
+    public async Task StartAsync_PriorThatIgnoresToken_DoesNotBlockNewLoad()
+    {
+        var hold = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var priorCts = new CancellationTokenSource();
+        var prior = hold.Task;
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var loadCts = new CancellationTokenSource();
+        var load = SmoothStillGalleryLoad.StartAsync(
+            priorCts,
+            prior,
+            () => Task.CompletedTask,
+            _ =>
+            {
+                started.TrySetResult();
+                return Task.CompletedTask;
+            },
+            loadCts);
+
+        await started.Task.WaitAsync(TimeSpan.FromSeconds(2));
+        Assert.True(priorCts.IsCancellationRequested);
+        Assert.False(prior.IsCompleted);
+        hold.TrySetResult();
+        await load.WaitAsync(TimeSpan.FromSeconds(2));
+    }
+
+    [Fact]
     public async Task StartAsync_CoreReceivesLoadCtsToken_PriorCancelled_BuildBeforeCore()
     {
         var priorHold = new TaskCompletionSource(

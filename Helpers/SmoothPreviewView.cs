@@ -7,18 +7,33 @@ namespace Palace.Helpers;
 /// </summary>
 public sealed class SmoothPreviewView
 {
-    public bool Established { get; private set; }
-    public bool PendingFrame { get; private set; }
-    public float Zoom { get; private set; } = 1f;
-    public float TargetZoom { get; private set; } = 1f;
-    public float Tx { get; private set; }
-    public float Ty { get; private set; }
-    public float FitZoom { get; private set; } = 1f;
-    public float PanelDevW { get; private set; } = 1f;
-    public float PanelDevH { get; private set; } = 1f;
+    public bool Established { get; set; }
+    public bool PendingFrame { get; set; }
+    public float Zoom { get; set; } = 1f;
+    public float TargetZoom { get; set; } = 1f;
+    public float Tx { get; set; }
+    public float Ty { get; set; }
+    public float FitZoom { get; set; } = 1f;
+    public float PanelDevW { get; set; } = 1f;
+    public float PanelDevH { get; set; } = 1f;
+
+    public bool ShouldShowPreview => Established && !PendingFrame;
 
     public static bool PanelSized(float panelDevW, float panelDevH) =>
         panelDevW >= 2f && panelDevH >= 2f;
+
+    public void Reset()
+    {
+        Established = false;
+        PendingFrame = false;
+        Zoom = 1f;
+        TargetZoom = 1f;
+        Tx = 0f;
+        Ty = 0f;
+        FitZoom = 1f;
+        PanelDevW = 1f;
+        PanelDevH = 1f;
+    }
 
     public bool TrySeedFit(float panelW, float panelH, int orientedW, int orientedH)
     {
@@ -65,26 +80,22 @@ public sealed class SmoothPreviewView
         return true;
     }
 
-    public void RecordPanel(float panelW, float panelH)
+    public bool TryRestore(float zoom, float tx, float ty, float panelW, float panelH)
     {
         if (!PanelSized(panelW, panelH))
         {
-            return;
+            return false;
         }
 
-        PanelDevW = panelW;
-        PanelDevH = panelH;
-    }
-
-    public void ApplyRestored(float zoom, float tx, float ty, float panelW, float panelH)
-    {
         Zoom = zoom;
         TargetZoom = zoom;
         Tx = tx;
         Ty = ty;
-        RecordPanel(panelW, panelH);
-        Established = PanelSized(PanelDevW, PanelDevH);
-        PendingFrame = !Established;
+        PanelDevW = panelW;
+        PanelDevH = panelH;
+        Established = true;
+        PendingFrame = false;
+        return true;
     }
 
     public void Resize(float newPanelW, float newPanelH, int orientedW, int orientedH)

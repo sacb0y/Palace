@@ -63,11 +63,13 @@ public sealed partial class SmoothStillSurface : UserControl
     private Task? _loadTask;
     private SmoothStillLifecycleState _life = SmoothStillLifecycle.Idle;
 
-    private float _zoom = 1f;
-    private float _tx;
-    private float _ty;
-    private float _targetZoom = 1f;
-    private float _fitZoom = 1f;
+    private readonly SmoothPreviewView _view = new();
+    private readonly SemaphoreSlim _workingDecodeGate = new(1, 1);
+    private float _zoom { get => _view.Zoom; set => _view.Zoom = value; }
+    private float _tx { get => _view.Tx; set => _view.Tx = value; }
+    private float _ty { get => _view.Ty; set => _view.Ty = value; }
+    private float _targetZoom { get => _view.TargetZoom; set => _view.TargetZoom = value; }
+    private float _fitZoom { get => _view.FitZoom; set => _view.FitZoom = value; }
     private bool _panning;
     private bool _pinching;
     private uint? _panPointerId;
@@ -75,9 +77,9 @@ public sealed partial class SmoothStillSurface : UserControl
     private float _lastPanY;
     private bool _transformDirty;
     private bool _panSnapApplied = true;
-    private float _panelDevW = 1f;
-    private float _panelDevH = 1f;
-    private bool _previewFramePending;
+    private float _panelDevW { get => _view.PanelDevW; set => _view.PanelDevW = value; }
+    private float _panelDevH { get => _view.PanelDevH; set => _view.PanelDevH = value; }
+    private bool _previewFramePending { get => _view.PendingFrame; set => _view.PendingFrame = value; }
     private int _exifOrientation = 1;
     private int _storedW = 1;
     private int _storedH = 1;
@@ -86,7 +88,7 @@ public sealed partial class SmoothStillSurface : UserControl
     private int _probedOrientation = 1;
     private int _probedStorageW;
     private int _probedStorageH;
-    private bool _previewViewEstablished;
+    private bool _previewViewEstablished { get => _view.Established; set => _view.Established = value; }
     private bool _preArmRotated;
     private long _previewShownQpc;
     private long _loadStartedQpc;
@@ -685,7 +687,7 @@ public sealed partial class SmoothStillSurface : UserControl
         _probedOrientation = 1;
         _probedStorageW = 0;
         _probedStorageH = 0;
-        _previewViewEstablished = false;
+        _view.Reset();
         _preArmRotated = false;
         UnarmViewport();
         _working = null;
@@ -988,7 +990,7 @@ public sealed partial class SmoothStillSurface : UserControl
             pendingArmReveal: _pendingArmReveal,
             crossfadeActive: _crossfadeActive,
             previewFailed: _previewFailed,
-            hasPreviewSource: ImgArmPreview?.Source is not null,
+            hasPreviewSource: ImgArmPreview?.Source is not null && _view.ShouldShowPreview,
             showsArmPreview: _life.ShowsArmPreview);
 
         // Crossfade owns HostSmooth.Opacity (TickArmPreviewCrossfade) — do not snap it.
@@ -1039,6 +1041,7 @@ public sealed partial class SmoothStillSurface : UserControl
         ImgArmPreview.Opacity = 1;
         _previewBmpW = 0;
         _previewBmpH = 0;
+        _view.Reset();
     }
 
     private void TearDownSession()
@@ -1445,20 +1448,11 @@ public sealed partial class SmoothStillSurface : UserControl
         var (orientW, orientH) = PreviewOrientedSize();
         var coverW = _presenter is not null && _presenter.IsViewportArmed ? _presenter.OrientedWidth : orientW;
         var coverH = _presenter is not null && _presenter.IsViewportArmed ? _presenter.OrientedHeight : orientH;
-        var cover = SmoothViewportArmPolicy.CoverCentered(
-            panelW,
-            panelH,
-            coverW,
-            coverH);
-        _previewViewEstablished = true;
-        _previewFramePending = false;
-        _panelDevW = panelW;
-        _panelDevH = panelH;
-        _fitZoom = cover.FitZoom;
-        _zoom = cover.Zoom;
-        _targetZoom = cover.Zoom;
-        _tx = cover.Tx;
-        _ty = cover.Ty;
+        if (!_view.TrySeedCover(panelW, panelH, coverW, coverH))
+        {
+            SetArmPreviewVisible(false);
+            return;
+        }
         _transformDirty = true;
         _panSnapApplied = false;
         if (_presenter is null || !_presenter.IsViewportArmed)
@@ -1500,6 +1494,9 @@ public sealed partial class SmoothStillSurface : UserControl
             },
             async ct =>
             {
+                await _workingDecodeGate.WaitAsync(ct).ConfigureAwait(true);
+                try
+                {
                 var decodeQpc = System.Diagnostics.Stopwatch.GetTimestamp();
                 if (size is { } s)
                 {
@@ -1560,6 +1557,11 @@ public sealed partial class SmoothStillSurface : UserControl
                     }
 
                     fatal = true;
+                }
+                }
+                finally
+                {
+                    _workingDecodeGate.Release();
                 }
             },
             loadToken).ConfigureAwait(true);
@@ -1770,7 +1772,7 @@ public sealed partial class SmoothStillSurface : UserControl
         var incoming = SmoothArmPreview.RouteLoadFailure(
             reason,
             viewportArmed: _presenter?.IsViewportArmed == true && !_pendingArmReveal,
-            hasPreviewSource: ImgArmPreview?.Source is not null,
+            hasPreviewSource: ImgArmPreview?.Source is not null && _view.ShouldShowPreview,
             showsArmPreview: _life.ShowsArmPreview);
         var route = SmoothArmPreview.ResolveEpochFailure(
             alreadyRaisedThisEpoch: _legacyFallbackEpoch == epoch,
@@ -2290,17 +2292,11 @@ public sealed partial class SmoothStillSurface : UserControl
             return;
         }
 
-        var fit = SmoothViewportArmPolicy.FitCentered(
-            panelW, panelH, orientW, orientH);
-        _previewViewEstablished = true;
-        _previewFramePending = false;
-        _fitZoom = fit.FitZoom;
-        _zoom = fit.Zoom;
-        _targetZoom = fit.Zoom;
-        _tx = fit.Tx;
-        _ty = fit.Ty;
-        _panelDevW = panelW;
-        _panelDevH = panelH;
+        if (!_view.TrySeedFit(panelW, panelH, orientW, orientH))
+        {
+            SetArmPreviewVisible(false);
+            return;
+        }
         if (_presenter is not null && _presenter.IsViewportArmed)
         {
             _presenter.SetViewportTransform(_zoom, _tx, _ty);
@@ -2332,17 +2328,11 @@ public sealed partial class SmoothStillSurface : UserControl
             return;
         }
 
-        var fit = SmoothViewportArmPolicy.FitCentered(
-            panelW, panelH, Math.Max(1, orientedWidth), Math.Max(1, orientedHeight));
-        _previewViewEstablished = true;
-        _previewFramePending = false;
-        _fitZoom = fit.FitZoom;
-        _zoom = fit.Zoom;
-        _targetZoom = fit.Zoom;
-        _tx = fit.Tx;
-        _ty = fit.Ty;
-        _panelDevW = panelW;
-        _panelDevH = panelH;
+        if (!_view.TrySeedFit(panelW, panelH, Math.Max(1, orientedWidth), Math.Max(1, orientedHeight)))
+        {
+            SetArmPreviewVisible(false);
+            return;
+        }
         if (_presenter.IsViewportArmed)
         {
             _presenter.SetViewportTransform(_zoom, _tx, _ty);
@@ -2371,25 +2361,7 @@ public sealed partial class SmoothStillSurface : UserControl
             ApplyOrientationToPresenter();
         }
 
-        var next = SmoothViewportArmPolicy.AfterPanelResize(
-            _panelDevW,
-            _panelDevH,
-            newPanelW,
-            newPanelH,
-            _zoom,
-            _targetZoom,
-            _tx,
-            _ty,
-            _fitZoom,
-            orientW,
-            orientH);
-        _fitZoom = next.FitZoom;
-        _zoom = next.Zoom;
-        _targetZoom = next.Zoom;
-        _tx = next.Tx;
-        _ty = next.Ty;
-        _panelDevW = newPanelW;
-        _panelDevH = newPanelH;
+        _view.Resize(newPanelW, newPanelH, orientW, orientH);
         if (_presenter.IsViewportArmed)
         {
             _presenter.SetViewportTransform(_zoom, _tx, _ty);
@@ -3034,24 +3006,18 @@ public sealed partial class SmoothStillSurface : UserControl
             return;
         }
 
-        // Clear once the presenter exists so a later Fit/Fill click does not fire a stale restore.
-        _pendingZoomRestore = null;
-
-        _zoom = (float)snap.PinchZoom;
-        _targetZoom = _zoom;
-        _tx = (float)snap.OffsetX;
-        _ty = (float)snap.OffsetY;
-        _transformDirty = true;
-        _panSnapApplied = false;
-        _previewViewEstablished = true;
         var (restoreDipW, restoreDipH, restoreSx, restoreSy) = PanelMetrics();
         var restoreW = (float)(restoreDipW * restoreSx);
         var restoreH = (float)(restoreDipH * restoreSy);
-        if (SmoothPreviewView.PanelSized(restoreW, restoreH))
+        if (!_view.TryRestore((float)snap.PinchZoom, (float)snap.OffsetX, (float)snap.OffsetY, restoreW, restoreH))
         {
-            _panelDevW = restoreW;
-            _panelDevH = restoreH;
+            return;
         }
+
+        // Clear once the presenter exists and the panel is sized.
+        _pendingZoomRestore = null;
+        _transformDirty = true;
+        _panSnapApplied = false;
 
         if (_presenter.IsViewportArmed && _hostStarted)
         {
@@ -3292,8 +3258,10 @@ public sealed partial class SmoothStillSurface : UserControl
                 break;
         }
 
-        _previewViewEstablished = true;
-        ApplyPendingZoomRestore();
+        if (_previewViewEstablished)
+        {
+            ApplyPendingZoomRestore();
+        }
     }
 
     private void SyncArmPreviewTransform()
@@ -3410,7 +3378,7 @@ public sealed partial class SmoothStillSurface : UserControl
         _crossfadeActive = false;
         _crossfadeStartQpc = 0;
         _pendingArmReveal = false;
-        _previewViewEstablished = false;
+        _view.Reset();
         _preArmRotated = false;
         if (BrdSmoothLoadPill is not null)
         {
