@@ -606,11 +606,11 @@ public sealed class ThumbnailService
             || (!CloudFile.IsOnlineOnly(filePath) && SubstanceShelfFile.IsShelfMetadataFile(filePath))
             // Undecodable still whose content-hash placeholder is already cached
             // from another path (or an indexed Undecodable row missing _lg): the
-            // path-keyed _lg must still be written. Same MissingPathKeyedLargePreview
-            // half that ScanFastPath.NeedsCurrentThumb uses for Undecodable images.
+            // path-keyed _lg must still be written. Same cheap mosaic+ThumbStatus
+            // gate that ScanFastPath.NeedsCurrentThumb uses (no decode).
             || (!CloudFile.IsOnlineOnly(filePath)
-                && ThumbLargePreview.NeedsPathKeyedPlaceholder(
-                    filePath, mosaicDest, LargePreviewPathFor(filePath))));
+                && ThumbLargePreview.NeedsPathKeyedPlaceholderFromMosaic(
+                    mosaicDest, LargePreviewPathFor(filePath))));
 
     /// <summary>
     /// Custom still paths: EXR / Radiance / TGA / Clip decoders, HDR stills

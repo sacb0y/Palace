@@ -12,10 +12,10 @@ namespace Palace.Helpers;
 /// the corrupt original. ThumbnailService folds this into
 /// <c>NeedsLargePreviewBackfill</c> so a missing path-keyed <c>_lg</c> makes
 /// the cache miss and the existing placeholder-tile writer runs.
-/// <see cref="MissingPathKeyedLargePreview"/> is the cheap File.Exists-only
-/// half of that decision — also used by <c>ScanFastPath.NeedsCurrentThumb</c>
-/// for catalog Undecodable image rows so a rescan regenerates the missing
-/// <c>_lg</c> without decoding on the fast path.
+/// <see cref="NeedsPathKeyedPlaceholderFromMosaic"/> is the cheap gate
+/// (File.Exists + ThumbStatus, no decode) shared with
+/// <c>ScanFastPath.NeedsCurrentThumb</c> so a rescan only forces a thumb pass
+/// when regeneration can actually write the <c>_lg</c>.
 /// </summary>
 public static class ThumbLargePreview
 {
@@ -32,16 +32,31 @@ public static class ThumbLargePreview
         Path.Combine(thumbsRoot, LargePreviewFileName(filePath));
 
     /// <summary>
-    /// Cheap half of the path-keyed placeholder decision: no decode, File.Exists only.
-    /// Shared by <see cref="NeedsPathKeyedPlaceholder"/> and scan
-    /// <c>NeedsCurrentThumb</c> for Undecodable image rows.
+    /// Cheap half: path-keyed large preview is absent (File.Exists only).
     /// </summary>
     public static bool MissingPathKeyedLargePreview(string? largePreviewPath) =>
         string.IsNullOrEmpty(largePreviewPath) || !File.Exists(largePreviewPath);
 
     /// <summary>
+    /// True when a content-hash placeholder mosaic exists and the path-keyed
+    /// <c>_lg</c> is missing — the IsNotAnImage placeholder writer can then
+    /// create the <c>_lg</c>. File.Exists + <see cref="ThumbStatus"/> only;
+    /// no decode. Shared by <c>NeedsLargePreviewBackfill</c> and
+    /// <c>ScanFastPath.NeedsCurrentThumb</c>. Rows without a placeholder mosaic
+    /// (truncated PNG/JPEG with a valid signature, HEIC/AVIF with no codec,
+    /// WIC failures) return false so rescans do not re-index forever.
+    /// </summary>
+    public static bool NeedsPathKeyedPlaceholderFromMosaic(string? mosaicThumbPath, string? largePreviewPath) =>
+        MissingPathKeyedLargePreview(largePreviewPath)
+        && !string.IsNullOrEmpty(mosaicThumbPath)
+        && File.Exists(mosaicThumbPath)
+        && ThumbStatus.Read(mosaicThumbPath) == true;
+
+    /// <summary>
     /// True when this still is undecodable (placeholder mosaic, or header is
     /// not the claimed image format) and the path-keyed large preview is missing.
+    /// Prefer <see cref="NeedsPathKeyedPlaceholderFromMosaic"/> on the scan
+    /// fast path and in <c>NeedsLargePreviewBackfill</c> (no decode).
     /// </summary>
     public static bool NeedsPathKeyedPlaceholder(string filePath, string mosaicThumbPath, string? largePreviewPath)
     {
@@ -50,14 +65,14 @@ public static class ThumbLargePreview
             return false;
         }
 
+        if (NeedsPathKeyedPlaceholderFromMosaic(mosaicThumbPath, largePreviewPath))
+        {
+            return true;
+        }
+
         if (!MissingPathKeyedLargePreview(largePreviewPath))
         {
             return false;
-        }
-
-        if (ThumbStatus.Read(mosaicThumbPath) == true)
-        {
-            return true;
         }
 
         return HeaderIsNotAnImage(filePath);

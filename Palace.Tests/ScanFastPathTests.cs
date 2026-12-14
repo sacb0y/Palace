@@ -53,13 +53,71 @@ public sealed class ScanFastPathTests
         Assert.True(ScanFastPath.NeedsCurrentThumb(Indexed()));
 
     [Fact]
-    public void Undecodable_image_without_path_keyed_lg_needs_current_thumb()
+    public void Undecodable_image_without_mosaic_or_lg_skips_current_thumb()
     {
-        var asset = Indexed();
-        asset.Kind = AssetKind.Image;
-        asset.Undecodable = true;
-        Assert.True(ScanFastPath.NeedsCurrentThumb(asset, largePreviewPath: null));
-        Assert.True(ScanFastPath.NeedsCurrentThumb(asset, largePreviewPath: @"C:\thumbs\missing_lg.jpg"));
+        // No placeholder mosaic → regeneration cannot write _lg (WIC / truncated-signed
+        // stills). Must stay false or every rescan fully re-indexes forever.
+        var dir = Path.Combine(Path.GetTempPath(), "palace-fastpath-nomosaic-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            var asset = Indexed();
+            asset.Kind = AssetKind.Image;
+            asset.Undecodable = true;
+            var missingMosaic = Path.Combine(dir, "missing-hash.jpg");
+            var missingLg = Path.Combine(dir, "missing_lg.jpg");
+            Assert.False(File.Exists(missingMosaic));
+            Assert.False(File.Exists(missingLg));
+            Assert.False(ScanFastPath.NeedsCurrentThumb(asset, missingMosaic, missingLg));
+            Assert.False(ScanFastPath.NeedsCurrentThumb(asset, mosaicThumbPath: null, largePreviewPath: null));
+        }
+        finally
+        {
+            try { Directory.Delete(dir, true); } catch (IOException) { }
+        }
+    }
+
+    [Fact]
+    public void Undecodable_image_placeholder_mosaic_without_lg_needs_current_thumb()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "palace-fastpath-ph-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            var mosaic = Path.Combine(dir, "hash.jpg");
+            File.WriteAllBytes(mosaic, [0xFF, 0xD8, 0xFF, 0xD9]);
+            ThumbStatus.Write(mosaic, isPlaceholder: true);
+            var asset = Indexed();
+            asset.Kind = AssetKind.Image;
+            asset.Undecodable = true;
+            Assert.True(ScanFastPath.NeedsCurrentThumb(asset, mosaic, largePreviewPath: null));
+            Assert.True(ScanFastPath.NeedsCurrentThumb(asset, mosaic, Path.Combine(dir, "gone_lg.jpg")));
+        }
+        finally
+        {
+            try { Directory.Delete(dir, true); } catch (IOException) { }
+        }
+    }
+
+    [Fact]
+    public void Undecodable_image_non_placeholder_mosaic_without_lg_skips_current_thumb()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "palace-fastpath-real-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            var mosaic = Path.Combine(dir, "hash.jpg");
+            File.WriteAllBytes(mosaic, [0xFF, 0xD8, 0xFF, 0xD9]);
+            ThumbStatus.Write(mosaic, isPlaceholder: false);
+            var asset = Indexed();
+            asset.Kind = AssetKind.Image;
+            asset.Undecodable = true;
+            Assert.False(ScanFastPath.NeedsCurrentThumb(asset, mosaic, largePreviewPath: null));
+        }
+        finally
+        {
+            try { Directory.Delete(dir, true); } catch (IOException) { }
+        }
     }
 
     [Fact]
@@ -69,12 +127,15 @@ public sealed class ScanFastPathTests
         Directory.CreateDirectory(dir);
         try
         {
+            var mosaic = Path.Combine(dir, "hash.jpg");
+            File.WriteAllBytes(mosaic, [0xFF, 0xD8, 0xFF, 0xD9]);
+            ThumbStatus.Write(mosaic, isPlaceholder: true);
             var lg = Path.Combine(dir, "pABC_lg.jpg");
             File.WriteAllBytes(lg, [0xFF, 0xD8, 0xFF, 0xD9]);
             var asset = Indexed();
             asset.Kind = AssetKind.Image;
             asset.Undecodable = true;
-            Assert.False(ScanFastPath.NeedsCurrentThumb(asset, lg));
+            Assert.False(ScanFastPath.NeedsCurrentThumb(asset, mosaic, lg));
         }
         finally
         {

@@ -100,7 +100,7 @@ public sealed class ThumbLargePreviewTests : IDisposable
     }
 
     [Fact]
-    public void ThumbnailService_NeedsLargePreviewBackfill_UsesNeedsPathKeyedPlaceholderClause()
+    public void ThumbnailService_NeedsLargePreviewBackfill_UsesNeedsPathKeyedPlaceholderFromMosaic()
     {
         // ThumbnailService is WinUI-hosted and not linked into Palace.Tests.
         // Strip comments; whitespace-tolerant so CRLF checkout still matches.
@@ -117,8 +117,8 @@ public sealed class ThumbLargePreviewTests : IDisposable
             cs);
         Assert.Matches(
             @"\|\|\s*\(\s*!CloudFile\.IsOnlineOnly\s*\(\s*filePath\s*\)\s*"
-            + @"&&\s*ThumbLargePreview\.NeedsPathKeyedPlaceholder\s*\(\s*"
-            + @"filePath\s*,\s*mosaicDest\s*,\s*LargePreviewPathFor\s*\(\s*filePath\s*\)\s*\)\s*\)",
+            + @"&&\s*ThumbLargePreview\.NeedsPathKeyedPlaceholderFromMosaic\s*\(\s*"
+            + @"mosaicDest\s*,\s*LargePreviewPathFor\s*\(\s*filePath\s*\)\s*\)\s*\)",
             cs);
         Assert.DoesNotContain("EnsureUndecodablePathKeyedPlaceholderAsync", cs, StringComparison.Ordinal);
         Assert.DoesNotContain("EnsurePathKeyedPlaceholder", cs, StringComparison.Ordinal);
@@ -140,7 +140,7 @@ public sealed class ThumbLargePreviewTests : IDisposable
     }
 
     [Fact]
-    public void ScanService_PassesPathKeyedLargePreview_ToNeedsCurrentThumb()
+    public void ScanService_PassesMosaicAndPathKeyedLargePreview_ToNeedsCurrentThumb()
     {
         var cs = StripCSharpComments(
             File.ReadAllText(Path.Combine(RepoRoot(), "Services", "ScanService.cs")));
@@ -149,8 +149,31 @@ public sealed class ThumbLargePreviewTests : IDisposable
             @"ThumbLargePreview\.LargePreviewPath\s*\(\s*_thumbs\.Root\s*,\s*file\s*\)",
             cs);
         Assert.Matches(
-            @"NeedsCurrentThumb\s*\(\s*existing\s*,\s*pathKeyedLg\s*\)",
+            @"_thumbs\.PathForHash\s*\(\s*hash\s*\)",
             cs);
+        Assert.Matches(
+            @"NeedsCurrentThumb\s*\(\s*existing\s*,\s*mosaicPath\s*,\s*pathKeyedLg\s*\)",
+            cs);
+    }
+
+    [Fact]
+    public void NeedsPathKeyedPlaceholderFromMosaic_RequiresPlaceholderMosaicAndMissingLg()
+    {
+        Assert.False(ThumbLargePreview.NeedsPathKeyedPlaceholderFromMosaic(null, null));
+
+        var mosaic = Path.Combine(_thumbs, "from-mosaic.jpg");
+        File.WriteAllBytes(mosaic, TinyJpeg);
+        Assert.False(ThumbLargePreview.NeedsPathKeyedPlaceholderFromMosaic(mosaic, null)); // no status
+
+        ThumbStatus.Write(mosaic, isPlaceholder: false);
+        Assert.False(ThumbLargePreview.NeedsPathKeyedPlaceholderFromMosaic(mosaic, null));
+
+        ThumbStatus.Write(mosaic, isPlaceholder: true);
+        Assert.True(ThumbLargePreview.NeedsPathKeyedPlaceholderFromMosaic(mosaic, null));
+
+        var lg = Path.Combine(_thumbs, "from-mosaic_lg.jpg");
+        File.WriteAllBytes(lg, TinyJpeg);
+        Assert.False(ThumbLargePreview.NeedsPathKeyedPlaceholderFromMosaic(mosaic, lg));
     }
 
     [Fact]

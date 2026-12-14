@@ -11,8 +11,8 @@ namespace Palace.Helpers;
 /// probe, kind mapping) so every file is indexed once more.
 /// Version 2 records <see cref="Asset.Undecodable"/>, so a rescan that skips an unchanged
 /// placeholder file still lists it in the scan notice. An unchanged undecodable row skips the
-/// size and cached-thumbnail checks (<see cref="NeedsCurrentThumb"/>) once its path-keyed
-/// large preview exists; a missing <c>_lg</c> for an Undecodable image still needs a thumb pass.
+/// size and cached-thumbnail checks (<see cref="NeedsCurrentThumb"/>) unless an Undecodable
+/// image has a placeholder mosaic and a missing path-keyed <c>_lg</c>.
 /// Version 3 adds <see cref="Asset.DateTaken"/>; a version 2 row that is otherwise unchanged only
 /// gets its EXIF date read (<see cref="NeedsDateTakenOnly"/>), not a full re-index.
 /// Version 4 fixes EXIF UserComment UNICODE decode. Unchanged version 2–3 rows refresh generation
@@ -86,15 +86,20 @@ public static class ScanFastPath
 
     /// <summary>
     /// The fast path also needs a current cached thumbnail, except for a file already recorded as
-    /// undecodable with a path-keyed large preview already present (re-decoding the same bytes
-    /// cannot succeed; videos with no shell/ffmpeg thumb have neither size nor JPEG) or a
+    /// undecodable when regeneration cannot write a path-keyed <c>_lg</c> (re-decoding the same
+    /// bytes cannot succeed; videos with no shell/ffmpeg thumb have neither size nor JPEG) or a
     /// <see cref="SkipsPixelSize"/> kind (Model3D — no still thumb until D1). An Undecodable
-    /// <see cref="AssetKind.Image"/> whose path-keyed <c>_lg</c> is missing still needs a thumb
-    /// pass so the placeholder writer can create it — <paramref name="largePreviewPath"/> is
-    /// checked with <see cref="ThumbLargePreview.MissingPathKeyedLargePreview"/> only (no decode).
-    /// Such a file is otherwise retried once it changes or <see cref="IndexVersion"/> bumps.
+    /// <see cref="AssetKind.Image"/> still needs a thumb pass only when a content-hash placeholder
+    /// mosaic exists and the path-keyed <c>_lg</c> is missing —
+    /// <see cref="ThumbLargePreview.NeedsPathKeyedPlaceholderFromMosaic"/> (File.Exists +
+    /// ThumbStatus, no decode). Without a placeholder mosaic, forcing the pass would perpetual
+    /// re-index WIC failures / truncated signed stills. Otherwise retried when the file changes
+    /// or <see cref="IndexVersion"/> bumps.
     /// </summary>
-    public static bool NeedsCurrentThumb(Asset existing, string? largePreviewPath = null)
+    public static bool NeedsCurrentThumb(
+        Asset existing,
+        string? mosaicThumbPath = null,
+        string? largePreviewPath = null)
     {
         if (SkipsPixelSize(existing.Kind))
         {
@@ -106,10 +111,9 @@ public static class ScanFastPath
             return true;
         }
 
-        // Undecodable image without path-keyed _lg: force IsCachedThumbCurrent so the
-        // NeedsLargePreviewBackfill clause can miss cache and write the placeholder.
+        // Only when the IsNotAnImage placeholder writer can actually create the _lg.
         return existing.Kind == AssetKind.Image
-            && ThumbLargePreview.MissingPathKeyedLargePreview(largePreviewPath);
+            && ThumbLargePreview.NeedsPathKeyedPlaceholderFromMosaic(mosaicThumbPath, largePreviewPath);
     }
 
     /// <summary>
