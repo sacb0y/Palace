@@ -775,8 +775,8 @@ public sealed class SmoothWorkingDecodeResult
 
     public NormalizedFrame? Frame => _frame;
     public ImageStats Stats { get; }
-    public float[] WorkingRgba { get; }
-    public IReadOnlyDictionary<SmoothTileId, byte[]> Level0Tiles { get; }
+    public float[] WorkingRgba { get; private set; }
+    public IReadOnlyDictionary<SmoothTileId, byte[]> Level0Tiles { get; private set; }
     public int Generation { get; }
     public int Width { get; }
     public int Height { get; }
@@ -787,4 +787,15 @@ public sealed class SmoothWorkingDecodeResult
     /// retained <see cref="WorkingRgba"/> (should-fix: free after extract).
     /// </summary>
     public void ClearNormalizedFrame() => _frame = null;
+
+    /// <summary>
+    /// Drop retained decode buffers when the result is abandoned, so cancelled
+    /// loads do not sit on the large-object heap until the next gen2.
+    /// </summary>
+    public void ReleaseRetainedBuffers()
+    {
+        WorkingRgba = Array.Empty<float>();
+        Level0Tiles = new Dictionary<SmoothTileId, byte[]>();
+        _frame = null;
+    }
 }

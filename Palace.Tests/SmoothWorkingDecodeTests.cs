@@ -7,6 +7,33 @@ namespace Palace.Tests;
 public sealed class SmoothWorkingDecodeTests
 {
     [Fact]
+    public async Task ReleaseRetainedBuffers_DropsAbandonedWorkingArray()
+    {
+        const int w = 64;
+        const int h = 48;
+        var src = new float[w * h * 4];
+        for (var i = 0; i < w * h; i++)
+        {
+            src[i * 4] = 0.4f;
+            src[i * 4 + 1] = 0.2f;
+            src[i * 4 + 2] = 0.1f;
+            src[i * 4 + 3] = 1f;
+        }
+
+        using var decode = new SmoothWorkingDecode();
+        var result = await decode.DecodeAsync(src, w, h, ImagingStillNormalize.OptionsForRadiance());
+        Assert.NotNull(result);
+        Assert.True(result!.WorkingRgba.Length > 0);
+        var before = GC.CollectionCount(2);
+        result.ReleaseRetainedBuffers();
+        Assert.Empty(result.WorkingRgba);
+        Assert.Empty(result.Level0Tiles);
+        GC.Collect(2, GCCollectionMode.Forced, blocking: true);
+        Assert.True(GC.CollectionCount(2) > before);
+        Assert.Equal(60_000, SmoothDecodeGate.DecodeStallMs);
+    }
+
+    [Fact]
     public async Task DecodeAsync_ProducesWorkingRgbaAndStats()
     {
         const int w = 64;

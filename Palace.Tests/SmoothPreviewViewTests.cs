@@ -136,35 +136,49 @@ public sealed class SmoothPreviewViewTests
     }
 
     [Fact]
-    public void Fit_SmallViewport_KeepsWholeImageInside_AndPicksValidMip()
+    public void Fit_ArmTime_SmallOpen_UsesPresenterOrientedSize()
     {
-        var view = new SmoothPreviewView();
-        Assert.True(view.TrySeedFit(1280f, 840f, 12200, 8100));
-        view.Resize(520f, 400f, 12200, 8100);
-        var fit = SmoothViewportArmPolicy.FitCentered(520f, 400f, 12200, 8100);
-        Assert.Equal(fit.Zoom, view.Zoom, 5);
-        Assert.InRange(view.Zoom, 0.03f, 0.05f);
-        Assert.Equal(fit.Tx, view.Tx, 2);
-        Assert.Equal(fit.Ty, view.Ty, 2);
-        Assert.True(12200f * view.Zoom <= 520.5f);
-        Assert.True(8100f * view.Zoom <= 400.5f);
-        Assert.True(view.Tx >= -0.5f);
-        Assert.True(view.Ty >= -0.5f);
+        var largeZoom = SmoothArmPreview.ArmFitZoom(1280f, 840f, 12200, 8100);
+        var presenterFit = SmoothArmPreview.ArmFitZoom(520f, 400f, 12200, 8100);
+        var previewFit = SmoothArmPreview.ArmFitZoom(520f, 400f, 2048, 1360);
+        Assert.NotEqual(largeZoom, presenterFit);
+        Assert.NotEqual(previewFit, presenterFit);
+        Assert.True(SmoothArmPreview.ArmFitIsStale(
+            largeZoom, 520f, 400f, 1280f, 840f, 12200, 8100));
+        Assert.False(SmoothArmPreview.ArmFitIsStale(
+            presenterFit, 520f, 400f, 520f, 400f, 12200, 8100));
 
-        view.Resize(640f, 420f, 12200, 8100);
-        var fit640 = SmoothViewportArmPolicy.FitCentered(640f, 420f, 12200, 8100);
-        Assert.Equal(fit640.Zoom, view.Zoom, 5);
-        Assert.True(12200f * view.Zoom <= 640.5f);
-        Assert.True(8100f * view.Zoom <= 420.5f);
+        var chosen = SmoothArmPreview.OrientedSizeForResize(
+            viewportArmed: true,
+            previewWidth: 2048,
+            previewHeight: 1360,
+            armedWidth: 12200,
+            armedHeight: 8100);
+        Assert.Equal((12200, 8100), chosen);
+        var applied = SmoothArmPreview.ArmFitZoom(520f, 400f, chosen.Width, chosen.Height);
+        Assert.Equal(presenterFit, applied, 5);
+        Assert.True(chosen.Width * applied <= 520.5f);
+        Assert.True(chosen.Height * applied <= 400.5f);
+    }
 
-        var maxLevel = SmoothTileMath.MaxLevel(12200, 8100);
-        var level = SmoothViewport.LevelForZoom(view.Zoom, maxLevel);
-        Assert.InRange(level, 1, maxLevel);
-        Assert.True(SmoothTileMath.LevelWidth(12200, level) >= 1);
-        Assert.True(SmoothTileMath.LevelHeight(8100, level) >= 1);
-        var levelScale = 1 << level;
-        var zoomTexel = view.Zoom * levelScale;
-        Assert.InRange(zoomTexel, 0.5f, 1.01f);
+    [Fact]
+    public void Fit_ArmTime_ResizeHelper_SelectsPresenterSizeWhenArmed()
+    {
+        var chosen = SmoothArmPreview.OrientedSizeForResize(
+            viewportArmed: true,
+            previewWidth: 2048,
+            previewHeight: 1360,
+            armedWidth: 12200,
+            armedHeight: 8100);
+        Assert.Equal(12200, chosen.Width);
+        Assert.Equal(8100, chosen.Height);
+        var zoom = SmoothArmPreview.ArmFitZoom(640f, 420f, chosen.Width, chosen.Height);
+        var ignored = SmoothArmPreview.ArmFitZoom(640f, 420f, 2048, 1360);
+        Assert.NotEqual(ignored, zoom);
+        Assert.True(chosen.Width * zoom <= 640.5f);
+        Assert.True(chosen.Height * zoom <= 420.5f);
+        Assert.True(SmoothArmPreview.ArmFitIsStale(
+            ignored, 640f, 420f, 640f, 420f, chosen.Width, chosen.Height));
     }
 
     [Fact]

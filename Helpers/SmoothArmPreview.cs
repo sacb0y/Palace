@@ -260,10 +260,6 @@ public static class SmoothArmPreview
     }
 
     /// <summary>
-    /// Prefer the path-keyed large preview when that file exists; otherwise
-    /// the library mosaic thumb. Missing files are skipped.
-    /// </summary>
-    /// <summary>
     /// Resize uses the armed image size once the viewport is armed, so a small
     /// window fits the image the presenter is drawing.
     /// </summary>
@@ -280,6 +276,62 @@ public static class SmoothArmPreview
         }
 
         return (Math.Max(1, previewWidth), Math.Max(1, previewHeight));
+    }
+
+    /// <summary>
+    /// Fit zoom for the armed presenter size. A still opened small must use
+    /// this size, not the preview-oriented size.
+    /// </summary>
+    public static float ArmFitZoom(float panelW, float panelH, int orientedW, int orientedH) =>
+        SmoothViewportArmPolicy.FitCentered(panelW, panelH, orientedW, orientedH).Zoom;
+
+    /// <summary>
+    /// True when the live Fit zoom or recorded panel no longer matches the
+    /// presenter-oriented fit for the current panel.
+    /// </summary>
+    public static bool ArmFitIsStale(
+        float currentZoom,
+        float panelW,
+        float panelH,
+        float recordedPanelW,
+        float recordedPanelH,
+        int orientedW,
+        int orientedH)
+    {
+        if (!SmoothPreviewView.PanelSized(panelW, panelH))
+        {
+            return false;
+        }
+
+        var fit = ArmFitZoom(panelW, panelH, orientedW, orientedH);
+        return MathF.Abs(fit - currentZoom) > 1e-4f
+            || MathF.Abs(panelW - recordedPanelW) > 1f
+            || MathF.Abs(panelH - recordedPanelH) > 1f;
+    }
+
+    /// <summary>
+    /// A cached arm preview may replace the thumb decode only when the stamp
+    /// still matches. A present but stale entry must fall through.
+    /// </summary>
+    public static bool CachedPreviewBlocksThumbDecode(bool entryExists, bool stampMatches) =>
+        entryExists && stampMatches;
+
+    /// <summary>
+    /// Length used to judge a fallback thumb. A recorded length wins; otherwise
+    /// a length stored with the cached preview; otherwise the current length.
+    /// </summary>
+    public static long RecordedLengthForFreshness(
+        bool hasRecorded,
+        long recorded,
+        long currentLength,
+        long? cachedLength)
+    {
+        if (hasRecorded)
+        {
+            return recorded;
+        }
+
+        return cachedLength ?? currentLength;
     }
 
     /// <summary>
@@ -351,6 +403,10 @@ public static class SmoothArmPreview
         }
     }
 
+    /// <summary>
+    /// Prefer the path-keyed large preview when that file exists; otherwise
+    /// the library mosaic thumb. Missing files are skipped.
+    /// </summary>
     public static string? SelectArmPreviewThumbPath(
         string? largePreviewPath,
         bool largePreviewExists,

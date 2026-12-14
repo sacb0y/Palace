@@ -94,6 +94,21 @@ public sealed class SmoothArmPreviewCache
 
     public bool Contains(string path) => _entries.ContainsKey(path);
 
+    /// <summary>A cached preview is served only when the stamp still matches.</summary>
+    public bool ShouldServe(string path, Stamp stamp) => ContainsValid(path, stamp);
+
+    public bool TryGetStoredLength(string path, out long length)
+    {
+        if (_entries.TryGetValue(path, out var entry))
+        {
+            length = entry.Length;
+            return true;
+        }
+
+        length = 0;
+        return false;
+    }
+
     public bool ContainsValid(string path, Stamp stamp) => TryGet(path, stamp, out _);
 
     public bool Remove(string path) => _entries.Remove(path);

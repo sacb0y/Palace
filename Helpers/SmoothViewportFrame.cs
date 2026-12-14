@@ -106,6 +106,21 @@ public static class SmoothViewportFrame
             {
                 if (ancestorId is null || ancestorSlice is null)
                 {
+                    // Fit on a small panel can select a level coarser than the
+                    // uploaded coarse set. Those tiles have no coarser ancestor,
+                    // so draw the nearest finer resident tiles instead of leaving
+                    // the stage empty.
+                    AppendFinerResident(
+                        level,
+                        tx,
+                        ty,
+                        fullWidth,
+                        fullHeight,
+                        trySlice,
+                        crossfade,
+                        dtMs,
+                        underlaySeenScratch,
+                        listScratch);
                     continue;
                 }
 
@@ -188,6 +203,76 @@ public static class SmoothViewportFrame
             return c != 0 ? c : a.Opacity.CompareTo(b.Opacity);
         });
         crossfade.EndFrame();
+    }
+
+    private static void AppendFinerResident(
+        int level,
+        int tileX,
+        int tileY,
+        int fullWidth,
+        int fullHeight,
+        Func<SmoothTileId, uint?> trySlice,
+        SmoothTileCrossfade crossfade,
+        float dtMs,
+        HashSet<SmoothTileId> seen,
+        List<DrawTile> list)
+    {
+        if (level <= 0)
+        {
+            return;
+        }
+
+        var childLevel = level - 1;
+        var drew = false;
+        for (var cy = 0; cy < 2; cy++)
+        {
+            for (var cx = 0; cx < 2; cx++)
+            {
+                var child = new SmoothTileId(childLevel, (tileX * 2) + cx, (tileY * 2) + cy);
+                var childSlice = trySlice(child);
+                if (childSlice is null)
+                {
+                    continue;
+                }
+
+                drew = true;
+                if (!seen.Add(child))
+                {
+                    continue;
+                }
+
+                list.Add(MakeDraw(
+                    child,
+                    fullWidth,
+                    fullHeight,
+                    childSlice.Value,
+                    parentSlice: 0xFFFFFFFFu,
+                    opacity: crossfade.Tick(child, dtMs, resident: true, seedOpaque: true)));
+            }
+        }
+
+        if (drew || childLevel <= 0)
+        {
+            return;
+        }
+
+        for (var cy = 0; cy < 2; cy++)
+        {
+            for (var cx = 0; cx < 2; cx++)
+            {
+                AppendFinerResident(
+                    childLevel,
+                    (tileX * 2) + cx,
+                    (tileY * 2) + cy,
+                    fullWidth,
+                    fullHeight,
+                    trySlice,
+                    crossfade,
+                    dtMs,
+                    seen,
+                    list);
+            }
+        }
     }
 
     private static void FindNearestResidentAncestor(

@@ -119,6 +119,49 @@ public sealed class SmoothViewportFrameTests
     }
 
     [Fact]
+    public void Build_SmallFit_DrawsCoarseTilesWhenSelectedMipIsCoarserThanCoarse()
+    {
+        const int fullW = 12200;
+        const int fullH = 8100;
+        var fit = SmoothViewportArmPolicy.FitCentered(640f, 420f, fullW, fullH);
+        var maxLevel = SmoothTileMath.MaxLevel(fullW, fullH);
+        var level = SmoothViewport.LevelForZoom(fit.Zoom, maxLevel);
+        var coarse = SmoothTileMath.CoarseLevelIndex(fullW, fullH);
+        Assert.True(level > coarse);
+
+        var slots = new Dictionary<SmoothTileId, uint>();
+        var lw = SmoothTileMath.LevelWidth(fullW, coarse);
+        var lh = SmoothTileMath.LevelHeight(fullH, coarse);
+        var (nx, ny) = SmoothTileMath.TileCounts(lw, lh);
+        uint slot = 1;
+        for (var ty = 0; ty < ny; ty++)
+        {
+            for (var tx = 0; tx < nx; tx++)
+            {
+                slots[new SmoothTileId(coarse, tx, ty)] = slot++;
+            }
+        }
+
+        var xf = new SmoothTileCrossfade(durationMs: 100f);
+        var m = SmoothViewport.Affine2x3.FromZoomPan(fit.Zoom, fit.Tx, fit.Ty);
+        var draws = SmoothViewportFrame.Build(
+            m,
+            panelW: 640,
+            panelH: 420,
+            zoom: fit.Zoom,
+            fullWidth: fullW,
+            fullHeight: fullH,
+            maxLevel: maxLevel,
+            trySlice: id => slots.TryGetValue(id, out var s) ? s : null,
+            crossfade: xf,
+            dtMs: 16f);
+
+        Assert.NotEmpty(draws);
+        Assert.All(draws, d => Assert.Equal(coarse, d.Level));
+        Assert.All(draws, d => Assert.True(d.Opacity > 0f));
+    }
+
+    [Fact]
     public void PackInstance_WritesTwelveFloats()
     {
         var dest = new float[12];

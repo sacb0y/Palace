@@ -83,6 +83,93 @@ public sealed class SmoothArmPreviewCacheTests
     }
 
     [Fact]
+    public void StaleCachedThumb_StampMiss_DoesNotBlockThumbDecode()
+    {
+        var path = Path.Combine(Path.GetTempPath(), "palace-n1-" + Guid.NewGuid().ToString("N") + ".bin");
+        try
+        {
+            File.WriteAllBytes(path, new byte[] { 1, 2, 3, 4 });
+            var stamp = SmoothArmPreviewCache.ReadStamp(path);
+            Assert.NotNull(stamp);
+            var cache = new SmoothArmPreviewCache();
+            cache.Store(path, new byte[] { 9, 9, 9, 9 }, 2, 2, 1, 40, 30, 1, stamp.Value);
+            Assert.True(cache.Contains(path));
+            Assert.True(SmoothArmPreview.CachedPreviewBlocksThumbDecode(true, cache.ShouldServe(path, stamp.Value)));
+
+            File.WriteAllBytes(path, new byte[] { 8, 8, 8, 8 });
+            File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddMinutes(3));
+            var edited = SmoothArmPreviewCache.ReadStamp(path);
+            Assert.NotNull(edited);
+            Assert.True(cache.Contains(path));
+            Assert.False(cache.ShouldServe(path, edited.Value));
+            Assert.False(SmoothArmPreview.CachedPreviewBlocksThumbDecode(
+                entryExists: true, stampMatches: false));
+        }
+        finally
+        {
+            if (File.Exists(path))
+            {
+                File.Delete(path);
+            }
+        }
+    }
+
+    [Fact]
+    public void Fallback_SameLengthEdit_IsStaleWhenSourceIsNewer()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "palace-e2a-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        var source = Path.Combine(dir, "same.jpg");
+        var thumb = Path.Combine(dir, "same_lg.jpg");
+        try
+        {
+            File.WriteAllBytes(source, new byte[] { 1, 2, 3, 4 });
+            File.WriteAllBytes(thumb, new byte[] { 9, 9, 9 });
+            var recorded = new FileInfo(source).Length;
+            File.SetLastWriteTimeUtc(thumb, DateTime.UtcNow);
+            File.SetLastWriteTimeUtc(source, DateTime.UtcNow.AddMinutes(-1));
+            Assert.True(SmoothArmPreview.FallbackThumbIsCurrent(source, thumb, recorded));
+
+            File.WriteAllBytes(source, new byte[] { 4, 3, 2, 1 });
+            File.SetLastWriteTimeUtc(source, DateTime.UtcNow.AddMinutes(2));
+            Assert.Equal(recorded, new FileInfo(source).Length);
+            Assert.False(SmoothArmPreview.FallbackThumbIsCurrent(source, thumb, recorded));
+        }
+        finally
+        {
+            if (Directory.Exists(dir))
+            {
+                Directory.Delete(dir, recursive: true);
+            }
+        }
+    }
+
+    [Fact]
+    public void Fallback_FirstVisit_MtimeOnlyEdit_IsStale()
+    {
+        var thumbTime = DateTime.UtcNow;
+        var sourceTime = thumbTime.AddMinutes(1);
+        var length = SmoothArmPreview.RecordedLengthForFreshness(
+            hasRecorded: false, recorded: 0, currentLength: 4, cachedLength: null);
+        Assert.Equal(4, length);
+        Assert.False(SmoothArmPreview.FallbackThumbIsCurrent(
+            sourceTime, sourceLength: 4, thumbTime, recordedSourceLength: length));
+    }
+
+    [Fact]
+    public void Fallback_FirstVisit_LengthOnlyEdit_IsStale()
+    {
+        var when = DateTime.UtcNow;
+        var recorded = SmoothArmPreview.RecordedLengthForFreshness(
+            hasRecorded: false, recorded: 0, currentLength: 8, cachedLength: 4);
+        Assert.Equal(4, recorded);
+        Assert.False(SmoothArmPreview.FallbackThumbIsCurrent(
+            when, sourceLength: 8, thumbMtimeUtc: when, recordedSourceLength: recorded));
+        Assert.True(SmoothArmPreview.FallbackThumbIsCurrent(
+            when, sourceLength: 4, thumbMtimeUtc: when, recordedSourceLength: 4));
+    }
+
+    [Fact]
     public void EditedFile_SamePath_MissesAndDoesNotReturnStaleOrientationOrAspect()
     {
         var path = Path.Combine(Path.GetTempPath(), "palace-arm-cache-" + Guid.NewGuid().ToString("N") + ".bin");

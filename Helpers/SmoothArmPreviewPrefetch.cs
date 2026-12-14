@@ -62,14 +62,18 @@ public static class SmoothArmPreviewPrefetch
         var steps = 0;
         foreach (var i in navigableIndices)
         {
-            if (i > lo && i <= hi && index >= current)
+            // Count navigable indices strictly between current and the entry,
+            // then the entry itself. A far entry missing from the list still
+            // measures as far when the neighbourhood between them is present.
+            if (i > lo && i < hi)
             {
                 steps++;
             }
-            else if (i >= lo && i < hi && index < current)
-            {
-                steps++;
-            }
+        }
+
+        if (index != current)
+        {
+            steps++;
         }
 
         return steps;

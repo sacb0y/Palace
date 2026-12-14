@@ -58,6 +58,45 @@ public sealed class SmoothArmPreviewPrefetchTests
     }
 
     [Fact]
+    public void Evict_FarEntryMissingFromList_IsEvicted()
+    {
+        // Far index 20 is absent. Only the current item and the prefetched
+        // neighbours are listed, which is the incomplete list the control used
+        // to pass. The far entry must still be evicted.
+        var neighbourhood = new[] { 4, 5, 6, 7 };
+        var dropped = SmoothArmPreviewPrefetch.Evict(
+            new (string Key, int Index, int Bytes)[]
+            {
+                ("near", 4, 100),
+                ("far", 20, 100),
+            },
+            current: 4,
+            maxCount: 16,
+            maxBytes: 10_000,
+            navigableIndices: neighbourhood);
+        Assert.Contains("far", dropped);
+        Assert.DoesNotContain("near", dropped);
+    }
+
+    [Fact]
+    public void Evict_BehindCurrent_OutsideWindow_IsEvicted()
+    {
+        var neighbourhood = Enumerable.Range(0, 12).ToArray();
+        var dropped = SmoothArmPreviewPrefetch.Evict(
+            new (string Key, int Index, int Bytes)[]
+            {
+                ("near", 6, 100),
+                ("behind", 1, 100),
+            },
+            current: 6,
+            maxCount: 16,
+            maxBytes: 10_000,
+            navigableIndices: neighbourhood);
+        Assert.Contains("behind", dropped);
+        Assert.DoesNotContain("near", dropped);
+    }
+
+    [Fact]
     public void Evict_ByteBound_DropsFarthestUntilUnder32Mb()
     {
         var half = (SmoothArmPreviewPrefetch.MaxBytes / 2) + 1;
