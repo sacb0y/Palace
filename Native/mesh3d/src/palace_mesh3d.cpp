@@ -11,7 +11,7 @@
 
 namespace {
 
-constexpr char kVersion[] = "0.3.133-mesh3d-p1";
+constexpr char kVersion[] = "0.3.135-mesh3d-p1";
 constexpr DXGI_FORMAT kScrgbFormat = DXGI_FORMAT_R16G16B16A16_FLOAT;
 
 std::string ShaderSource()
