@@ -106,6 +106,36 @@ public sealed class SmoothPreviewViewTests
     }
 
     [Fact]
+    public void Fit_ArmedResize_UsesArmedSize_NotPreviewSize()
+    {
+        var preview = SmoothArmPreview.OrientedSizeForResize(
+            viewportArmed: false,
+            previewWidth: 2048,
+            previewHeight: 1360,
+            armedWidth: 12200,
+            armedHeight: 8100);
+        Assert.Equal((2048, 1360), preview);
+
+        var armed = SmoothArmPreview.OrientedSizeForResize(
+            viewportArmed: true,
+            previewWidth: 2048,
+            previewHeight: 1360,
+            armedWidth: 12200,
+            armedHeight: 8100);
+        Assert.Equal((12200, 8100), armed);
+
+        var view = new SmoothPreviewView();
+        Assert.True(view.TrySeedFit(1280f, 840f, armed.Width, armed.Height));
+        view.Resize(520f, 400f, armed.Width, armed.Height);
+        var fit = SmoothViewportArmPolicy.FitCentered(520f, 400f, armed.Width, armed.Height);
+        var previewFit = SmoothViewportArmPolicy.FitCentered(520f, 400f, preview.Width, preview.Height);
+        Assert.Equal(fit.Zoom, view.Zoom, 5);
+        Assert.NotEqual(previewFit.Zoom, view.Zoom);
+        Assert.True(armed.Width * view.Zoom <= 520.5f);
+        Assert.True(armed.Height * view.Zoom <= 400.5f);
+    }
+
+    [Fact]
     public void Fit_SmallViewport_KeepsWholeImageInside_AndPicksValidMip()
     {
         var view = new SmoothPreviewView();

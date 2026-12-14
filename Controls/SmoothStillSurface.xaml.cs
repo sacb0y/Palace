@@ -2687,12 +2687,14 @@ public sealed partial class SmoothStillSurface : UserControl
         if (_presenter.IsViewportArmed)
         {
             ApplyOrientationToPresenter();
-            if (_presenter.OrientedWidth > 1 && _presenter.OrientedHeight > 1)
-            {
-                orientW = _presenter.OrientedWidth;
-                orientH = _presenter.OrientedHeight;
-            }
         }
+
+        (orientW, orientH) = SmoothArmPreview.OrientedSizeForResize(
+            _presenter.IsViewportArmed,
+            orientW,
+            orientH,
+            _presenter.OrientedWidth,
+            _presenter.OrientedHeight);
 
         _view.Resize(newPanelW, newPanelH, orientW, orientH);
         if (_presenter.IsViewportArmed)

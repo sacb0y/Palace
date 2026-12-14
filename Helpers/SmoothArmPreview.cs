@@ -264,6 +264,25 @@ public static class SmoothArmPreview
     /// the library mosaic thumb. Missing files are skipped.
     /// </summary>
     /// <summary>
+    /// Resize uses the armed image size once the viewport is armed, so a small
+    /// window fits the image the presenter is drawing.
+    /// </summary>
+    public static (int Width, int Height) OrientedSizeForResize(
+        bool viewportArmed,
+        int previewWidth,
+        int previewHeight,
+        int armedWidth,
+        int armedHeight)
+    {
+        if (viewportArmed && armedWidth > 1 && armedHeight > 1)
+        {
+            return (armedWidth, armedHeight);
+        }
+
+        return (Math.Max(1, previewWidth), Math.Max(1, previewHeight));
+    }
+
+    /// <summary>
     /// Thumb path for the arm preview. EXIF 5–8 mosaic thumbs are unreliable,
     /// so those sources decode from the file itself, which respects orientation.
     /// </summary>
