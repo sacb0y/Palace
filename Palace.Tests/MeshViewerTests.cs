@@ -189,6 +189,7 @@ public sealed class MeshViewerTests
                 return;
             }
 
+            Assert.False(client.Waiting);
             _ = client.PrepareLoad(nativeExists: false, deviceLive: false, "model.fbx", dllAvailable: true, out _);
             client.ClaimForLoad();
         }
@@ -388,6 +389,81 @@ public sealed class MeshViewerTests
             {
                 MeshGpuSlot.Release(MeshGpuSlot.Mesh, holder);
             }
+        }
+    }
+
+    [Fact]
+    public void Prepare_while_waiting_cancels_the_wait()
+    {
+        var client = new MeshSlotClient();
+        client.BeginWait();
+        Assert.True(client.Waiting);
+        Assert.Equal(1, MeshGpuSlot.MeshWaiters);
+        try
+        {
+            _ = client.PrepareLoad(nativeExists: false, deviceLive: false, "model.fbx", dllAvailable: true, out _);
+            Assert.False(client.Waiting);
+            Assert.Equal(0, MeshGpuSlot.MeshWaiters);
+        }
+        finally
+        {
+            client.ReleaseSlot();
+        }
+    }
+
+    [Fact]
+    public void Successful_waiter_claim_clears_the_waiting_flag()
+    {
+        var holder = MeshGpuSlot.TryClaim(MeshGpuSlot.Mesh);
+        Assert.NotEqual(0, holder);
+        var client = new MeshSlotClient();
+        client.BeginWait();
+        try
+        {
+            MeshGpuSlot.Release(MeshGpuSlot.Mesh, holder);
+            Assert.True(client.OnReleased());
+            Assert.False(client.Waiting);
+            Assert.NotEqual(0, client.Token);
+            Assert.Equal(0, MeshGpuSlot.MeshWaiters);
+        }
+        finally
+        {
+            client.ReleaseSlot();
+            if (MeshGpuSlot.Owner == MeshGpuSlot.Mesh)
+            {
+                MeshGpuSlot.Release(MeshGpuSlot.Mesh, holder);
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData("next.fbx", true, false, true)]
+    [InlineData("next.png", true, true, false)]
+    [InlineData("next.fbx", false, true, false)]
+    public void Live_device_prepare_keeps_fbx_and_drops_png_or_a_missing_dll(
+        string nextPath,
+        bool dllAvailable,
+        bool dropsNative,
+        bool keepDevice)
+    {
+        var client = new MeshSlotClient();
+        Assert.True(client.ClaimForLoad());
+        try
+        {
+            var drop = client.PrepareLoad(
+                nativeExists: true,
+                deviceLive: true,
+                nextPath,
+                dllAvailable,
+                out var keep);
+            Assert.Equal(dropsNative, drop);
+            Assert.Equal(keepDevice, keep);
+            Assert.NotEqual(0, client.Token);
+            Assert.Equal(MeshGpuSlot.Mesh, MeshGpuSlot.Owner);
+        }
+        finally
+        {
+            client.ReleaseSlot();
         }
     }
 

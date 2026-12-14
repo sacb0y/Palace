@@ -73,6 +73,8 @@ public sealed partial class SmoothMeshSurface : UserControl
     {
         HostSmooth.UnbindExternalSwapChain();
         _swapChain = 0;
+        _drawW = 0;
+        _drawH = 0;
         if (_native != 0)
         {
             MeshPresenterNative.Destroy(_native);
@@ -444,6 +446,8 @@ public sealed partial class SmoothMeshSurface : UserControl
         {
             if (!_slot.ClaimForLoad())
             {
+                BrdMeshWarning.Visibility = Visibility.Collapsed;
+                _drawDirty = false;
                 ShowPlaceholder("Close the other 3D view to preview here");
                 MeshDetailsCleared?.Invoke();
                 return;
@@ -724,6 +728,11 @@ public sealed partial class SmoothMeshSurface : UserControl
         var thumb = _thumbPath;
         _loadEpoch++;
         ReleaseNativeOnly();
+        BrdMeshWarning.Visibility = Visibility.Collapsed;
+        _drawDirty = false;
+        _drawW = 0;
+        _drawH = 0;
+        _timer?.Stop();
         _path = path;
         _thumbPath = thumb;
         LoadCurrent();
