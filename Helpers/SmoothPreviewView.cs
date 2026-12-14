@@ -182,12 +182,20 @@ public sealed class SmoothPreviewView
 
         if (ScaleMode == SmoothPreviewScaleMode.Actual)
         {
-            if (!TrySeedFit(newPanelW, newPanelH, orientedW, orientedH))
-            {
-                return;
-            }
-
-            _ = TryActual(newPanelW, newPanelH);
+            var kept = SmoothViewportArmPolicy.AfterPanelResize(
+                PanelDevW,
+                PanelDevH,
+                newPanelW,
+                newPanelH,
+                Zoom,
+                TargetZoom,
+                Tx,
+                Ty,
+                FitZoom,
+                orientedW,
+                orientedH);
+            Apply(kept.Zoom, kept.Zoom, kept.Tx, kept.Ty, kept.FitZoom, newPanelW, newPanelH);
+            ScaleMode = SmoothPreviewScaleMode.Actual;
             return;
         }
 

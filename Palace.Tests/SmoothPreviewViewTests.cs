@@ -106,6 +106,27 @@ public sealed class SmoothPreviewViewTests
     }
 
     [Fact]
+    public void Actual_KeepsPanAcrossResize()
+    {
+        var view = new SmoothPreviewView();
+        Assert.True(view.TrySeedFit(1600f, 900f, 4000, 3000));
+        Assert.True(view.TryActual(1600f, 900f));
+        view.Tx -= 80f;
+        view.Ty -= 40f;
+        var before = view.ImagePointUnderPanelCenter();
+        view.Resize(2000f, 1100f, 4000, 3000);
+        var after = view.ImagePointUnderPanelCenter();
+        Assert.Equal(SmoothPreviewScaleMode.Actual, view.ScaleMode);
+        Assert.Equal(SmoothZoomHud.ActualZoom, view.Zoom, 4);
+        Assert.Equal(before.X, after.X, 2);
+        Assert.Equal(before.Y, after.Y, 2);
+        var centered = new SmoothPreviewView();
+        Assert.True(centered.TrySeedFit(1600f, 900f, 4000, 3000));
+        Assert.True(centered.TryActual(1600f, 900f));
+        Assert.NotEqual(centered.Tx, view.Tx);
+    }
+
+    [Fact]
     public void CustomZoomEqualToCover_StaysCustomAcrossResize()
     {
         var view = new SmoothPreviewView();

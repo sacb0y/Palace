@@ -65,12 +65,11 @@ public sealed partial class SmoothStillSurface : UserControl
 
     private readonly SmoothPreviewView _view = new();
     private readonly SmoothDecodeGate _workingDecodeGate = new();
-    private readonly Dictionary<string, CachedArmPreview> _armPreviewCache = new(StringComparer.OrdinalIgnoreCase);
+    private readonly SmoothArmPreviewCache _armPreviewCache = new();
     private readonly object _armPreviewCacheGate = new();
     private readonly SemaphoreSlim _prefetchGate = new(1, 1);
     private CancellationTokenSource? _prefetchCts;
     private int _lastPrefetchIndex = -1;
-    private int _armPreviewCacheBytes;
     private long _decodeStartedQpc;
     private float _zoom { get => _view.Zoom; set => _view.Zoom = value; }
     private float _tx { get => _view.Tx; set => _view.Tx = value; }
@@ -1230,29 +1229,28 @@ public sealed partial class SmoothStillSurface : UserControl
         }, token);
     }
 
-    private sealed record CachedArmPreview(
-        byte[] Bgra,
-        int Width,
-        int Height,
-        int Orientation,
-        int StorageW,
-        int StorageH,
-        int Index);
-
     private bool TryShowCachedArmPreview(string filePath)
     {
-        CachedArmPreview? cached;
+        var stamp = SmoothArmPreviewCache.ReadStamp(filePath);
+        if (stamp is null)
+        {
+            return false;
+        }
+
+        SmoothArmPreviewCache.Entry? cached;
+        SmoothArmPreviewCache.Probe probe;
         lock (_armPreviewCacheGate)
         {
-            if (!_armPreviewCache.TryGetValue(filePath, out cached))
+            probe = _armPreviewCache.ProbeForShow(filePath, stamp.Value);
+            if (!probe.Hit || !_armPreviewCache.TryGet(filePath, stamp.Value, out cached))
             {
                 return false;
             }
         }
 
-        _probedOrientation = cached.Orientation;
-        _probedStorageW = cached.StorageW;
-        _probedStorageH = cached.StorageH;
+        _probedOrientation = probe.Orientation;
+        _probedStorageW = probe.StorageW;
+        _probedStorageH = probe.StorageH;
         ApplyArmPreviewBitmap(cached.Bgra, cached.Width, cached.Height, upgrade: false);
         return ImgArmPreview?.Source is not null;
     }
@@ -1267,31 +1265,25 @@ public sealed partial class SmoothStillSurface : UserControl
         int storageH,
         int index)
     {
+        var stamp = SmoothArmPreviewCache.ReadStamp(filePath);
+        if (stamp is null)
+        {
+            return;
+        }
+
         lock (_armPreviewCacheGate)
         {
-            if (_armPreviewCache.TryGetValue(filePath, out var prior))
-            {
-                _armPreviewCacheBytes -= prior.Bgra.Length;
-            }
-
-            _armPreviewCache[filePath] = new CachedArmPreview(
-                bgra, width, height, orientation, storageW, storageH, index);
-            _armPreviewCacheBytes += bgra.Length;
+            _armPreviewCache.Store(
+                filePath, bgra, width, height, orientation, storageW, storageH, index, stamp.Value);
 
             var current = _gallery?.CurrentIndex ?? index;
-            var entries = _armPreviewCache
-                .Select(pair => (pair.Key, pair.Value.Index, pair.Value.Bgra.Length))
-                .ToList();
             foreach (var key in SmoothArmPreviewPrefetch.Evict(
-                         entries,
+                         _armPreviewCache.Snapshot(),
                          current,
                          SmoothArmPreviewPrefetch.MaxCount,
                          SmoothArmPreviewPrefetch.MaxBytes))
             {
-                if (_armPreviewCache.Remove(key, out var removed))
-                {
-                    _armPreviewCacheBytes -= removed.Bgra.Length;
-                }
+                _armPreviewCache.Remove(key);
             }
         }
     }
@@ -1310,26 +1302,41 @@ public sealed partial class SmoothStillSurface : UserControl
         _prefetchCts?.Cancel();
         _prefetchCts = new CancellationTokenSource();
         var token = _prefetchCts.Token;
-        var indices = SmoothArmPreviewPrefetch.Indices(current, gallery.ItemCount, direction);
+        var count = gallery.ItemCount;
+        var navigable = new bool[count];
+        var snapshot = new List<(AssetItem Item, string Path, int Index)>();
+        for (var i = 0; i < count; i++)
+        {
+            var item = gallery.ItemAt(i);
+            navigable[i] = item is not null && !item.IsFolderHeader && !item.IsOrphan;
+        }
+
+        var indices = SmoothArmPreviewPrefetch.Indices(current, count, direction, i => navigable[i]);
+        foreach (var index in indices)
+        {
+            var item = gallery.ItemAt(index);
+            var path = item?.Path;
+            if (item is null || string.IsNullOrEmpty(path))
+            {
+                continue;
+            }
+
+            snapshot.Add((item, path, index));
+        }
+
         _ = Task.Run(async () =>
         {
-            foreach (var index in indices)
+            foreach (var target in snapshot)
             {
                 if (token.IsCancellationRequested)
                 {
                     return;
                 }
 
-                var item = gallery.ItemAt(index);
-                var path = item?.Path;
-                if (item is null || string.IsNullOrEmpty(path))
-                {
-                    continue;
-                }
-
+                var stamp = SmoothArmPreviewCache.ReadStamp(target.Path);
                 lock (_armPreviewCacheGate)
                 {
-                    if (_armPreviewCache.ContainsKey(path))
+                    if (stamp is { } live && _armPreviewCache.ContainsValid(target.Path, live))
                     {
                         continue;
                     }
@@ -1346,7 +1353,7 @@ public sealed partial class SmoothStillSurface : UserControl
 
                 try
                 {
-                    await PrefetchOneThumbAsync(item, path, index, token).ConfigureAwait(false);
+                    await PrefetchOneThumbAsync(target.Item, target.Path, target.Index, token).ConfigureAwait(false);
                 }
                 finally
                 {
@@ -1714,9 +1721,6 @@ public sealed partial class SmoothStillSurface : UserControl
                 if (!entered)
                 {
                     fatal = true;
-                    RaiseNeedLegacyFallback(
-                        CatalogStore.DataDir(),
-                        SmoothArmPreview.LoadFailureReason.DecodeFatal);
                     return;
                 }
 

@@ -33,24 +33,25 @@ public sealed class SmoothDecodeGateTests
     public void GateTimeout_OnlyWhenHolderIsCancelledAndOverdue()
     {
         Assert.Equal(
-            TimeSpan.FromMilliseconds(SmoothArmingWatchdog.StallMs),
+            TimeSpan.FromMilliseconds(SmoothDecodeGate.DecodeStallMs),
             SmoothDecodeGate.WaitTimeout);
+        Assert.Equal(60_000, SmoothDecodeGate.DecodeStallMs);
         Assert.False(SmoothDecodeGate.HolderIsStale(
             held: true,
             holderCancelled: false,
-            holderElapsedMs: 18_000));
+            cancelledElapsedMs: 18_000));
         Assert.False(SmoothDecodeGate.HolderIsStale(
             held: true,
             holderCancelled: true,
-            holderElapsedMs: SmoothArmingWatchdog.StallMs - 1));
+            cancelledElapsedMs: SmoothDecodeGate.DecodeStallMs - 1));
         Assert.True(SmoothDecodeGate.HolderIsStale(
             held: true,
             holderCancelled: true,
-            holderElapsedMs: SmoothArmingWatchdog.StallMs));
+            cancelledElapsedMs: SmoothDecodeGate.DecodeStallMs));
         Assert.False(SmoothDecodeGate.HolderIsStale(
             held: false,
             holderCancelled: true,
-            holderElapsedMs: SmoothArmingWatchdog.StallMs));
+            cancelledElapsedMs: SmoothDecodeGate.DecodeStallMs));
     }
 
     [Fact]
@@ -68,12 +69,53 @@ public sealed class SmoothDecodeGateTests
     }
 
     [Fact]
+    public void HolderIsStale_HealthyHolderPastTwentySeconds_IsNotStale()
+    {
+        Assert.False(SmoothDecodeGate.HolderIsStale(
+            held: true,
+            holderCancelled: false,
+            cancelledElapsedMs: 20_000));
+        Assert.False(SmoothDecodeGate.HolderIsStale(
+            held: true,
+            holderCancelled: false,
+            cancelledElapsedMs: 25_000));
+    }
+
+    [Fact]
+    public async Task CancelledHolder_WithinDecodeStall_IsNotGivenUp()
+    {
+        var gate = new SmoothDecodeGate(decodeStallMs: 400);
+        using var holder = new CancellationTokenSource();
+        Assert.True(await gate.WaitAsync(holder.Token));
+        holder.Cancel();
+        var waiting = gate.WaitAsync(CancellationToken.None);
+        var finishedEarly = await Task.WhenAny(waiting, Task.Delay(150));
+        Assert.NotSame(waiting, finishedEarly);
+        gate.Release();
+        Assert.True(await waiting.WaitAsync(TimeSpan.FromSeconds(2)));
+        gate.Release();
+    }
+
+    [Fact]
+    public async Task CancelledHolder_PastDecodeStall_WaitReturnsFalse()
+    {
+        var gate = new SmoothDecodeGate(decodeStallMs: 250);
+        using var holder = new CancellationTokenSource();
+        Assert.True(await gate.WaitAsync(holder.Token));
+        holder.Cancel();
+        var entered = await gate.WaitAsync(CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(3));
+        Assert.False(entered);
+        gate.Release();
+    }
+
+    [Fact]
     public void HungDecode_StopsSuppressingWatchdogAfterStall()
     {
         Assert.True(SmoothArmingWatchdog.DecodeSuppressesWatchdog(true, 1000));
+        Assert.True(SmoothArmingWatchdog.DecodeSuppressesWatchdog(true, 25_000));
         Assert.False(SmoothArmingWatchdog.DecodeSuppressesWatchdog(
             true,
-            SmoothArmingWatchdog.StallMs));
+            SmoothArmingWatchdog.DecodeStallMs));
         Assert.False(SmoothArmingWatchdog.DecodeSuppressesWatchdog(false, 0));
     }
 }
