@@ -77,6 +77,7 @@ public sealed partial class SmoothStillSurface : UserControl
     private bool _panSnapApplied = true;
     private float _panelDevW = 1f;
     private float _panelDevH = 1f;
+    private bool _previewFramePending;
     private int _exifOrientation = 1;
     private int _storedW = 1;
     private int _storedH = 1;
@@ -1337,7 +1338,7 @@ public sealed partial class SmoothStillSurface : UserControl
                 SeedPreviewOpeningView();
             }
 
-            SetArmPreviewVisible(true);
+            SetArmPreviewVisible(_previewViewEstablished && !_previewFramePending);
             SyncArmPreviewTransform();
             PublishPreviewZoomChrome();
             SetStageBusy(true);
@@ -1433,6 +1434,14 @@ public sealed partial class SmoothStillSurface : UserControl
         var (dipW, dipH, sx, sy) = PanelMetrics();
         var panelW = (float)(dipW * sx);
         var panelH = (float)(dipH * sy);
+        if (!SmoothPreviewView.PanelSized(panelW, panelH))
+        {
+            _previewViewEstablished = false;
+            _previewFramePending = true;
+            SetArmPreviewVisible(false);
+            return;
+        }
+
         var (orientW, orientH) = PreviewOrientedSize();
         var coverW = _presenter is not null && _presenter.IsViewportArmed ? _presenter.OrientedWidth : orientW;
         var coverH = _presenter is not null && _presenter.IsViewportArmed ? _presenter.OrientedHeight : orientH;
@@ -1442,6 +1451,9 @@ public sealed partial class SmoothStillSurface : UserControl
             coverW,
             coverH);
         _previewViewEstablished = true;
+        _previewFramePending = false;
+        _panelDevW = panelW;
+        _panelDevH = panelH;
         _fitZoom = cover.FitZoom;
         _zoom = cover.Zoom;
         _targetZoom = cover.Zoom;
@@ -1986,11 +1998,11 @@ public sealed partial class SmoothStillSurface : UserControl
 
         _hostStartFailCount = 0;
         _hostStarted = true;
-        if (SmoothArmPreview.ShouldReseedOpeningOnHostStart(
-                ImgArmPreview?.Source is not null,
-                _previewViewEstablished))
+        if (ImgArmPreview?.Source is not null
+            && (!_previewViewEstablished || _previewFramePending))
         {
             SeedPreviewOpeningView();
+            SetArmPreviewVisible(_previewViewEstablished && !_previewFramePending);
             SyncArmPreviewTransform();
         }
         SmoothPresenterLog.AppendNote(
@@ -2270,9 +2282,18 @@ public sealed partial class SmoothStillSurface : UserControl
         var (dipW, dipH, sx, sy) = PanelMetrics();
         var panelW = (float)(dipW * sx);
         var panelH = (float)(dipH * sy);
+        if (!SmoothPreviewView.PanelSized(panelW, panelH))
+        {
+            _previewViewEstablished = false;
+            _previewFramePending = true;
+            SetArmPreviewVisible(false);
+            return;
+        }
+
         var fit = SmoothViewportArmPolicy.FitCentered(
             panelW, panelH, orientW, orientH);
         _previewViewEstablished = true;
+        _previewFramePending = false;
         _fitZoom = fit.FitZoom;
         _zoom = fit.Zoom;
         _targetZoom = fit.Zoom;
@@ -2303,9 +2324,18 @@ public sealed partial class SmoothStillSurface : UserControl
         var (dipW, dipH, sx, sy) = PanelMetrics();
         var panelW = (float)(dipW * sx);
         var panelH = (float)(dipH * sy);
+        if (!SmoothPreviewView.PanelSized(panelW, panelH))
+        {
+            _previewViewEstablished = false;
+            _previewFramePending = true;
+            SetArmPreviewVisible(false);
+            return;
+        }
+
         var fit = SmoothViewportArmPolicy.FitCentered(
             panelW, panelH, Math.Max(1, orientedWidth), Math.Max(1, orientedHeight));
         _previewViewEstablished = true;
+        _previewFramePending = false;
         _fitZoom = fit.FitZoom;
         _zoom = fit.Zoom;
         _targetZoom = fit.Zoom;
@@ -2406,6 +2436,14 @@ public sealed partial class SmoothStillSurface : UserControl
         var (_, _, sx, sy) = PanelMetrics();
         var panelW = (float)(ScpSmooth.ActualWidth * sx);
         var panelH = (float)(ScpSmooth.ActualHeight * sy);
+        if (!SmoothPreviewView.PanelSized(panelW, panelH))
+        {
+            _previewViewEstablished = false;
+            _previewFramePending = true;
+            SetArmPreviewVisible(false);
+            return;
+        }
+
         var aboutX = panelW * 0.5f;
         var aboutY = panelH * 0.5f;
         var next = SmoothViewport.ZoomAbout(_zoom, _tx, _ty, SmoothZoomHud.ActualZoom, aboutX, aboutY);
@@ -2414,6 +2452,9 @@ public sealed partial class SmoothStillSurface : UserControl
         _tx = next.Tx;
         _ty = next.Ty;
         _previewViewEstablished = true;
+        _previewFramePending = false;
+        _panelDevW = panelW;
+        _panelDevH = panelH;
         if (_presenter is not null && _presenter.IsViewportArmed)
         {
             _presenter.SetViewportTransform(_zoom, _tx, _ty);
@@ -3003,6 +3044,15 @@ public sealed partial class SmoothStillSurface : UserControl
         _transformDirty = true;
         _panSnapApplied = false;
         _previewViewEstablished = true;
+        var (restoreDipW, restoreDipH, restoreSx, restoreSy) = PanelMetrics();
+        var restoreW = (float)(restoreDipW * restoreSx);
+        var restoreH = (float)(restoreDipH * restoreSy);
+        if (SmoothPreviewView.PanelSized(restoreW, restoreH))
+        {
+            _panelDevW = restoreW;
+            _panelDevH = restoreH;
+        }
+
         if (_presenter.IsViewportArmed && _hostStarted)
         {
             _presenter.SetViewportTransform(_zoom, _tx, _ty);
@@ -3114,6 +3164,20 @@ public sealed partial class SmoothStillSurface : UserControl
         if (!_hostStarted)
         {
             TryStartWhenPanelSized();
+        }
+
+        if (_previewFramePending || !_previewViewEstablished)
+        {
+            if (ImgArmPreview?.Source is not null)
+            {
+                SeedPreviewOpeningView();
+                SetArmPreviewVisible(_previewViewEstablished && !_previewFramePending);
+                SyncArmPreviewTransform();
+            }
+        }
+
+        if (!_hostStarted)
+        {
             return;
         }
 

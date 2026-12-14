@@ -28,14 +28,25 @@ public static class SmoothStillGalleryLoad
 
         async Task RunAsync()
         {
-            // Cancel first, then await with timeout — Dispose is safe after Cancel
-            // even if the prior probe ignored the token and the await timed out.
-            await SmoothStillLoadSequencer.CancelPriorLoadAsync(
-                    priorLoadCts,
-                    priorLoadTask,
-                    PriorLoadAwaitTimeout)
-                .ConfigureAwait(true);
-            priorLoadCts?.Dispose();
+            // Cancel the prior load, but do not wait for it to unwind before the new one starts.
+            priorLoadCts?.Cancel();
+            var prior = priorLoadTask;
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    if (prior is not null)
+                    {
+                        await prior.ConfigureAwait(false);
+                    }
+                }
+                catch
+                {
+                    // cancelled / faulted
+                }
+
+                priorLoadCts?.Dispose();
+            });
             await cancelBuildOnlyAsync().ConfigureAwait(true);
             await loadGalleryPathCoreAsync(loadCts.Token).ConfigureAwait(true);
         }
