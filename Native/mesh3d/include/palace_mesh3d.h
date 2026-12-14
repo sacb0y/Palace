@@ -87,6 +87,7 @@ PM3_API int pm3_attach_mesh(void* host, void* parsed);
 PM3_API int pm3_load_fbx(void* host, const char* utf8_path);
 PM3_API int pm3_set_camera(void* host, const pm3_camera* camera);
 PM3_API int pm3_set_view(void* host, int shading, int wireframe, int background, int light_theme);
+PM3_API int pm3_set_gradient(void* host, float top_r, float top_g, float top_b, float bottom_r, float bottom_g, float bottom_b);
 PM3_API int pm3_render(void* host);
 PM3_API int pm3_mesh_info_get(void* host, pm3_mesh_info* out);
 PM3_API int pm3_last_error(void* host, char* buffer, int buffer_bytes);

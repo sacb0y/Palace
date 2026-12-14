@@ -103,6 +103,16 @@ public static class MeshPresenterNative
     public static int SetView(nint host, int shading, bool wireframe, int background, bool lightTheme) =>
         pm3_set_view(host, shading, wireframe ? 1 : 0, background, lightTheme ? 1 : 0);
 
+    public static int SetGradient(nint host, MeshGradient gradient) =>
+        pm3_set_gradient(
+            host,
+            gradient.TopR / 255f,
+            gradient.TopG / 255f,
+            gradient.TopB / 255f,
+            gradient.BottomR / 255f,
+            gradient.BottomG / 255f,
+            gradient.BottomB / 255f);
+
     public static int Render(nint host) => pm3_render(host);
 
     public static string LastError(nint host)
@@ -230,6 +240,9 @@ public static class MeshPresenterNative
 
     [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
     private static extern int pm3_set_view(nint host, int shading, int wireframe, int background, int lightTheme);
+
+    [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+    private static extern int pm3_set_gradient(nint host, float topR, float topG, float topB, float bottomR, float bottomG, float bottomB);
 
     [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
     private static extern int pm3_render(nint host);

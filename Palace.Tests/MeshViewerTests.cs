@@ -256,15 +256,18 @@ public sealed class MeshViewerTests
     [Fact]
     public void Mesh_details_clear_when_the_item_is_no_longer_a_model()
     {
-        var details = new MeshDetailsState();
-        details.Apply("12 triangles", "2", "1", "1 clips");
-        Assert.True(details.ShowsSections(isModel: true));
+        var details = new MeshDetailsFields
+        {
+            Geometry = "12 triangles",
+            Materials = "2",
+            Textures = "1",
+            Animation = "1 clips"
+        };
         details.Clear();
         Assert.Equal("", details.Geometry);
         Assert.Equal("", details.Materials);
         Assert.Equal("", details.Textures);
         Assert.Equal("", details.Animation);
-        Assert.False(details.ShowsSections(isModel: false));
     }
 
     [Fact]

@@ -711,7 +711,9 @@ public sealed partial class SmoothMeshSurface : UserControl
         _camera.ViewProj(m);
         _camera.Eye(out var ex, out var ey, out var ez);
         _ = MeshPresenterNative.SetCamera(_native, m, ex, ey, ez);
-        var light = MeshBackground.ThemeGradient(AppThemeIsLight()).TopR == 0x5A;
+        var light = AppThemeIsLight();
+        var gradient = MeshBackground.ThemeGradient(light);
+        _ = MeshPresenterNative.SetGradient(_native, gradient);
         _ = MeshPresenterNative.SetView(
             _native,
             (int)MeshViewerSession.Shading,

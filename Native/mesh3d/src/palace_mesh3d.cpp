@@ -116,6 +116,14 @@ void FillCb(MeshHost* host, MeshCbCpu& cb, const MeshDraw* draw)
     cb.bgMode[1] = host->lightTheme ? 1.f : 0.f;
     cb.bgMode[2] = static_cast<float>(host->width);
     cb.bgMode[3] = static_cast<float>(host->height);
+    cb.bgTop[0] = host->bgTop[0];
+    cb.bgTop[1] = host->bgTop[1];
+    cb.bgTop[2] = host->bgTop[2];
+    cb.bgTop[3] = 1.f;
+    cb.bgBottom[0] = host->bgBottom[0];
+    cb.bgBottom[1] = host->bgBottom[1];
+    cb.bgBottom[2] = host->bgBottom[2];
+    cb.bgBottom[3] = 1.f;
 }
 
 bool MapCb(MeshHost* host, const MeshCbCpu& cb)
@@ -869,6 +877,19 @@ PM3_API int pm3_set_camera(void* raw, const pm3_camera* camera)
     auto* host = static_cast<MeshHost*>(raw);
     if (!host || !camera) return PM3_BAD_ARGUMENT;
     host->camera = *camera;
+    return PM3_OK;
+}
+
+PM3_API int pm3_set_gradient(void* raw, float topR, float topG, float topB, float bottomR, float bottomG, float bottomB)
+{
+    auto* host = static_cast<MeshHost*>(raw);
+    if (!host) return PM3_BAD_ARGUMENT;
+    host->bgTop[0] = topR;
+    host->bgTop[1] = topG;
+    host->bgTop[2] = topB;
+    host->bgBottom[0] = bottomR;
+    host->bgBottom[1] = bottomG;
+    host->bgBottom[2] = bottomB;
     return PM3_OK;
 }
 

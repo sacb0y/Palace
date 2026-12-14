@@ -69,6 +69,8 @@ struct MeshHost {
     int wireframe = 0;
     int background = PM3_BG_THEME;
     int lightTheme = 0;
+    float bgTop[3] = {0.17255f, 0.20784f, 0.31373f};
+    float bgBottom[3] = {0.04314f, 0.05490f, 0.08627f};
     pm3_camera camera{};
     MeshCpu cpu;
     bool gpuDirty = true;

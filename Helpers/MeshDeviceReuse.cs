@@ -38,20 +38,12 @@ public static class MeshDetailsFormat
     public static string Animation(int clips) => clips > 0 ? $"{clips} clips" : "";
 }
 
-public sealed class MeshDetailsState
+public sealed class MeshDetailsFields
 {
-    public string Geometry { get; private set; } = "";
-    public string Materials { get; private set; } = "";
-    public string Textures { get; private set; } = "";
-    public string Animation { get; private set; } = "";
-
-    public void Apply(string geometry, string materials, string textures, string animation)
-    {
-        Geometry = geometry;
-        Materials = materials;
-        Textures = textures;
-        Animation = animation;
-    }
+    public string Geometry { get; set; } = "";
+    public string Materials { get; set; } = "";
+    public string Textures { get; set; } = "";
+    public string Animation { get; set; } = "";
 
     public void Clear()
     {
@@ -60,9 +52,6 @@ public sealed class MeshDetailsState
         Textures = "";
         Animation = "";
     }
-
-    public bool ShowsSections(bool isModel) =>
-        isModel && Geometry.Length > 0;
 }
 
 public static class MeshAttachResult

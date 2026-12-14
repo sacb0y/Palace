@@ -126,12 +126,19 @@ public partial class GalleryViewModel : ObservableObject
         MeshAnimation = animation;
     }
 
+    private readonly MeshDetailsFields _meshDetails = new();
+
     public void ClearMeshDetails()
     {
-        MeshGeometry = "";
-        MeshMaterials = "";
-        MeshTextures = "";
-        MeshAnimation = "";
+        _meshDetails.Geometry = MeshGeometry;
+        _meshDetails.Materials = MeshMaterials;
+        _meshDetails.Textures = MeshTextures;
+        _meshDetails.Animation = MeshAnimation;
+        _meshDetails.Clear();
+        MeshGeometry = _meshDetails.Geometry;
+        MeshMaterials = _meshDetails.Materials;
+        MeshTextures = _meshDetails.Textures;
+        MeshAnimation = _meshDetails.Animation;
     }
 
     [ObservableProperty]

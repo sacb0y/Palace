@@ -163,10 +163,8 @@ float4 BgPS(BgOut input) : SV_Target
         else
             c = cell < 0.5 ? float3(0.22745, 0.22745, 0.22745) : float3(0.18039, 0.18039, 0.18039);
     }
-    else if (BgMode.y > 0.5)
-        c = lerp(float3(0.35294, 0.38431, 0.43922), float3(0.13725, 0.15294, 0.18431), input.uv.y);
     else
-        c = lerp(float3(0.17255, 0.20784, 0.31373), float3(0.04314, 0.05490, 0.08627), input.uv.y);
+        c = lerp(BgTop.rgb, BgBottom.rgb, input.uv.y);
 
     return float4(SrgbToLinear(c), 1.0);
 }
