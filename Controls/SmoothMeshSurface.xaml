@@ -16,6 +16,8 @@
         PointerPressed="Mesh_PointerPressed"
         PointerMoved="Mesh_PointerMoved"
         PointerReleased="Mesh_PointerReleased"
+        PointerCanceled="Mesh_PointerCanceled"
+        PointerCaptureLost="Mesh_PointerCaptureLost"
         PointerWheelChanged="Mesh_PointerWheelChanged"
         DoubleTapped="Mesh_DoubleTapped"
         SizeChanged="Mesh_SizeChanged">

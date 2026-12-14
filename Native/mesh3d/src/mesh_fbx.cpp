@@ -6,8 +6,15 @@
 #include <cstdio>
 #include <cstring>
 #include <string>
+#include <unordered_map>
+#include <vector>
 
 namespace {
+
+constexpr unsigned long long kMaxFileBytes = 512ull * 1024ull * 1024ull;
+constexpr int kMaxTriangles = 20000000;
+constexpr int kLargeTriangles = 5000000;
+constexpr size_t kMemoryLimit = 1024ull * 1024ull * 1024ull;
 
 const char* AxisName(ufbx_coordinate_axis axis)
 {
@@ -47,13 +54,8 @@ void DescribeAxes(const ufbx_scene* scene, char* out, size_t cap)
         unit = unitBuf;
     }
 
-    std::snprintf(
-        out,
-        cap,
-        "%s · %s (up %s)",
-        up,
-        unit,
-        AxisName(scene->settings.axes.up));
+    std::snprintf(out, cap, "%s · %s", up, unit);
+    (void)AxisName;
 }
 
 bool FileExistsUtf8(const char* path)
@@ -61,8 +63,33 @@ bool FileExistsUtf8(const char* path)
     if (!path || !path[0]) {
         return false;
     }
-    const DWORD attr = GetFileAttributesA(path);
+    const int need = MultiByteToWideChar(CP_UTF8, 0, path, -1, nullptr, 0);
+    if (need <= 1) {
+        return false;
+    }
+    std::wstring wide(static_cast<size_t>(need), L'\0');
+    if (MultiByteToWideChar(CP_UTF8, 0, path, -1, wide.data(), need) <= 0) {
+        return false;
+    }
+    const DWORD attr = GetFileAttributesW(wide.c_str());
     return attr != INVALID_FILE_ATTRIBUTES && (attr & FILE_ATTRIBUTE_DIRECTORY) == 0;
+}
+
+unsigned long long FileSizeUtf8(const char* path)
+{
+    const int need = MultiByteToWideChar(CP_UTF8, 0, path, -1, nullptr, 0);
+    if (need <= 1) {
+        return 0;
+    }
+    std::wstring wide(static_cast<size_t>(need), L'\0');
+    if (MultiByteToWideChar(CP_UTF8, 0, path, -1, wide.data(), need) <= 0) {
+        return 0;
+    }
+    WIN32_FILE_ATTRIBUTE_DATA data{};
+    if (!GetFileAttributesExW(wide.c_str(), GetFileExInfoStandard, &data)) {
+        return 0;
+    }
+    return (static_cast<unsigned long long>(data.nFileSizeHigh) << 32) | data.nFileSizeLow;
 }
 
 std::string DirOf(const char* path)
@@ -103,8 +130,6 @@ void CountTextures(const ufbx_scene* scene, const char* fbxPath, MeshCpu& cpu)
         if (FileExistsUtf8(beside.c_str())) {
             continue;
         }
-        std::string fbm = dir + "\\" ;
-        // External textures often sit in a sibling .fbm folder.
         std::string stem = fbxPath ? fbxPath : "";
         const auto dot = stem.find_last_of('.');
         if (dot != std::string::npos) {
@@ -152,14 +177,17 @@ void ConvertMaterial(const ufbx_material* mat, MeshDraw& draw)
     }
 }
 
-ufbx_vec3 TransformPoint(const ufbx_matrix& m, ufbx_vec3 p)
+float Determinant3(const ufbx_matrix& m)
 {
-    return ufbx_transform_position(&m, p);
+    return static_cast<float>(
+        m.m00 * (m.m11 * m.m22 - m.m12 * m.m21)
+        - m.m01 * (m.m10 * m.m22 - m.m12 * m.m20)
+        + m.m02 * (m.m10 * m.m21 - m.m11 * m.m20));
 }
 
-ufbx_vec3 TransformNormal(const ufbx_matrix& m, ufbx_vec3 n)
+ufbx_vec3 TransformNormal(const ufbx_matrix& nmat, ufbx_vec3 n)
 {
-    ufbx_vec3 t = ufbx_transform_direction(&m, n);
+    ufbx_vec3 t = ufbx_transform_direction(&nmat, n);
     const float len = std::sqrt(static_cast<float>(t.x * t.x + t.y * t.y + t.z * t.z));
     if (len > 1e-8f) {
         t.x /= len;
@@ -169,12 +197,121 @@ ufbx_vec3 TransformNormal(const ufbx_matrix& m, ufbx_vec3 n)
     return t;
 }
 
+void AppendFace(
+    MeshCpu& cpu,
+    ufbx_mesh* mesh,
+    const ufbx_matrix& world,
+    const ufbx_matrix& nmat,
+    bool flip,
+    ufbx_face face,
+    std::vector<uint32_t>& tri,
+    std::vector<MeshVertex>& corners,
+    float bmin[3],
+    float bmax[3])
+{
+    if (face.num_indices < 3) {
+        return;
+    }
+    tri.resize(static_cast<size_t>(mesh->max_face_triangles) * 3);
+    const uint32_t ntri = ufbx_triangulate_face(tri.data(), tri.size(), mesh, face);
+    for (uint32_t t = 0; t < ntri; ++t) {
+        uint32_t order[3] = {
+            tri[t * 3 + 0],
+            tri[t * 3 + 1],
+            tri[t * 3 + 2]
+        };
+        if (flip) {
+            std::swap(order[1], order[2]);
+        }
+        for (uint32_t ix : order) {
+            ufbx_vec3 p = ufbx_get_vertex_vec3(&mesh->vertex_position, ix);
+            p = ufbx_transform_position(&world, p);
+            ufbx_vec3 n{0, 1, 0};
+            if (mesh->vertex_normal.exists) {
+                n = TransformNormal(nmat, ufbx_get_vertex_vec3(&mesh->vertex_normal, ix));
+            }
+            ufbx_vec2 uv{0, 0};
+            if (mesh->vertex_uv.exists) {
+                uv = ufbx_get_vertex_vec2(&mesh->vertex_uv, ix);
+            }
+            MeshVertex v{};
+            v.px = static_cast<float>(p.x);
+            v.py = static_cast<float>(p.y);
+            v.pz = static_cast<float>(p.z);
+            v.nx = static_cast<float>(n.x);
+            v.ny = static_cast<float>(n.y);
+            v.nz = static_cast<float>(n.z);
+            v.u = static_cast<float>(uv.x);
+            v.v = static_cast<float>(uv.y);
+            corners.push_back(v);
+            bmin[0] = std::min(bmin[0], v.px);
+            bmin[1] = std::min(bmin[1], v.py);
+            bmin[2] = std::min(bmin[2], v.pz);
+            bmax[0] = std::max(bmax[0], v.px);
+            bmax[1] = std::max(bmax[1], v.py);
+            bmax[2] = std::max(bmax[2], v.pz);
+        }
+    }
+}
+
+void EmitIndexed(MeshCpu& cpu, std::vector<MeshVertex>& corners, const MeshDraw& material)
+{
+    if (corners.empty()) {
+        return;
+    }
+    std::vector<uint32_t> generated(corners.size());
+    ufbx_vertex_stream stream{};
+    stream.data = corners.data();
+    stream.vertex_count = corners.size();
+    stream.vertex_size = sizeof(MeshVertex);
+    ufbx_error err{};
+    const size_t unique = ufbx_generate_indices(&stream, 1, generated.data(), generated.size(), nullptr, &err);
+    if (unique == 0 || err.type != UFBX_ERROR_NONE && unique == 0) {
+        // Fall back to the corner list when indexing fails.
+        MeshDraw draw = material;
+        draw.indexStart = static_cast<unsigned>(cpu.indices.size());
+        for (const MeshVertex& v : corners) {
+            cpu.indices.push_back(static_cast<unsigned>(cpu.vertices.size()));
+            cpu.vertices.push_back(v);
+        }
+        draw.indexCount = static_cast<unsigned>(cpu.indices.size()) - draw.indexStart;
+        cpu.draws.push_back(draw);
+        return;
+    }
+
+    MeshDraw draw = material;
+    draw.indexStart = static_cast<unsigned>(cpu.indices.size());
+    const unsigned base = static_cast<unsigned>(cpu.vertices.size());
+    for (size_t i = 0; i < unique; ++i) {
+        cpu.vertices.push_back(corners[i]);
+    }
+    // generate_indices writes unique vertices into the stream prefix and indices for every corner.
+    for (uint32_t idx : generated) {
+        cpu.indices.push_back(base + idx);
+    }
+    draw.indexCount = static_cast<unsigned>(generated.size());
+    cpu.draws.push_back(draw);
+}
+
+void Fail(MeshParsed& out, int status, const char* message)
+{
+    out.status = status;
+    out.cpu.info.load_status = status;
+    std::snprintf(out.error, sizeof(out.error), "%s", message ? message : "Couldn't open this model");
+}
+
 } // namespace
 
-bool MeshLoadFbx(MeshHost* host, const char* utf8Path)
+bool MeshParseFbx(const char* utf8Path, MeshParsed& out)
 {
-    if (!host || !utf8Path || !utf8Path[0]) {
-        MeshSetError(host, "FBX path missing");
+    out = {};
+    if (!utf8Path || !utf8Path[0]) {
+        Fail(out, PM3_LOAD_FAILED, "FBX path missing");
+        return false;
+    }
+    const unsigned long long bytes = FileSizeUtf8(utf8Path);
+    if (bytes > kMaxFileBytes) {
+        Fail(out, PM3_TOO_LARGE, "Model too large to preview");
         return false;
     }
 
@@ -183,25 +320,28 @@ bool MeshLoadFbx(MeshHost* host, const char* utf8Path)
     opts.target_unit_meters = 1.0;
     opts.space_conversion = UFBX_SPACE_CONVERSION_MODIFY_GEOMETRY;
     opts.generate_missing_normals = true;
+    opts.temp_allocator.memory_limit = kMemoryLimit;
+    opts.result_allocator.memory_limit = kMemoryLimit;
 
     ufbx_error error{};
     ufbx_scene* scene = ufbx_load_file(utf8Path, &opts, &error);
     if (!scene) {
         char msg[256];
         std::snprintf(msg, sizeof(msg), "Couldn't open this model: %s", error.description.data ? error.description.data : "FBX load failed");
-        MeshSetError(host, msg);
+        Fail(out, PM3_LOAD_FAILED, msg);
         return false;
     }
 
-    MeshCpu cpu;
+    MeshCpu& cpu = out.cpu;
     DescribeAxes(scene, cpu.info.axis_units, sizeof(cpu.info.axis_units));
     CountTextures(scene, utf8Path, cpu);
 
     float bmin[3] = {1e30f, 1e30f, 1e30f};
     float bmax[3] = {-1e30f, -1e30f, -1e30f};
     int meshCount = 0;
-
+    int triangles = 0;
     std::vector<uint32_t> tri;
+
     for (size_t ni = 0; ni < scene->nodes.count; ++ni) {
         ufbx_node* node = scene->nodes.data[ni];
         if (!node || !node->mesh) {
@@ -210,73 +350,57 @@ bool MeshLoadFbx(MeshHost* host, const char* utf8Path)
         ufbx_mesh* mesh = node->mesh;
         meshCount++;
         const ufbx_matrix world = node->geometry_to_world;
+        const ufbx_matrix nmat = ufbx_matrix_for_normals(&world);
+        const bool flip = Determinant3(world) < 0.f;
 
-        for (size_t fi = 0; fi < mesh->faces.count; ++fi) {
-            const ufbx_face face = mesh->faces.data[fi];
-            if (face.num_indices < 3) {
-                continue;
-            }
-            tri.resize(mesh->max_face_triangles * 3);
-            const uint32_t ntri = ufbx_triangulate_face(tri.data(), tri.size(), mesh, face);
-            const ufbx_material* mat = nullptr;
-            if (mesh->face_material.count > fi && mesh->materials.count > 0) {
-                const uint32_t mi = mesh->face_material.data[fi];
-                if (mi < mesh->materials.count) {
-                    mat = mesh->materials.data[mi];
+        auto emitPart = [&](const ufbx_mesh_part* part, const ufbx_material* mat) {
+            std::vector<MeshVertex> corners;
+            MeshDraw material;
+            ConvertMaterial(mat, material);
+            if (part) {
+                for (size_t fi = 0; fi < part->face_indices.count; ++fi) {
+                    const uint32_t faceIndex = part->face_indices.data[fi];
+                    if (faceIndex >= mesh->faces.count) {
+                        continue;
+                    }
+                    AppendFace(cpu, mesh, world, nmat, flip, mesh->faces.data[faceIndex], tri, corners, bmin, bmax);
+                }
+            } else {
+                for (size_t fi = 0; fi < mesh->faces.count; ++fi) {
+                    AppendFace(cpu, mesh, world, nmat, flip, mesh->faces.data[fi], tri, corners, bmin, bmax);
                 }
             }
+            triangles += static_cast<int>(corners.size() / 3);
+            EmitIndexed(cpu, corners, material);
+        };
 
-            MeshDraw draw;
-            draw.indexStart = static_cast<unsigned>(cpu.indices.size());
-            ConvertMaterial(mat, draw);
-
-            for (uint32_t t = 0; t < ntri; ++t) {
-                for (int k = 0; k < 3; ++k) {
-                    const uint32_t ix = tri[t * 3 + static_cast<uint32_t>(k)];
-                    ufbx_vec3 p = ufbx_get_vertex_vec3(&mesh->vertex_position, ix);
-                    p = TransformPoint(world, p);
-                    ufbx_vec3 n{0, 1, 0};
-                    if (mesh->vertex_normal.exists) {
-                        n = TransformNormal(world, ufbx_get_vertex_vec3(&mesh->vertex_normal, ix));
-                    }
-                    ufbx_vec2 uv{0, 0};
-                    if (mesh->vertex_uv.exists) {
-                        uv = ufbx_get_vertex_vec2(&mesh->vertex_uv, ix);
-                    }
-                    MeshVertex v{};
-                    v.px = static_cast<float>(p.x);
-                    v.py = static_cast<float>(p.y);
-                    v.pz = static_cast<float>(p.z);
-                    v.nx = static_cast<float>(n.x);
-                    v.ny = static_cast<float>(n.y);
-                    v.nz = static_cast<float>(n.z);
-                    v.u = static_cast<float>(uv.x);
-                    v.v = static_cast<float>(uv.y);
-                    cpu.indices.push_back(static_cast<unsigned>(cpu.vertices.size()));
-                    cpu.vertices.push_back(v);
-                    bmin[0] = std::min(bmin[0], v.px);
-                    bmin[1] = std::min(bmin[1], v.py);
-                    bmin[2] = std::min(bmin[2], v.pz);
-                    bmax[0] = std::max(bmax[0], v.px);
-                    bmax[1] = std::max(bmax[1], v.py);
-                    bmax[2] = std::max(bmax[2], v.pz);
+        if (mesh->material_parts.count > 0) {
+            for (size_t pi = 0; pi < mesh->material_parts.count; ++pi) {
+                const ufbx_mesh_part& part = mesh->material_parts.data[pi];
+                const ufbx_material* mat = nullptr;
+                if (part.index < mesh->materials.count) {
+                    mat = mesh->materials.data[part.index];
+                } else if (pi < mesh->materials.count) {
+                    mat = mesh->materials.data[pi];
                 }
+                emitPart(&part, mat);
             }
-            draw.indexCount = static_cast<unsigned>(cpu.indices.size()) - draw.indexStart;
-            if (draw.indexCount > 0) {
-                cpu.draws.push_back(draw);
-            }
+        } else {
+            emitPart(nullptr, mesh->materials.count > 0 ? mesh->materials.data[0] : nullptr);
         }
     }
 
     ufbx_free_scene(scene);
 
+    if (triangles > kMaxTriangles) {
+        Fail(out, PM3_TOO_LARGE, "Model too large to preview");
+        return false;
+    }
     if (cpu.vertices.empty()) {
-        MeshSetError(host, "Couldn't open this model");
+        Fail(out, PM3_LOAD_FAILED, "Couldn't open this model");
         return false;
     }
 
-    // Ground the bind-pose bounds (min Y = 0) and centre X/Z.
     const float cx = 0.5f * (bmin[0] + bmax[0]);
     const float cz = 0.5f * (bmin[2] + bmax[2]);
     const float dy = bmin[1];
@@ -292,14 +416,30 @@ bool MeshLoadFbx(MeshHost* host, const char* utf8Path)
     cpu.info.triangles = static_cast<int>(cpu.indices.size() / 3);
     cpu.info.vertices = static_cast<int>(cpu.vertices.size());
     cpu.info.meshes = meshCount;
+    cpu.info.large = triangles > kLargeTriangles ? 1 : 0;
     cpu.info.bounds_min[0] = bmin[0];
     cpu.info.bounds_min[1] = bmin[1];
     cpu.info.bounds_min[2] = bmin[2];
     cpu.info.bounds_max[0] = bmax[0];
     cpu.info.bounds_max[1] = bmax[1];
     cpu.info.bounds_max[2] = bmax[2];
+    cpu.info.load_status = PM3_OK;
+    out.status = PM3_OK;
+    return true;
+}
 
-    host->cpu = std::move(cpu);
+bool MeshLoadFbx(MeshHost* host, const char* utf8Path)
+{
+    if (!host) {
+        return false;
+    }
+    MeshParsed parsed;
+    if (!MeshParseFbx(utf8Path, parsed)) {
+        MeshSetError(host, parsed.error);
+        host->cpu.info.load_status = parsed.status;
+        return false;
+    }
+    host->cpu = std::move(parsed.cpu);
     host->gpuDirty = true;
     MeshSetError(host, "");
     return true;

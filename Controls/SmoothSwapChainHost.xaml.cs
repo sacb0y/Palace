@@ -345,7 +345,14 @@ public sealed partial class SmoothSwapChainHost : UserControl, IDisposable
             // panel may already be gone
         }
 
-        // The mesh presenter owns the swapchain lifetime.
+        // Ownership rule: pm3_create_composition_swapchain returns an AddRef'd
+        // swapchain. This host holds that reference, releases it once after
+        // unbinding, then the caller destroys the mesh presenter.
+        if (_swapChain != 0)
+        {
+            Marshal.Release(_swapChain);
+        }
+
         _swapChain = 0;
         Status = "idle";
     }

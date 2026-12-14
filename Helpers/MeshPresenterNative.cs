@@ -40,6 +40,34 @@ public static class MeshPresenterNative
 
     public static nint Create() => pm3_create(0);
 
+    public static bool IsReady(nint host) => host != 0 && pm3_is_ready(host) != 0;
+
+    public static nint ParseFbx(string path, out MeshInfo info, out string error)
+    {
+        info = new MeshInfo();
+        var err = new byte[256];
+        var parsed = pm3_parse_fbx(path, ref info, err, err.Length);
+        var n = Array.IndexOf(err, (byte)0);
+        error = Encoding.UTF8.GetString(err, 0, n < 0 ? err.Length : n);
+        return parsed;
+    }
+
+    public static void FreeParsed(nint parsed)
+    {
+        if (parsed != 0)
+        {
+            pm3_free_parsed(parsed);
+        }
+    }
+
+    public static int AttachMesh(nint host, nint parsed) => pm3_attach_mesh(host, parsed);
+
+    public static bool TryInfo(nint host, out MeshInfo info)
+    {
+        info = new MeshInfo();
+        return host != 0 && pm3_mesh_info_get(host, ref info) == 0;
+    }
+
     public static void Destroy(nint host)
     {
         if (host != 0)
@@ -95,6 +123,22 @@ public static class MeshPresenterNative
         return pm3_bounds(host, min, max) == 0;
     }
 
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Ansi)]
+    public struct MeshInfo
+    {
+        public int Triangles;
+        public int Vertices;
+        public int Meshes;
+        public int MissingTextures;
+        public int EmbeddedTextures;
+        public float MinX, MinY, MinZ;
+        public float MaxX, MaxY, MaxZ;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 64)]
+        public string AxisUnits;
+        public int Large;
+        public int LoadStatus;
+    }
+
     [StructLayout(LayoutKind.Sequential)]
     private struct CameraNative
     {
@@ -111,6 +155,25 @@ public static class MeshPresenterNative
 
     [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
     private static extern nint pm3_create(int backend);
+
+    [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+    private static extern int pm3_is_ready(nint host);
+
+    [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+    private static extern nint pm3_parse_fbx(
+        [MarshalAs(UnmanagedType.LPUTF8Str)] string path,
+        ref MeshInfo info,
+        byte[] error,
+        int errorBytes);
+
+    [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+    private static extern void pm3_free_parsed(nint parsed);
+
+    [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+    private static extern int pm3_attach_mesh(nint host, nint parsed);
+
+    [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+    private static extern int pm3_mesh_info_get(nint host, ref MeshInfo info);
 
     [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
     private static extern void pm3_destroy(nint host);

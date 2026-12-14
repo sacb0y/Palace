@@ -17,7 +17,8 @@ enum pm3_status {
     PM3_BAD_ARGUMENT = 3,
     PM3_NOT_ATTACHED = 4,
     PM3_DEVICE_LOST = 5,
-    PM3_LOAD_FAILED = 6
+    PM3_LOAD_FAILED = 6,
+    PM3_TOO_LARGE = 7
 };
 
 enum pm3_backend {
@@ -55,13 +56,29 @@ typedef struct pm3_mesh_info {
     float bounds_min[3];
     float bounds_max[3];
     char axis_units[64];
+    int large;
+    int load_status;
 } pm3_mesh_info;
 
+/*
+ * Swapchain ownership: pm3_create_composition_swapchain returns an AddRef'd
+ * IDXGISwapChain. The caller owns that reference. After the panel unbinds,
+ * the caller releases it once. pm3_destroy releases the presenter's own
+ * reference. The caller must not release the presenter's reference.
+ */
+
 PM3_API const char* pm3_version(void);
+/* Returns null when device or pipeline creation fails. */
 PM3_API void* pm3_create(int backend);
+PM3_API int pm3_is_ready(void* host);
 PM3_API void pm3_destroy(void* host);
 PM3_API int pm3_create_composition_swapchain(void* host, unsigned width, unsigned height, void** out_dxgi_swapchain);
 PM3_API int pm3_resize(void* host, unsigned width, unsigned height);
+/* Parse on a worker thread. Returns a parsed mesh, or null on failure. */
+PM3_API void* pm3_parse_fbx(const char* utf8_path, pm3_mesh_info* out_info, char* error, int error_bytes);
+PM3_API void pm3_free_parsed(void* parsed);
+/* Attach a parsed mesh to a ready host. */
+PM3_API int pm3_attach_mesh(void* host, void* parsed);
 PM3_API int pm3_load_fbx(void* host, const char* utf8_path);
 PM3_API int pm3_set_camera(void* host, const pm3_camera* camera);
 PM3_API int pm3_set_view(void* host, int shading, int wireframe, int background, int light_theme);

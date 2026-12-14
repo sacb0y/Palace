@@ -83,6 +83,8 @@ public sealed partial class GalleryWindow : Window
         SrfSmoothStill.ReviewSwipeCommitted += OnWindowStillSwipe;
         SrfSmoothStill.ChipCrossFadeRequested += OnWindowChipCrossFade;
         SrfSmoothStill.PreviewZoomChromeChanged += OnSmoothPreviewZoomChromeChanged;
+        SrfViewer.Mesh.ToolbarChanged += SyncMeshToolbar;
+        SrfViewer.Mesh.DetailsReady += text => Gallery.DetailsText = text;
 
         Gallery.PropertyChanged += (_, e) =>
         {
@@ -138,6 +140,9 @@ public sealed partial class GalleryWindow : Window
             SrfSmoothStill.PreviewZoomChromeChanged -= OnSmoothPreviewZoomChromeChanged;
             SrfWindowStill.Bind(null);
             SrfSmoothStill.Bind(null);
+            SrfViewer.Mesh.ReleaseDevice();
+            MeshGpuSlot.Release(MeshGpuSlot.Still, _stillGpuToken);
+            _stillGpuToken = 0;
             MpeGallery.Source = null;
             VolGallery.VolumeChanged -= GalleryVolume_Changed;
         };
@@ -169,11 +174,17 @@ public sealed partial class GalleryWindow : Window
     private void BtnGalleryWindowMeshReset_Click(object sender, RoutedEventArgs e) =>
         SrfViewer.Mesh.ResetView();
 
-    private void BtnGalleryWindowMeshWireframe_Click(object sender, RoutedEventArgs e) =>
+    private void BtnGalleryWindowMeshWireframe_Click(object sender, RoutedEventArgs e)
+    {
         SrfViewer.Mesh.ToggleWireframe();
+        SyncMeshToolbar();
+    }
 
-    private void BtnGalleryWindowMeshTurntable_Click(object sender, RoutedEventArgs e) =>
+    private void BtnGalleryWindowMeshTurntable_Click(object sender, RoutedEventArgs e)
+    {
         SrfViewer.Mesh.ToggleTurntable();
+        SyncMeshToolbar();
+    }
 
     private void MeshShadingLit_Click(object sender, RoutedEventArgs e) =>
         SrfViewer.Mesh.SetShading(MeshShadingMode.Lit);
@@ -277,8 +288,9 @@ public sealed partial class GalleryWindow : Window
             return;
         }
 
-        if (Gallery.IsMesh && SrfViewer.Mesh.HandleKey(e.Key, shift, control))
+        if (Gallery.IsMesh && !FocusIsTextInput(e.OriginalSource) && SrfViewer.Mesh.HandleKey(e.Key, shift, control))
         {
+            SyncMeshToolbar();
             e.Handled = true;
             return;
         }
@@ -397,13 +409,26 @@ public sealed partial class GalleryWindow : Window
         RebindStillSurfaces();
     }
 
+    private int _stillGpuToken;
+
+    private void SyncMeshToolbar()
+    {
+        BtnGalleryWindowMeshWireframe.IsChecked = MeshViewerSession.Wireframe;
+        var turn = MeshViewerSession.Turntable.State;
+        BtnGalleryWindowMeshTurntable.IsChecked = turn != MeshTurntableState.Off;
+        BtnGalleryWindowMeshTurntable.Opacity = turn == MeshTurntableState.Paused ? 0.6 : 1.0;
+        BtnGalleryWindowMeshTurntable.IsEnabled = MeshViewerSession.Turntable.EnabledByMotion;
+    }
+
     private void RebindStillSurfaces()
     {
         if (Gallery.IsMesh)
         {
             SrfSmoothStill.Bind(null);
             SrfWindowStill.Bind(null);
-            MeshGpuSlot.Release(MeshGpuSlot.Still);
+            MeshGpuSlot.Release(MeshGpuSlot.Still, _stillGpuToken);
+            _stillGpuToken = 0;
+            SyncMeshToolbar();
             return;
         }
 
@@ -411,13 +436,22 @@ public sealed partial class GalleryWindow : Window
 
         if (UsesSmoothStill)
         {
-            MeshGpuSlot.TryClaim(MeshGpuSlot.Still);
-            SrfWindowStill.Bind(null);
-            SrfSmoothStill.Bind(Gallery);
+            _stillGpuToken = MeshGpuSlot.TryClaim(MeshGpuSlot.Still);
+            if (_stillGpuToken == 0)
+            {
+                SrfSmoothStill.Bind(null);
+                SrfWindowStill.Bind(Gallery);
+            }
+            else
+            {
+                SrfWindowStill.Bind(null);
+                SrfSmoothStill.Bind(Gallery);
+            }
         }
         else
         {
-            MeshGpuSlot.Release(MeshGpuSlot.Still);
+            MeshGpuSlot.Release(MeshGpuSlot.Still, _stillGpuToken);
+            _stillGpuToken = 0;
             SrfSmoothStill.Bind(null);
             SrfWindowStill.Bind(
                 SmoothStillGate.ShouldBindLegacyStill(

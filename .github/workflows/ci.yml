@@ -59,7 +59,9 @@ jobs:
         id: cache-diligent
         uses: actions/cache/restore@v4
         with:
-          path: Native/smooth/build/_deps
+          path: |
+            Native/smooth/build/_deps
+            Native/mesh3d/build/_deps
           key: palace-smooth-diligent-v2.5.6-mt-${{ hashFiles('Native/smooth/CMakeLists.txt', 'Native/cmake/PalaceDiligent.cmake', 'Native/smooth/src/**', 'Native/smooth/include/**') }}
 
       # Smooth Viewer V0: Diligent presenter DLL (FetchContent DiligentCore).
@@ -94,7 +96,9 @@ jobs:
         if: always() && steps.cache-diligent.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
-          path: Native/smooth/build/_deps
+          path: |
+            Native/smooth/build/_deps
+            Native/mesh3d/build/_deps
           key: ${{ steps.cache-diligent.outputs.cache-primary-key }}
 
       # V1/V2 evidence: FXC cs_5_0 mip + vs/ps_5_0 SmoothImage (ToneMap include).

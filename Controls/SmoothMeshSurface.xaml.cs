@@ -55,20 +55,48 @@ public sealed partial class SmoothMeshSurface : UserControl
 
     public void ReleaseDevice()
     {
+        _loadEpoch++;
         HostSmooth.UnbindExternalSwapChain();
+        _swapChain = 0;
         if (_native != 0)
         {
             MeshPresenterNative.Destroy(_native);
             _native = 0;
         }
 
-        _swapChain = 0;
         _attached = false;
-        MeshGpuSlot.Release(MeshGpuSlot.Mesh);
+        MeshGpuSlot.Release(MeshGpuSlot.Mesh, _gpuToken);
+        _gpuToken = 0;
     }
 
     private string? _thumbPath;
     private bool _deviceLostRetried;
+    private int _gpuToken;
+    private int _loadEpoch;
+    private uint _drawW;
+    private uint _drawH;
+    private bool _drawDirty;
+    public event Action? ToolbarChanged;
+    public event Action<string>? DetailsReady;
+
+    public void ApplyMotionPreference()
+    {
+        var enabled = true;
+        try
+        {
+            enabled = new Windows.UI.ViewManagement.UISettings().AnimationsEnabled;
+        }
+        catch
+        {
+            enabled = true;
+        }
+
+        MeshViewerSession.Turntable.EnabledByMotion = enabled;
+        if (!enabled)
+        {
+            MeshViewerSession.Turntable.PauseFromUser();
+        }
+    }
 
     public void FrameModel()
     {
@@ -91,19 +119,22 @@ public sealed partial class SmoothMeshSurface : UserControl
     public void ToggleWireframe()
     {
         MeshViewerSession.Wireframe = !MeshViewerSession.Wireframe;
+        ToolbarChanged?.Invoke();
         RequestDraw();
     }
 
     public void ToggleTurntable()
     {
+        ApplyMotionPreference();
         MeshViewerSession.Turntable.Toggle();
+        ToolbarChanged?.Invoke();
+        SyncTimer();
         RequestDraw();
     }
 
     public void SetShading(MeshShadingMode mode)
     {
         MeshViewerSession.Shading = mode;
-        MeshViewerSession.ShadingChangedThisSession = true;
         RequestDraw();
     }
 
@@ -208,7 +239,7 @@ public sealed partial class SmoothMeshSurface : UserControl
         _timer = DispatcherQueue.CreateTimer();
         _timer.Interval = TimeSpan.FromMilliseconds(16);
         _timer.Tick += MeshTimer_Tick;
-        _timer.Start();
+        ApplyMotionPreference();
         LoadCurrent();
     }
 
@@ -233,14 +264,50 @@ public sealed partial class SmoothMeshSurface : UserControl
         if (yaw != 0f)
         {
             _camera.AddYaw(yaw);
-            RequestDraw();
+            _drawDirty = true;
+        }
+
+        if (_drawDirty)
+        {
+            _drawDirty = false;
+            DrawNow();
+        }
+
+        SyncTimer();
+    }
+
+    private void SyncTimer()
+    {
+        if (_timer is null)
+        {
+            return;
+        }
+
+        if (MeshViewerSession.Turntable.State == MeshTurntableState.Running || _drawDirty)
+        {
+            if (!_timer.IsRunning)
+            {
+                _lastTick = DateTime.UtcNow;
+                _timer.Start();
+            }
+        }
+        else if (_timer.IsRunning)
+        {
+            _timer.Stop();
         }
     }
 
-    private void LoadCurrent()
+    private async void LoadCurrent()
     {
         if (string.IsNullOrWhiteSpace(_path))
         {
+            return;
+        }
+
+        var ext = Path.GetExtension(_path);
+        if (!ext.Equals(".fbx", StringComparison.OrdinalIgnoreCase))
+        {
+            ShowPlaceholder("3D preview");
             return;
         }
 
@@ -250,35 +317,75 @@ public sealed partial class SmoothMeshSurface : UserControl
             return;
         }
 
+        var epoch = ++_loadEpoch;
+        var path = _path;
         try
         {
-            if (!MeshGpuSlot.TryClaim(MeshGpuSlot.Mesh))
+            _gpuToken = MeshGpuSlot.TryClaim(MeshGpuSlot.Mesh);
+            if (_gpuToken == 0)
             {
                 ShowPlaceholder("3D preview");
                 return;
             }
 
-            EnsureAttached();
-            if (_native == 0)
+            if (!EnsureAttached() || _native == 0 || !_attached)
             {
                 ShowPlaceholder("3D preview");
-                return;
-            }
-
-            var ext = Path.GetExtension(_path);
-            if (!ext.Equals(".fbx", StringComparison.OrdinalIgnoreCase))
-            {
-                ShowPlaceholder("Couldn't open this model");
                 ReleaseDevice();
                 return;
             }
 
-            TxtMeshStatus.Text = "Loading model";
-            PnlMeshPlaceholder.Visibility = Visibility.Visible;
-            var status = MeshPresenterNative.LoadFbx(_native, _path);
-            if (status != 0)
+            var pillAt = DateTime.UtcNow.AddMilliseconds(400);
+            var parseTask = Task.Run(() =>
             {
-                ShowPlaceholder("Couldn't open this model");
+                var parsed = MeshPresenterNative.ParseFbx(path!, out var info, out var error);
+                return (parsed, info, error);
+            });
+
+            var finished = await Task.WhenAny(parseTask, Task.Delay(400));
+            if (epoch != _loadEpoch)
+            {
+                var early = await parseTask;
+                MeshPresenterNative.FreeParsed(early.parsed);
+                return;
+            }
+
+            if (finished != parseTask)
+            {
+                TxtMeshStatus.Text = "Loading model";
+                PnlMeshPlaceholder.Visibility = Visibility.Visible;
+            }
+
+            var result = await parseTask;
+            if (epoch != _loadEpoch || !IsLoaded)
+            {
+                MeshPresenterNative.FreeParsed(result.parsed);
+                return;
+            }
+
+            if (result.parsed == 0)
+            {
+                var message = result.info.LoadStatus == 7 || (result.error?.Contains("too large", StringComparison.OrdinalIgnoreCase) ?? false)
+                    ? "Model too large to preview"
+                    : "Couldn't open this model";
+                ShowPlaceholder(message);
+                ReleaseDevice();
+                return;
+            }
+
+            if (!_attached || _native == 0)
+            {
+                MeshPresenterNative.FreeParsed(result.parsed);
+                ShowPlaceholder("3D preview");
+                ReleaseDevice();
+                return;
+            }
+
+            var attach = MeshPresenterNative.AttachMesh(_native, result.parsed);
+            MeshPresenterNative.FreeParsed(result.parsed);
+            if (attach != 0)
+            {
+                ShowPlaceholder(attach == 7 ? "Model too large to preview" : "Couldn't open this model");
                 ReleaseDevice();
                 return;
             }
@@ -289,12 +396,32 @@ public sealed partial class SmoothMeshSurface : UserControl
                 _camera.Frame(min[0], min[1], min[2], max[0], max[1], max[2], resetOrientation: true);
             }
 
+            if (MeshPresenterNative.TryInfo(_native, out var loaded))
+            {
+                DetailsReady?.Invoke(
+                    $"{loaded.AxisUnits} · {loaded.Triangles} triangles · {loaded.Vertices} vertices · {loaded.Meshes} meshes");
+                if (loaded.MissingTextures > 0)
+                {
+                    var noun = loaded.MissingTextures == 1 ? "texture" : "textures";
+                    ShowWarning($"{loaded.MissingTextures} {noun} missing · shown with defaults");
+                }
+                else if (loaded.Large != 0)
+                {
+                    ShowWarning($"Large model · {loaded.Triangles / 1000000.0:0.0}M triangles · may be slow");
+                }
+                else
+                {
+                    BrdMeshWarning.Visibility = Visibility.Collapsed;
+                }
+            }
+
             MeshViewerSession.Turntable.OnModelOpened();
             PnlMeshPlaceholder.Visibility = Visibility.Collapsed;
             ImgMeshThumb.Visibility = Visibility.Collapsed;
             _deviceLostRetried = false;
-            PersistSession();
+            ToolbarChanged?.Invoke();
             RequestDraw();
+            _ = pillAt;
         }
         catch (DllNotFoundException)
         {
@@ -307,6 +434,12 @@ public sealed partial class SmoothMeshSurface : UserControl
             ReleaseDevice();
             Helpers.ErrorReporter.LogOnly("mesh-load", ex);
         }
+    }
+
+    private void ShowWarning(string text)
+    {
+        TxtMeshWarning.Text = text;
+        BrdMeshWarning.Visibility = Visibility.Visible;
     }
 
     private void ShowPlaceholder(string message)
@@ -331,17 +464,17 @@ public sealed partial class SmoothMeshSurface : UserControl
         }
     }
 
-    private void EnsureAttached()
+    private bool EnsureAttached()
     {
         if (_attached && _native != 0)
         {
-            return;
+            return true;
         }
 
         _native = MeshPresenterNative.Create();
-        if (_native == 0)
+        if (_native == 0 || !MeshPresenterNative.IsReady(_native))
         {
-            return;
+            return false;
         }
 
         var scale = (float)(XamlRoot?.RasterizationScale ?? 1.0);
@@ -350,13 +483,27 @@ public sealed partial class SmoothMeshSurface : UserControl
         if (MeshPresenterNative.CreateSwapchain(_native, w, h, out _swapChain) != 0 || _swapChain == 0)
         {
             TxtMeshStatus.Text = MeshPresenterNative.LastError(_native);
-            return;
+            return false;
         }
 
+        _drawW = w;
+        _drawH = h;
         _attached = HostSmooth.BindExternalSwapChain(_swapChain, scale, scale);
+        return _attached;
     }
 
     private void RequestDraw()
+    {
+        _drawDirty = true;
+        SyncTimer();
+        if (_timer is null || !_timer.IsRunning)
+        {
+            _drawDirty = false;
+            DrawNow();
+        }
+    }
+
+    private void DrawNow()
     {
         if (_native == 0 || !_attached)
         {
@@ -366,7 +513,25 @@ public sealed partial class SmoothMeshSurface : UserControl
         var scale = (float)(XamlRoot?.RasterizationScale ?? 1.0);
         var w = (uint)Math.Max(2, ActualWidth * scale);
         var h = (uint)Math.Max(2, ActualHeight * scale);
-        _ = MeshPresenterNative.Resize(_native, w, h);
+        if (w != _drawW || h != _drawH)
+        {
+            var resized = MeshPresenterNative.Resize(_native, w, h);
+            if (resized == 5)
+            {
+                RecoverDeviceLost();
+                return;
+            }
+
+            if (resized != 0)
+            {
+                ShowPlaceholder("Couldn't open this model");
+                ReleaseDevice();
+                return;
+            }
+
+            _drawW = w;
+            _drawH = h;
+        }
         _camera.Aspect = (float)(Math.Max(1, ActualWidth) / Math.Max(1, ActualHeight));
         var m = new float[16];
         _camera.ViewProj(m);
@@ -383,6 +548,13 @@ public sealed partial class SmoothMeshSurface : UserControl
         if (result == 5)
         {
             RecoverDeviceLost();
+            return;
+        }
+
+        if (result != 0)
+        {
+            ShowPlaceholder("Couldn't open this model");
+            ReleaseDevice();
         }
     }
 
@@ -404,30 +576,21 @@ public sealed partial class SmoothMeshSurface : UserControl
         LoadCurrent();
     }
 
-    private const string LastEnvironmentKey = "MeshLastEnvironment";
-
-    private void PersistSession()
-    {
-        try
-        {
-            var values = ApplicationData.Current.LocalSettings.Values;
-            if (values[LastEnvironmentKey] is string stored)
-            {
-                MeshViewerSession.LastEnvironment = MeshViewerSession.EnvironmentForNewSession(stored);
-            }
-
-            values[LastEnvironmentKey] = MeshViewerSession.LastEnvironment;
-        }
-        catch
-        {
-            // Settings persistence must not blank the stage.
-        }
-    }
-
     private void Mesh_SizeChanged(object sender, SizeChangedEventArgs e) => RequestDraw();
+
+    private void EndDrag()
+    {
+        _dragging = false;
+        _pointerId = 0;
+    }
 
     private void Mesh_PointerPressed(object sender, PointerRoutedEventArgs e)
     {
+        if (_dragging)
+        {
+            return;
+        }
+
         var pt = e.GetCurrentPoint(this);
         _pointerId = pt.PointerId;
         _last = pt.Position;
@@ -472,10 +635,19 @@ public sealed partial class SmoothMeshSurface : UserControl
 
     private void Mesh_PointerReleased(object sender, PointerRoutedEventArgs e)
     {
-        _dragging = false;
+        if (e.Pointer.PointerId != _pointerId)
+        {
+            return;
+        }
+
+        EndDrag();
         ReleasePointerCapture(e.Pointer);
         e.Handled = true;
     }
+
+    private void Mesh_PointerCanceled(object sender, PointerRoutedEventArgs e) => EndDrag();
+
+    private void Mesh_PointerCaptureLost(object sender, PointerRoutedEventArgs e) => EndDrag();
 
     private void Mesh_PointerWheelChanged(object sender, PointerRoutedEventArgs e)
     {

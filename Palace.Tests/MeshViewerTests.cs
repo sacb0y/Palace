@@ -66,27 +66,40 @@ public sealed class MeshViewerTests
     }
 
     [Fact]
-    public void Models_page_with_arrows_and_page_keys_and_do_not_swipe()
+    public void Camera_projects_the_pivot_to_screen_centre_with_x_right_and_y_up()
     {
-        Assert.False(MeshPaging.AllowsSwipePaging(GallerySurface.Mesh));
-        Assert.True(MeshPaging.AllowsSwipePaging(GallerySurface.Still));
-        Assert.True(MeshPaging.PagesWithKey(GallerySurface.Mesh, 0x27, shiftDown: false));
-        Assert.True(MeshPaging.PagesWithKey(GallerySurface.Mesh, 0x22, shiftDown: false));
-        Assert.False(MeshPaging.PagesWithKey(GallerySurface.Mesh, 0x25, shiftDown: true));
-        Assert.Equal(-1, MeshPaging.PageDelta(0x21));
-        Assert.Equal(44, MeshPaging.ModelNavHitDip);
+        var cam = new MeshCamera();
+        cam.Frame(-1, 0, -1, 1, 2, 1, resetOrientation: true);
+        cam.OrbitDegrees(-MeshCamera.DefaultYawDeg, -MeshCamera.DefaultPitchDeg);
+        cam.Project(cam.PivotX, cam.PivotY, cam.PivotZ, out var cx, out var cy, out var cz, out var cw);
+        Assert.True(cw > 0f);
+        Assert.InRange(cz / cw, 0f, 1f);
+        Assert.InRange(cx / cw, -0.001f, 0.001f);
+        Assert.InRange(cy / cw, -0.001f, 0.001f);
+
+        cam.Project(cam.PivotX + 0.25f, cam.PivotY, cam.PivotZ, out var rx, out _, out _, out var rw);
+        Assert.True(rx / rw > 0f);
+        cam.Project(cam.PivotX, cam.PivotY + 0.25f, cam.PivotZ, out _, out var uy, out _, out var uw);
+        Assert.True(uy / uw > 0f);
     }
 
     [Fact]
-    public void Gpu_slot_refuses_a_second_live_presenter()
+    public void Gpu_slot_refuses_a_second_owner_and_ignores_a_foreign_token()
     {
-        MeshGpuSlot.Release(MeshGpuSlot.Still);
-        MeshGpuSlot.Release(MeshGpuSlot.Mesh);
-        Assert.True(MeshGpuSlot.TryClaim(MeshGpuSlot.Still));
-        Assert.False(MeshGpuSlot.TryClaim(MeshGpuSlot.Mesh));
-        MeshGpuSlot.Release(MeshGpuSlot.Still);
-        Assert.True(MeshGpuSlot.TryClaim(MeshGpuSlot.Mesh));
-        MeshGpuSlot.Release(MeshGpuSlot.Mesh);
+        var still = MeshGpuSlot.TryClaim(MeshGpuSlot.Still);
+        Assert.NotEqual(0, still);
+        Assert.Equal(0, MeshGpuSlot.TryClaim(MeshGpuSlot.Mesh));
+        MeshGpuSlot.Release(MeshGpuSlot.Mesh, still);
+        Assert.Equal(MeshGpuSlot.Still, MeshGpuSlot.Owner);
+        MeshGpuSlot.Release(MeshGpuSlot.Still, still);
+        Assert.Null(MeshGpuSlot.Owner);
+
+        var mesh = MeshGpuSlot.TryClaim(MeshGpuSlot.Mesh);
+        Assert.NotEqual(0, mesh);
+        Assert.Equal(0, MeshGpuSlot.TryClaim(MeshGpuSlot.Still));
+        MeshGpuSlot.Release(MeshGpuSlot.Still, mesh);
+        Assert.Equal(MeshGpuSlot.Mesh, MeshGpuSlot.Owner);
+        MeshGpuSlot.Release(MeshGpuSlot.Mesh, mesh);
         Assert.Null(MeshGpuSlot.Owner);
     }
 

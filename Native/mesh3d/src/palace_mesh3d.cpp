@@ -5,9 +5,10 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
-#include <fstream>
-#include <sstream>
+#include <mutex>
 #include <string>
+#include <unordered_map>
+#include <vector>
 
 namespace {
 
@@ -16,39 +17,50 @@ constexpr DXGI_FORMAT kScrgbFormat = DXGI_FORMAT_R16G16B16A16_FLOAT;
 
 std::string ShaderSource()
 {
-    const char* candidates[] = {
-        "shaders\\MeshSurface.hlsl",
-        "MeshSurface.hlsl",
-        "Native\\mesh3d\\shaders\\MeshSurface.hlsl",
-    };
-    for (const char* path : candidates) {
-        std::ifstream in(path, std::ios::binary);
-        if (!in) {
-            continue;
-        }
-        std::ostringstream ss;
-        ss << in.rdbuf();
-        if (!ss.str().empty()) {
-            return ss.str();
-        }
-    }
     return kMeshSurfaceHlsl;
 }
+
+#if defined(PALACE_MESH3D_WITH_DILIGENT)
+std::mutex g_shaderMutex;
+std::unordered_map<std::string, std::vector<uint8_t>> g_shaderCache;
+#endif
 
 #if defined(PALACE_MESH3D_WITH_DILIGENT)
 
 bool Compile(MeshHost* host, const std::string& src, SHADER_TYPE type, const char* entry, const char* name, IShader** out)
 {
     ShaderCreateInfo sci{};
-    sci.SourceLanguage = SHADER_SOURCE_LANGUAGE_HLSL;
     sci.Desc.ShaderType = type;
     sci.EntryPoint = entry;
     sci.Desc.Name = name;
+    {
+        std::lock_guard<std::mutex> lock(g_shaderMutex);
+        auto found = g_shaderCache.find(name);
+        if (found != g_shaderCache.end() && !found->second.empty()) {
+            sci.ByteCode = found->second.data();
+            sci.ByteCodeSize = found->second.size();
+            host->device->CreateShader(sci, out);
+            if (*out) {
+                return true;
+            }
+        }
+    }
+    sci.SourceLanguage = SHADER_SOURCE_LANGUAGE_HLSL;
     sci.Source = src.c_str();
+    sci.ByteCode = nullptr;
+    sci.ByteCodeSize = 0;
     host->device->CreateShader(sci, out);
     if (!*out) {
         MeshSetError(host, "CreateShader failed");
         return false;
+    }
+    const void* bytes = nullptr;
+    Uint64 size = 0;
+    (*out)->GetBytecode(&bytes, size);
+    if (bytes && size > 0) {
+        std::lock_guard<std::mutex> lock(g_shaderMutex);
+        auto& slot = g_shaderCache[name];
+        slot.assign(static_cast<const uint8_t*>(bytes), static_cast<const uint8_t*>(bytes) + size);
     }
     return true;
 }
@@ -248,6 +260,11 @@ bool MeshCreatePipelines(MeshHost* host)
         pso.GraphicsPipeline.RasterizerDesc.FillMode = fill;
         pso.GraphicsPipeline.DepthStencilDesc.DepthEnable = True;
         pso.GraphicsPipeline.DepthStencilDesc.DepthWriteEnable = fill == FILL_MODE_SOLID ? True : False;
+        if (fill == FILL_MODE_WIREFRAME) {
+            pso.GraphicsPipeline.DepthStencilDesc.DepthFunc = COMPARISON_FUNC_LESS_EQUAL;
+            pso.GraphicsPipeline.RasterizerDesc.DepthBias = -1;
+            pso.GraphicsPipeline.RasterizerDesc.SlopeScaledDepthBias = -1.f;
+        }
         pso.GraphicsPipeline.InputLayout.LayoutElements = layout;
         pso.GraphicsPipeline.InputLayout.NumElements = 3;
         pso.PSODesc.ResourceLayout.DefaultVariableType = SHADER_RESOURCE_VARIABLE_TYPE_STATIC;
@@ -307,6 +324,39 @@ bool MeshCreatePipelines(MeshHost* host)
     host->bgPso->CreateShaderResourceBinding(&host->bgSrb, true);
     host->ready = true;
     return true;
+}
+
+bool MeshDeviceRemoved(MeshHost* host)
+{
+    if (!host) {
+        return true;
+    }
+    if (host->deviceLost) {
+        return true;
+    }
+    if (host->d3d12Device) {
+        return host->d3d12Device->GetDeviceRemovedReason() != S_OK;
+    }
+    if (host->d3d11Device) {
+        return host->d3d11Device->GetDeviceRemovedReason() != S_OK;
+    }
+    return false;
+}
+
+void MeshUnbindAndIdle(MeshHost* host)
+{
+    if (!host || !host->context) {
+        return;
+    }
+    if (MeshDeviceRemoved(host)) {
+        return;
+    }
+    host->context->SetRenderTargets(0, nullptr, nullptr, RESOURCE_STATE_TRANSITION_MODE_NONE);
+    host->context->Flush();
+    host->context->WaitForIdle();
+    if (host->device) {
+        host->device->ReleaseStaleResources(true);
+    }
 }
 
 void MeshReleaseGpuMesh(MeshHost* host)
@@ -485,12 +535,17 @@ int MeshRender(MeshHost* host)
         WaitForSingleObjectEx(host->frameLatencyWaitable, 1000, TRUE);
     }
     const HRESULT phr = host->swapChain->Present(1, 0);
+    if (phr == DXGI_ERROR_DEVICE_REMOVED || phr == DXGI_ERROR_DEVICE_RESET || MeshDeviceRemoved(host)) {
+        host->deviceLost = true;
+        MeshSetError(host, "device lost");
+        return PM3_DEVICE_LOST;
+    }
     host->context->Flush();
     host->context->FinishFrame();
     if (host->device) {
         host->device->ReleaseStaleResources();
     }
-    if (phr == DXGI_ERROR_DEVICE_REMOVED || phr == DXGI_ERROR_DEVICE_RESET) {
+    if (MeshDeviceRemoved(host)) {
         host->deviceLost = true;
         MeshSetError(host, "device lost");
         return PM3_DEVICE_LOST;
@@ -499,6 +554,25 @@ int MeshRender(MeshHost* host)
 }
 
 #else
+
+bool MeshDeviceRemoved(MeshHost* host)
+{
+    if (!host) {
+        return true;
+    }
+    if (host->deviceLost) {
+        return true;
+    }
+    if (host->d3d12Device) {
+        return host->d3d12Device->GetDeviceRemovedReason() != S_OK;
+    }
+    if (host->d3d11Device) {
+        return host->d3d11Device->GetDeviceRemovedReason() != S_OK;
+    }
+    return false;
+}
+
+void MeshUnbindAndIdle(MeshHost*) {}
 
 bool MeshInitDevice(MeshHost* host, int)
 {
@@ -534,9 +608,23 @@ PM3_API void* pm3_create(int backend)
     host->camera.view_proj[15] = 1.f;
     host->camera.eye[2] = 3.f;
     if (!MeshInitDevice(host, backend)) {
-        // Keep the host so last_error can be read; caller still destroys it.
+        pm3_destroy(host);
+        return nullptr;
     }
     return host;
+}
+
+PM3_API int pm3_is_ready(void* raw)
+{
+    auto* host = static_cast<MeshHost*>(raw);
+    if (!host) {
+        return 0;
+    }
+#if defined(PALACE_MESH3D_WITH_DILIGENT)
+    return host->ready ? 1 : 0;
+#else
+    return 0;
+#endif
 }
 
 PM3_API void pm3_destroy(void* raw)
@@ -546,10 +634,28 @@ PM3_API void pm3_destroy(void* raw)
 #if defined(PALACE_MESH3D_WITH_DILIGENT)
     MeshReleaseGpuMesh(host);
     MeshReleaseDepth(host);
+    host->meshSrb.Release();
+    host->wireSrb.Release();
+    host->bgSrb.Release();
+    host->meshPso.Release();
+    host->wirePso.Release();
+    host->bgPso.Release();
+    host->meshCb.Release();
+    MeshUnbindAndIdle(host);
+    host->context.Release();
+    host->device.Release();
+    host->ready = false;
 #endif
     if (host->frameLatencyWaitable) {
         CloseHandle(host->frameLatencyWaitable);
+        host->frameLatencyWaitable = nullptr;
     }
+    host->swapChain.Reset();
+    host->factory.Reset();
+    host->d3d11Context.Reset();
+    host->d3d11Device.Reset();
+    host->d3d12Queue.Reset();
+    host->d3d12Device.Reset();
     delete host;
 }
 
@@ -620,14 +726,24 @@ PM3_API int pm3_resize(void* raw, unsigned width, unsigned height)
     if (!host || !host->swapChain) return PM3_NOT_ATTACHED;
     width = width < 2 ? 2 : width;
     height = height < 2 ? 2 : height;
-#if defined(PALACE_MESH3D_WITH_DILIGENT)
-    if (host->context) {
-        host->context->SetRenderTargets(0, nullptr, nullptr, RESOURCE_STATE_TRANSITION_MODE_NONE);
-        host->context->Flush();
+    if (width == host->width && height == host->height) {
+        return PM3_OK;
     }
+    if (MeshDeviceRemoved(host)) {
+        host->deviceLost = true;
+        MeshSetError(host, "device lost");
+        return PM3_DEVICE_LOST;
+    }
+#if defined(PALACE_MESH3D_WITH_DILIGENT)
+    MeshUnbindAndIdle(host);
     MeshReleaseDepth(host);
 #endif
     const HRESULT hr = host->swapChain->ResizeBuffers(0, width, height, DXGI_FORMAT_UNKNOWN, DXGI_SWAP_CHAIN_FLAG_FRAME_LATENCY_WAITABLE_OBJECT);
+    if (hr == DXGI_ERROR_DEVICE_REMOVED || hr == DXGI_ERROR_DEVICE_RESET) {
+        host->deviceLost = true;
+        MeshSetError(host, "device lost");
+        return PM3_DEVICE_LOST;
+    }
     if (FAILED(hr)) {
         MeshSetError(host, "ResizeBuffers failed");
         return PM3_FAILED;
@@ -637,11 +753,70 @@ PM3_API int pm3_resize(void* raw, unsigned width, unsigned height)
     return PM3_OK;
 }
 
+PM3_API void* pm3_parse_fbx(const char* utf8Path, pm3_mesh_info* outInfo, char* error, int errorBytes)
+{
+    auto* parsed = new MeshParsed();
+    if (!MeshParseFbx(utf8Path, *parsed)) {
+        if (outInfo) {
+            *outInfo = parsed->cpu.info;
+            outInfo->load_status = parsed->status;
+        }
+        if (error && errorBytes > 0) {
+            std::snprintf(error, static_cast<size_t>(errorBytes), "%s", parsed->error);
+        }
+        delete parsed;
+        return nullptr;
+    }
+    if (outInfo) {
+        *outInfo = parsed->cpu.info;
+    }
+    if (error && errorBytes > 0) {
+        error[0] = 0;
+    }
+    return parsed;
+}
+
+PM3_API void pm3_free_parsed(void* parsed)
+{
+    delete static_cast<MeshParsed*>(parsed);
+}
+
+PM3_API int pm3_attach_mesh(void* raw, void* parsedRaw)
+{
+    auto* host = static_cast<MeshHost*>(raw);
+    auto* parsed = static_cast<MeshParsed*>(parsedRaw);
+    if (!host || !parsed) return PM3_BAD_ARGUMENT;
+#if defined(PALACE_MESH3D_WITH_DILIGENT)
+    if (!host->ready || !host->swapChain) {
+        MeshSetError(host, "mesh presenter not attached");
+        return PM3_NOT_ATTACHED;
+    }
+#endif
+    if (parsed->status != PM3_OK) {
+        MeshSetError(host, parsed->error);
+        return parsed->status;
+    }
+    host->cpu = parsed->cpu;
+    host->gpuDirty = true;
+    MeshSetError(host, "");
+    return PM3_OK;
+}
+
 PM3_API int pm3_load_fbx(void* raw, const char* utf8Path)
 {
     auto* host = static_cast<MeshHost*>(raw);
     if (!host) return PM3_BAD_ARGUMENT;
-    return MeshLoadFbx(host, utf8Path) ? PM3_OK : PM3_LOAD_FAILED;
+#if defined(PALACE_MESH3D_WITH_DILIGENT)
+    if (!host->ready || !host->swapChain) {
+        MeshSetError(host, "mesh presenter not attached");
+        return PM3_NOT_ATTACHED;
+    }
+#endif
+    if (!MeshLoadFbx(host, utf8Path)) {
+        const int status = host->cpu.info.load_status;
+        return status == PM3_TOO_LARGE ? PM3_TOO_LARGE : PM3_LOAD_FAILED;
+    }
+    return PM3_OK;
 }
 
 PM3_API int pm3_set_camera(void* raw, const pm3_camera* camera)

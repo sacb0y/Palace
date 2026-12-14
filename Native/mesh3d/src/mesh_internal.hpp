@@ -53,6 +53,12 @@ struct MeshCpu {
     pm3_mesh_info info{};
 };
 
+struct MeshParsed {
+    MeshCpu cpu;
+    int status = PM3_OK;
+    char error[256]{};
+};
+
 struct MeshHost {
     int backend = PM3_BACKEND_D3D12;
     unsigned width = 2;
@@ -93,7 +99,10 @@ struct MeshHost {
 };
 
 void MeshSetError(MeshHost* host, const char* msg);
+bool MeshParseFbx(const char* utf8Path, MeshParsed& out);
 bool MeshLoadFbx(MeshHost* host, const char* utf8Path);
+bool MeshDeviceRemoved(MeshHost* host);
+void MeshUnbindAndIdle(MeshHost* host);
 bool MeshInitDevice(MeshHost* host, int prefer);
 bool MeshCreatePipelines(MeshHost* host);
 bool MeshUpload(MeshHost* host);

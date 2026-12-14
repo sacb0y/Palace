@@ -138,6 +138,19 @@ public sealed class MeshCamera
         z = PivotZ + Distance * cp * MathF.Cos(yaw);
     }
 
+    /// <summary>
+    /// Project a world point to clip space with the current view-projection.
+    /// </summary>
+    public void Project(float x, float y, float z, out float clipX, out float clipY, out float clipZ, out float clipW)
+    {
+        Span<float> m = stackalloc float[16];
+        ViewProj(m);
+        clipX = x * m[0] + y * m[4] + z * m[8] + m[12];
+        clipY = x * m[1] + y * m[5] + z * m[9] + m[13];
+        clipZ = x * m[2] + y * m[6] + z * m[10] + m[14];
+        clipW = x * m[3] + y * m[7] + z * m[11] + m[15];
+    }
+
     /// <summary>Row-major view-projection matching HLSL <c>mul(float4(pos,1), ViewProj)</c>.</summary>
     public void ViewProj(Span<float> m)
     {
@@ -168,32 +181,41 @@ public sealed class MeshCamera
         return yaw;
     }
 
+    /// <summary>
+    /// Right-handed look-at. Camera axis is normalize(eye − target), so the camera looks down −Z.
+    /// Stored row-major for row-vector multiplication.
+    /// </summary>
     private static void LookAt(float ex, float ey, float ez, float tx, float ty, float tz, out float[] m)
     {
-        var fx = tx - ex;
-        var fy = ty - ey;
-        var fz = tz - ez;
-        Normalize(ref fx, ref fy, ref fz);
-        // right = normalize(cross(up, forward)) for a Y-up look-at, row-vector convention.
-        var rx = fz;
-        var ry = 0f;
-        var rz = -fx;
-        Normalize(ref rx, ref ry, ref rz);
-        var ux = ry * fz - rz * fy;
-        var uy = rz * fx - rx * fz;
-        var uz = rx * fy - ry * fx;
+        var zx = ex - tx;
+        var zy = ey - ty;
+        var zz = ez - tz;
+        Normalize(ref zx, ref zy, ref zz);
+
+        // xaxis = normalize(cross(worldUp, zaxis))
+        var xx = zz;
+        var xy = 0f;
+        var xz = -zx;
+        Normalize(ref xx, ref xy, ref xz);
+
+        // yaxis = cross(zaxis, xaxis)
+        var yx = zy * xz - zz * xy;
+        var yy = zz * xx - zx * xz;
+        var yz = zx * xy - zy * xx;
+
         m =
         [
-            rx, ux, fx, 0,
-            ry, uy, fy, 0,
-            rz, uz, fz, 0,
-            -(rx * ex + ry * ey + rz * ez),
-            -(ux * ex + uy * ey + uz * ez),
-            -(fx * ex + fy * ey + fz * ez),
+            xx, yx, zx, 0,
+            xy, yy, zy, 0,
+            xz, yz, zz, 0,
+            -(xx * ex + xy * ey + xz * ez),
+            -(yx * ex + yy * ey + yz * ez),
+            -(zx * ex + zy * ey + zz * ez),
             1
         ];
     }
 
+    /// <summary>Right-handed perspective, clip depth in [0, 1], stored row-major.</summary>
     private static void Perspective(float fovDeg, float aspect, float near, float far, out float[] m)
     {
         var f = 1f / MathF.Tan(fovDeg * MathF.PI / 360f);
