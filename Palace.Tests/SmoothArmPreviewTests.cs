@@ -44,6 +44,106 @@ public sealed class SmoothArmPreviewTests
         Assert.Equal(50f, ty, 3);
     }
 
+    [Theory]
+    [InlineData(5)]
+    [InlineData(6)]
+    [InlineData(7)]
+    [InlineData(8)]
+    public void InterimFit_OrientedExif_MatchesFinalFitRect(int orientation)
+    {
+        const float panelW = 1600f;
+        const float panelH = 900f;
+        var oriented = SmoothArmPreview.OrientedPreviewSize(
+            layoutW: 12000,
+            layoutH: 8000,
+            storageW: 12000,
+            storageH: 8000,
+            orientation: orientation);
+        Assert.Equal((8000, 12000), oriented);
+
+        var interim = SmoothArmPreview.FitDestinationRect(panelW, panelH, oriented.Width, oriented.Height);
+        var finalFit = SmoothViewportArmPolicy.FitCentered(panelW, panelH, 8000, 12000);
+        Assert.Equal(finalFit.Tx, interim.Left, 3);
+        Assert.Equal(finalFit.Ty, interim.Top, 3);
+        Assert.Equal(8000 * finalFit.Zoom, interim.Width, 3);
+        Assert.Equal(12000 * finalFit.Zoom, interim.Height, 3);
+        Assert.Equal(panelW * 0.5f, interim.Left + interim.Width * 0.5f, 1);
+        Assert.Equal(panelH * 0.5f, interim.Top + interim.Height * 0.5f, 1);
+    }
+
+    [Fact]
+    public void Letterbox_KeepsPreviewAspectAndCentersInFitRect()
+    {
+        const float panelW = 1600f;
+        const float panelH = 900f;
+        var fit = SmoothViewportArmPolicy.FitCentered(panelW, panelH, 8000, 12000);
+        var placed = SmoothArmPreview.PreviewLetterboxTransform(
+            fit.Zoom,
+            fit.Tx,
+            fit.Ty,
+            1f,
+            1f,
+            8000,
+            12000,
+            previewW: 400,
+            previewH: 200);
+        Assert.Equal(placed.ScaleX, placed.ScaleY, 4);
+        var drawW = 400 * placed.ScaleX;
+        var drawH = 200 * placed.ScaleY;
+        Assert.Equal(2f, drawW / drawH, 3);
+        var destW = 8000 * fit.Zoom;
+        var destH = 12000 * fit.Zoom;
+        Assert.True(drawW <= destW + 0.5f);
+        Assert.True(drawH <= destH + 0.5f);
+        Assert.Equal(fit.Tx + (destW - drawW) * 0.5f, placed.TranslateXDip, 2);
+        Assert.Equal(fit.Ty + (destH - drawH) * 0.5f, placed.TranslateYDip, 2);
+    }
+
+    [Fact]
+    public void UnknownOrientation_AlignsLayoutToUprightPreviewAspect()
+    {
+        var sized = SmoothArmPreview.OrientedPreviewSize(
+            layoutW: 12000,
+            layoutH: 8000,
+            storageW: 0,
+            storageH: 0,
+            orientation: 1);
+        Assert.Equal((12000, 8000), sized);
+        var aligned = SmoothArmPreview.AlignFullResToPreviewAspect(
+            sized.Width, sized.Height, previewW: 800, previewH: 1200);
+        Assert.Equal((8000, 12000), aligned);
+        var interim = SmoothArmPreview.FitDestinationRect(1600f, 900f, aligned.Width, aligned.Height);
+        var finalFit = SmoothViewportArmPolicy.FitCentered(1600f, 900f, 8000, 12000);
+        Assert.Equal(finalFit.Tx, interim.Left, 3);
+        Assert.Equal(finalFit.Ty, interim.Top, 3);
+        Assert.Equal(8000 * finalFit.Zoom, interim.Width, 3);
+        Assert.Equal(12000 * finalFit.Zoom, interim.Height, 3);
+    }
+
+    [Fact]
+    public void FillAndActual_CanSeedWithoutPresenter_AndHostStartReseedsUntilEstablished()
+    {
+        Assert.True(SmoothArmPreview.CanApplyOpeningScaleWithoutPresenter(showsArmPreview: true));
+        Assert.False(SmoothArmPreview.CanApplyOpeningScaleWithoutPresenter(showsArmPreview: false));
+        Assert.True(SmoothArmPreview.ShouldReseedOpeningOnHostStart(previewVisible: true, previewViewEstablished: false));
+        Assert.False(SmoothArmPreview.ShouldReseedOpeningOnHostStart(previewVisible: true, previewViewEstablished: true));
+
+        var fit = SmoothViewportArmPolicy.FitCentered(1600f, 900f, 4000, 3000);
+        var fill = SmoothViewportArmPolicy.CoverCentered(1600f, 900f, 4000, 3000);
+        Assert.NotEqual(fit.Zoom, fill.Zoom);
+        Assert.Equal(1f, SmoothZoomHud.ActualZoom);
+        Assert.NotEqual(SmoothZoomHud.ActualZoom, fit.Zoom);
+    }
+
+    [Fact]
+    public void Preview_DrawsAboveHostDuringFade()
+    {
+        Assert.True(SmoothArmPreview.PreviewDrawsAboveHost(previewVisible: true, crossfadeActive: true));
+        Assert.True(SmoothArmPreview.PreviewDrawsAboveHost(previewVisible: true, crossfadeActive: false));
+        Assert.True(SmoothArmPreview.PreviewDrawsAboveHost(previewVisible: false, crossfadeActive: true));
+        Assert.False(SmoothArmPreview.PreviewDrawsAboveHost(previewVisible: false, crossfadeActive: false));
+    }
+
     [Fact]
     public void InterimFit_Orientation6_MatchesFinalFitRect()
     {

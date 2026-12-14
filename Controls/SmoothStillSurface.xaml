@@ -71,8 +71,12 @@
         <!-- Low-res Fit preview under the swap-chain while Smooth arms (same reduced
              decode as Info hist). Canvas host so WinUI does not layout-clip the
              native-px Image before RenderTransform (150% DPI / M1). -->
+        <!-- Opacity 0 until V2 armed in Gallery (skip Tick too) — dark stage, no test pattern.
+             Keep Visible so SwapChainPanel still sizes for TryStart. -->
+        <controls:SmoothSwapChainHost x:Name="HostSmooth" Opacity="0" Canvas.ZIndex="0" />
         <Canvas
             x:Name="CnvArmPreviewHost"
+            Canvas.ZIndex="1"
             HorizontalAlignment="Stretch"
             VerticalAlignment="Stretch"
             IsHitTestVisible="False"
@@ -92,9 +96,6 @@
                 </Image.RenderTransform>
             </Image>
         </Canvas>
-        <!-- Opacity 0 until V2 armed in Gallery (skip Tick too) — dark stage, no test pattern.
-             Keep Visible so SwapChainPanel still sizes for TryStart. -->
-        <controls:SmoothSwapChainHost x:Name="HostSmooth" Opacity="0" />
 
         <!-- Debug-only toolbar (debug host). Collapsed in GalleryWindow. -->
         <Border

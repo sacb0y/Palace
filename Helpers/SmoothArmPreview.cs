@@ -358,14 +358,21 @@ public static class SmoothArmPreview
             return (Math.Max(1, sized.Width), Math.Max(1, sized.Height));
         }
 
-        if (layoutW > 1 && layoutH > 1)
-        {
-            var sized = HdrPixels.OrientedSize(layoutW, layoutH, (uint)orient);
-            return (Math.Max(1, sized.Width), Math.Max(1, sized.Height));
-        }
-
+        // Layout dims may already be oriented. Do not rotate them again.
         return (Math.Max(1, layoutW), Math.Max(1, layoutH));
     }
+
+    /// <summary>Preview canvas draws above the swap-chain host while the preview is showing or fading.</summary>
+    public static bool PreviewDrawsAboveHost(bool previewVisible, bool crossfadeActive) =>
+        previewVisible || crossfadeActive;
+
+    /// <summary>Fill and Actual can seed while the arm preview is showing, even before the presenter exists.</summary>
+    public static bool CanApplyOpeningScaleWithoutPresenter(bool showsArmPreview) =>
+        showsArmPreview;
+
+    /// <summary>Host start should seed the opening mode when the preview has not framed this still.</summary>
+    public static bool ShouldReseedOpeningOnHostStart(bool previewVisible, bool previewViewEstablished) =>
+        previewVisible && !previewViewEstablished;
 
     public readonly record struct FitRect(float Left, float Top, float Width, float Height);
 

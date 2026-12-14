@@ -997,6 +997,12 @@ public sealed partial class SmoothStillSurface : UserControl
 
         BrdZoomHud.Visibility = chrome.ShowHud ? Visibility.Visible : Visibility.Collapsed;
         SetArmPreviewVisible(chrome.ShowPreview);
+        if (CnvArmPreviewHost is not null)
+        {
+            Canvas.SetZIndex(
+                CnvArmPreviewHost,
+                SmoothArmPreview.PreviewDrawsAboveHost(chrome.ShowPreview, _crossfadeActive) ? 1 : 0);
+        }
 
         SyncArmPreviewTransform();
         PublishPreviewZoomChrome();
@@ -1214,54 +1220,56 @@ public sealed partial class SmoothStillSurface : UserControl
         int epoch,
         CancellationToken token)
     {
-        string? largePath = null;
-        var largeExists = false;
-        try
-        {
-            if (AppServices.Thumbnails is { } thumbs)
-            {
-                largePath = thumbs.ExistingLargePreviewForPath(filePath);
-                largeExists = largePath is not null;
-            }
-        }
-        catch
-        {
-            largePath = null;
-            largeExists = false;
-        }
-
-        try
-        {
-            _probedOrientation = ExifOrientation.TryRead(filePath);
-            if (ImageDimensions.TryRead(filePath) is { } storage)
-            {
-                _probedStorageW = storage.Width;
-                _probedStorageH = storage.Height;
-            }
-        }
-        catch
-        {
-            _probedOrientation = 1;
-        }
-
         var thumbPath = item?.ThumbPath;
-        var thumbExists = !string.IsNullOrEmpty(thumbPath)
-            && File.Exists(thumbPath)
-            && !SmoothArmPreview.SkipMosaicThumbForOrientation(_probedOrientation);
-        var chosen = SmoothArmPreview.SelectArmPreviewThumbPath(
-            largePath, largeExists, thumbPath, thumbExists);
-        if (chosen is null)
-        {
-            return;
-        }
-
-        var decodePath = chosen;
         _ = Task.Run(async () =>
         {
+            string? largePath = null;
+            var largeExists = false;
+            var orientation = 1;
+            var storageW = 0;
+            var storageH = 0;
+            try
+            {
+                if (AppServices.Thumbnails is { } thumbs)
+                {
+                    largePath = thumbs.ExistingLargePreviewForPath(filePath);
+                    largeExists = largePath is not null;
+                }
+            }
+            catch
+            {
+                largePath = null;
+                largeExists = false;
+            }
+
+            try
+            {
+                orientation = ExifOrientation.TryRead(filePath);
+                if (ImageDimensions.TryRead(filePath) is { } storage)
+                {
+                    storageW = storage.Width;
+                    storageH = storage.Height;
+                }
+            }
+            catch
+            {
+                orientation = 1;
+            }
+
+            var thumbExists = !string.IsNullOrEmpty(thumbPath)
+                && File.Exists(thumbPath)
+                && !SmoothArmPreview.SkipMosaicThumbForOrientation(orientation);
+            var chosen = SmoothArmPreview.SelectArmPreviewThumbPath(
+                largePath, largeExists, thumbPath, thumbExists);
+            if (chosen is null)
+            {
+                return;
+            }
+
             try
             {
                 var decoded = await DecodeThumbCappedAsync(
-                    decodePath,
+                    chosen,
                     SmoothArmPreview.ArmPreviewDecodeMaxSide,
                     token).ConfigureAwait(false);
                 if (decoded is null)
@@ -1282,6 +1290,9 @@ public sealed partial class SmoothStillSurface : UserControl
                         return;
                     }
 
+                    _probedOrientation = orientation;
+                    _probedStorageW = storageW;
+                    _probedStorageH = storageH;
                     ApplyArmPreviewBitmap(bgra, w, h, upgrade: false);
                 });
             }
@@ -1321,10 +1332,6 @@ public sealed partial class SmoothStillSurface : UserControl
                 || (_previewViewEstablished && !SmoothZoomHud.IsAtFit(_zoom, _fitZoom));
             if (SmoothArmPreview.ShouldSeedOpeningView(_previewViewEstablished, userMoved)
                 || (upgrade && !userMoved && SmoothZoomHud.IsAtFit(_zoom, _fitZoom) && !_panning && !_pinching))
-            {
-                SeedPreviewOpeningView();
-            }
-            else if (!_previewViewEstablished && !userMoved)
             {
                 SeedPreviewOpeningView();
             }
@@ -1409,7 +1416,7 @@ public sealed partial class SmoothStillSurface : UserControl
 
     private void ApplyCoverZoom()
     {
-        if (_presenter is null)
+        if (_presenter is null && !SmoothArmPreview.CanApplyOpeningScaleWithoutPresenter(_life.ShowsArmPreview))
         {
             return;
         }
@@ -1423,8 +1430,8 @@ public sealed partial class SmoothStillSurface : UserControl
         var panelW = (float)(dipW * sx);
         var panelH = (float)(dipH * sy);
         var (orientW, orientH) = PreviewOrientedSize();
-        var coverW = _presenter.IsViewportArmed ? _presenter.OrientedWidth : orientW;
-        var coverH = _presenter.IsViewportArmed ? _presenter.OrientedHeight : orientH;
+        var coverW = _presenter is not null && _presenter.IsViewportArmed ? _presenter.OrientedWidth : orientW;
+        var coverH = _presenter is not null && _presenter.IsViewportArmed ? _presenter.OrientedHeight : orientH;
         var cover = SmoothViewportArmPolicy.CoverCentered(
             panelW,
             panelH,
@@ -1438,7 +1445,7 @@ public sealed partial class SmoothStillSurface : UserControl
         _ty = cover.Ty;
         _transformDirty = true;
         _panSnapApplied = false;
-        if (!_presenter.IsViewportArmed)
+        if (_presenter is null || !_presenter.IsViewportArmed)
         {
             SyncArmPreviewTransform();
         }
@@ -1975,7 +1982,9 @@ public sealed partial class SmoothStillSurface : UserControl
 
         _hostStartFailCount = 0;
         _hostStarted = true;
-        if (ImgArmPreview?.Source is not null && !_previewViewEstablished)
+        if (SmoothArmPreview.ShouldReseedOpeningOnHostStart(
+                ImgArmPreview?.Source is not null,
+                _previewViewEstablished))
         {
             SeedPreviewOpeningView();
             SyncArmPreviewTransform();
@@ -2379,7 +2388,7 @@ public sealed partial class SmoothStillSurface : UserControl
 
     public void ApplyActualZoom()
     {
-        if (_presenter is null)
+        if (_presenter is null && !SmoothArmPreview.CanApplyOpeningScaleWithoutPresenter(_life.ShowsArmPreview))
         {
             return;
         }
@@ -2400,7 +2409,8 @@ public sealed partial class SmoothStillSurface : UserControl
         _targetZoom = next.Zoom;
         _tx = next.Tx;
         _ty = next.Ty;
-        if (_presenter.IsViewportArmed)
+        _previewViewEstablished = true;
+        if (_presenter is not null && _presenter.IsViewportArmed)
         {
             _presenter.SetViewportTransform(_zoom, _tx, _ty);
             _transformDirty = false;
@@ -3163,12 +3173,17 @@ public sealed partial class SmoothStillSurface : UserControl
             && (_life.ShowsArmPreview || _crossfadeActive || _previewFailed);
         if (previewUp)
         {
-            return SmoothArmPreview.OrientedPreviewSize(
+            var sized = SmoothArmPreview.OrientedPreviewSize(
                 fullW,
                 fullH,
                 _probedStorageW,
                 _probedStorageH,
                 _probedOrientation);
+            return SmoothArmPreview.AlignFullResToPreviewAspect(
+                sized.Width,
+                sized.Height,
+                _previewBmpW,
+                _previewBmpH);
         }
 
         var orient = SmoothViewport.ExifOrient.FromExif(_exifOrientation, fullW, fullH);
