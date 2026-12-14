@@ -97,15 +97,41 @@ public sealed class MeshFbxFixtureTests
 
     private static string? FindCompiler()
     {
-        foreach (var name in new[] { "gcc", "cc", "clang" })
+        var pathVar = Environment.GetEnvironmentVariable("PATH") ?? "";
+        string[] names = OperatingSystem.IsWindows()
+            ? ["gcc.exe", "clang.exe", "cc.exe"]
+            : ["gcc", "cc", "clang"];
+        foreach (var dir in pathVar.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
         {
-            var found = Run("which", name);
-            if (found.ExitCode == 0)
+            foreach (var name in names)
             {
-                var path = found.StdOut.Trim();
-                if (path.Length > 0)
+                try
                 {
-                    return path;
+                    var candidate = Path.Combine(dir.Trim().Trim('"'), name);
+                    if (File.Exists(candidate))
+                    {
+                        return candidate;
+                    }
+                }
+                catch (ArgumentException)
+                {
+                    // Skip PATH entries that are not valid paths.
+                }
+            }
+        }
+
+        if (OperatingSystem.IsWindows())
+        {
+            foreach (var candidate in new[]
+            {
+                @"C:\Program Files\Git\mingw64\bin\gcc.exe",
+                @"C:\Program Files\Git\usr\bin\gcc.exe",
+                @"C:\msys64\mingw64\bin\gcc.exe"
+            })
+            {
+                if (File.Exists(candidate))
+                {
+                    return candidate;
                 }
             }
         }
