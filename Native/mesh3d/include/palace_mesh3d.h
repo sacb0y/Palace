@@ -71,6 +71,7 @@ PM3_API const char* pm3_version(void);
 /* Returns null when device or pipeline creation fails. */
 PM3_API void* pm3_create(int backend);
 PM3_API int pm3_is_ready(void* host);
+PM3_API int pm3_is_healthy(void* host);
 PM3_API void pm3_destroy(void* host);
 PM3_API int pm3_create_composition_swapchain(void* host, unsigned width, unsigned height, void** out_dxgi_swapchain);
 PM3_API int pm3_resize(void* host, unsigned width, unsigned height);

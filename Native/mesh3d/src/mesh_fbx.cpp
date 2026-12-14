@@ -5,6 +5,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <memory>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -330,7 +331,15 @@ bool MeshParseFbx(const char* utf8Path, MeshParsed& out)
     opts.result_allocator.memory_limit = kMemoryLimit;
 
     ufbx_error error{};
-    ufbx_scene* scene = ufbx_load_file(utf8Path, &opts, &error);
+    struct SceneFree {
+        void operator()(ufbx_scene* value) const
+        {
+            if (value) {
+                ufbx_free_scene(value);
+            }
+        }
+    };
+    std::unique_ptr<ufbx_scene, SceneFree> scene(ufbx_load_file(utf8Path, &opts, &error));
     if (!scene) {
         if (error.type == UFBX_ERROR_OUT_OF_MEMORY
             || error.type == UFBX_ERROR_MEMORY_LIMIT
@@ -345,8 +354,8 @@ bool MeshParseFbx(const char* utf8Path, MeshParsed& out)
     }
 
     MeshCpu& cpu = out.cpu;
-    DescribeAxes(scene, cpu.info.axis_units, sizeof(cpu.info.axis_units));
-    CountTextures(scene, utf8Path, cpu);
+    DescribeAxes(scene.get(), cpu.info.axis_units, sizeof(cpu.info.axis_units));
+    CountTextures(scene.get(), utf8Path, cpu);
 
     float bmin[3] = {1e30f, 1e30f, 1e30f};
     float bmax[3] = {-1e30f, -1e30f, -1e30f};
@@ -372,7 +381,6 @@ bool MeshParseFbx(const char* utf8Path, MeshParsed& out)
             }
         }
         if (estimated > kMaxTriangles) {
-            ufbx_free_scene(scene);
             Fail(out, PM3_TOO_LARGE, "Model too large to preview");
             return false;
         }
@@ -426,7 +434,7 @@ bool MeshParseFbx(const char* utf8Path, MeshParsed& out)
         }
     }
 
-    ufbx_free_scene(scene);
+    scene.reset();
 
     if (cpu.info.load_status == PM3_TOO_LARGE) {
         Fail(out, PM3_TOO_LARGE, "Model too large to preview");

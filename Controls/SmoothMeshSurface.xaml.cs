@@ -272,10 +272,20 @@ public sealed partial class SmoothMeshSurface : UserControl
 
     private void MeshTimer_Tick(DispatcherQueueTimer sender, object args)
     {
-        if (_waitingForSlot && MeshGpuSlot.Owner is null)
+        if (_waitingForSlot)
         {
-            _waitingForSlot = false;
-            LoadCurrent();
+            if ((DateTime.UtcNow - _slotPollAt).TotalMilliseconds < 250)
+            {
+                return;
+            }
+
+            _slotPollAt = DateTime.UtcNow;
+            if (MeshGpuSlot.Owner is null)
+            {
+                _waitingForSlot = false;
+                LoadCurrent();
+            }
+
             return;
         }
 
@@ -320,6 +330,7 @@ public sealed partial class SmoothMeshSurface : UserControl
     }
 
     private bool _waitingForSlot;
+    private DateTime _slotPollAt;
 
     private async void LoadCurrent()
     {
@@ -335,7 +346,13 @@ public sealed partial class SmoothMeshSurface : UserControl
             dllAvailable = false;
         }
 
-        var keep = MeshDeviceReuse.KeepsLiveDevice(_native != 0 && _attached, _path, dllAvailable);
+        var live = _native != 0 && _attached && MeshPresenterNative.IsHealthy(_native);
+        if (_native != 0 && !live)
+        {
+            ReleaseDeviceCore();
+        }
+
+        var keep = MeshDeviceReuse.KeepsLiveDevice(live, _path, dllAvailable);
         if (!keep)
         {
             ReleaseDeviceCore();
@@ -372,6 +389,7 @@ public sealed partial class SmoothMeshSurface : UserControl
             {
                 ShowPlaceholder("Close the other 3D view to preview here");
                 _waitingForSlot = true;
+                _slotPollAt = DateTime.UtcNow;
                 SyncTimer();
                 return;
             }
@@ -427,9 +445,15 @@ public sealed partial class SmoothMeshSurface : UserControl
 
             var attach = MeshPresenterNative.AttachMesh(_native, result.parsed);
             MeshPresenterNative.FreeParsed(result.parsed);
+            if (MeshAttachResult.NeedsDeviceRecovery(attach))
+            {
+                RecoverDeviceLost();
+                return;
+            }
+
             if (attach != 0)
             {
-                AbandonLoad(attach == 7 ? "Model too large to preview" : "Couldn't open this model");
+                AbandonLoad(attach == MeshAttachResult.TooLarge ? "Model too large to preview" : "Couldn't open this model");
                 return;
             }
 

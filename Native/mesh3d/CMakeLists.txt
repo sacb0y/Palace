@@ -22,6 +22,10 @@ set(CMAKE_C_STANDARD 11)
 option(PALACE_MESH3D_WITH_DILIGENT "Fetch and link DiligentCore" ON)
 include("${CMAKE_CURRENT_SOURCE_DIR}/../cmake/PalaceDiligent.cmake")
 
+set(MESH_SHADER_HEADER "${CMAKE_CURRENT_BINARY_DIR}/mesh_shader_src.h")
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/shaders/MeshSurface.hlsl" MESH_HLSL)
+file(WRITE "${MESH_SHADER_HEADER}" "#pragma once\nstatic const char kMeshSurfaceHlsl[] = R\"HLSL(\n${MESH_HLSL}\n)HLSL\";\n")
+
 add_library(palace_mesh3d SHARED
   src/palace_mesh3d.cpp
   src/mesh_fbx.cpp
@@ -29,7 +33,8 @@ add_library(palace_mesh3d SHARED
 )
 set_property(TARGET palace_mesh3d PROPERTY
   MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
-target_include_directories(palace_mesh3d PUBLIC include PRIVATE third_party/ufbx src)
+target_include_directories(palace_mesh3d PUBLIC include PRIVATE third_party/ufbx "${CMAKE_CURRENT_BINARY_DIR}" src)
+set_property(SOURCE src/palace_mesh3d.cpp APPEND PROPERTY OBJECT_DEPENDS "${MESH_SHADER_HEADER}")
 target_compile_definitions(palace_mesh3d PRIVATE
   PALACE_MESH3D_EXPORTS
   UNICODE

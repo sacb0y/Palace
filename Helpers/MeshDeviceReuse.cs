@@ -17,32 +17,11 @@ public static class MeshDeviceReuse
     }
 }
 
-/// <summary>
-/// Device lifetime for one mesh surface. Opening another FBX keeps the same
-/// generation. Opening a non-FBX item, or a failed load, releases it.
-/// </summary>
-public sealed class MeshDeviceLifetime
+/// <summary>Maps a native attach result to the surface action.</summary>
+public static class MeshAttachResult
 {
-    public bool Live { get; private set; }
+    public const int DeviceLost = 5;
+    public const int TooLarge = 7;
 
-    public int Generation { get; private set; }
-
-    public void Open(string path, bool dllAvailable = true)
-    {
-        if (MeshDeviceReuse.KeepsLiveDevice(Live, path, dllAvailable))
-        {
-            return;
-        }
-
-        Live = false;
-        if (dllAvailable
-            && !string.IsNullOrWhiteSpace(path)
-            && string.Equals(Path.GetExtension(path), ".fbx", StringComparison.OrdinalIgnoreCase))
-        {
-            Live = true;
-            Generation++;
-        }
-    }
-
-    public void Fail() => Live = false;
+    public static bool NeedsDeviceRecovery(int status) => status == DeviceLost;
 }

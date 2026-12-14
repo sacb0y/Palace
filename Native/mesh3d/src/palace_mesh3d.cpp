@@ -5,6 +5,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <memory>
 #include <mutex>
 #include <new>
 #include <string>
@@ -422,6 +423,10 @@ bool MeshUpload(MeshHost* host)
 
 int MeshRender(MeshHost* host)
 {
+    if (MeshDeviceRemoved(host)) {
+        host->deviceLost = true;
+        return PM3_DEVICE_LOST;
+    }
     if (!host->ready || !host->swapChain) {
         MeshSetError(host, "mesh presenter not ready");
         return PM3_NOT_ATTACHED;
@@ -616,6 +621,15 @@ PM3_API void* pm3_create(int backend)
     return host;
 }
 
+PM3_API int pm3_is_healthy(void* raw)
+{
+    auto* host = static_cast<MeshHost*>(raw);
+    if (!host || MeshDeviceRemoved(host)) {
+        return 0;
+    }
+    return 1;
+}
+
 PM3_API int pm3_is_ready(void* raw)
 {
     auto* host = static_cast<MeshHost*>(raw);
@@ -758,7 +772,7 @@ PM3_API int pm3_resize(void* raw, unsigned width, unsigned height)
 PM3_API void* pm3_parse_fbx(const char* utf8Path, pm3_mesh_info* outInfo, char* error, int errorBytes)
 {
     try {
-    auto* parsed = new MeshParsed();
+    std::unique_ptr<MeshParsed> parsed(new MeshParsed());
     if (!MeshParseFbx(utf8Path, *parsed)) {
         if (outInfo) {
             *outInfo = parsed->cpu.info;
@@ -767,7 +781,6 @@ PM3_API void* pm3_parse_fbx(const char* utf8Path, pm3_mesh_info* outInfo, char* 
         if (error && errorBytes > 0) {
             std::snprintf(error, static_cast<size_t>(errorBytes), "%s", parsed->error);
         }
-        delete parsed;
         return nullptr;
     }
     if (outInfo) {
@@ -776,7 +789,7 @@ PM3_API void* pm3_parse_fbx(const char* utf8Path, pm3_mesh_info* outInfo, char* 
     if (error && errorBytes > 0) {
         error[0] = 0;
     }
-    return parsed;
+    return parsed.release();
     } catch (const std::bad_alloc&) {
         if (outInfo) {
             outInfo->load_status = PM3_TOO_LARGE;
@@ -806,6 +819,10 @@ PM3_API int pm3_attach_mesh(void* raw, void* parsedRaw)
     auto* host = static_cast<MeshHost*>(raw);
     auto* parsed = static_cast<MeshParsed*>(parsedRaw);
     if (!host || !parsed) return PM3_BAD_ARGUMENT;
+    if (MeshDeviceRemoved(host)) {
+        host->deviceLost = true;
+        return PM3_DEVICE_LOST;
+    }
     try {
 #if defined(PALACE_MESH3D_WITH_DILIGENT)
         if (!host->ready || !host->swapChain) {
@@ -817,7 +834,7 @@ PM3_API int pm3_attach_mesh(void* raw, void* parsedRaw)
             MeshSetError(host, parsed->error);
             return parsed->status;
         }
-        host->cpu = parsed->cpu;
+        host->cpu = std::move(parsed->cpu);
         host->gpuDirty = true;
         MeshSetError(host, "");
         return PM3_OK;

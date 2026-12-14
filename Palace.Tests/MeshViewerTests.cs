@@ -128,18 +128,29 @@ public sealed class MeshViewerTests
         Assert.Null(MeshGpuSlot.Owner);
     }
 
-    [Fact]
-    public void Opening_another_fbx_keeps_one_device_and_a_glb_releases_it()
+    [Theory]
+    [InlineData(true, "next.fbx", true, true)]
+    [InlineData(true, "next.glb", true, false)]
+    [InlineData(false, "next.fbx", true, false)]
+    [InlineData(true, "", true, false)]
+    [InlineData(true, "next.fbx", false, false)]
+    [InlineData(true, "NEXT.FBX", true, true)]
+    public void Live_device_stays_only_for_a_healthy_fbx_with_the_dll_present(
+        bool deviceLive,
+        string nextPath,
+        bool dllAvailable,
+        bool keeps)
     {
-        var life = new MeshDeviceLifetime();
-        life.Open("first.fbx");
-        Assert.True(life.Live);
-        var generation = life.Generation;
-        life.Open("second.fbx");
-        Assert.True(life.Live);
-        Assert.Equal(generation, life.Generation);
-        life.Open("other.glb");
-        Assert.False(life.Live);
+        Assert.Equal(keeps, MeshDeviceReuse.KeepsLiveDevice(deviceLive, nextPath, dllAvailable));
+    }
+
+    [Fact]
+    public void Attach_device_lost_maps_to_recovery_and_other_failures_do_not()
+    {
+        Assert.True(MeshAttachResult.NeedsDeviceRecovery(5));
+        Assert.False(MeshAttachResult.NeedsDeviceRecovery(0));
+        Assert.False(MeshAttachResult.NeedsDeviceRecovery(7));
+        Assert.False(MeshAttachResult.NeedsDeviceRecovery(6));
     }
 
     [Fact]

@@ -42,6 +42,8 @@ public static class MeshPresenterNative
 
     public static bool IsReady(nint host) => host != 0 && pm3_is_ready(host) != 0;
 
+    public static bool IsHealthy(nint host) => host != 0 && pm3_is_healthy(host) != 0;
+
     public static nint ParseFbx(string path, out MeshInfo info, out string error)
     {
         info = new MeshInfo();
@@ -172,6 +174,9 @@ public static class MeshPresenterNative
 
     [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
     private static extern int pm3_is_ready(nint host);
+
+    [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+    private static extern int pm3_is_healthy(nint host);
 
     [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
     private static extern nint pm3_parse_fbx(
