@@ -79,7 +79,7 @@ public sealed partial class SmoothStillSurface : UserControl
     private bool _panSnapApplied = true;
     private float _panelDevW { get => _view.PanelDevW; set => _view.PanelDevW = value; }
     private float _panelDevH { get => _view.PanelDevH; set => _view.PanelDevH = value; }
-    private bool _previewFramePending { get => _view.PendingFrame; set => _view.PendingFrame = value; }
+    private bool _previewFramePending => _view.PendingFrame;
     private int _exifOrientation = 1;
     private int _storedW = 1;
     private int _storedH = 1;
@@ -88,7 +88,7 @@ public sealed partial class SmoothStillSurface : UserControl
     private int _probedOrientation = 1;
     private int _probedStorageW;
     private int _probedStorageH;
-    private bool _previewViewEstablished { get => _view.Established; set => _view.Established = value; }
+    private bool _previewViewEstablished => _view.Established;
     private bool _preArmRotated;
     private long _previewShownQpc;
     private long _loadStartedQpc;
@@ -687,7 +687,6 @@ public sealed partial class SmoothStillSurface : UserControl
         _probedOrientation = 1;
         _probedStorageW = 0;
         _probedStorageH = 0;
-        _view.Reset();
         _preArmRotated = false;
         UnarmViewport();
         _working = null;
@@ -990,8 +989,9 @@ public sealed partial class SmoothStillSurface : UserControl
             pendingArmReveal: _pendingArmReveal,
             crossfadeActive: _crossfadeActive,
             previewFailed: _previewFailed,
-            hasPreviewSource: ImgArmPreview?.Source is not null && _view.ShouldShowPreview,
-            showsArmPreview: _life.ShowsArmPreview);
+            hasPreviewSource: ImgArmPreview?.Source is not null,
+            showsArmPreview: _life.ShowsArmPreview,
+            previewReady: _view.ShouldShowPreview);
 
         // Crossfade owns HostSmooth.Opacity (TickArmPreviewCrossfade) — do not snap it.
         if (!_crossfadeActive)
@@ -1437,14 +1437,6 @@ public sealed partial class SmoothStillSurface : UserControl
         var (dipW, dipH, sx, sy) = PanelMetrics();
         var panelW = (float)(dipW * sx);
         var panelH = (float)(dipH * sy);
-        if (!SmoothPreviewView.PanelSized(panelW, panelH))
-        {
-            _previewViewEstablished = false;
-            _previewFramePending = true;
-            SetArmPreviewVisible(false);
-            return;
-        }
-
         var (orientW, orientH) = PreviewOrientedSize();
         var coverW = _presenter is not null && _presenter.IsViewportArmed ? _presenter.OrientedWidth : orientW;
         var coverH = _presenter is not null && _presenter.IsViewportArmed ? _presenter.OrientedHeight : orientH;
@@ -1497,67 +1489,67 @@ public sealed partial class SmoothStillSurface : UserControl
                 await _workingDecodeGate.WaitAsync(ct).ConfigureAwait(true);
                 try
                 {
-                var decodeQpc = System.Diagnostics.Stopwatch.GetTimestamp();
-                if (size is { } s)
-                {
-                    var route = SmoothWorkingDecode.ClassifyFileRoute(path, s.Width, s.Height);
-                    switch (route)
+                    var decodeQpc = System.Diagnostics.Stopwatch.GetTimestamp();
+                    if (size is { } s)
                     {
-                        case SmoothWorkingDecode.WorkingRoute.Strip:
-                            // Tiles stay storage-oriented (IgnoreExif); probe EXIF so
-                            // fit/pan/R compose via ExifOrient oriented size (Doktor).
-                            _exifOrientation = s.Orientation is >= 1 and <= 8 ? s.Orientation : 1;
-                            RaiseTiles($"strip decode WIC {s.Width}x{s.Height} {name} (≥64MP) orient={_exifOrientation}…");
-                            SmoothPresenterLog.AppendNote(
-                                CatalogStore.DataDir(),
-                                $"strip-file begin {name} {s.Width}x{s.Height} orient={_exifOrientation}");
-                            var peakBefore = Environment.WorkingSet;
-                            decoded = await SmoothWicStripDecode.DecodeFileStripAsync(
-                                workingDecode, path, ct).ConfigureAwait(true);
-                            var peakAfter = Environment.WorkingSet;
-                            LogDecodeStage("working_decode", epoch, decodeQpc);
-                            SmoothPresenterLog.AppendNote(
-                                CatalogStore.DataDir(),
-                                $"strip-file end {name} peakPrivateBytes={Math.Max(peakBefore, peakAfter)} "
-                                + $"budgetFloatBytes={(long)s.Width * s.Height * 8}");
-                            if (decoded is null)
-                            {
-                                RaiseTiles("WIC strip decode failed: " + name);
+                        var route = SmoothWorkingDecode.ClassifyFileRoute(path, s.Width, s.Height);
+                        switch (route)
+                        {
+                            case SmoothWorkingDecode.WorkingRoute.Strip:
+                                // Tiles stay storage-oriented (IgnoreExif); probe EXIF so
+                                // fit/pan/R compose via ExifOrient oriented size (Doktor).
+                                _exifOrientation = s.Orientation is >= 1 and <= 8 ? s.Orientation : 1;
+                                RaiseTiles($"strip decode WIC {s.Width}x{s.Height} {name} (≥64MP) orient={_exifOrientation}…");
+                                SmoothPresenterLog.AppendNote(
+                                    CatalogStore.DataDir(),
+                                    $"strip-file begin {name} {s.Width}x{s.Height} orient={_exifOrientation}");
+                                var peakBefore = Environment.WorkingSet;
+                                decoded = await SmoothWicStripDecode.DecodeFileStripAsync(
+                                    workingDecode, path, ct).ConfigureAwait(true);
+                                var peakAfter = Environment.WorkingSet;
+                                LogDecodeStage("working_decode", epoch, decodeQpc);
+                                SmoothPresenterLog.AppendNote(
+                                    CatalogStore.DataDir(),
+                                    $"strip-file end {name} peakPrivateBytes={Math.Max(peakBefore, peakAfter)} "
+                                    + $"budgetFloatBytes={(long)s.Width * s.Height * 8}");
+                                if (decoded is null)
+                                {
+                                    RaiseTiles("WIC strip decode failed: " + name);
+                                    fatal = true;
+                                }
+
+                                return;
+
+                            case SmoothWorkingDecode.WorkingRoute.UnsupportedOverBudget:
+                                RaiseTiles("Working decode strip not available for over-budget format: " + name);
                                 fatal = true;
-                            }
+                                return;
 
-                            return;
+                            case SmoothWorkingDecode.WorkingRoute.WithinBudget:
+                            default:
+                                break;
+                        }
+                    }
 
-                        case SmoothWorkingDecode.WorkingRoute.UnsupportedOverBudget:
+                    RaiseTiles("DecodePathAsync " + name + "…");
+                    decoded = await workingDecode.DecodePathAsync(
+                        path,
+                        SmoothSourceLoad.LoaderForPath(path),
+                        ct).ConfigureAwait(true);
+                    LogDecodeStage("working_decode", epoch, decodeQpc);
+                    if (decoded is null)
+                    {
+                        if (!SmoothWorkingDecode.IsStripCapablePath(path))
+                        {
                             RaiseTiles("Working decode strip not available for over-budget format: " + name);
-                            fatal = true;
-                            return;
+                        }
+                        else
+                        {
+                            RaiseTiles("Working decode failed or over the 64MP float budget: " + name);
+                        }
 
-                        case SmoothWorkingDecode.WorkingRoute.WithinBudget:
-                        default:
-                            break;
+                        fatal = true;
                     }
-                }
-
-                RaiseTiles("DecodePathAsync " + name + "…");
-                decoded = await workingDecode.DecodePathAsync(
-                    path,
-                    SmoothSourceLoad.LoaderForPath(path),
-                    ct).ConfigureAwait(true);
-                LogDecodeStage("working_decode", epoch, decodeQpc);
-                if (decoded is null)
-                {
-                    if (!SmoothWorkingDecode.IsStripCapablePath(path))
-                    {
-                        RaiseTiles("Working decode strip not available for over-budget format: " + name);
-                    }
-                    else
-                    {
-                        RaiseTiles("Working decode failed or over the 64MP float budget: " + name);
-                    }
-
-                    fatal = true;
-                }
                 }
                 finally
                 {
@@ -1772,8 +1764,9 @@ public sealed partial class SmoothStillSurface : UserControl
         var incoming = SmoothArmPreview.RouteLoadFailure(
             reason,
             viewportArmed: _presenter?.IsViewportArmed == true && !_pendingArmReveal,
-            hasPreviewSource: ImgArmPreview?.Source is not null && _view.ShouldShowPreview,
-            showsArmPreview: _life.ShowsArmPreview);
+            hasPreviewSource: ImgArmPreview?.Source is not null,
+            showsArmPreview: _life.ShowsArmPreview,
+            previewReady: _view.ShouldShowPreview);
         var route = SmoothArmPreview.ResolveEpochFailure(
             alreadyRaisedThisEpoch: _legacyFallbackEpoch == epoch,
             priorWasRetryPill: _legacyFallbackWasRetryPill,
@@ -2211,7 +2204,6 @@ public sealed partial class SmoothStillSurface : UserControl
             {
                 ApplyFitFromOrientedSize(presenter.OrientedWidth, presenter.OrientedHeight);
                 _preArmRotated = false;
-                _previewViewEstablished = true;
             }
             else
             {
@@ -2284,14 +2276,6 @@ public sealed partial class SmoothStillSurface : UserControl
         var (dipW, dipH, sx, sy) = PanelMetrics();
         var panelW = (float)(dipW * sx);
         var panelH = (float)(dipH * sy);
-        if (!SmoothPreviewView.PanelSized(panelW, panelH))
-        {
-            _previewViewEstablished = false;
-            _previewFramePending = true;
-            SetArmPreviewVisible(false);
-            return;
-        }
-
         if (!_view.TrySeedFit(panelW, panelH, orientW, orientH))
         {
             SetArmPreviewVisible(false);
@@ -2320,14 +2304,6 @@ public sealed partial class SmoothStillSurface : UserControl
         var (dipW, dipH, sx, sy) = PanelMetrics();
         var panelW = (float)(dipW * sx);
         var panelH = (float)(dipH * sy);
-        if (!SmoothPreviewView.PanelSized(panelW, panelH))
-        {
-            _previewViewEstablished = false;
-            _previewFramePending = true;
-            SetArmPreviewVisible(false);
-            return;
-        }
-
         if (!_view.TrySeedFit(panelW, panelH, Math.Max(1, orientedWidth), Math.Max(1, orientedHeight)))
         {
             SetArmPreviewVisible(false);
@@ -2408,25 +2384,11 @@ public sealed partial class SmoothStillSurface : UserControl
         var (_, _, sx, sy) = PanelMetrics();
         var panelW = (float)(ScpSmooth.ActualWidth * sx);
         var panelH = (float)(ScpSmooth.ActualHeight * sy);
-        if (!SmoothPreviewView.PanelSized(panelW, panelH))
+        if (!_view.TryActual(panelW, panelH))
         {
-            _previewViewEstablished = false;
-            _previewFramePending = true;
             SetArmPreviewVisible(false);
             return;
         }
-
-        var aboutX = panelW * 0.5f;
-        var aboutY = panelH * 0.5f;
-        var next = SmoothViewport.ZoomAbout(_zoom, _tx, _ty, SmoothZoomHud.ActualZoom, aboutX, aboutY);
-        _zoom = next.Zoom;
-        _targetZoom = next.Zoom;
-        _tx = next.Tx;
-        _ty = next.Ty;
-        _previewViewEstablished = true;
-        _previewFramePending = false;
-        _panelDevW = panelW;
-        _panelDevH = panelH;
         if (_presenter is not null && _presenter.IsViewportArmed)
         {
             _presenter.SetViewportTransform(_zoom, _tx, _ty);

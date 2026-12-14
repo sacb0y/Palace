@@ -99,12 +99,28 @@ public sealed class SmoothPreviewViewTests
     public void ActualThenResize_KeepsImageCentered()
     {
         var view = new SmoothPreviewView();
-        Assert.True(view.TrySeedActual(1600f, 900f, 4000, 3000));
+        Assert.True(view.TrySeedFit(1600f, 900f, 4000, 3000));
+        Assert.True(view.TryActual(1600f, 900f));
         Assert.Equal(SmoothZoomHud.ActualZoom, view.Zoom, 4);
+        Assert.Equal(1600f, view.PanelDevW);
+        Assert.Equal(900f, view.PanelDevH);
         var before = view.ImagePointUnderPanelCenter();
         view.Resize(1400f, 1000f, 4000, 3000);
         var after = view.ImagePointUnderPanelCenter();
         Assert.Equal(before.X, after.X, 2);
         Assert.Equal(before.Y, after.Y, 2);
+    }
+
+    [Fact]
+    public void Actual_OnUnsizedPanel_DoesNotEstablishOrRecordPanel()
+    {
+        var view = new SmoothPreviewView();
+        Assert.True(view.TrySeedFit(1600f, 900f, 4000, 3000));
+        Assert.False(view.TryActual(0f, 0f));
+        Assert.False(view.Established);
+        Assert.True(view.PendingFrame);
+        Assert.False(view.ShouldShowPreview);
+        Assert.Equal(1600f, view.PanelDevW);
+        Assert.Equal(900f, view.PanelDevH);
     }
 }

@@ -355,7 +355,8 @@ public sealed class SmoothArmPreviewTests
             crossfadeActive: false,
             previewFailed: false,
             hasPreviewSource: true,
-            showsArmPreview: true);
+            showsArmPreview: true,
+            previewReady: true);
         Assert.Equal(0f, pending.HostOpacity);
         Assert.False(pending.ShowHud);
         Assert.True(pending.ShowPreview);
@@ -367,10 +368,59 @@ public sealed class SmoothArmPreviewTests
             crossfadeActive: false,
             previewFailed: false,
             hasPreviewSource: true,
-            showsArmPreview: true);
+            showsArmPreview: true,
+            previewReady: true);
         Assert.Equal(1f, armed.HostOpacity);
         Assert.True(armed.ShowHud);
         Assert.False(armed.ShowPreview);
+    }
+
+    [Fact]
+    public void StageChrome_HidesPreviewUntilReady()
+    {
+        var hidden = SmoothArmPreview.ResolveStageChrome(
+            debugMode: false,
+            viewportArmed: false,
+            pendingArmReveal: false,
+            crossfadeActive: false,
+            previewFailed: false,
+            hasPreviewSource: true,
+            showsArmPreview: true,
+            previewReady: false);
+        Assert.False(hidden.ShowPreview);
+
+        var shown = SmoothArmPreview.ResolveStageChrome(
+            debugMode: false,
+            viewportArmed: false,
+            pendingArmReveal: false,
+            crossfadeActive: false,
+            previewFailed: false,
+            hasPreviewSource: true,
+            showsArmPreview: true,
+            previewReady: true);
+        Assert.True(shown.ShowPreview);
+    }
+
+    [Fact]
+    public void RouteLoadFailure_WatchdogWithoutReadyPreview_GoesLegacy()
+    {
+        var watchdog = SmoothArmPreview.ReasonForDecodeFailure("watchdog");
+        Assert.Equal(
+            SmoothArmPreview.LoadFailureRoute.LegacyFallback,
+            SmoothArmPreview.RouteLoadFailure(
+                watchdog,
+                viewportArmed: false,
+                hasPreviewSource: true,
+                showsArmPreview: true,
+                previewReady: false));
+        Assert.Equal(
+            SmoothArmPreview.LoadFailureRoute.PreviewRetryPill,
+            SmoothArmPreview.RouteLoadFailure(
+                watchdog,
+                viewportArmed: false,
+                hasPreviewSource: true,
+                showsArmPreview: true,
+                previewReady: true));
     }
 
     [Fact]
@@ -396,7 +446,8 @@ public sealed class SmoothArmPreviewTests
                     reason,
                     viewportArmed: false,
                     hasPreviewSource: true,
-                    showsArmPreview: true));
+                    showsArmPreview: true,
+                    previewReady: true));
         }
 
         Assert.Equal(
@@ -405,7 +456,8 @@ public sealed class SmoothArmPreviewTests
                 watchdog,
                 viewportArmed: false,
                 hasPreviewSource: true,
-                showsArmPreview: true));
+                showsArmPreview: true,
+                previewReady: true));
 
         Assert.Equal(
             SmoothArmPreview.LoadFailureRoute.LegacyFallback,
@@ -413,13 +465,15 @@ public sealed class SmoothArmPreviewTests
                 watchdog,
                 viewportArmed: true,
                 hasPreviewSource: true,
-                showsArmPreview: true));
+                showsArmPreview: true,
+                previewReady: true));
 
         var pill = SmoothArmPreview.RouteLoadFailure(
             watchdog,
             viewportArmed: false,
             hasPreviewSource: true,
-            showsArmPreview: true);
+            showsArmPreview: true,
+            previewReady: true);
         Assert.Equal(SmoothArmPreview.LoadFailureRoute.PreviewRetryPill, pill);
 
         var afterPillGpu = SmoothArmPreview.ResolveEpochFailure(
@@ -429,7 +483,8 @@ public sealed class SmoothArmPreviewTests
                 gpu,
                 viewportArmed: false,
                 hasPreviewSource: true,
-                showsArmPreview: true));
+                showsArmPreview: true,
+                previewReady: true));
         Assert.Equal(SmoothArmPreview.LoadFailureRoute.LegacyFallback, afterPillGpu);
 
         var repeatGpu = SmoothArmPreview.ResolveEpochFailure(
@@ -439,7 +494,8 @@ public sealed class SmoothArmPreviewTests
                 gpu,
                 viewportArmed: true,
                 hasPreviewSource: true,
-                showsArmPreview: true));
+                showsArmPreview: true,
+                previewReady: true));
         Assert.Equal(SmoothArmPreview.LoadFailureRoute.Dedup, repeatGpu);
     }
 

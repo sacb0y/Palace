@@ -7,8 +7,8 @@ namespace Palace.Helpers;
 /// </summary>
 public sealed class SmoothPreviewView
 {
-    public bool Established { get; set; }
-    public bool PendingFrame { get; set; }
+    public bool Established { get; private set; }
+    public bool PendingFrame { get; private set; }
     public float Zoom { get; set; } = 1f;
     public float TargetZoom { get; set; } = 1f;
     public float Tx { get; set; }
@@ -63,10 +63,16 @@ public sealed class SmoothPreviewView
         return true;
     }
 
-    public bool TrySeedActual(float panelW, float panelH, int orientedW, int orientedH)
+    /// <summary>
+    /// Zoom the current view to actual pixels about the panel center and
+    /// record the panel so a later resize keeps the image centered.
+    /// </summary>
+    public bool TryActual(float panelW, float panelH)
     {
-        if (!TrySeedFit(panelW, panelH, orientedW, orientedH))
+        if (!PanelSized(panelW, panelH))
         {
+            Established = false;
+            PendingFrame = true;
             return false;
         }
 
@@ -77,6 +83,10 @@ public sealed class SmoothPreviewView
         TargetZoom = next.Zoom;
         Tx = next.Tx;
         Ty = next.Ty;
+        PanelDevW = panelW;
+        PanelDevH = panelH;
+        Established = true;
+        PendingFrame = false;
         return true;
     }
 

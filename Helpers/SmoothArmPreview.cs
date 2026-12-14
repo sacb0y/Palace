@@ -161,17 +161,19 @@ public static class SmoothArmPreview
         bool crossfadeActive,
         bool previewFailed,
         bool hasPreviewSource,
-        bool showsArmPreview)
+        bool showsArmPreview,
+        bool previewReady)
     {
         if (debugMode)
         {
             return new StageChrome(1f, ShowHud: true, ShowPreview: false);
         }
 
+        var previewVisible = hasPreviewSource && previewReady;
         var effectivelyArmed = viewportArmed && !pendingArmReveal;
         if (crossfadeActive)
         {
-            return new StageChrome(1f, ShowHud: true, ShowPreview: hasPreviewSource);
+            return new StageChrome(1f, ShowHud: true, ShowPreview: previewVisible);
         }
 
         if (previewFailed)
@@ -179,13 +181,13 @@ public static class SmoothArmPreview
             return new StageChrome(
                 0f,
                 ShowHud: true,
-                ShowPreview: hasPreviewSource && showsArmPreview);
+                ShowPreview: previewVisible && showsArmPreview);
         }
 
         return new StageChrome(
             effectivelyArmed ? 1f : 0f,
             ShowHud: effectivelyArmed,
-            ShowPreview: !effectivelyArmed && hasPreviewSource && showsArmPreview);
+            ShowPreview: !effectivelyArmed && previewVisible && showsArmPreview);
     }
 
     public static LoadFailureReason ReasonForDecodeFailure(string decodeReason) =>
@@ -220,11 +222,13 @@ public static class SmoothArmPreview
         LoadFailureReason reason,
         bool viewportArmed,
         bool hasPreviewSource,
-        bool showsArmPreview)
+        bool showsArmPreview,
+        bool previewReady)
     {
         if (reason == LoadFailureReason.WatchdogTimeout
             && !viewportArmed
             && hasPreviewSource
+            && previewReady
             && showsArmPreview)
         {
             return LoadFailureRoute.PreviewRetryPill;

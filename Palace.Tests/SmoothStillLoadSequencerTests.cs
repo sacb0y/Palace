@@ -73,21 +73,26 @@ public sealed class SmoothStillLoadSequencerTests
             loadToken: cts1.Token);
 
         bindEpoch = 2;
-        await SmoothStillLoadSequencer.CancelPriorLoadAsync(cts1, load1, TestTimeout)
-            .WaitAsync(TestTimeout);
+        using var cts2 = new CancellationTokenSource();
+        SmoothStillLoadSequencer.StageResult? r2 = null;
+        await SmoothStillGalleryLoad.StartAsync(
+            cts1,
+            load1,
+            () => Task.CompletedTask,
+            async ct =>
+            {
+                fake.SizeProbeHold.TrySetResult();
+                r2 = await SmoothStillLoadSequencer.RunAsync(
+                    loadEpoch: 2,
+                    getBindEpoch: () => bindEpoch,
+                    sizeProbeAsync: _ => Task.CompletedTask,
+                    workingDecodeAsync: fake.WorkingAsync,
+                    loadToken: ct);
+            },
+            cts2).WaitAsync(TestTimeout);
 
         var r1 = await load1.WaitAsync(TestTimeout);
         Assert.Equal(SmoothStillLoadSequencer.StageResult.Canceled, r1);
-        Assert.Equal(0, fake.WorkingStarts);
-
-        using var cts2 = new CancellationTokenSource();
-        fake.SizeProbeHold.TrySetResult();
-        var r2 = await SmoothStillLoadSequencer.RunAsync(
-            loadEpoch: 2,
-            getBindEpoch: () => bindEpoch,
-            sizeProbeAsync: _ => Task.CompletedTask,
-            workingDecodeAsync: fake.WorkingAsync,
-            loadToken: cts2.Token);
         Assert.Equal(SmoothStillLoadSequencer.StageResult.Completed, r2);
         Assert.Equal(1, fake.WorkingStarts);
     }
@@ -125,8 +130,13 @@ public sealed class SmoothStillLoadSequencerTests
             workingDecodeAsync: fake.WorkingAsync,
             loadToken: cts.Token);
 
-        await SmoothStillLoadSequencer.CancelPriorLoadAsync(cts, load, TestTimeout)
-            .WaitAsync(TestTimeout);
+        using var nextCts = new CancellationTokenSource();
+        await SmoothStillGalleryLoad.StartAsync(
+            cts,
+            load,
+            () => Task.CompletedTask,
+            _ => Task.CompletedTask,
+            nextCts).WaitAsync(TestTimeout);
         var result = await load.WaitAsync(TestTimeout);
         Assert.Equal(SmoothStillLoadSequencer.StageResult.Canceled, result);
         Assert.Equal(0, fake.WorkingStarts);
