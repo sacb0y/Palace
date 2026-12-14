@@ -49,6 +49,21 @@ public sealed class MeshViewerTests
     }
 
     [Fact]
+    public void Missing_texture_names_follow_a_colon()
+    {
+        Assert.Equal("1", MeshDetailsFormat.Textures(1, 0, null));
+        Assert.Equal("1 · ⚠ 1 missing: missing_albedo.png", MeshDetailsFormat.Textures(1, 1, "missing_albedo.png"));
+    }
+
+    [Fact]
+    public void Geometry_bounds_stay_together_with_non_breaking_spaces()
+    {
+        var text = MeshDetailsFormat.Geometry(12, 8, 1, 1f, 2f, 0.5f);
+        Assert.Equal("12 triangles · 8 vertices · 1 meshes · 1\u00A0×\u00A02\u00A0×\u00A00.5\u00A0m", text);
+        Assert.DoesNotContain(" × ", text);
+    }
+
+    [Fact]
     public void Turntable_pauses_on_input_and_resumes_only_when_toggled()
     {
         var table = new MeshTurntable();

@@ -20,7 +20,7 @@ public static class MeshDeviceReuse
 public static class MeshDetailsFormat
 {
     public static string Geometry(int triangles, int vertices, int meshes, float dx, float dy, float dz) =>
-        $"{triangles} triangles · {vertices} vertices · {meshes} meshes · {dx:0.###} × {dy:0.###} × {dz:0.###} m";
+        $"{triangles} triangles · {vertices} vertices · {meshes} meshes · {dx:0.###}\u00A0×\u00A0{dy:0.###}\u00A0×\u00A0{dz:0.###}\u00A0m";
 
     public static string Materials(int count) => count.ToString();
 
@@ -31,7 +31,7 @@ public static class MeshDetailsFormat
             return count.ToString();
         }
 
-        var names = string.IsNullOrWhiteSpace(missingNames) ? "" : " " + missingNames;
+        var names = string.IsNullOrWhiteSpace(missingNames) ? "" : ": " + missingNames;
         return $"{count} · ⚠ {missing} missing{names}";
     }
 

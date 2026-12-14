@@ -445,14 +445,42 @@ public sealed partial class GalleryWindow : Window
     {
         BtnGalleryWindowMeshWireframe.IsChecked = MeshViewerSession.Wireframe;
         var turn = MeshViewerSession.Turntable.State;
+        var paused = turn == MeshTurntableState.Paused;
         BtnGalleryWindowMeshTurntable.IsChecked = turn != MeshTurntableState.Off;
-        BtnGalleryWindowMeshTurntable.Opacity = turn == MeshTurntableState.Paused ? 0.6 : 1.0;
         BtnGalleryWindowMeshTurntable.IsEnabled = MeshViewerSession.Turntable.EnabledByMotion;
-        ToolTipService.SetToolTip(
-            BtnGalleryWindowMeshTurntable,
-            MeshViewerSession.Turntable.EnabledByMotion
-                ? "Turntable (T)"
-                : "Turntable (off: animation effects are disabled in Windows)");
+        ApplyTurntablePauseLook(paused);
+        DispatcherQueue.TryEnqueue(() =>
+            ApplyTurntablePauseLook(MeshViewerSession.Turntable.State == MeshTurntableState.Paused));
+        var tip = MeshViewerSession.Turntable.EnabledByMotion
+            ? "Turntable (T)"
+            : "Turntable (off: animation effects are disabled in Windows)";
+        if (paused && MeshViewerSession.Turntable.EnabledByMotion)
+        {
+            tip += " · paused";
+        }
+
+        ToolTipService.SetToolTip(BtnGalleryWindowMeshTurntable, tip);
+    }
+
+    private void ApplyTurntablePauseLook(bool paused)
+    {
+        BtnGalleryWindowMeshTurntable.Opacity = paused ? 0.6 : 1.0;
+        if (!paused)
+        {
+            BtnGalleryWindowMeshTurntable.ClearValue(Control.BackgroundProperty);
+            return;
+        }
+
+        if (Application.Current?.Resources.TryGetValue("AccentFillColorDefaultBrush", out var accent) == true
+            && accent is SolidColorBrush brush)
+        {
+            var color = brush.Color;
+            BtnGalleryWindowMeshTurntable.Background = new SolidColorBrush(Color.FromArgb(
+                (byte)Math.Round(color.A * 0.6),
+                color.R,
+                color.G,
+                color.B));
+        }
     }
 
     private void RebindStillSurfaces()

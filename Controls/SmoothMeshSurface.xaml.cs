@@ -144,13 +144,13 @@ public sealed partial class SmoothMeshSurface : UserControl
         MeshViewerSession.Turntable.EnabledByMotion = enabled;
         if (!enabled)
         {
-            MeshViewerSession.Turntable.PauseFromUser();
+            PauseTurntable();
         }
     }
 
     public void FrameModel()
     {
-        MeshViewerSession.Turntable.PauseFromUser();
+        PauseTurntable();
         if (_native != 0 && MeshPresenterNative.TryBounds(_native, out var min, out var max))
         {
             _camera.Frame(min[0], min[1], min[2], max[0], max[1], max[2], resetOrientation: false);
@@ -162,8 +162,19 @@ public sealed partial class SmoothMeshSurface : UserControl
     public void ResetView()
     {
         MeshViewerSession.Turntable.OnReset();
+        ToolbarChanged?.Invoke();
         _camera.ResetView();
         RequestDraw();
+    }
+
+    private void PauseTurntable()
+    {
+        var before = MeshViewerSession.Turntable.State;
+        MeshViewerSession.Turntable.PauseFromUser();
+        if (MeshViewerSession.Turntable.State != before)
+        {
+            ToolbarChanged?.Invoke();
+        }
     }
 
     public void ToggleWireframe()
@@ -245,7 +256,7 @@ public sealed partial class SmoothMeshSurface : UserControl
 
         if (shift && !control && key is VirtualKey.Left or VirtualKey.Right or VirtualKey.Up or VirtualKey.Down)
         {
-            MeshViewerSession.Turntable.PauseFromUser();
+            PauseTurntable();
             var step = 5f;
             if (key == VirtualKey.Left) _camera.OrbitDegrees(-step, 0);
             if (key == VirtualKey.Right) _camera.OrbitDegrees(step, 0);
@@ -257,7 +268,7 @@ public sealed partial class SmoothMeshSurface : UserControl
 
         if (shift && control && key is VirtualKey.Left or VirtualKey.Right or VirtualKey.Up or VirtualKey.Down)
         {
-            MeshViewerSession.Turntable.PauseFromUser();
+            PauseTurntable();
             var dx = key == VirtualKey.Left ? -24f : key == VirtualKey.Right ? 24f : 0f;
             var dy = key == VirtualKey.Up ? -24f : key == VirtualKey.Down ? 24f : 0f;
             _camera.Pan(dx, dy, (float)Math.Max(1, ActualHeight));
@@ -267,7 +278,7 @@ public sealed partial class SmoothMeshSurface : UserControl
 
         if (key is VirtualKey.Add or (VirtualKey)0xBB)
         {
-            MeshViewerSession.Turntable.PauseFromUser();
+            PauseTurntable();
             _camera.ZoomNotches(1f);
             RequestDraw();
             return true;
@@ -275,7 +286,7 @@ public sealed partial class SmoothMeshSurface : UserControl
 
         if (key is VirtualKey.Subtract or (VirtualKey)0xBD)
         {
-            MeshViewerSession.Turntable.PauseFromUser();
+            PauseTurntable();
             _camera.ZoomNotches(-1f);
             RequestDraw();
             return true;
@@ -781,7 +792,7 @@ public sealed partial class SmoothMeshSurface : UserControl
 
         _moved = true;
         _last = pt.Position;
-        MeshViewerSession.Turntable.PauseFromUser();
+        PauseTurntable();
         if (_panning)
         {
             _camera.Pan(dx, dy, (float)Math.Max(1, ActualHeight));
@@ -814,7 +825,7 @@ public sealed partial class SmoothMeshSurface : UserControl
     private void Mesh_PointerWheelChanged(object sender, PointerRoutedEventArgs e)
     {
         var delta = e.GetCurrentPoint(this).Properties.MouseWheelDelta;
-        MeshViewerSession.Turntable.PauseFromUser();
+        PauseTurntable();
         _camera.ZoomNotches(delta / 120f);
         RequestDraw();
         e.Handled = true;
