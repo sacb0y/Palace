@@ -167,6 +167,157 @@ public sealed class MeshViewerTests
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
+    public void Waiting_client_keeps_the_slot_after_its_load_starts(bool stillFirst)
+    {
+        var holder = MeshGpuSlot.TryClaim(MeshGpuSlot.Mesh);
+        Assert.NotEqual(0, holder);
+        var client = new MeshSlotClient();
+        client.BeginWait();
+        var stillToken = 0;
+        void Still()
+        {
+            if (stillToken == 0 && MeshGpuSlot.Owner is null)
+            {
+                stillToken = MeshGpuSlot.TryClaim(MeshGpuSlot.Still);
+            }
+        }
+
+        void Waiter()
+        {
+            if (!client.OnReleased())
+            {
+                return;
+            }
+
+            _ = client.PrepareLoad(nativeExists: false, deviceLive: false, "model.fbx", dllAvailable: true);
+            client.ClaimForLoad();
+        }
+
+        if (stillFirst)
+        {
+            MeshGpuSlot.Released += Still;
+            MeshGpuSlot.Released += Waiter;
+        }
+        else
+        {
+            MeshGpuSlot.Released += Waiter;
+            MeshGpuSlot.Released += Still;
+        }
+
+        try
+        {
+            MeshGpuSlot.Release(MeshGpuSlot.Mesh, holder);
+            Assert.NotEqual(0, client.Token);
+            Assert.Equal(client.Token, MeshGpuSlot.TryClaim(MeshGpuSlot.Mesh, client.Token));
+            Assert.Equal(MeshGpuSlot.Mesh, MeshGpuSlot.Owner);
+            Assert.Equal(0, stillToken);
+            Assert.Equal(0, MeshGpuSlot.MeshWaiters);
+            Assert.Equal(0, MeshGpuSlot.TryClaim(MeshGpuSlot.Still));
+        }
+        finally
+        {
+            MeshGpuSlot.Released -= Still;
+            MeshGpuSlot.Released -= Waiter;
+            client.Close();
+            if (stillToken != 0)
+            {
+                MeshGpuSlot.Release(MeshGpuSlot.Still, stillToken);
+            }
+
+            if (MeshGpuSlot.Owner == MeshGpuSlot.Mesh)
+            {
+                MeshGpuSlot.Release(MeshGpuSlot.Mesh, holder);
+            }
+        }
+    }
+
+    [Fact]
+    public void Two_waiting_clients_leave_no_waiter_after_one_claim_is_refused()
+    {
+        var holder = MeshGpuSlot.TryClaim(MeshGpuSlot.Mesh);
+        Assert.NotEqual(0, holder);
+        var first = new MeshSlotClient();
+        var second = new MeshSlotClient();
+        first.BeginWait();
+        second.BeginWait();
+        void OnReleased()
+        {
+            if (first.OnReleased())
+            {
+                first.PrepareLoad(false, false, "first.fbx", true);
+                first.ClaimForLoad();
+            }
+
+            if (second.OnReleased())
+            {
+                second.PrepareLoad(false, false, "second.fbx", true);
+                second.ClaimForLoad();
+            }
+        }
+
+        MeshGpuSlot.Released += OnReleased;
+        try
+        {
+            MeshGpuSlot.Release(MeshGpuSlot.Mesh, holder);
+            Assert.True(first.Token != 0 || second.Token != 0);
+            Assert.True(first.Waiting || second.Waiting);
+            first.Close();
+            second.Close();
+            Assert.Equal(0, MeshGpuSlot.MeshWaiters);
+            var still = MeshGpuSlot.TryClaim(MeshGpuSlot.Still);
+            Assert.NotEqual(0, still);
+            MeshGpuSlot.Release(MeshGpuSlot.Still, still);
+        }
+        finally
+        {
+            MeshGpuSlot.Released -= OnReleased;
+            first.Close();
+            second.Close();
+        }
+
+        Assert.Null(MeshGpuSlot.Owner);
+        Assert.Equal(0, MeshGpuSlot.MeshWaiters);
+    }
+
+    [Fact]
+    public void Waiting_client_leaving_lets_a_still_claim()
+    {
+        var holder = MeshGpuSlot.TryClaim(MeshGpuSlot.Mesh);
+        Assert.NotEqual(0, holder);
+        var client = new MeshSlotClient();
+        client.BeginWait();
+        MeshGpuSlot.Release(MeshGpuSlot.Mesh, holder);
+        var stillToken = 0;
+        void Still()
+        {
+            if (MeshGpuSlot.Owner is null)
+            {
+                stillToken = MeshGpuSlot.TryClaim(MeshGpuSlot.Still);
+            }
+        }
+
+        MeshGpuSlot.Released += Still;
+        try
+        {
+            client.Close();
+            Assert.NotEqual(0, stillToken);
+            Assert.Equal(MeshGpuSlot.Still, MeshGpuSlot.Owner);
+            Assert.Equal(0, MeshGpuSlot.MeshWaiters);
+        }
+        finally
+        {
+            MeshGpuSlot.Released -= Still;
+            client.Close();
+            if (stillToken != 0)
+            {
+                MeshGpuSlot.Release(MeshGpuSlot.Still, stillToken);
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
     public void Waiting_mesh_claims_the_released_slot_before_a_still_handler(bool stillFirst)
     {
         var mesh = MeshGpuSlot.TryClaim(MeshGpuSlot.Mesh);

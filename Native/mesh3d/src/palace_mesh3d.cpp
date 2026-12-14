@@ -880,16 +880,32 @@ PM3_API int pm3_set_camera(void* raw, const pm3_camera* camera)
     return PM3_OK;
 }
 
+static bool MeshGradientChannel(float value, float* out)
+{
+    if (!std::isfinite(value)) return false;
+    if (value < 0.f) value = 0.f;
+    if (value > 1.f) value = 1.f;
+    *out = value;
+    return true;
+}
+
 PM3_API int pm3_set_gradient(void* raw, float topR, float topG, float topB, float bottomR, float bottomG, float bottomB)
 {
     auto* host = static_cast<MeshHost*>(raw);
     if (!host) return PM3_BAD_ARGUMENT;
-    host->bgTop[0] = topR;
-    host->bgTop[1] = topG;
-    host->bgTop[2] = topB;
-    host->bgBottom[0] = bottomR;
-    host->bgBottom[1] = bottomG;
-    host->bgBottom[2] = bottomB;
+    float top[3];
+    float bottom[3];
+    if (!MeshGradientChannel(topR, &top[0]) || !MeshGradientChannel(topG, &top[1]) || !MeshGradientChannel(topB, &top[2])
+        || !MeshGradientChannel(bottomR, &bottom[0]) || !MeshGradientChannel(bottomG, &bottom[1]) || !MeshGradientChannel(bottomB, &bottom[2]))
+    {
+        return PM3_BAD_ARGUMENT;
+    }
+    host->bgTop[0] = top[0];
+    host->bgTop[1] = top[1];
+    host->bgTop[2] = top[2];
+    host->bgBottom[0] = bottom[0];
+    host->bgBottom[1] = bottom[1];
+    host->bgBottom[2] = bottom[2];
     return PM3_OK;
 }
 

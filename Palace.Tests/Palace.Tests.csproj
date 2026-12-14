@@ -151,6 +151,7 @@
     <Compile Include="..\Helpers\MeshBackground.cs" Link="MeshBackground.cs" />
     <Compile Include="..\Helpers\MeshViewerSession.cs" Link="MeshViewerSession.cs" />
     <Compile Include="..\Helpers\MeshGpuSlot.cs" Link="MeshGpuSlot.cs" />
+    <Compile Include="..\Helpers\MeshSlotClient.cs" Link="MeshSlotClient.cs" />
     <Compile Include="..\Helpers\MeshDeviceReuse.cs" Link="MeshDeviceReuse.cs" />
     <Compile Include="..\Helpers\MeshPresenterNative.cs" Link="MeshPresenterNative.cs" />
     <Compile Include="..\Helpers\SmoothStillLifecycle.cs" Link="SmoothStillLifecycle.cs" />

@@ -1561,10 +1561,6 @@ public partial class GalleryViewModel : ObservableObject
                     DetailsText = GalleryPresent.DetailsLine(
                         item.FileName, detailsPixels?.Width, detailsPixels?.Height, item.Kind, item.FileSize);
                     ClearMeshDetails();
-                    if (item.Kind != AssetKind.Model3D)
-                    {
-                        ClearMeshDetails();
-                    }
                     HdrStatus = GalleryPresent.StatusLine(probe, false, false, GalleryPeak.Enabled, GalleryPeak.Nits) ?? "";
                     ApplyGenerationPreview(generation);
                     RefreshImageInfo();

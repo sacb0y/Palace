@@ -31,6 +31,7 @@ public sealed partial class SmoothMeshSurface : UserControl
     private uint _pointerId;
     private DateTime _lastTick = DateTime.UtcNow;
     private bool _attached;
+    private readonly MeshSlotClient _slot = new();
 
     public SmoothMeshSurface()
     {
@@ -61,6 +62,15 @@ public sealed partial class SmoothMeshSurface : UserControl
 
     private void ReleaseDeviceCore()
     {
+        ReleaseNativeOnly();
+        _slot.ReleaseSlot();
+        _drawDirty = false;
+        _timer?.Stop();
+        BrdMeshWarning.Visibility = Visibility.Collapsed;
+    }
+
+    private void ReleaseNativeOnly()
+    {
         HostSmooth.UnbindExternalSwapChain();
         _swapChain = 0;
         if (_native != 0)
@@ -70,12 +80,6 @@ public sealed partial class SmoothMeshSurface : UserControl
         }
 
         _attached = false;
-        MeshGpuSlot.Release(MeshGpuSlot.Mesh, _gpuToken);
-        _gpuToken = 0;
-        _drawDirty = false;
-        CancelSlotWait();
-        _timer?.Stop();
-        BrdMeshWarning.Visibility = Visibility.Collapsed;
     }
 
     private void AbandonLoad(string message)
@@ -95,7 +99,7 @@ public sealed partial class SmoothMeshSurface : UserControl
             _timer = null;
         }
 
-        CancelSlotWait();
+        _slot.CancelWait();
         ImgMeshThumb.Source = null;
         ReleaseDevice();
         UnsubscribeAppTheme();
@@ -103,7 +107,6 @@ public sealed partial class SmoothMeshSurface : UserControl
 
     private string? _thumbPath;
     private bool _deviceLostRetried;
-    private int _gpuToken;
     private int _loadEpoch;
     private uint _drawW;
     private uint _drawH;
@@ -330,7 +333,7 @@ public sealed partial class SmoothMeshSurface : UserControl
         }
 
         MeshGpuSlot.Released -= OnGpuSlotReleased;
-        CancelSlotWait();
+        _slot.CancelWait();
         ImgMeshThumb.Source = null;
         UnsubscribeAppTheme();
         ReleaseDevice();
@@ -338,43 +341,10 @@ public sealed partial class SmoothMeshSurface : UserControl
 
     private void OnGpuSlotReleased()
     {
-        if (!_waitingForSlot)
+        if (_slot.OnReleased())
         {
-            return;
+            LoadCurrent();
         }
-
-        _waitingForSlot = false;
-        var token = MeshGpuSlot.ClaimWaitingMesh();
-        if (token == 0)
-        {
-            BeginSlotWait();
-            return;
-        }
-
-        _gpuToken = token;
-        LoadCurrent();
-    }
-
-    private void BeginSlotWait()
-    {
-        if (_waitingForSlot)
-        {
-            return;
-        }
-
-        _waitingForSlot = true;
-        MeshGpuSlot.WaitForMesh();
-    }
-
-    private void CancelSlotWait()
-    {
-        if (!_waitingForSlot)
-        {
-            return;
-        }
-
-        _waitingForSlot = false;
-        MeshGpuSlot.CancelMeshWait();
     }
 
     private void MeshTimer_Tick(DispatcherQueueTimer sender, object args)
@@ -419,13 +389,11 @@ public sealed partial class SmoothMeshSurface : UserControl
         }
     }
 
-    private bool _waitingForSlot;
     private DateTime _slotPollAt;
 
     private async void LoadCurrent()
     {
         var epoch = ++_loadEpoch;
-        CancelSlotWait();
         var dllAvailable = false;
         try
         {
@@ -437,17 +405,13 @@ public sealed partial class SmoothMeshSurface : UserControl
         }
 
         var live = _native != 0 && _attached && MeshPresenterNative.IsHealthy(_native);
-        if (_native != 0 && !live)
+        var keep = MeshDeviceReuse.KeepsLiveDevice(live, _path, dllAvailable);
+        if (_slot.PrepareLoad(_native != 0, live, _path, dllAvailable))
         {
-            ReleaseDeviceCore();
+            ReleaseNativeOnly();
         }
 
-        var keep = MeshDeviceReuse.KeepsLiveDevice(live, _path, dllAvailable);
-        if (!keep)
-        {
-            ReleaseDeviceCore();
-        }
-        else
+        if (keep)
         {
             BrdMeshWarning.Visibility = Visibility.Collapsed;
         }
@@ -474,12 +438,10 @@ public sealed partial class SmoothMeshSurface : UserControl
         var path = _path;
         try
         {
-            _gpuToken = MeshGpuSlot.TryClaim(MeshGpuSlot.Mesh, _gpuToken);
-            if (_gpuToken == 0)
+            if (!_slot.ClaimForLoad())
             {
                 ShowPlaceholder("Close the other 3D view to preview here");
                 MeshDetailsCleared?.Invoke();
-                BeginSlotWait();
                 return;
             }
 
