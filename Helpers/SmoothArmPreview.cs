@@ -370,6 +370,20 @@ public static class SmoothArmPreview
     public static bool CanApplyOpeningScaleWithoutPresenter(bool showsArmPreview) =>
         showsArmPreview;
 
+    /// <summary>
+    /// Skip cover zoom only when a presenter exists, is not armed, and the arm
+    /// preview is not showing. A missing presenter must not be dereferenced.
+    /// </summary>
+    public static bool ShouldSkipCoverZoom(bool presenterExists, bool viewportArmed, bool showsArmPreview) =>
+        presenterExists && !viewportArmed && !showsArmPreview;
+
+    /// <summary>Keep a remembered zoom pending until the presenter exists.</summary>
+    public static bool ShouldDeferZoomRestore(bool presenterExists) =>
+        !presenterExists;
+
+    /// <summary>Armed swap-chain stays opaque while the preview fades over it.</summary>
+    public static float HostOpacityDuringPreviewFade() => 1f;
+
     /// <summary>Host start should seed the opening mode when the preview has not framed this still.</summary>
     public static bool ShouldReseedOpeningOnHostStart(bool previewVisible, bool previewViewEstablished) =>
         previewVisible && !previewViewEstablished;

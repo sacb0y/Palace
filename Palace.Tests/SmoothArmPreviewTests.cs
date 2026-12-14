@@ -136,6 +136,26 @@ public sealed class SmoothArmPreviewTests
     }
 
     [Fact]
+    public void Fill_WithMissingPresenter_DoesNotSkipWhilePreviewShows()
+    {
+        Assert.False(SmoothArmPreview.ShouldSkipCoverZoom(
+            presenterExists: false,
+            viewportArmed: false,
+            showsArmPreview: true));
+        Assert.True(SmoothArmPreview.ShouldSkipCoverZoom(
+            presenterExists: true,
+            viewportArmed: false,
+            showsArmPreview: false));
+        Assert.False(SmoothArmPreview.ShouldSkipCoverZoom(
+            presenterExists: true,
+            viewportArmed: true,
+            showsArmPreview: false));
+        Assert.True(SmoothArmPreview.ShouldDeferZoomRestore(presenterExists: false));
+        Assert.False(SmoothArmPreview.ShouldDeferZoomRestore(presenterExists: true));
+        Assert.Equal(1f, SmoothArmPreview.HostOpacityDuringPreviewFade());
+    }
+
+    [Fact]
     public void Preview_DrawsAboveHostDuringFade()
     {
         Assert.True(SmoothArmPreview.PreviewDrawsAboveHost(previewVisible: true, crossfadeActive: true));

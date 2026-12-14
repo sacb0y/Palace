@@ -542,6 +542,7 @@ public sealed partial class SmoothStillSurface : UserControl
         var dataDir = CatalogStore.DataDir();
         _workingDecode = new SmoothWorkingDecode();
         _presenter = new SmoothDiligentPresenter(HostSmooth, dataDir);
+        ApplyPendingZoomRestore();
         TryStartWhenPanelSized();
 
         _timer = DispatcherQueue.CreateTimer();
@@ -1421,7 +1422,10 @@ public sealed partial class SmoothStillSurface : UserControl
             return;
         }
 
-        if (!_presenter.IsViewportArmed && !_life.ShowsArmPreview)
+        if (SmoothArmPreview.ShouldSkipCoverZoom(
+                _presenter is not null,
+                _presenter?.IsViewportArmed == true,
+                _life.ShowsArmPreview))
         {
             return;
         }
@@ -2984,12 +2988,13 @@ public sealed partial class SmoothStillSurface : UserControl
             return;
         }
 
-        // Clear either way so a later Fit/Fill click does not fire a stale restore (B4).
-        _pendingZoomRestore = null;
-        if (_presenter is null)
+        if (SmoothArmPreview.ShouldDeferZoomRestore(_presenter is not null))
         {
             return;
         }
+
+        // Clear once the presenter exists so a later Fit/Fill click does not fire a stale restore.
+        _pendingZoomRestore = null;
 
         _zoom = (float)snap.PinchZoom;
         _targetZoom = _zoom;
@@ -3496,7 +3501,7 @@ public sealed partial class SmoothStillSurface : UserControl
         _crossfadeActive = true;
         _crossfadeStartQpc = System.Diagnostics.Stopwatch.GetTimestamp();
         // Keep the armed swap-chain opaque so the letterbox never dips through black.
-        HostSmooth.Opacity = 1;
+        HostSmooth.Opacity = SmoothArmPreview.HostOpacityDuringPreviewFade();
         ImgArmPreview.Opacity = 1;
         SetArmPreviewVisible(ImgArmPreview.Source is not null);
         BrdSmoothLoadError.Visibility = Visibility.Collapsed;
@@ -3515,15 +3520,19 @@ public sealed partial class SmoothStillSurface : UserControl
         var t = duration <= 0 ? 1 : Math.Clamp(ElapsedMs(_crossfadeStartQpc) / duration, 0, 1);
         // Ease similar to cubic-bezier(0.1, 0.9, 0.2, 1): fast-out.
         var eased = 1 - Math.Pow(1 - t, 3);
-        HostSmooth.Opacity = 1;
+        HostSmooth.Opacity = SmoothArmPreview.HostOpacityDuringPreviewFade();
         ImgArmPreview.Opacity = 1 - eased;
         SyncArmPreviewTransform();
         if (t >= 1)
         {
             _crossfadeActive = false;
-            HostSmooth.Opacity = 1;
+            HostSmooth.Opacity = SmoothArmPreview.HostOpacityDuringPreviewFade();
             ImgArmPreview.Opacity = 1;
             SetArmPreviewVisible(false);
+            if (CnvArmPreviewHost is not null)
+            {
+                Canvas.SetZIndex(CnvArmPreviewHost, 0);
+            }
             SetStageBusy(false);
             if (_loadingAnnounced)
             {
