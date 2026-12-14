@@ -475,7 +475,7 @@ public sealed partial class GalleryWindow : Window
             && accent is SolidColorBrush brush)
         {
             var color = brush.Color;
-            BtnGalleryWindowMeshTurntable.Background = new SolidColorBrush(Color.FromArgb(
+            BtnGalleryWindowMeshTurntable.Background = new SolidColorBrush(Windows.UI.Color.FromArgb(
                 (byte)Math.Round(color.A * 0.6),
                 color.R,
                 color.G,
