@@ -1020,6 +1020,11 @@ public partial class GalleryViewModel : ObservableObject
     public AssetItem? PeekNeighbor(int delta) =>
         FindNavigableIndex(CurrentIndex, delta) is { } i ? _items[i] : null;
 
+    public int ItemCount => _items.Count;
+
+    public AssetItem? ItemAt(int index) =>
+        index >= 0 && index < _items.Count ? _items[index] : null;
+
     private static readonly object NeighborPathCacheGate = new();
     private static readonly Dictionary<string, string?> NeighborPathCache =
         new(StringComparer.OrdinalIgnoreCase);

@@ -13,7 +13,8 @@ public sealed class SwipeZoomRestore
         ImageScaling Scaling,
         double PinchZoom,
         double OffsetX,
-        double OffsetY);
+        double OffsetY,
+        bool Custom = false);
 
     private readonly Dictionary<string, Snapshot> _byPath = new(StringComparer.OrdinalIgnoreCase);
     private readonly LinkedList<string> _order = new();

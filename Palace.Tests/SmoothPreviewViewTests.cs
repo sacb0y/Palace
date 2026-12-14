@@ -58,6 +58,94 @@ public sealed class SmoothPreviewViewTests
     }
 
     [Fact]
+    public void Fill_GrowAndShrink_KeepsCoverForTheNewSize()
+    {
+        var view = new SmoothPreviewView();
+        Assert.True(view.TrySeedCover(1600f, 900f, 4000, 3000));
+        Assert.Equal(SmoothPreviewScaleMode.Fill, view.ScaleMode);
+        view.Resize(2000f, 1100f, 4000, 3000);
+        var grown = SmoothViewportArmPolicy.CoverCentered(2000f, 1100f, 4000, 3000);
+        Assert.Equal(grown.Zoom, view.Zoom, 4);
+        Assert.Equal(SmoothPreviewScaleMode.Fill, view.ScaleMode);
+        view.Resize(1200f, 800f, 4000, 3000);
+        var shrunk = SmoothViewportArmPolicy.CoverCentered(1200f, 800f, 4000, 3000);
+        Assert.Equal(shrunk.Zoom, view.Zoom, 4);
+        Assert.Equal(shrunk.Tx, view.Tx, 3);
+        Assert.Equal(shrunk.Ty, view.Ty, 3);
+    }
+
+    [Fact]
+    public void Fit_GrowAndShrink_RefitsTheNewSize()
+    {
+        var view = new SmoothPreviewView();
+        Assert.True(view.TrySeedFit(1600f, 900f, 4000, 3000));
+        view.Resize(2000f, 1100f, 4000, 3000);
+        var grown = SmoothViewportArmPolicy.FitCentered(2000f, 1100f, 4000, 3000);
+        Assert.Equal(grown.Zoom, view.Zoom, 4);
+        Assert.Equal(SmoothPreviewScaleMode.Fit, view.ScaleMode);
+        view.Resize(1200f, 800f, 4000, 3000);
+        var shrunk = SmoothViewportArmPolicy.FitCentered(1200f, 800f, 4000, 3000);
+        Assert.Equal(shrunk.Zoom, view.Zoom, 4);
+        Assert.Equal(shrunk.Tx, view.Tx, 3);
+    }
+
+    [Fact]
+    public void Actual_GrowAndShrink_KeepsActualZoom()
+    {
+        var view = new SmoothPreviewView();
+        Assert.True(view.TrySeedFit(1600f, 900f, 4000, 3000));
+        Assert.True(view.TryActual(1600f, 900f));
+        view.Resize(2000f, 1100f, 4000, 3000);
+        Assert.Equal(SmoothZoomHud.ActualZoom, view.Zoom, 4);
+        Assert.Equal(SmoothPreviewScaleMode.Actual, view.ScaleMode);
+        view.Resize(1200f, 800f, 4000, 3000);
+        Assert.Equal(SmoothZoomHud.ActualZoom, view.Zoom, 4);
+        var after = view.ImagePointUnderPanelCenter();
+        Assert.InRange(after.X, 1996f, 2004f);
+        Assert.InRange(after.Y, 1496f, 1504f);
+    }
+
+    [Fact]
+    public void CustomZoomEqualToCover_StaysCustomAcrossResize()
+    {
+        var view = new SmoothPreviewView();
+        Assert.True(view.TrySeedCover(1600f, 900f, 4000, 3000));
+        var coverZoom = view.Zoom;
+        view.MarkCustom();
+        view.Zoom = coverZoom;
+        view.TargetZoom = coverZoom;
+        view.Resize(2000f, 1100f, 4000, 3000);
+        Assert.Equal(SmoothPreviewScaleMode.Custom, view.ScaleMode);
+        Assert.Equal(coverZoom, view.Zoom, 4);
+        var grownCover = SmoothViewportArmPolicy.CoverCentered(2000f, 1100f, 4000, 3000);
+        Assert.NotEqual(grownCover.Zoom, view.Zoom);
+    }
+
+    [Fact]
+    public void FillRestoredAtDifferentSize_UsesCoverForTheCurrentPanel()
+    {
+        var view = new SmoothPreviewView();
+        var saved = SmoothViewportArmPolicy.CoverCentered(1600f, 900f, 4000, 3000);
+        Assert.True(view.TryRestore(
+            saved.Zoom,
+            saved.Tx,
+            saved.Ty,
+            2000f,
+            1100f,
+            SmoothPreviewScaleMode.Fill,
+            4000,
+            3000));
+        var current = SmoothViewportArmPolicy.CoverCentered(2000f, 1100f, 4000, 3000);
+        Assert.Equal(SmoothPreviewScaleMode.Fill, view.ScaleMode);
+        Assert.Equal(current.Zoom, view.Zoom, 4);
+        Assert.Equal(current.Tx, view.Tx, 3);
+        Assert.Equal(current.Ty, view.Ty, 3);
+        view.Resize(1200f, 800f, 4000, 3000);
+        var shrunk = SmoothViewportArmPolicy.CoverCentered(1200f, 800f, 4000, 3000);
+        Assert.Equal(shrunk.Zoom, view.Zoom, 4);
+    }
+
+    [Fact]
     public void CoverGrow_KeepsFill_ThenShrinkKeepsFill()
     {
         var view = new SmoothPreviewView();
@@ -149,11 +237,11 @@ public sealed class SmoothPreviewViewTests
         Assert.Equal(SmoothZoomHud.ActualZoom, view.Zoom, 4);
         Assert.Equal(1600f, view.PanelDevW);
         Assert.Equal(900f, view.PanelDevH);
-        var before = view.ImagePointUnderPanelCenter();
         view.Resize(1400f, 1000f, 4000, 3000);
         var after = view.ImagePointUnderPanelCenter();
-        Assert.Equal(before.X, after.X, 2);
-        Assert.Equal(before.Y, after.Y, 2);
+        Assert.Equal(SmoothZoomHud.ActualZoom, view.Zoom, 4);
+        Assert.InRange(after.X, 1996f, 2004f);
+        Assert.InRange(after.Y, 1496f, 1504f);
     }
 
     [Fact]

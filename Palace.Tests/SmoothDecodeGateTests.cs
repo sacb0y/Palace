@@ -30,15 +30,40 @@ public sealed class SmoothDecodeGateTests
     }
 
     [Fact]
-    public async Task Wait_TimesOutWhenTheHolderNeverReleases()
+    public void GateTimeout_OnlyWhenHolderIsCancelledAndOverdue()
     {
-        Assert.Equal(TimeSpan.FromSeconds(10), SmoothDecodeGate.WaitTimeout);
+        Assert.Equal(
+            TimeSpan.FromMilliseconds(SmoothArmingWatchdog.StallMs),
+            SmoothDecodeGate.WaitTimeout);
+        Assert.False(SmoothDecodeGate.HolderIsStale(
+            held: true,
+            holderCancelled: false,
+            holderElapsedMs: 18_000));
+        Assert.False(SmoothDecodeGate.HolderIsStale(
+            held: true,
+            holderCancelled: true,
+            holderElapsedMs: SmoothArmingWatchdog.StallMs - 1));
+        Assert.True(SmoothDecodeGate.HolderIsStale(
+            held: true,
+            holderCancelled: true,
+            holderElapsedMs: SmoothArmingWatchdog.StallMs));
+        Assert.False(SmoothDecodeGate.HolderIsStale(
+            held: false,
+            holderCancelled: true,
+            holderElapsedMs: SmoothArmingWatchdog.StallMs));
+    }
+
+    [Fact]
+    public async Task HealthyHolder_IsNotTimedOutWhileStillRunning()
+    {
         var gate = new SmoothDecodeGate();
-        Assert.True(await gate.WaitAsync(CancellationToken.None));
-        var started = DateTime.UtcNow;
-        var entered = await gate.WaitAsync(CancellationToken.None);
-        Assert.False(entered);
-        Assert.True(DateTime.UtcNow - started >= TimeSpan.FromSeconds(9));
+        using var holder = new CancellationTokenSource();
+        Assert.True(await gate.WaitAsync(holder.Token));
+        var waiting = gate.WaitAsync(CancellationToken.None);
+        var finishedEarly = await Task.WhenAny(waiting, Task.Delay(400));
+        Assert.NotSame(waiting, finishedEarly);
+        gate.Release();
+        Assert.True(await waiting.WaitAsync(TimeSpan.FromSeconds(2)));
         gate.Release();
     }
 

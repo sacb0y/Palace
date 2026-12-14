@@ -5,10 +5,21 @@ namespace Palace.Helpers;
 /// until the panel has a real size, and Cover/Actual record the panel so a
 /// later resize keeps the image centered.
 /// </summary>
+public enum SmoothPreviewScaleMode
+{
+    Fit = 0,
+    Fill = 1,
+    Actual = 2,
+    Custom = 3,
+}
+
 public sealed class SmoothPreviewView
 {
     public bool Established { get; private set; }
     public bool PendingFrame { get; private set; }
+    public SmoothPreviewScaleMode ScaleMode { get; private set; } = SmoothPreviewScaleMode.Fit;
+
+    public void MarkCustom() => ScaleMode = SmoothPreviewScaleMode.Custom;
     public float Zoom { get; set; } = 1f;
     public float TargetZoom { get; set; } = 1f;
     public float Tx { get; set; }
@@ -36,6 +47,7 @@ public sealed class SmoothPreviewView
         FitZoom = 1f;
         PanelDevW = 1f;
         PanelDevH = 1f;
+        ScaleMode = SmoothPreviewScaleMode.Fit;
     }
 
     public bool TrySeedFit(float panelW, float panelH, int orientedW, int orientedH)
@@ -49,6 +61,7 @@ public sealed class SmoothPreviewView
 
         var fit = SmoothViewportArmPolicy.FitCentered(panelW, panelH, orientedW, orientedH);
         Apply(fit.Zoom, fit.Zoom, fit.Tx, fit.Ty, fit.FitZoom, panelW, panelH);
+        ScaleMode = SmoothPreviewScaleMode.Fit;
         return true;
     }
 
@@ -63,6 +76,7 @@ public sealed class SmoothPreviewView
 
         var cover = SmoothViewportArmPolicy.CoverCentered(panelW, panelH, orientedW, orientedH);
         Apply(cover.Zoom, cover.Zoom, cover.Tx, cover.Ty, cover.FitZoom, panelW, panelH);
+        ScaleMode = SmoothPreviewScaleMode.Fill;
         return true;
     }
 
@@ -90,14 +104,43 @@ public sealed class SmoothPreviewView
         PanelDevH = panelH;
         Established = true;
         PendingFrame = false;
+        ScaleMode = SmoothPreviewScaleMode.Actual;
         return true;
     }
 
-    public bool TryRestore(float zoom, float tx, float ty, float panelW, float panelH)
+    public bool TryRestore(
+        float zoom,
+        float tx,
+        float ty,
+        float panelW,
+        float panelH,
+        SmoothPreviewScaleMode mode = SmoothPreviewScaleMode.Custom,
+        int orientedW = 0,
+        int orientedH = 0)
     {
         if (!PanelSized(panelW, panelH))
         {
             return false;
+        }
+
+        if (mode == SmoothPreviewScaleMode.Fill && orientedW > 0 && orientedH > 0)
+        {
+            return TrySeedCover(panelW, panelH, orientedW, orientedH);
+        }
+
+        if (mode == SmoothPreviewScaleMode.Fit && orientedW > 0 && orientedH > 0)
+        {
+            return TrySeedFit(panelW, panelH, orientedW, orientedH);
+        }
+
+        if (mode == SmoothPreviewScaleMode.Actual && orientedW > 0 && orientedH > 0)
+        {
+            if (!TrySeedFit(panelW, panelH, orientedW, orientedH))
+            {
+                return false;
+            }
+
+            return TryActual(panelW, panelH);
         }
 
         Zoom = zoom;
@@ -108,6 +151,7 @@ public sealed class SmoothPreviewView
         PanelDevH = panelH;
         Established = true;
         PendingFrame = false;
+        ScaleMode = mode;
         return true;
     }
 
@@ -118,26 +162,32 @@ public sealed class SmoothPreviewView
             return;
         }
 
-        var cover = SmoothViewportArmPolicy.CoverCentered(
-            PanelDevW, PanelDevH, orientedW, orientedH);
-        var atCover = SmoothViewportArmPolicy.IsAtFit(Zoom, cover.Zoom)
-            || SmoothViewportArmPolicy.IsAtFit(TargetZoom, cover.Zoom);
-        var atActual = SmoothViewportArmPolicy.IsAtFit(Zoom, SmoothZoomHud.ActualZoom);
-        if (atCover && !atActual)
+        if (ScaleMode == SmoothPreviewScaleMode.Fill)
         {
             var filled = SmoothViewportArmPolicy.CoverCentered(
                 newPanelW, newPanelH, orientedW, orientedH);
             Apply(filled.Zoom, filled.Zoom, filled.Tx, filled.Ty, filled.FitZoom, newPanelW, newPanelH);
+            ScaleMode = SmoothPreviewScaleMode.Fill;
             return;
         }
 
-        var atFit = SmoothViewportArmPolicy.IsAtFit(Zoom, FitZoom)
-            || SmoothViewportArmPolicy.IsAtFit(TargetZoom, FitZoom);
-        if (atFit)
+        if (ScaleMode == SmoothPreviewScaleMode.Fit)
         {
             var fitted = SmoothViewportArmPolicy.FitCentered(
                 newPanelW, newPanelH, orientedW, orientedH);
             Apply(fitted.Zoom, fitted.Zoom, fitted.Tx, fitted.Ty, fitted.FitZoom, newPanelW, newPanelH);
+            ScaleMode = SmoothPreviewScaleMode.Fit;
+            return;
+        }
+
+        if (ScaleMode == SmoothPreviewScaleMode.Actual)
+        {
+            if (!TrySeedFit(newPanelW, newPanelH, orientedW, orientedH))
+            {
+                return;
+            }
+
+            _ = TryActual(newPanelW, newPanelH);
             return;
         }
 
