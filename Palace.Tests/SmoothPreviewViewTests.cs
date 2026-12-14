@@ -182,6 +182,21 @@ public sealed class SmoothPreviewViewTests
     }
 
     [Fact]
+    public void ArmFit_RecordedPanelSizeChange_IsStaleWhenZoomAlreadyFits()
+    {
+        const float panelW = 640f;
+        const float panelH = 420f;
+        var fit = SmoothViewportArmPolicy.FitCentered(panelW, panelH, 12200, 8100).Zoom;
+
+        Assert.True(SmoothArmPreview.ArmFitIsStale(
+            fit, panelW, panelH, recordedPanelW: 1280f, recordedPanelH: panelH, 12200, 8100));
+        Assert.True(SmoothArmPreview.ArmFitIsStale(
+            fit, panelW, panelH, recordedPanelW: panelW, recordedPanelH: 840f, 12200, 8100));
+        Assert.False(SmoothArmPreview.ArmFitIsStale(
+            fit, panelW, panelH, recordedPanelW: panelW, recordedPanelH: panelH, 12200, 8100));
+    }
+
+    [Fact]
     public void ArmFit_UnsizedPanel_IsNotStale()
     {
         Assert.False(SmoothArmPreview.ArmFitIsStale(

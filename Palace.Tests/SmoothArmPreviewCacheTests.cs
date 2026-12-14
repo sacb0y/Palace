@@ -131,8 +131,6 @@ public sealed class SmoothArmPreviewCacheTests
 
             var showCached = cache.ContainsValid(path, edited.Value);
             Assert.False(showCached);
-            var fallThroughToThumbDecode = !showCached;
-            Assert.True(fallThroughToThumbDecode);
             var probe = cache.ProbeForShow(path, edited.Value);
             Assert.False(probe.Hit);
             Assert.Equal(0, probe.Orientation);
