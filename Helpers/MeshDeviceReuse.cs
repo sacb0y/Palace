@@ -18,6 +18,27 @@ public static class MeshDeviceReuse
 }
 
 /// <summary>Maps a native attach result to the surface action.</summary>
+public static class MeshDetailsFormat
+{
+    public static string Geometry(int triangles, int vertices, int meshes, float dx, float dy, float dz) =>
+        $"{triangles} triangles · {vertices} vertices · {meshes} meshes · {dx:0.###} × {dy:0.###} × {dz:0.###} m";
+
+    public static string Materials(int count) => count.ToString();
+
+    public static string Textures(int count, int missing, string? missingNames)
+    {
+        if (missing <= 0)
+        {
+            return count.ToString();
+        }
+
+        var names = string.IsNullOrWhiteSpace(missingNames) ? "" : " " + missingNames;
+        return $"{count} · ⚠ {missing} missing{names}";
+    }
+
+    public static string Animation(int clips) => clips > 0 ? $"{clips} clips" : "";
+}
+
 public static class MeshAttachResult
 {
     public const int DeviceLost = 5;

@@ -154,6 +154,51 @@ public sealed class MeshViewerTests
     }
 
     [Fact]
+    public void Theme_gradient_follows_the_app_theme()
+    {
+        var light = MeshBackground.ThemeGradient(appThemeIsLight: true);
+        Assert.Equal("#5A6270", light.TopHex);
+        Assert.Equal("#23272F", light.BottomHex);
+        var dark = MeshBackground.ThemeGradient(appThemeIsLight: false);
+        Assert.Equal("#2C3550", dark.TopHex);
+        Assert.Equal("#0B0E16", dark.BottomHex);
+    }
+
+    [Fact]
+    public void Released_slot_goes_to_a_waiting_mesh_before_a_still_claim()
+    {
+        var mesh = MeshGpuSlot.TryClaim(MeshGpuSlot.Mesh);
+        Assert.NotEqual(0, mesh);
+        Assert.Equal(0, MeshGpuSlot.TryClaim(MeshGpuSlot.Still));
+        MeshGpuSlot.WaitForMesh();
+        var waiterToken = 0;
+        void OnReleased()
+        {
+            waiterToken = MeshGpuSlot.TryClaim(MeshGpuSlot.Mesh);
+        }
+
+        MeshGpuSlot.Released += OnReleased;
+        try
+        {
+            MeshGpuSlot.Release(MeshGpuSlot.Mesh, mesh);
+            Assert.NotEqual(0, waiterToken);
+            Assert.Equal(MeshGpuSlot.Mesh, MeshGpuSlot.Owner);
+            Assert.Equal(0, MeshGpuSlot.TryClaim(MeshGpuSlot.Still));
+        }
+        finally
+        {
+            MeshGpuSlot.Released -= OnReleased;
+            MeshGpuSlot.CancelMeshWait();
+            if (waiterToken != 0)
+            {
+                MeshGpuSlot.Release(MeshGpuSlot.Mesh, waiterToken);
+            }
+        }
+
+        Assert.Null(MeshGpuSlot.Owner);
+    }
+
+    [Fact]
     public void Phase1_background_defaults_keep_hdri_modes_unavailable()
     {
         Assert.True(MeshBackground.AvailableInPhase1(MeshBackgroundMode.ThemeGradient));

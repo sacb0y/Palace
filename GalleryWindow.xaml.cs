@@ -84,7 +84,8 @@ public sealed partial class GalleryWindow : Window
         SrfSmoothStill.ChipCrossFadeRequested += OnWindowChipCrossFade;
         SrfSmoothStill.PreviewZoomChromeChanged += OnSmoothPreviewZoomChromeChanged;
         SrfViewer.Mesh.ToolbarChanged += SyncMeshToolbar;
-        SrfViewer.Mesh.DetailsReady += text => Gallery.DetailsText = text;
+        SrfViewer.Mesh.DetailsReady += OnMeshDetailsReady;
+        SrfViewer.Mesh.MeshSectionsReady += OnMeshSectionsReady;
 
         Gallery.PropertyChanged += (_, e) =>
         {
@@ -140,6 +141,9 @@ public sealed partial class GalleryWindow : Window
             SrfSmoothStill.PreviewZoomChromeChanged -= OnSmoothPreviewZoomChromeChanged;
             SrfWindowStill.Bind(null);
             SrfSmoothStill.Bind(null);
+            SrfViewer.Mesh.ToolbarChanged -= SyncMeshToolbar;
+            SrfViewer.Mesh.DetailsReady -= OnMeshDetailsReady;
+            SrfViewer.Mesh.MeshSectionsReady -= OnMeshSectionsReady;
             SrfViewer.Mesh.ReleaseDevice();
             MeshGpuSlot.Release(MeshGpuSlot.Still, _stillGpuToken);
             _stillGpuToken = 0;
@@ -410,6 +414,11 @@ public sealed partial class GalleryWindow : Window
     }
 
     private int _stillGpuToken;
+
+    private void OnMeshDetailsReady(string text) => Gallery.DetailsText = text;
+
+    private void OnMeshSectionsReady(string geometry, string materials, string textures, string animation) =>
+        Gallery.ApplyMeshDetails(geometry, materials, textures, animation);
 
     private void SyncMeshToolbar()
     {

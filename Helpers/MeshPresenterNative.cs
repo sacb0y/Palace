@@ -153,6 +153,25 @@ public static class MeshPresenterNative
         }
         public int Large;
         public int LoadStatus;
+        public int Materials;
+        public int Textures;
+        public int Animations;
+        [MarshalAs(UnmanagedType.ByValArray, SizeConst = 256)]
+        public byte[] MissingNamesUtf8;
+
+        public string MissingNames
+        {
+            get
+            {
+                if (MissingNamesUtf8 is null)
+                {
+                    return "";
+                }
+
+                var n = Array.IndexOf(MissingNamesUtf8, (byte)0);
+                return Encoding.UTF8.GetString(MissingNamesUtf8, 0, n < 0 ? MissingNamesUtf8.Length : n);
+            }
+        }
     }
 
     [StructLayout(LayoutKind.Sequential)]

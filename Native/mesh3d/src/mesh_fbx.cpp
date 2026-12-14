@@ -141,9 +141,28 @@ void CountTextures(const ufbx_scene* scene, const char* fbxPath, MeshCpu& cpu)
             continue;
         }
         missing++;
+        const char* name = rel;
+        const char* slash = std::strrchr(rel, '\\');
+        const char* slash2 = std::strrchr(rel, '/');
+        if (slash2 && (!slash || slash2 > slash)) {
+            slash = slash2;
+        }
+        if (slash && slash[1]) {
+            name = slash + 1;
+        }
+        const size_t used = std::strlen(cpu.info.missing_names);
+        if (used + 1 < sizeof(cpu.info.missing_names)) {
+            if (used > 0) {
+                std::strncat(cpu.info.missing_names, ", ", sizeof(cpu.info.missing_names) - used - 1);
+            }
+            std::strncat(cpu.info.missing_names, name, sizeof(cpu.info.missing_names) - std::strlen(cpu.info.missing_names) - 1);
+        }
     }
     cpu.info.missing_textures = missing;
     cpu.info.embedded_textures = embedded;
+    cpu.info.textures = static_cast<int>(scene->textures.count);
+    cpu.info.materials = static_cast<int>(scene->materials.count);
+    cpu.info.animations = static_cast<int>(scene->anim_stacks.count);
 }
 
 void ConvertMaterial(const ufbx_material* mat, MeshDraw& draw)

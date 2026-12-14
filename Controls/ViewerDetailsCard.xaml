@@ -385,6 +385,36 @@
                                     Text="{x:Bind Gallery.DetailsText, Mode=OneWay}"
                                     TextWrapping="Wrap"
                                     Visibility="{x:Bind helpers:BindHelpers.StringToVisibility(Gallery.DetailsText), Mode=OneWay}" />
+                                <TextBlock
+                                    Style="{StaticResource ViewerDetailsSectionHeaderStyle}"
+                                    Text="Geometry"
+                                    Visibility="{x:Bind helpers:BindHelpers.StringToVisibility(Gallery.MeshGeometry), Mode=OneWay}" />
+                                <TextBlock
+                                    Text="{x:Bind Gallery.MeshGeometry, Mode=OneWay}"
+                                    TextWrapping="Wrap"
+                                    Visibility="{x:Bind helpers:BindHelpers.StringToVisibility(Gallery.MeshGeometry), Mode=OneWay}" />
+                                <TextBlock
+                                    Style="{StaticResource ViewerDetailsSectionHeaderStyle}"
+                                    Text="Materials"
+                                    Visibility="{x:Bind helpers:BindHelpers.StringToVisibility(Gallery.MeshMaterials), Mode=OneWay}" />
+                                <TextBlock
+                                    Text="{x:Bind Gallery.MeshMaterials, Mode=OneWay}"
+                                    Visibility="{x:Bind helpers:BindHelpers.StringToVisibility(Gallery.MeshMaterials), Mode=OneWay}" />
+                                <TextBlock
+                                    Style="{StaticResource ViewerDetailsSectionHeaderStyle}"
+                                    Text="Textures"
+                                    Visibility="{x:Bind helpers:BindHelpers.StringToVisibility(Gallery.MeshTextures), Mode=OneWay}" />
+                                <TextBlock
+                                    Text="{x:Bind Gallery.MeshTextures, Mode=OneWay}"
+                                    TextWrapping="Wrap"
+                                    Visibility="{x:Bind helpers:BindHelpers.StringToVisibility(Gallery.MeshTextures), Mode=OneWay}" />
+                                <TextBlock
+                                    Style="{StaticResource ViewerDetailsSectionHeaderStyle}"
+                                    Text="Animation"
+                                    Visibility="{x:Bind helpers:BindHelpers.StringToVisibility(Gallery.MeshAnimation), Mode=OneWay}" />
+                                <TextBlock
+                                    Text="{x:Bind Gallery.MeshAnimation, Mode=OneWay}"
+                                    Visibility="{x:Bind helpers:BindHelpers.StringToVisibility(Gallery.MeshAnimation), Mode=OneWay}" />
                             </StackPanel>
                         </Expander>
 

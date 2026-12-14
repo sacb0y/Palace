@@ -107,6 +107,31 @@ public partial class GalleryViewModel : ObservableObject
     public partial string DetailsText { get; set; } = "";
 
     [ObservableProperty]
+    public partial string MeshGeometry { get; set; } = "";
+
+    [ObservableProperty]
+    public partial string MeshMaterials { get; set; } = "";
+
+    [ObservableProperty]
+    public partial string MeshTextures { get; set; } = "";
+
+    [ObservableProperty]
+    public partial string MeshAnimation { get; set; } = "";
+
+    public void ApplyMeshDetails(string geometry, string materials, string textures, string animation)
+    {
+        MeshGeometry = geometry;
+        MeshMaterials = materials;
+        MeshTextures = textures;
+        MeshAnimation = animation;
+    }
+
+    public void ApplyMeshDetails(string fileLine)
+    {
+        DetailsText = fileLine;
+    }
+
+    [ObservableProperty]
     public partial string HdrStatus { get; set; } = "";
 
     /// <summary>

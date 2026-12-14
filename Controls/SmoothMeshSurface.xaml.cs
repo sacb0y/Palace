@@ -73,7 +73,7 @@ public sealed partial class SmoothMeshSurface : UserControl
         MeshGpuSlot.Release(MeshGpuSlot.Mesh, _gpuToken);
         _gpuToken = 0;
         _drawDirty = false;
-        _waitingForSlot = false;
+        CancelSlotWait();
         _timer?.Stop();
         BrdMeshWarning.Visibility = Visibility.Collapsed;
     }
@@ -93,6 +93,17 @@ public sealed partial class SmoothMeshSurface : UserControl
     private bool _drawDirty;
     public event Action? ToolbarChanged;
     public event Action<string>? DetailsReady;
+    public event Action<string, string, string, string>? MeshSectionsReady;
+
+    private static bool AppThemeIsLight()
+    {
+        if (App.Window?.Content is FrameworkElement root)
+        {
+            return root.ActualTheme == ElementTheme.Light;
+        }
+
+        return Application.Current?.RequestedTheme == ApplicationTheme.Light;
+    }
 
     public void ApplyMotionPreference()
     {
@@ -251,6 +262,14 @@ public sealed partial class SmoothMeshSurface : UserControl
 
     private void SmoothMeshSurface_Loaded(object sender, RoutedEventArgs e)
     {
+        if (_timer is not null)
+        {
+            _timer.Stop();
+            _timer.Tick -= MeshTimer_Tick;
+        }
+
+        MeshGpuSlot.Released -= OnGpuSlotReleased;
+        MeshGpuSlot.Released += OnGpuSlotReleased;
         _timer = DispatcherQueue.CreateTimer();
         _timer.Interval = TimeSpan.FromMilliseconds(16);
         _timer.Tick += MeshTimer_Tick;
@@ -267,28 +286,47 @@ public sealed partial class SmoothMeshSurface : UserControl
             _timer = null;
         }
 
+        MeshGpuSlot.Released -= OnGpuSlotReleased;
+        CancelSlotWait();
+        ImgMeshThumb.Source = null;
         ReleaseDevice();
+    }
+
+    private void OnGpuSlotReleased()
+    {
+        if (!_waitingForSlot)
+        {
+            return;
+        }
+
+        CancelSlotWait();
+        LoadCurrent();
+    }
+
+    private void BeginSlotWait()
+    {
+        if (_waitingForSlot)
+        {
+            return;
+        }
+
+        _waitingForSlot = true;
+        MeshGpuSlot.WaitForMesh();
+    }
+
+    private void CancelSlotWait()
+    {
+        if (!_waitingForSlot)
+        {
+            return;
+        }
+
+        _waitingForSlot = false;
+        MeshGpuSlot.CancelMeshWait();
     }
 
     private void MeshTimer_Tick(DispatcherQueueTimer sender, object args)
     {
-        if (_waitingForSlot)
-        {
-            if ((DateTime.UtcNow - _slotPollAt).TotalMilliseconds < 250)
-            {
-                return;
-            }
-
-            _slotPollAt = DateTime.UtcNow;
-            if (MeshGpuSlot.Owner is null)
-            {
-                _waitingForSlot = false;
-                LoadCurrent();
-            }
-
-            return;
-        }
-
         var now = DateTime.UtcNow;
         var dt = (float)(now - _lastTick).TotalSeconds;
         _lastTick = now;
@@ -315,7 +353,7 @@ public sealed partial class SmoothMeshSurface : UserControl
             return;
         }
 
-        if (_waitingForSlot || MeshViewerSession.Turntable.State == MeshTurntableState.Running || _drawDirty)
+        if (MeshViewerSession.Turntable.State == MeshTurntableState.Running || _drawDirty)
         {
             if (!_timer.IsRunning)
             {
@@ -335,7 +373,7 @@ public sealed partial class SmoothMeshSurface : UserControl
     private async void LoadCurrent()
     {
         var epoch = ++_loadEpoch;
-        _waitingForSlot = false;
+        CancelSlotWait();
         var dllAvailable = false;
         try
         {
@@ -388,9 +426,7 @@ public sealed partial class SmoothMeshSurface : UserControl
             if (_gpuToken == 0)
             {
                 ShowPlaceholder("Close the other 3D view to preview here");
-                _waitingForSlot = true;
-                _slotPollAt = DateTime.UtcNow;
-                SyncTimer();
+                BeginSlotWait();
                 return;
             }
 
@@ -465,8 +501,18 @@ public sealed partial class SmoothMeshSurface : UserControl
 
             if (MeshPresenterNative.TryInfo(_native, out var loaded))
             {
-                DetailsReady?.Invoke(
-                    $"{loaded.AxisUnits} · {loaded.Triangles} triangles · {loaded.Vertices} vertices · {loaded.Meshes} meshes");
+                DetailsReady?.Invoke(loaded.AxisUnits);
+                MeshSectionsReady?.Invoke(
+                    MeshDetailsFormat.Geometry(
+                        loaded.Triangles,
+                        loaded.Vertices,
+                        loaded.Meshes,
+                        loaded.MaxX - loaded.MinX,
+                        loaded.MaxY - loaded.MinY,
+                        loaded.MaxZ - loaded.MinZ),
+                    MeshDetailsFormat.Materials(loaded.Materials),
+                    MeshDetailsFormat.Textures(loaded.Textures, loaded.MissingTextures, loaded.MissingNames),
+                    MeshDetailsFormat.Animation(loaded.Animations));
                 string? warning = null;
                 if (loaded.MissingTextures > 0)
                 {
@@ -538,6 +584,7 @@ public sealed partial class SmoothMeshSurface : UserControl
         }
         else
         {
+            ImgMeshThumb.Source = null;
             ImgMeshThumb.Visibility = Visibility.Collapsed;
         }
     }
@@ -547,6 +594,15 @@ public sealed partial class SmoothMeshSurface : UserControl
         if (_attached && _native != 0)
         {
             return true;
+        }
+
+        if (_native != 0)
+        {
+            HostSmooth.UnbindExternalSwapChain();
+            MeshPresenterNative.Destroy(_native);
+            _native = 0;
+            _swapChain = 0;
+            _attached = false;
         }
 
         _native = MeshPresenterNative.Create();
@@ -614,7 +670,7 @@ public sealed partial class SmoothMeshSurface : UserControl
         _camera.ViewProj(m);
         _camera.Eye(out var ex, out var ey, out var ez);
         _ = MeshPresenterNative.SetCamera(_native, m, ex, ey, ez);
-        var light = ActualTheme == ElementTheme.Light;
+        var light = AppThemeIsLight();
         _ = MeshPresenterNative.SetView(
             _native,
             (int)MeshViewerSession.Shading,

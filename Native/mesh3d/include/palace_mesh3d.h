@@ -58,6 +58,10 @@ typedef struct pm3_mesh_info {
     char axis_units[64];
     int large;
     int load_status;
+    int materials;
+    int textures;
+    int animations;
+    char missing_names[256];
 } pm3_mesh_info;
 
 /*
