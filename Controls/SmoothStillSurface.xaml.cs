@@ -111,7 +111,7 @@ public sealed partial class SmoothStillSurface : UserControl
     private bool _debugMode;
     private bool _showDebugToolbar;
     private Windows.UI.ViewManagement.UISettings? _uiSettings;
-    private Windows.Foundation.TypedEventHandler<Windows.UI.ViewManagement.UISettings, object>? _animationsChangedHandler;
+    private Windows.Foundation.TypedEventHandler<Windows.UI.ViewManagement.UISettings, Windows.UI.ViewManagement.UISettingsAnimationsEnabledChangedEventArgs>? _animationsChangedHandler;
     private bool _animationsEnabled = true;
 
     /// <summary>Debug / status line for the debug host shell.</summary>
