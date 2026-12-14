@@ -44,7 +44,8 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 option(PALACE_SMOOTH_WITH_DILIGENT "Fetch and link DiligentCore (required for product builds)" ON)
-set(PALACE_SMOOTH_DILIGENT_TAG "v2.5.6" CACHE STRING "DiligentCore git tag")
+include("${CMAKE_CURRENT_SOURCE_DIR}/../cmake/PalaceDiligent.cmake")
+set(PALACE_SMOOTH_DILIGENT_TAG "${PALACE_DILIGENT_TAG}" CACHE STRING "DiligentCore git tag")
 
 add_library(palace_smooth SHARED
   src/palace_smooth.cpp
@@ -67,56 +68,14 @@ target_compile_definitions(palace_smooth PRIVATE
 target_link_libraries(palace_smooth PRIVATE d3d12 d3d11 dxgi d3dcompiler)
 
 if(PALACE_SMOOTH_WITH_DILIGENT)
-  include(FetchContent)
-  # V0 needs D3D11/D3D12 + HLSL only — cut GL/Vk/Metal/WebGPU/Archiver (~10 min cold).
-  set(DILIGENT_NO_GLSLANG ON CACHE BOOL "" FORCE)
-  set(DILIGENT_NO_HLSL OFF CACHE BOOL "" FORCE)
-  set(DILIGENT_NO_OPENGL ON CACHE BOOL "" FORCE)
-  set(DILIGENT_NO_VULKAN ON CACHE BOOL "" FORCE)
-  set(DILIGENT_NO_METAL ON CACHE BOOL "" FORCE)
-  set(DILIGENT_NO_WEBGPU ON CACHE BOOL "" FORCE)
-  set(DILIGENT_NO_ARCHIVER ON CACHE BOOL "" FORCE)
-  set(DILIGENT_NO_SUPER_RESOLUTION ON CACHE BOOL "" FORCE)
-  set(DILIGENT_BUILD_SAMPLES OFF CACHE BOOL "" FORCE)
-  set(DILIGENT_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
-  set(DILIGENT_BUILD_FX OFF CACHE BOOL "" FORCE)
-  set(DILIGENT_BUILD_TESTS OFF CACHE BOOL "" FORCE)
-  set(DILIGENT_INSTALL_CORE OFF CACHE BOOL "" FORCE)
-  # Inherit static CRT into FetchContent Diligent targets.
-  set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>" CACHE STRING "" FORCE)
-
-  FetchContent_Declare(
-    DiligentCore
-    GIT_REPOSITORY https://github.com/DiligentGraphics/DiligentCore.git
-    GIT_TAG ${PALACE_SMOOTH_DILIGENT_TAG}
-    GIT_SHALLOW TRUE
-  )
-  FetchContent_MakeAvailable(DiligentCore)
-
-  # Diligent still declares *-shared DLL targets; exclude them (static-only V0).
-  foreach(_palace_smooth_shared
-      Diligent-GraphicsEngineD3D11-shared
-      Diligent-GraphicsEngineD3D12-shared
-      Diligent-GraphicsEngineOpenGL-shared
-      Diligent-GraphicsEngineVk-shared
-      Diligent-GraphicsEngineWebGPU-shared
-      Diligent-Archiver-shared)
-    if(TARGET ${_palace_smooth_shared})
-      set_target_properties(${_palace_smooth_shared} PROPERTIES EXCLUDE_FROM_ALL TRUE)
-    endif()
-  endforeach()
+  # Shared pin and flags: Native/cmake/PalaceDiligent.cmake (same as palace_mesh3d).
+  palace_diligent_fetch()
 
   target_compile_definitions(palace_smooth PRIVATE PALACE_SMOOTH_WITH_DILIGENT=1)
   # GraphicsEngineD3D*-static link Diligent-Common as PRIVATE, so Common/Primitives
   # interface headers (RefCntAutoPtr.hpp, etc.) do not propagate. Link them here.
-  target_link_libraries(palace_smooth PRIVATE
-    Diligent-BuildSettings
-    Diligent-Common
-    Diligent-Primitives
-    Diligent-GraphicsEngineD3D12-static
-    Diligent-GraphicsEngineD3D11-static
-  )
-  message(STATUS "palace_smooth: DiligentCore ${PALACE_SMOOTH_DILIGENT_TAG} (static CRT, D3D11/D3D12 only)")
+  palace_diligent_link(palace_smooth)
+  message(STATUS "palace_smooth: DiligentCore ${PALACE_DILIGENT_TAG} (static CRT, D3D11/D3D12 only)")
 else()
   message(WARNING "palace_smooth: Diligent OFF — stub D3D12/D3D11 clear only (dev)")
 endif()

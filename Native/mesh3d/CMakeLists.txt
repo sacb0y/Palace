@@ -20,7 +20,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_C_STANDARD 11)
 
 option(PALACE_MESH3D_WITH_DILIGENT "Fetch and link DiligentCore" ON)
-set(PALACE_MESH3D_DILIGENT_TAG "v2.5.6" CACHE STRING "DiligentCore git tag")
+include("${CMAKE_CURRENT_SOURCE_DIR}/../cmake/PalaceDiligent.cmake")
 
 add_library(palace_mesh3d SHARED
   src/palace_mesh3d.cpp
@@ -40,48 +40,7 @@ target_compile_definitions(palace_mesh3d PRIVATE
 target_link_libraries(palace_mesh3d PRIVATE d3d12 d3d11 dxgi d3dcompiler)
 
 if(PALACE_MESH3D_WITH_DILIGENT)
-  include(FetchContent)
-  set(DILIGENT_NO_GLSLANG ON CACHE BOOL "" FORCE)
-  set(DILIGENT_NO_HLSL OFF CACHE BOOL "" FORCE)
-  set(DILIGENT_NO_OPENGL ON CACHE BOOL "" FORCE)
-  set(DILIGENT_NO_VULKAN ON CACHE BOOL "" FORCE)
-  set(DILIGENT_NO_METAL ON CACHE BOOL "" FORCE)
-  set(DILIGENT_NO_WEBGPU ON CACHE BOOL "" FORCE)
-  set(DILIGENT_NO_ARCHIVER ON CACHE BOOL "" FORCE)
-  set(DILIGENT_NO_SUPER_RESOLUTION ON CACHE BOOL "" FORCE)
-  set(DILIGENT_BUILD_SAMPLES OFF CACHE BOOL "" FORCE)
-  set(DILIGENT_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
-  set(DILIGENT_BUILD_FX OFF CACHE BOOL "" FORCE)
-  set(DILIGENT_BUILD_TESTS OFF CACHE BOOL "" FORCE)
-  set(DILIGENT_INSTALL_CORE OFF CACHE BOOL "" FORCE)
-  set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>" CACHE STRING "" FORCE)
-
-  FetchContent_Declare(
-    DiligentCore
-    GIT_REPOSITORY https://github.com/DiligentGraphics/DiligentCore.git
-    GIT_TAG ${PALACE_MESH3D_DILIGENT_TAG}
-    GIT_SHALLOW TRUE
-  )
-  FetchContent_MakeAvailable(DiligentCore)
-
-  foreach(_palace_mesh_shared
-      Diligent-GraphicsEngineD3D11-shared
-      Diligent-GraphicsEngineD3D12-shared
-      Diligent-GraphicsEngineOpenGL-shared
-      Diligent-GraphicsEngineVk-shared
-      Diligent-GraphicsEngineWebGPU-shared
-      Diligent-Archiver-shared)
-    if(TARGET ${_palace_mesh_shared})
-      set_target_properties(${_palace_mesh_shared} PROPERTIES EXCLUDE_FROM_ALL TRUE)
-    endif()
-  endforeach()
-
+  palace_diligent_fetch()
   target_compile_definitions(palace_mesh3d PRIVATE PALACE_MESH3D_WITH_DILIGENT=1)
-  target_link_libraries(palace_mesh3d PRIVATE
-    Diligent-BuildSettings
-    Diligent-Common
-    Diligent-Primitives
-    Diligent-GraphicsEngineD3D12-static
-    Diligent-GraphicsEngineD3D11-static
-  )
+  palace_diligent_link(palace_mesh3d)
 endif()

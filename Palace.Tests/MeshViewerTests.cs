@@ -78,6 +78,19 @@ public sealed class MeshViewerTests
     }
 
     [Fact]
+    public void Gpu_slot_refuses_a_second_live_presenter()
+    {
+        MeshGpuSlot.Release(MeshGpuSlot.Still);
+        MeshGpuSlot.Release(MeshGpuSlot.Mesh);
+        Assert.True(MeshGpuSlot.TryClaim(MeshGpuSlot.Still));
+        Assert.False(MeshGpuSlot.TryClaim(MeshGpuSlot.Mesh));
+        MeshGpuSlot.Release(MeshGpuSlot.Still);
+        Assert.True(MeshGpuSlot.TryClaim(MeshGpuSlot.Mesh));
+        MeshGpuSlot.Release(MeshGpuSlot.Mesh);
+        Assert.Null(MeshGpuSlot.Owner);
+    }
+
+    [Fact]
     public void Phase1_background_defaults_keep_hdri_modes_unavailable()
     {
         Assert.True(MeshBackground.AvailableInPhase1(MeshBackgroundMode.ThemeGradient));

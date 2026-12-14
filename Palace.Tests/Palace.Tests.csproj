@@ -150,6 +150,7 @@
     <Compile Include="..\Helpers\MeshPaging.cs" Link="MeshPaging.cs" />
     <Compile Include="..\Helpers\MeshBackground.cs" Link="MeshBackground.cs" />
     <Compile Include="..\Helpers\MeshViewerSession.cs" Link="MeshViewerSession.cs" />
+    <Compile Include="..\Helpers\MeshGpuSlot.cs" Link="MeshGpuSlot.cs" />
     <Compile Include="..\Helpers\SmoothStillLifecycle.cs" Link="SmoothStillLifecycle.cs" />
     <Compile Include="..\Helpers\SmoothStillLoadGate.cs" Link="SmoothStillLoadGate.cs" />
     <Compile Include="..\Helpers\SmoothStillLoadSequencer.cs" Link="SmoothStillLoadSequencer.cs" />
@@ -291,6 +292,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Fixtures\exr\*.exr" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Fixtures\mesh\*" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Fixtures\jxl\*.jxl" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Fixtures\imaging\**\*" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\Native\openexr\win-x64\palace_exr.dll" Link="palace_exr.dll" CopyToOutputDirectory="PreserveNewest" Condition="'$(OS)' == 'Windows_NT'" />

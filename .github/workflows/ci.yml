@@ -60,7 +60,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: Native/smooth/build/_deps
-          key: palace-smooth-diligent-v2.5.6-mt-${{ hashFiles('Native/smooth/CMakeLists.txt', 'Native/smooth/src/**', 'Native/smooth/include/**') }}
+          key: palace-smooth-diligent-v2.5.6-mt-${{ hashFiles('Native/smooth/CMakeLists.txt', 'Native/cmake/PalaceDiligent.cmake', 'Native/smooth/src/**', 'Native/smooth/include/**') }}
 
       # Smooth Viewer V0: Diligent presenter DLL (FetchContent DiligentCore).
       # In-tree build/_deps is gitignored + DefaultItemExcluded (no SharpGen / Diligent.NET).

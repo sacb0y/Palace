@@ -399,13 +399,25 @@ public sealed partial class GalleryWindow : Window
 
     private void RebindStillSurfaces()
     {
+        if (Gallery.IsMesh)
+        {
+            SrfSmoothStill.Bind(null);
+            SrfWindowStill.Bind(null);
+            MeshGpuSlot.Release(MeshGpuSlot.Still);
+            return;
+        }
+
+        SrfViewer.Mesh.ReleaseDevice();
+
         if (UsesSmoothStill)
         {
+            MeshGpuSlot.TryClaim(MeshGpuSlot.Still);
             SrfWindowStill.Bind(null);
             SrfSmoothStill.Bind(Gallery);
         }
         else
         {
+            MeshGpuSlot.Release(MeshGpuSlot.Still);
             SrfSmoothStill.Bind(null);
             SrfWindowStill.Bind(
                 SmoothStillGate.ShouldBindLegacyStill(
@@ -424,7 +436,7 @@ public sealed partial class GalleryWindow : Window
         RebindStillSurfaces();
         if (Gallery.IsMesh)
         {
-            SrfViewer.Mesh.ShowModel(Gallery.CurrentPath);
+            SrfViewer.Mesh.ShowModel(Gallery.CurrentPath, Gallery.Current?.ThumbPath);
             BtnGalleryWindowPrev.MinWidth = MeshPaging.ModelNavHitDip;
             BtnGalleryWindowPrev.MinHeight = MeshPaging.ModelNavHitDip;
             BtnGalleryWindowNext.MinWidth = MeshPaging.ModelNavHitDip;

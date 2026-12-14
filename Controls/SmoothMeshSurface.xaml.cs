@@ -3,7 +3,9 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Imaging;
 using Palace.Helpers;
+using Windows.Storage;
 using Windows.System;
 using Windows.UI.Core;
 using Microsoft.UI.Dispatching;
@@ -38,9 +40,10 @@ public sealed partial class SmoothMeshSurface : UserControl
 
     public string? LoadedPath => _path;
 
-    public void ShowModel(string? path)
+    public void ShowModel(string? path, string? thumbPath = null)
     {
         _path = path;
+        _thumbPath = thumbPath;
         if (!IsLoaded)
         {
             return;
@@ -48,6 +51,23 @@ public sealed partial class SmoothMeshSurface : UserControl
 
         LoadCurrent();
     }
+
+    public void ReleaseDevice()
+    {
+        HostSmooth.UnbindExternalSwapChain();
+        if (_native != 0)
+        {
+            MeshPresenterNative.Destroy(_native);
+            _native = 0;
+        }
+
+        _swapChain = 0;
+        _attached = false;
+        MeshGpuSlot.Release(MeshGpuSlot.Mesh);
+    }
+
+    private string? _thumbPath;
+    private bool _deviceLostRetried;
 
     public void FrameModel()
     {
@@ -200,15 +220,7 @@ public sealed partial class SmoothMeshSurface : UserControl
             _timer = null;
         }
 
-        HostSmooth.UnbindExternalSwapChain();
-        if (_native != 0)
-        {
-            MeshPresenterNative.Destroy(_native);
-            _native = 0;
-        }
-
-        _swapChain = 0;
-        _attached = false;
+        ReleaseDevice();
     }
 
     private void MeshTimer_Tick(DispatcherQueueTimer sender, object args)
@@ -233,24 +245,30 @@ public sealed partial class SmoothMeshSurface : UserControl
 
         if (!MeshPresenterNative.IsAvailable)
         {
-            TxtMeshStatus.Text = "3D preview";
-            PnlMeshPlaceholder.Visibility = Visibility.Visible;
+            ShowPlaceholder("3D preview");
             return;
         }
 
         try
         {
+            if (!MeshGpuSlot.TryClaim(MeshGpuSlot.Mesh))
+            {
+                ShowPlaceholder("3D preview");
+                return;
+            }
+
             EnsureAttached();
             if (_native == 0)
             {
+                ShowPlaceholder("3D preview");
                 return;
             }
 
             var ext = Path.GetExtension(_path);
             if (!ext.Equals(".fbx", StringComparison.OrdinalIgnoreCase))
             {
-                TxtMeshStatus.Text = "Couldn't open this model";
-                PnlMeshPlaceholder.Visibility = Visibility.Visible;
+                ShowPlaceholder("Couldn't open this model");
+                ReleaseDevice();
                 return;
             }
 
@@ -259,8 +277,8 @@ public sealed partial class SmoothMeshSurface : UserControl
             var status = MeshPresenterNative.LoadFbx(_native, _path);
             if (status != 0)
             {
-                TxtMeshStatus.Text = "Couldn't open this model";
-                PnlMeshPlaceholder.Visibility = Visibility.Visible;
+                ShowPlaceholder("Couldn't open this model");
+                ReleaseDevice();
                 return;
             }
 
@@ -272,18 +290,43 @@ public sealed partial class SmoothMeshSurface : UserControl
 
             MeshViewerSession.Turntable.OnModelOpened();
             PnlMeshPlaceholder.Visibility = Visibility.Collapsed;
+            ImgMeshThumb.Visibility = Visibility.Collapsed;
+            _deviceLostRetried = false;
+            PersistSession();
             RequestDraw();
         }
         catch (DllNotFoundException)
         {
-            TxtMeshStatus.Text = "3D preview";
-            PnlMeshPlaceholder.Visibility = Visibility.Visible;
+            ShowPlaceholder("3D preview");
+            ReleaseDevice();
         }
         catch (Exception ex)
         {
-            TxtMeshStatus.Text = "Couldn't open this model";
-            PnlMeshPlaceholder.Visibility = Visibility.Visible;
+            ShowPlaceholder("Couldn't open this model");
+            ReleaseDevice();
             Helpers.ErrorReporter.LogOnly("mesh-load", ex);
+        }
+    }
+
+    private void ShowPlaceholder(string message)
+    {
+        TxtMeshStatus.Text = message;
+        PnlMeshPlaceholder.Visibility = Visibility.Visible;
+        if (!string.IsNullOrWhiteSpace(_thumbPath) && File.Exists(_thumbPath))
+        {
+            try
+            {
+                ImgMeshThumb.Source = new BitmapImage(new Uri(_thumbPath));
+                ImgMeshThumb.Visibility = Visibility.Visible;
+            }
+            catch
+            {
+                ImgMeshThumb.Visibility = Visibility.Collapsed;
+            }
+        }
+        else
+        {
+            ImgMeshThumb.Visibility = Visibility.Collapsed;
         }
     }
 
@@ -338,7 +381,45 @@ public sealed partial class SmoothMeshSurface : UserControl
         var result = MeshPresenterNative.Render(_native);
         if (result == 5)
         {
-            _attached = false;
+            RecoverDeviceLost();
+        }
+    }
+
+    private void RecoverDeviceLost()
+    {
+        if (_deviceLostRetried)
+        {
+            ShowPlaceholder("Graphics device lost");
+            ReleaseDevice();
+            return;
+        }
+
+        _deviceLostRetried = true;
+        var path = _path;
+        var thumb = _thumbPath;
+        ReleaseDevice();
+        _path = path;
+        _thumbPath = thumb;
+        LoadCurrent();
+    }
+
+    private const string LastEnvironmentKey = "MeshLastEnvironment";
+
+    private void PersistSession()
+    {
+        try
+        {
+            var values = ApplicationData.Current.LocalSettings.Values;
+            if (values[LastEnvironmentKey] is string stored)
+            {
+                MeshViewerSession.LastEnvironment = MeshViewerSession.EnvironmentForNewSession(stored);
+            }
+
+            values[LastEnvironmentKey] = MeshViewerSession.LastEnvironment;
+        }
+        catch
+        {
+            // Settings persistence must not blank the stage.
         }
     }
 

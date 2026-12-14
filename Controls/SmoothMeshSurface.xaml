@@ -5,12 +5,14 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:Palace.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:ic="using:FluentIcons.WinUI"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d">
     <Grid
         x:Name="GrdMeshRoot"
         AutomationProperties.AutomationId="GrdMeshRoot"
         AutomationProperties.Name="3D model"
+        Background="{ThemeResource SolidBackgroundFillColorBaseBrush}"
         PointerPressed="Mesh_PointerPressed"
         PointerMoved="Mesh_PointerMoved"
         PointerReleased="Mesh_PointerReleased"
@@ -18,19 +20,34 @@
         DoubleTapped="Mesh_DoubleTapped"
         SizeChanged="Mesh_SizeChanged">
         <controls:SmoothSwapChainHost x:Name="HostSmooth" />
-        <StackPanel
-            x:Name="PnlMeshPlaceholder"
+        <Image
+            x:Name="ImgMeshThumb"
+            Stretch="Uniform"
             HorizontalAlignment="Center"
             VerticalAlignment="Center"
-            Spacing="8">
-            <TextBlock
-                x:Name="TxtMeshStatus"
+            Visibility="Collapsed" />
+        <Border
+            x:Name="PnlMeshPlaceholder"
+            Background="#E01C1C1C">
+            <StackPanel
                 HorizontalAlignment="Center"
-                AutomationProperties.AutomationId="TxtMeshStatus"
-                Style="{StaticResource BodyTextBlockStyle}"
-                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                Text="3D preview" />
-        </StackPanel>
+                VerticalAlignment="Center"
+                Spacing="8">
+                <ic:FluentIcon
+                    HorizontalAlignment="Center"
+                    Icon="Cube"
+                    IconVariant="Regular"
+                    IconSize="48"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <TextBlock
+                    x:Name="TxtMeshStatus"
+                    HorizontalAlignment="Center"
+                    AutomationProperties.AutomationId="TxtMeshStatus"
+                    Style="{StaticResource BodyTextBlockStyle}"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Text="3D preview" />
+            </StackPanel>
+        </Border>
         <Border
             x:Name="BrdMeshWarning"
             Margin="0,0,0,60"
