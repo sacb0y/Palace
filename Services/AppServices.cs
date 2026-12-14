@@ -312,15 +312,13 @@ public static class AppServices
     internal static void LoadViewerSettings()
     {
         var values = ApplicationData.Current.LocalSettings.Values;
+        // ViewerSmoothPresenter LocalSettings key is ignored (transition D — always Smooth).
         ViewerSettings.Apply(
             ViewerSettings.ParseZoom(values[ViewerSettings.DefaultZoomKey]),
             ViewerSettings.ParseBool(values[ViewerSettings.TouchGesturesKey], ViewerSettings.DefaultTouchGestures),
             ViewerSettings.ParseBool(
                 values[ViewerSettings.KeepZoomBetweenImagesKey],
-                ViewerSettings.DefaultKeepZoomBetweenImages),
-            ViewerSettings.ParseBool(
-                values[ViewerSettings.SmoothPresenterKey],
-                ViewerSettings.DefaultSmoothPresenter));
+                ViewerSettings.DefaultKeepZoomBetweenImages));
     }
 
     internal static void LoadPerformanceSettings()

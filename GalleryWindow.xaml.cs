@@ -37,11 +37,19 @@ public sealed partial class GalleryWindow : Window
     private GalleryStillSurface SrfWindowStill => SrfViewer.Still;
     private MediaPlayerElement MpeGallery => SrfViewer.Player;
 
+    private bool PreferLegacyCloudOrOnlinePreview =>
+        Gallery.IsCloudPreview || Gallery.Current?.IsOnlineOnly == true;
+
     private bool UsesSmoothStill =>
         SmoothStillGate.ShouldHostStill(
-            ViewerSettings.SmoothPresenterEnabled,
             Gallery.Surface,
-            Gallery.CurrentKind);
+            Gallery.CurrentKind,
+            PreferLegacyCloudOrOnlinePreview,
+            forceLegacy: _smoothDecodeFailed);
+
+    /// <summary>After terminal Smooth fail, stay on legacy for this path (avoids reload flicker).</summary>
+    private bool _smoothDecodeFailed;
+    private string? _smoothFailedPath;
 
     public GalleryWindow(GalleryViewModel gallery)
     {
@@ -72,6 +80,8 @@ public sealed partial class GalleryWindow : Window
         CardViewerDetails.AttachInFlow(GrdGalleryWindow);
         SrfWindowStill.ReviewSwipeCommitted += OnWindowStillSwipe;
         SrfWindowStill.ChipCrossFadeRequested += OnWindowChipCrossFade;
+        SrfSmoothStill.ReviewSwipeCommitted += OnWindowStillSwipe;
+        SrfSmoothStill.ChipCrossFadeRequested += OnWindowChipCrossFade;
 
         Gallery.PropertyChanged += (_, e) =>
         {
@@ -81,9 +91,21 @@ public sealed partial class GalleryWindow : Window
                 or nameof(GalleryViewModel.IsImage)
                 or nameof(GalleryViewModel.Surface))
             {
-                // Smooth owns still→still paging only when already bound. GIF→still
-                // with Smooth ON must RebindStillSurfaces (UsesSmoothStill flips true
-                // while SrfSmoothStill is still unbound).
+                if (e.PropertyName is nameof(GalleryViewModel.StillRevision))
+                {
+                    // Same-path reload (TryShowAsset / rename / hydrate): keep legacy
+                    // so Smooth does not remount → fail → flicker (D2).
+                    var path = Gallery.CurrentPath;
+                    if (!string.Equals(_smoothFailedPath, path, StringComparison.OrdinalIgnoreCase))
+                    {
+                        _smoothDecodeFailed = false;
+                        _smoothFailedPath = null;
+                    }
+                }
+
+                // Smooth owns still→still paging only when already bound. GIF / cloud
+                // preview → still must RebindStillSurfaces (UsesSmoothStill flips while
+                // SrfSmoothStill is still unbound).
                 if (UsesSmoothStill
                     && e.PropertyName is nameof(GalleryViewModel.StillRevision)
                     && SrfSmoothStill.IsGalleryBound)
@@ -100,16 +122,18 @@ public sealed partial class GalleryWindow : Window
             }
         };
 
-        ViewerSettings.Changed += OnViewerSettingsChanged;
+        SrfSmoothStill.DecodeFailedNeedLegacy += OnSmoothDecodeFailedNeedLegacy;
 
         OpenWindows.Add(this);
         Closed += (_, _) =>
         {
             OpenWindows.Remove(this);
-            ViewerSettings.Changed -= OnViewerSettingsChanged;
+            SrfSmoothStill.DecodeFailedNeedLegacy -= OnSmoothDecodeFailedNeedLegacy;
             Gallery.StopGifPlayback();
             SrfWindowStill.ReviewSwipeCommitted -= OnWindowStillSwipe;
             SrfWindowStill.ChipCrossFadeRequested -= OnWindowChipCrossFade;
+            SrfSmoothStill.ReviewSwipeCommitted -= OnWindowStillSwipe;
+            SrfSmoothStill.ChipCrossFadeRequested -= OnWindowChipCrossFade;
             SrfWindowStill.Bind(null);
             SrfSmoothStill.Bind(null);
             MpeGallery.Source = null;
@@ -205,6 +229,16 @@ public sealed partial class GalleryWindow : Window
             return;
         }
 
+        // Pixel grid (G) — Smooth-only; hidden on GIF / cloud / legacy fallback.
+        if (UsesSmoothStill
+            && SrfSmoothStill.IsGalleryBound
+            && SmoothZoomHud.TogglesGrid(control, (int)e.Key))
+        {
+            SrfSmoothStill.TogglePixelGrid();
+            e.Handled = true;
+            return;
+        }
+
         switch (e.Key)
         {
             case VirtualKey.Escape:
@@ -294,19 +328,13 @@ public sealed partial class GalleryWindow : Window
     }
 
     private int _mediaEpoch;
-    private bool _boundSmoothPresenter = ViewerSettings.SmoothPresenterEnabled;
 
-    private void OnViewerSettingsChanged(object? sender, EventArgs e)
+    private void OnSmoothDecodeFailedNeedLegacy(object? sender, EventArgs e)
     {
-        // Only remount still surfaces when the Smooth toggle itself flips.
-        // Other ViewerSettings changes must not recreate video / MediaPlayer.
-        var smooth = ViewerSettings.SmoothPresenterEnabled;
-        if (smooth == _boundSmoothPresenter)
-        {
-            return;
-        }
-
-        _boundSmoothPresenter = smooth;
+        // Silent fallback to legacy on any terminal Smooth failure; error only if
+        // legacy also has nothing to show (Gooey / D2).
+        _smoothDecodeFailed = true;
+        _smoothFailedPath = Gallery.CurrentPath;
         RebindStillSurfaces();
     }
 
@@ -322,9 +350,10 @@ public sealed partial class GalleryWindow : Window
             SrfSmoothStill.Bind(null);
             SrfWindowStill.Bind(
                 SmoothStillGate.ShouldBindLegacyStill(
-                    ViewerSettings.SmoothPresenterEnabled,
                     Gallery.Surface,
-                    Gallery.CurrentKind)
+                    Gallery.CurrentKind,
+                    PreferLegacyCloudOrOnlinePreview,
+                    forceLegacy: _smoothDecodeFailed)
                     ? Gallery
                     : null);
         }
@@ -333,7 +362,6 @@ public sealed partial class GalleryWindow : Window
     private async void UpdateMedia()
     {
         var epoch = Interlocked.Increment(ref _mediaEpoch);
-        _boundSmoothPresenter = ViewerSettings.SmoothPresenterEnabled;
         RebindStillSurfaces();
 
         if (Gallery.IsVideo && Gallery.CurrentPath is not null)
