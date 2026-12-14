@@ -307,7 +307,8 @@ public sealed partial class ViewerDetailsCard : UserControl
             or nameof(GalleryViewModel.ShowHistogram)
             or nameof(GalleryViewModel.ShowGamut)
             or nameof(GalleryViewModel.InfoHasColorSection)
-            or nameof(GalleryViewModel.IsVideo))
+            or nameof(GalleryViewModel.IsVideo)
+            or nameof(GalleryViewModel.MeshGeometry))
         {
             UpdateModuleVisibility();
             UpdateLandmark();
@@ -521,7 +522,9 @@ public sealed partial class ViewerDetailsCard : UserControl
         ExpVideo.Visibility = BindHelpers.BoolToVisibility(
             DetailsModuleCatalog.Includes(DetailsModuleKind.Video, kind));
         ExpMesh.Visibility = BindHelpers.BoolToVisibility(
-            DetailsModuleCatalog.Includes(DetailsModuleKind.Mesh3D, kind));
+            MeshDetailsPolicy.ShowsSection(
+                DetailsModuleCatalog.Includes(DetailsModuleKind.Mesh3D, kind),
+                Gallery?.MeshGeometry));
     }
 
     private void UpdateLandmark()

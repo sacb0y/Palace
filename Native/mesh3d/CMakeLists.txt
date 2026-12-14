@@ -23,6 +23,8 @@ option(PALACE_MESH3D_WITH_DILIGENT "Fetch and link DiligentCore" ON)
 include("${CMAKE_CURRENT_SOURCE_DIR}/../cmake/PalaceDiligent.cmake")
 
 set(MESH_SHADER_HEADER "${CMAKE_CURRENT_BINARY_DIR}/mesh_shader_src.h")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+  "${CMAKE_CURRENT_SOURCE_DIR}/shaders/MeshSurface.hlsl")
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/shaders/MeshSurface.hlsl" MESH_HLSL)
 file(WRITE "${MESH_SHADER_HEADER}" "#pragma once\nstatic const char kMeshSurfaceHlsl[] = R\"HLSL(\n${MESH_HLSL}\n)HLSL\";\n")
 

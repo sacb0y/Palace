@@ -389,24 +389,28 @@ public sealed partial class SmoothMeshSurface : UserControl
         }
     }
 
-    private DateTime _slotPollAt;
-
     private async void LoadCurrent()
     {
         var epoch = ++_loadEpoch;
         var dllAvailable = false;
+        var live = false;
         try
         {
             dllAvailable = MeshPresenterNative.IsAvailable;
+            live = _native != 0 && _attached && MeshPresenterNative.IsHealthy(_native);
         }
         catch (DllNotFoundException)
         {
             dllAvailable = false;
+            live = false;
+        }
+        catch (EntryPointNotFoundException)
+        {
+            dllAvailable = false;
+            live = false;
         }
 
-        var live = _native != 0 && _attached && MeshPresenterNative.IsHealthy(_native);
-        var keep = MeshDeviceReuse.KeepsLiveDevice(live, _path, dllAvailable);
-        if (_slot.PrepareLoad(_native != 0, live, _path, dllAvailable))
+        if (_slot.PrepareLoad(_native != 0, live, _path, dllAvailable, out var keep))
         {
             ReleaseNativeOnly();
         }
@@ -718,7 +722,8 @@ public sealed partial class SmoothMeshSurface : UserControl
         _deviceLostRetried = true;
         var path = _path;
         var thumb = _thumbPath;
-        ReleaseDevice();
+        _loadEpoch++;
+        ReleaseNativeOnly();
         _path = path;
         _thumbPath = thumb;
         LoadCurrent();

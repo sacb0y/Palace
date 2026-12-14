@@ -50,27 +50,25 @@ public sealed class MeshSlotClient
         }
 
         Waiting = false;
-
         Token = token;
         return true;
     }
 
     /// <summary>
     /// Start of a load. Returns true when native state should be dropped.
-    /// A device that exists and is not live gives the slot token back.
+    /// An unhealthy device keeps its slot token until the surface has destroyed it.
     /// A load that does not keep a live device drops native state only.
     /// </summary>
-    public bool PrepareLoad(bool nativeExists, bool deviceLive, string? path, bool dllAvailable)
+    public bool PrepareLoad(bool nativeExists, bool deviceLive, string? path, bool dllAvailable, out bool keepDevice)
     {
         CancelWait();
+        keepDevice = MeshDeviceReuse.KeepsLiveDevice(deviceLive, path, dllAvailable);
         if (nativeExists && !deviceLive)
         {
-            ReleaseSlot();
             return true;
         }
 
-        var keep = MeshDeviceReuse.KeepsLiveDevice(deviceLive, path, dllAvailable);
-        return !keep && nativeExists;
+        return !keepDevice && nativeExists;
     }
 
     public bool ClaimForLoad()
@@ -91,11 +89,5 @@ public sealed class MeshSlotClient
         MeshGpuSlot.Release(MeshGpuSlot.Mesh, Token);
         Token = 0;
         CancelWait();
-    }
-
-    public void Close()
-    {
-        CancelWait();
-        ReleaseSlot();
     }
 }

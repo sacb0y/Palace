@@ -53,6 +53,10 @@ public readonly record struct MeshDetailsSnapshot(
 /// </summary>
 public static class MeshDetailsPolicy
 {
+    /// <summary>The Model section stays hidden until a loaded model has details to show.</summary>
+    public static bool ShowsSection(bool meshKind, string? geometry) =>
+        meshKind && !string.IsNullOrEmpty(geometry);
+
     public static MeshDetailsSnapshot Resolve(
         bool isModel,
         bool loaded,
