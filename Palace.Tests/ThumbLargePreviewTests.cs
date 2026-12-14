@@ -149,7 +149,7 @@ public sealed class ThumbLargePreviewTests : IDisposable
             @"ThumbLargePreview\.LargePreviewPath\s*\(\s*_thumbs\.Root\s*,\s*file\s*\)",
             cs);
         Assert.Matches(
-            @"_thumbs\.PathForHash\s*\(\s*hash\s*\)",
+            @"_thumbs\.PathForHash\s*\(\s*contentHash\s*\)",
             cs);
         Assert.Matches(
             @"NeedsCurrentThumb\s*\(\s*existing\s*,\s*mosaicPath\s*,\s*pathKeyedLg\s*\)",

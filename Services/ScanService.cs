@@ -196,8 +196,8 @@ public sealed class ScanService
         var onlineOnly = CloudFile.IsOnlineOnly(attrs);
         var kind = PathSafe.KindFromExt(info.Extension);
         var pathKeyedLg = ThumbLargePreview.LargePreviewPath(_thumbs.Root, file);
-        var mosaicPath = existing?.ContentHash is { Length: > 0 } hash
-            ? _thumbs.PathForHash(hash)
+        var mosaicPath = existing?.ContentHash is { Length: > 0 } contentHash
+            ? _thumbs.PathForHash(contentHash)
             : null;
         if (ScanFastPath.IsUnchanged(existing, info.Length, info.LastWriteTimeUtc, onlineOnly)
             && existing!.Kind == kind
