@@ -234,10 +234,13 @@ public sealed class LifetimeHookContractTests
         Assert.DoesNotContain("ActualThemeChanged +=", ctorBody, StringComparison.Ordinal);
         Assert.DoesNotContain("ViewModel.PropertyChanged +=", ctorBody, StringComparison.Ordinal);
 
-        // After LoadAsync await, gate before RefreshBackgroundPresetSwatches.
-        var loadAsync = cs.IndexOf("ViewModel.LoadAsync", StringComparison.Ordinal);
-        var loadedGate = cs.IndexOf("if (!IsLoaded)", loadAsync, StringComparison.Ordinal);
-        var refresh = cs.IndexOf("RefreshBackgroundPresetSwatches", loadedGate, StringComparison.Ordinal);
+        // Scope to SettingsPage_Loaded only — ActualThemeChanged also has if (!IsLoaded).
+        var loadedEnd = cs.IndexOf("\n    private ", loaded + 1, StringComparison.Ordinal);
+        Assert.True(loadedEnd > loaded);
+        var loadedBody = cs[loaded..loadedEnd];
+        var loadAsync = loadedBody.IndexOf("ViewModel.LoadAsync", StringComparison.Ordinal);
+        var loadedGate = loadedBody.IndexOf("if (!IsLoaded)", loadAsync, StringComparison.Ordinal);
+        var refresh = loadedBody.IndexOf("RefreshBackgroundPresetSwatches", loadedGate, StringComparison.Ordinal);
         Assert.True(
             loadAsync >= 0 && loadedGate > loadAsync && refresh > loadedGate,
             "SettingsPage_Loaded must check IsLoaded after LoadAsync before rebuilding swatches");

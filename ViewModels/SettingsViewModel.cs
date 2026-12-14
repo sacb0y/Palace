@@ -937,13 +937,17 @@ public partial class SettingsViewModel : ObservableObject
             item.IsBroken = broken;
             item.ToolTipText = RecentCustomBackgrounds.Tooltip(entry.DisplayName, entry.DateAddedUtc);
             // Thumbs: DecodePixelWidth once, cached on the item. Never blur/darken tiles.
-            if (broken)
+            // Skip brush work after Unloaded (same closed-window class as packaged presets).
+            if (PresetSwatchesArmed)
             {
-                item.Swatch = BuildBrokenCustomSwatch();
-            }
-            else if (item.Swatch is null || pathChanged)
-            {
-                item.Swatch = BuildRecentCustomSwatch(path!);
+                if (broken)
+                {
+                    item.Swatch = BuildBrokenCustomSwatch();
+                }
+                else if (item.Swatch is null || pathChanged)
+                {
+                    item.Swatch = BuildRecentCustomSwatch(path!);
+                }
             }
 
             ordered.Add(item);
@@ -1111,8 +1115,7 @@ public partial class SettingsViewModel : ObservableObject
                 }
                 catch (Exception ex) when (WinrtClosedObject.Matches(ex))
                 {
-                    PresetSwatchesArmed = false;
-                    // Leave Swatch null; Loaded re-arms and RefreshBackgroundPresetSwatches fills in.
+                    // Leave this swatch null; keep Armed so a still-live page can refresh later.
                 }
             }
 

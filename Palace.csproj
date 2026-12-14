@@ -111,11 +111,14 @@
   <!-- Loose-file package root is the build output. Fail the build if Assets did not land there. -->
   <Target Name="PalaceVerifyCopiedAssets" AfterTargets="CopyFilesToOutputDirectory">
     <ItemGroup>
-      <_PalaceBgSource Include="Assets\Backgrounds\*.*" />
+      <_PalaceBgSource Include="Assets\Backgrounds\**\*" />
       <_PalaceBgMissing Include="@(_PalaceBgSource)" Condition="!Exists('$(OutDir)%(Identity)')" />
       <_PalaceLogoSource Include="Assets\StoreLogo.png;Assets\Square150x150Logo.png;Assets\Square44x44Logo.png;Assets\Wide310x150Logo.png;Assets\SplashScreen.png" />
       <_PalaceLogoMissing Include="@(_PalaceLogoSource)" Condition="!Exists('$(OutDir)%(Identity)')" />
     </ItemGroup>
+    <Error
+      Condition="'@(_PalaceBgSource)' == ''"
+      Text="Assets\Backgrounds is missing or empty; expected packaged background files under Assets\Backgrounds." />
     <Error
       Condition="'@(_PalaceBgMissing)' != ''"
       Text="Assets\Backgrounds not fully copied to $(OutDir). Missing: @(_PalaceBgMissing)" />
