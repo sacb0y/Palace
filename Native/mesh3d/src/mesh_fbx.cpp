@@ -266,6 +266,12 @@ void EmitIndexed(MeshCpu& cpu, std::vector<MeshVertex>& corners, const MeshDraw&
     stream.vertex_size = sizeof(MeshVertex);
     ufbx_error err{};
     const size_t unique = ufbx_generate_indices(&stream, 1, generated.data(), generated.size(), nullptr, &err);
+    if (err.type == UFBX_ERROR_OUT_OF_MEMORY
+        || err.type == UFBX_ERROR_MEMORY_LIMIT
+        || err.type == UFBX_ERROR_ALLOCATION_LIMIT) {
+        cpu.info.load_status = PM3_TOO_LARGE;
+        return;
+    }
     if (unique == 0 || err.type != UFBX_ERROR_NONE && unique == 0) {
         // Fall back to the corner list when indexing fails.
         MeshDraw draw = material;
@@ -326,6 +332,12 @@ bool MeshParseFbx(const char* utf8Path, MeshParsed& out)
     ufbx_error error{};
     ufbx_scene* scene = ufbx_load_file(utf8Path, &opts, &error);
     if (!scene) {
+        if (error.type == UFBX_ERROR_OUT_OF_MEMORY
+            || error.type == UFBX_ERROR_MEMORY_LIMIT
+            || error.type == UFBX_ERROR_ALLOCATION_LIMIT) {
+            Fail(out, PM3_TOO_LARGE, "Model too large to preview");
+            return false;
+        }
         char msg[256];
         std::snprintf(msg, sizeof(msg), "Couldn't open this model: %s", error.description.data ? error.description.data : "FBX load failed");
         Fail(out, PM3_LOAD_FAILED, msg);
@@ -341,6 +353,30 @@ bool MeshParseFbx(const char* utf8Path, MeshParsed& out)
     int meshCount = 0;
     int triangles = 0;
     std::vector<uint32_t> tri;
+
+    long long estimated = 0;
+    for (size_t ni = 0; ni < scene->nodes.count; ++ni) {
+        ufbx_node* node = scene->nodes.data[ni];
+        if (!node || !node->mesh) {
+            continue;
+        }
+        const ufbx_mesh* mesh = node->mesh;
+        if (mesh->num_triangles > 0) {
+            estimated += static_cast<long long>(mesh->num_triangles);
+        } else {
+            for (size_t fi = 0; fi < mesh->faces.count; ++fi) {
+                const uint32_t n = mesh->faces.data[fi].num_indices;
+                if (n >= 3) {
+                    estimated += static_cast<long long>(n - 2);
+                }
+            }
+        }
+        if (estimated > kMaxTriangles) {
+            ufbx_free_scene(scene);
+            Fail(out, PM3_TOO_LARGE, "Model too large to preview");
+            return false;
+        }
+    }
 
     for (size_t ni = 0; ni < scene->nodes.count; ++ni) {
         ufbx_node* node = scene->nodes.data[ni];
@@ -391,6 +427,11 @@ bool MeshParseFbx(const char* utf8Path, MeshParsed& out)
     }
 
     ufbx_free_scene(scene);
+
+    if (cpu.info.load_status == PM3_TOO_LARGE) {
+        Fail(out, PM3_TOO_LARGE, "Model too large to preview");
+        return false;
+    }
 
     if (triangles > kMaxTriangles) {
         Fail(out, PM3_TOO_LARGE, "Model too large to preview");

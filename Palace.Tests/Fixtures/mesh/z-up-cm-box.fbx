@@ -1,5 +1,5 @@
 ; FBX 7.4.0 project file
-; Synthetic Z-up centimetre cube for axis and unit conversion tests.
+; Synthetic Z-up centimetre box: X 100, Y 50, Z (up) 200.
 FBXHeaderExtension:  {
 	FBXHeaderVersion: 1003
 	FBXVersion: 7400
@@ -43,7 +43,7 @@ Definitions:  {
 Objects:  {
 	Geometry: 2000001, "Geometry::", "Mesh" {
 		Vertices: *24 {
-			a: -50,-50,0,50,-50,0,50,50,0,-50,50,0,-50,-50,100,50,-50,100,50,50,100,-50,50,100
+			a: -50,-25,0,50,-25,0,50,25,0,-50,25,0,-50,-25,200,50,-25,200,50,25,200,-50,25,200
 		}
 		PolygonVertexIndex: *24 {
 			a: 0,1,2,-4,4,7,6,-6,0,4,5,-2,1,5,6,-3,2,6,7,-4,3,7,4,-1
@@ -66,7 +66,7 @@ Objects:  {
 			}
 		}
 	}
-	Model: 2000002, "Model::z_up_cm_cube", "Mesh" {
+	Model: 2000002, "Model::z_up_cm_box", "Mesh" {
 		Version: 232
 		Properties70:  {
 			P: "RotationActive", "bool", "", "",1

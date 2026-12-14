@@ -298,6 +298,11 @@ public sealed partial class SmoothSwapChainHost : UserControl, IDisposable
         if (_disposed || swapChain == 0)
         {
             Status = "mesh swapchain missing";
+            if (swapChain != 0)
+            {
+                Marshal.Release(swapChain);
+            }
+
             return false;
         }
 
@@ -310,6 +315,7 @@ public sealed partial class SmoothSwapChainHost : UserControl, IDisposable
             if (hr != 0)
             {
                 Status = $"mesh SetSwapChain HRESULT 0x{hr:X8}";
+                Marshal.Release(_swapChain);
                 _swapChain = 0;
                 return false;
             }
@@ -317,6 +323,11 @@ public sealed partial class SmoothSwapChainHost : UserControl, IDisposable
         catch (Exception ex)
         {
             Status = "mesh SetSwapChain threw " + ex.GetType().Name + ": " + ex.Message;
+            if (_swapChain != 0)
+            {
+                Marshal.Release(_swapChain);
+            }
+
             _swapChain = 0;
             return false;
         }

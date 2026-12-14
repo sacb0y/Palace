@@ -295,7 +295,7 @@ public sealed partial class GalleryWindow : Window
             return;
         }
 
-        if (Gallery.IsMesh && e.Key is VirtualKey.PageUp or VirtualKey.PageDown)
+        if (Gallery.IsMesh && !FocusIsTextInput(e.OriginalSource) && e.Key is VirtualKey.PageUp or VirtualKey.PageDown)
         {
             if (e.Key == VirtualKey.PageUp)
             {
@@ -418,6 +418,11 @@ public sealed partial class GalleryWindow : Window
         BtnGalleryWindowMeshTurntable.IsChecked = turn != MeshTurntableState.Off;
         BtnGalleryWindowMeshTurntable.Opacity = turn == MeshTurntableState.Paused ? 0.6 : 1.0;
         BtnGalleryWindowMeshTurntable.IsEnabled = MeshViewerSession.Turntable.EnabledByMotion;
+        ToolTipService.SetToolTip(
+            BtnGalleryWindowMeshTurntable,
+            MeshViewerSession.Turntable.EnabledByMotion
+                ? "Turntable (T)"
+                : "Turntable (off: animation effects are disabled in Windows)");
     }
 
     private void RebindStillSurfaces()
@@ -436,7 +441,7 @@ public sealed partial class GalleryWindow : Window
 
         if (UsesSmoothStill)
         {
-            _stillGpuToken = MeshGpuSlot.TryClaim(MeshGpuSlot.Still);
+            _stillGpuToken = MeshGpuSlot.TryClaim(MeshGpuSlot.Still, _stillGpuToken);
             if (_stillGpuToken == 0)
             {
                 SrfSmoothStill.Bind(null);

@@ -35,7 +35,8 @@ bool Compile(MeshHost* host, const std::string& src, SHADER_TYPE type, const cha
     sci.Desc.Name = name;
     {
         std::lock_guard<std::mutex> lock(g_shaderMutex);
-        auto found = g_shaderCache.find(name);
+        const std::string key = std::to_string(host->backend) + ":" + name;
+        auto found = g_shaderCache.find(key);
         if (found != g_shaderCache.end() && !found->second.empty()) {
             sci.ByteCode = found->second.data();
             sci.ByteCodeSize = found->second.size();
@@ -59,7 +60,7 @@ bool Compile(MeshHost* host, const std::string& src, SHADER_TYPE type, const cha
     (*out)->GetBytecode(&bytes, size);
     if (bytes && size > 0) {
         std::lock_guard<std::mutex> lock(g_shaderMutex);
-        auto& slot = g_shaderCache[name];
+        auto& slot = g_shaderCache[std::to_string(host->backend) + ":" + name];
         slot.assign(static_cast<const uint8_t*>(bytes), static_cast<const uint8_t*>(bytes) + size);
     }
     return true;

@@ -56,6 +56,11 @@ public sealed partial class SmoothMeshSurface : UserControl
     public void ReleaseDevice()
     {
         _loadEpoch++;
+        ReleaseDeviceCore();
+    }
+
+    private void ReleaseDeviceCore()
+    {
         HostSmooth.UnbindExternalSwapChain();
         _swapChain = 0;
         if (_native != 0)
@@ -67,6 +72,15 @@ public sealed partial class SmoothMeshSurface : UserControl
         _attached = false;
         MeshGpuSlot.Release(MeshGpuSlot.Mesh, _gpuToken);
         _gpuToken = 0;
+        _drawDirty = false;
+        _timer?.Stop();
+        BrdMeshWarning.Visibility = Visibility.Collapsed;
+    }
+
+    private void AbandonLoad(string message)
+    {
+        ReleaseDeviceCore();
+        ShowPlaceholder(message);
     }
 
     private string? _thumbPath;
@@ -299,39 +313,41 @@ public sealed partial class SmoothMeshSurface : UserControl
 
     private async void LoadCurrent()
     {
+        var epoch = ++_loadEpoch;
+        ReleaseDeviceCore();
+
         if (string.IsNullOrWhiteSpace(_path))
         {
+            AbandonLoad("3D preview");
             return;
         }
 
         var ext = Path.GetExtension(_path);
         if (!ext.Equals(".fbx", StringComparison.OrdinalIgnoreCase))
         {
-            ShowPlaceholder("3D preview");
+            AbandonLoad("3D preview");
             return;
         }
 
         if (!MeshPresenterNative.IsAvailable)
         {
-            ShowPlaceholder("3D preview");
+            AbandonLoad("3D preview");
             return;
         }
 
-        var epoch = ++_loadEpoch;
         var path = _path;
         try
         {
-            _gpuToken = MeshGpuSlot.TryClaim(MeshGpuSlot.Mesh);
+            _gpuToken = MeshGpuSlot.TryClaim(MeshGpuSlot.Mesh, _gpuToken);
             if (_gpuToken == 0)
             {
-                ShowPlaceholder("3D preview");
+                AbandonLoad("3D preview");
                 return;
             }
 
             if (!EnsureAttached() || _native == 0 || !_attached)
             {
-                ShowPlaceholder("3D preview");
-                ReleaseDevice();
+                AbandonLoad("3D preview");
                 return;
             }
 
@@ -368,16 +384,14 @@ public sealed partial class SmoothMeshSurface : UserControl
                 var message = result.info.LoadStatus == 7 || (result.error?.Contains("too large", StringComparison.OrdinalIgnoreCase) ?? false)
                     ? "Model too large to preview"
                     : "Couldn't open this model";
-                ShowPlaceholder(message);
-                ReleaseDevice();
+                AbandonLoad(message);
                 return;
             }
 
             if (!_attached || _native == 0)
             {
                 MeshPresenterNative.FreeParsed(result.parsed);
-                ShowPlaceholder("3D preview");
-                ReleaseDevice();
+                AbandonLoad("3D preview");
                 return;
             }
 
@@ -385,8 +399,7 @@ public sealed partial class SmoothMeshSurface : UserControl
             MeshPresenterNative.FreeParsed(result.parsed);
             if (attach != 0)
             {
-                ShowPlaceholder(attach == 7 ? "Model too large to preview" : "Couldn't open this model");
-                ReleaseDevice();
+                AbandonLoad(attach == 7 ? "Model too large to preview" : "Couldn't open this model");
                 return;
             }
 
@@ -400,18 +413,26 @@ public sealed partial class SmoothMeshSurface : UserControl
             {
                 DetailsReady?.Invoke(
                     $"{loaded.AxisUnits} · {loaded.Triangles} triangles · {loaded.Vertices} vertices · {loaded.Meshes} meshes");
+                string? warning = null;
                 if (loaded.MissingTextures > 0)
                 {
                     var noun = loaded.MissingTextures == 1 ? "texture" : "textures";
-                    ShowWarning($"{loaded.MissingTextures} {noun} missing · shown with defaults");
+                    warning = $"{loaded.MissingTextures} {noun} missing · shown with defaults";
                 }
-                else if (loaded.Large != 0)
+
+                if (loaded.Large != 0)
                 {
-                    ShowWarning($"Large model · {loaded.Triangles / 1000000.0:0.0}M triangles · may be slow");
+                    var large = $"Large model · {loaded.Triangles / 1000000.0:0.0}M triangles · may be slow";
+                    warning = warning is null ? large : warning + " · " + large;
+                }
+
+                if (warning is null)
+                {
+                    BrdMeshWarning.Visibility = Visibility.Collapsed;
                 }
                 else
                 {
-                    BrdMeshWarning.Visibility = Visibility.Collapsed;
+                    ShowWarning(warning);
                 }
             }
 
@@ -425,13 +446,11 @@ public sealed partial class SmoothMeshSurface : UserControl
         }
         catch (DllNotFoundException)
         {
-            ShowPlaceholder("3D preview");
-            ReleaseDevice();
+            AbandonLoad("3D preview");
         }
         catch (Exception ex)
         {
-            ShowPlaceholder("Couldn't open this model");
-            ReleaseDevice();
+            AbandonLoad("Couldn't open this model");
             Helpers.ErrorReporter.LogOnly("mesh-load", ex);
         }
     }
@@ -524,8 +543,7 @@ public sealed partial class SmoothMeshSurface : UserControl
 
             if (resized != 0)
             {
-                ShowPlaceholder("Couldn't open this model");
-                ReleaseDevice();
+                AbandonLoad("Couldn't open this model");
                 return;
             }
 
@@ -553,8 +571,7 @@ public sealed partial class SmoothMeshSurface : UserControl
 
         if (result != 0)
         {
-            ShowPlaceholder("Couldn't open this model");
-            ReleaseDevice();
+            AbandonLoad("Couldn't open this model");
         }
     }
 
@@ -562,8 +579,7 @@ public sealed partial class SmoothMeshSurface : UserControl
     {
         if (_deviceLostRetried)
         {
-            ShowPlaceholder("Graphics device lost");
-            ReleaseDevice();
+            AbandonLoad("Graphics device lost");
             return;
         }
 

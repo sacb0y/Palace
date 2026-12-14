@@ -84,22 +84,34 @@ public sealed class MeshViewerTests
     }
 
     [Fact]
-    public void Gpu_slot_refuses_a_second_owner_and_ignores_a_foreign_token()
+    public void Gpu_slot_refuses_a_second_claim_and_ignores_a_foreign_token()
     {
         var still = MeshGpuSlot.TryClaim(MeshGpuSlot.Still);
         Assert.NotEqual(0, still);
+        Assert.Equal(0, MeshGpuSlot.TryClaim(MeshGpuSlot.Still));
         Assert.Equal(0, MeshGpuSlot.TryClaim(MeshGpuSlot.Mesh));
-        MeshGpuSlot.Release(MeshGpuSlot.Mesh, still);
+        MeshGpuSlot.Release(MeshGpuSlot.Still, still + 1);
         Assert.Equal(MeshGpuSlot.Still, MeshGpuSlot.Owner);
+        Assert.Equal(still, MeshGpuSlot.TryClaim(MeshGpuSlot.Still, still));
         MeshGpuSlot.Release(MeshGpuSlot.Still, still);
         Assert.Null(MeshGpuSlot.Owner);
+    }
 
-        var mesh = MeshGpuSlot.TryClaim(MeshGpuSlot.Mesh);
-        Assert.NotEqual(0, mesh);
+    [Fact]
+    public void Gpu_slot_lets_the_holder_reclaim_and_refuses_a_second_claim_of_the_same_kind()
+    {
+        var older = MeshGpuSlot.TryClaim(MeshGpuSlot.Still);
+        Assert.NotEqual(0, older);
         Assert.Equal(0, MeshGpuSlot.TryClaim(MeshGpuSlot.Still));
-        MeshGpuSlot.Release(MeshGpuSlot.Still, mesh);
-        Assert.Equal(MeshGpuSlot.Mesh, MeshGpuSlot.Owner);
-        MeshGpuSlot.Release(MeshGpuSlot.Mesh, mesh);
+        Assert.Equal(older, MeshGpuSlot.TryClaim(MeshGpuSlot.Still, older));
+        MeshGpuSlot.Release(MeshGpuSlot.Still, older + 7);
+        Assert.Equal(MeshGpuSlot.Still, MeshGpuSlot.Owner);
+        MeshGpuSlot.Release(MeshGpuSlot.Still, older);
+        Assert.Null(MeshGpuSlot.Owner);
+        var newer = MeshGpuSlot.TryClaim(MeshGpuSlot.Still);
+        Assert.NotEqual(0, newer);
+        Assert.NotEqual(older, newer);
+        MeshGpuSlot.Release(MeshGpuSlot.Still, newer);
         Assert.Null(MeshGpuSlot.Owner);
     }
 

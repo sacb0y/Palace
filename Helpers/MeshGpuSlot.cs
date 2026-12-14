@@ -1,9 +1,10 @@
 namespace Palace.Helpers;
 
 /// <summary>
-/// Only one Diligent presenter may own a device and swapchain at a time.
-/// A claim returns a token. Release succeeds only for that owner's live token,
-/// so a later claimant is not released by an earlier owner's cleanup.
+/// Only one Diligent presenter may own a device and swapchain at a time,
+/// across every gallery window. Any claim is refused while a live token exists.
+/// The current holder may re-enter with the token it already holds.
+/// Release succeeds only for that holder's live token.
 /// </summary>
 public static class MeshGpuSlot
 {
@@ -16,10 +17,21 @@ public static class MeshGpuSlot
     private static int _liveToken;
 
     /// <summary>Returns a non-zero token when the claim is accepted, otherwise 0.</summary>
-    public static int TryClaim(string owner)
+    public static int TryClaim(string owner) => TryClaim(owner, 0);
+
+    /// <summary>
+    /// Re-enter when <paramref name="heldToken"/> is the live token for this owner.
+    /// Otherwise claim only when no device is live.
+    /// </summary>
+    public static int TryClaim(string owner, int heldToken)
     {
-        if (Owner is not null && Owner != owner)
+        if (_liveToken != 0)
         {
+            if (heldToken != 0 && heldToken == _liveToken && Owner == owner)
+            {
+                return _liveToken;
+            }
+
             return 0;
         }
 

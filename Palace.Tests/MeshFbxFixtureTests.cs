@@ -1,53 +1,46 @@
-using System.Runtime.InteropServices;
 using Palace.Helpers;
 using Xunit;
 
 namespace Palace.Tests;
 
-public sealed class MeshFbxFixtureTests
+public sealed class WindowsMeshFactAttribute : FactAttribute
 {
-    [Fact]
-    public void Shipping_loader_grounds_centres_and_reports_the_z_up_centimetre_cube()
+    public WindowsMeshFactAttribute()
     {
         if (!OperatingSystem.IsWindows())
         {
-            return;
+            Skip = "palace_mesh3d loads on Windows.";
         }
+    }
+}
 
+public sealed class MeshFbxFixtureTests
+{
+    [WindowsMeshFact]
+    public void Shipping_loader_converts_the_z_up_centimetre_box_onto_each_axis()
+    {
         Assert.True(MeshPresenterNative.IsAvailable, "palace_mesh3d.dll must load on Windows CI.");
-        var host = MeshPresenterNative.Create();
-        Assert.NotEqual(0, host);
+        var parsed = MeshPresenterNative.ParseFbx(Fixture("z-up-cm-box.fbx"), out var info, out var error);
+        Assert.True(parsed != 0, error);
         try
         {
-            var parsed = MeshPresenterNative.ParseFbx(Fixture("z-up-cm-cube.fbx"), out var info, out var error);
-            Assert.True(parsed != 0, error);
-            try
-            {
-                Assert.Equal("Z-up · cm", info.AxisUnits);
-                Assert.Equal(0f, info.MinY, 3);
-                Assert.Equal(1f, info.MaxY - info.MinY, 3);
-                Assert.Equal(0f, (info.MinX + info.MaxX) * 0.5f, 3);
-                Assert.Equal(0f, (info.MinZ + info.MaxZ) * 0.5f, 3);
-            }
-            finally
-            {
-                MeshPresenterNative.FreeParsed(parsed);
-            }
+            Assert.Equal("Z-up · cm", info.AxisUnits);
+            Assert.Equal(0f, info.MinY, 3);
+            Assert.Equal(1.0f, info.MaxX - info.MinX, 3);
+            Assert.Equal(2.0f, info.MaxY - info.MinY, 3);
+            Assert.Equal(0.5f, info.MaxZ - info.MinZ, 3);
+            Assert.Equal(0f, (info.MinX + info.MaxX) * 0.5f, 3);
+            Assert.Equal(0f, (info.MinZ + info.MaxZ) * 0.5f, 3);
         }
         finally
         {
-            MeshPresenterNative.Destroy(host);
+            MeshPresenterNative.FreeParsed(parsed);
         }
     }
 
-    [Fact]
+    [WindowsMeshFact]
     public void Shipping_loader_opens_the_cc0_binary_character()
     {
-        if (!OperatingSystem.IsWindows())
-        {
-            return;
-        }
-
         Assert.True(MeshPresenterNative.IsAvailable, "palace_mesh3d.dll must load on Windows CI.");
         var parsed = MeshPresenterNative.ParseFbx(Fixture("kenney-character-small.fbx"), out var info, out var error);
         Assert.True(parsed != 0, error);
@@ -56,6 +49,24 @@ public sealed class MeshFbxFixtureTests
             Assert.True(info.Meshes >= 1);
             Assert.True(info.Vertices > 100);
             Assert.True(File.ReadAllText(Fixture("kenney-character-small.LICENSE.txt")).Contains("CC0", StringComparison.Ordinal));
+        }
+        finally
+        {
+            MeshPresenterNative.FreeParsed(parsed);
+        }
+    }
+
+    [WindowsMeshFact]
+    public void Shipping_loader_opens_the_cc0_floor_half()
+    {
+        Assert.True(MeshPresenterNative.IsAvailable, "palace_mesh3d.dll must load on Windows CI.");
+        var parsed = MeshPresenterNative.ParseFbx(Fixture("kenney-floor-half.fbx"), out var info, out var error);
+        Assert.True(parsed != 0, error);
+        try
+        {
+            Assert.True(info.Meshes >= 1);
+            Assert.True(info.Vertices > 0);
+            Assert.True(File.ReadAllText(Fixture("kenney-floor-half.LICENSE.txt")).Contains("CC0", StringComparison.Ordinal));
         }
         finally
         {
