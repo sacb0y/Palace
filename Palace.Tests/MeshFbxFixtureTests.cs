@@ -219,7 +219,7 @@ public sealed class MeshFbxFixtureTests
             }
 
             var tinted = File.ReadAllText(Fixture("textured-box.fbx"))
-                .Replace("A\",1,1,1", "A\",0.8,0.8,0.8", StringComparison.Ordinal);
+                .Replace("P: \"DiffuseColor\", \"Color\", \"\", \"A\",1,1,1", "P: \"DiffuseColor\", \"Color\", \"\", \"A\",0.8,0.8,0.8", StringComparison.Ordinal);
             var tintedPath = Path.Combine(dir, "textured-grey.fbx");
             File.WriteAllText(tintedPath, tinted);
             var grey = MeshPresenterNative.ParseFbx(tintedPath, out var greyInfo, out var greyError);
