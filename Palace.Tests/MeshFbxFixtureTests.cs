@@ -253,11 +253,12 @@ public sealed class MeshFbxFixtureTests
         {
             var outside = Path.Combine(root, "albedo.png");
             File.WriteAllBytes(outside, OnePixelPng());
+            File.WriteAllBytes(Path.Combine(root, "escaped.png"), OnePixelPng());
             File.WriteAllBytes(Path.Combine(model, "albedo.png"), OnePixelPng());
 
             AssertMissing(WriteTexturePath(model, "absolute.fbx", outside));
             AssertMissing(WriteTexturePath(model, "unc.fbx", @"\\localhost\share\albedo.png"));
-            AssertMissing(WriteTexturePath(model, "parent.fbx", @"..\albedo.png"));
+            AssertMissing(WriteTexturePath(model, "parent.fbx", @"..\escaped.png"));
 
             var sibling = WriteTexturePath(model, "sibling.fbx", "albedo.png");
             var parsed = MeshPresenterNative.ParseFbx(sibling, out var info, out var error);
