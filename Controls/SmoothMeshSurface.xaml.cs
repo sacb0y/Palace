@@ -433,16 +433,10 @@ public sealed partial class SmoothMeshSurface : UserControl
             BrdMeshWarning.Visibility = Visibility.Collapsed;
         }
 
-        if (string.IsNullOrWhiteSpace(_path))
+        var blocked = MeshPlaceholder.ForPath(_path);
+        if (blocked.Length > 0)
         {
-            AbandonLoad("3D preview");
-            return;
-        }
-
-        var ext = Path.GetExtension(_path);
-        if (!ext.Equals(".fbx", StringComparison.OrdinalIgnoreCase))
-        {
-            AbandonLoad("3D preview");
+            AbandonLoad(blocked);
             return;
         }
 
@@ -499,10 +493,10 @@ public sealed partial class SmoothMeshSurface : UserControl
 
             if (result.parsed == 0)
             {
-                var message = result.info.LoadStatus == 7 || (result.error?.Contains("too large", StringComparison.OrdinalIgnoreCase) ?? false)
-                    ? "Model too large to preview"
-                    : "Couldn't open this model";
-                AbandonLoad(message);
+                Helpers.ErrorReporter.LogOnly(
+                    "mesh-load",
+                    new InvalidOperationException(string.IsNullOrWhiteSpace(result.error) ? "FBX load failed" : result.error));
+                AbandonLoad(MeshPlaceholder.ForLoadError(result.info.LoadStatus, result.error));
                 return;
             }
 
@@ -523,6 +517,9 @@ public sealed partial class SmoothMeshSurface : UserControl
 
             if (attach != 0)
             {
+                Helpers.ErrorReporter.LogOnly(
+                    "mesh-load",
+                    new InvalidOperationException(MeshPresenterNative.LastError(_native)));
                 AbandonLoad(attach == MeshAttachResult.TooLarge ? "Model too large to preview" : "Couldn't open this model");
                 return;
             }

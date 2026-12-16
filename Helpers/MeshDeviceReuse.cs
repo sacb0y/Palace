@@ -76,6 +76,54 @@ public static class MeshDetailsPolicy
     }
 }
 
+public static class MeshPlaceholder
+{
+    public static string ForPath(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return "3D preview";
+        }
+
+        var ext = Path.GetExtension(path);
+        if (!ext.Equals(".fbx", StringComparison.OrdinalIgnoreCase))
+        {
+            return "Couldn't open this model";
+        }
+
+        try
+        {
+            var info = new FileInfo(path);
+            if (!info.Exists || info.Length == 0)
+            {
+                return "Couldn't open this model";
+            }
+        }
+        catch (IOException)
+        {
+            return "Couldn't open this model";
+        }
+
+        return "";
+    }
+
+    public static string ForLoadError(int loadStatus, string? error)
+    {
+        if (loadStatus == MeshAttachResult.TooLarge
+            || (error?.Contains("too large", StringComparison.OrdinalIgnoreCase) ?? false))
+        {
+            return "Model too large to preview";
+        }
+
+        if (error?.Contains("no mesh", StringComparison.OrdinalIgnoreCase) == true)
+        {
+            return "This model has no mesh to preview";
+        }
+
+        return "Couldn't open this model";
+    }
+}
+
 public static class MeshAttachResult
 {
     public const int DeviceLost = 5;

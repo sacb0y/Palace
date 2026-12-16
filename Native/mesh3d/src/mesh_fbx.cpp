@@ -2,6 +2,9 @@
 
 #include "ufbx.h"
 
+#include <wincodec.h>
+#include <wrl/client.h>
+
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -103,47 +106,237 @@ std::string DirOf(const char* path)
     return s.substr(0, slash);
 }
 
-void CountTextures(const ufbx_scene* scene, const char* fbxPath, MeshCpu& cpu)
+std::string TextureKey(const ufbx_texture* tex, size_t index);
+
+std::string FileNameOf(const char* path)
 {
+    std::string s = path ? path : "";
+    const auto slash = s.find_last_of("\\/");
+    if (slash == std::string::npos) {
+        return s;
+    }
+    return s.substr(slash + 1);
+}
+
+std::string JoinPath(const std::string& dir, const char* rel)
+{
+    std::string name = rel ? rel : "";
+    for (char& c : name) {
+        if (c == '/') {
+            c = '\\';
+        }
+    }
+    if (name.size() >= 2 && name[1] == ':') {
+        return name;
+    }
+    if (!name.empty() && (name[0] == '\\' || name[0] == '/')) {
+        return name;
+    }
+    return dir + "\\" + name;
+}
+
+bool ResolveTextureFile(const ufbx_texture* tex, const char* fbxPath, std::string& outPath)
+{
+    if (!tex) {
+        return false;
+    }
     const std::string dir = DirOf(fbxPath);
-    int missing = 0;
-    int embedded = 0;
-    for (size_t i = 0; i < scene->textures.count; ++i) {
-        const ufbx_texture* tex = scene->textures.data[i];
-        if (!tex) {
-            continue;
-        }
-        if (tex->content.size > 0) {
-            embedded++;
-            continue;
-        }
-        const char* rel = tex->filename.data;
-        if (!rel || !rel[0]) {
-            rel = tex->relative_filename.data;
-        }
+    const char* candidates[] = {
+        tex->filename.data,
+        tex->relative_filename.data,
+        tex->absolute_filename.data,
+        tex->video ? tex->video->filename.data : nullptr,
+        tex->video ? tex->video->relative_filename.data : nullptr,
+        tex->video ? tex->video->absolute_filename.data : nullptr,
+    };
+    std::string stem = fbxPath ? fbxPath : "";
+    const auto dot = stem.find_last_of('.');
+    if (dot != std::string::npos) {
+        stem.resize(dot);
+    }
+    for (const char* rel : candidates) {
         if (!rel || !rel[0]) {
             continue;
         }
         if (FileExistsUtf8(rel)) {
-            continue;
+            outPath = rel;
+            return true;
         }
-        std::string beside = dir + "\\" + rel;
+        const std::string beside = JoinPath(dir, rel);
         if (FileExistsUtf8(beside.c_str())) {
-            continue;
+            outPath = beside;
+            return true;
         }
-        std::string stem = fbxPath ? fbxPath : "";
-        const auto dot = stem.find_last_of('.');
-        if (dot != std::string::npos) {
-            stem.resize(dot);
+        const std::string leaf = FileNameOf(rel);
+        const std::string besideLeaf = dir + "\\" + leaf;
+        if (FileExistsUtf8(besideLeaf.c_str())) {
+            outPath = besideLeaf;
+            return true;
         }
-        std::string inFbm = stem + ".fbm\\" + rel;
+        const std::string inFbm = stem + ".fbm\\" + leaf;
         if (FileExistsUtf8(inFbm.c_str())) {
-            continue;
+            outPath = inFbm;
+            return true;
         }
-        missing++;
-        const char* name = rel;
-        const char* slash = std::strrchr(rel, '\\');
-        const char* slash2 = std::strrchr(rel, '/');
+        const std::string inFbmRel = JoinPath(stem + ".fbm", rel);
+        if (FileExistsUtf8(inFbmRel.c_str())) {
+            outPath = inFbmRel;
+            return true;
+        }
+    }
+    return false;
+}
+
+bool DecodeTextureBytes(const void* bytes, size_t size, MeshTextureCpu& out)
+{
+    if (!bytes || size == 0) {
+        return false;
+    }
+    const HRESULT com = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
+    Microsoft::WRL::ComPtr<IWICImagingFactory> factory;
+    if (FAILED(CoCreateInstance(CLSID_WICImagingFactory, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&factory)))) {
+        if (com == S_OK) {
+            CoUninitialize();
+        }
+        return false;
+    }
+    Microsoft::WRL::ComPtr<IWICStream> stream;
+    Microsoft::WRL::ComPtr<IWICBitmapDecoder> decoder;
+    Microsoft::WRL::ComPtr<IWICBitmapFrameDecode> frame;
+    Microsoft::WRL::ComPtr<IWICFormatConverter> converter;
+    bool ok = false;
+    if (SUCCEEDED(factory->CreateStream(&stream))
+        && SUCCEEDED(stream->InitializeFromMemory(
+            const_cast<BYTE*>(static_cast<const BYTE*>(bytes)),
+            static_cast<DWORD>(size)))
+        && SUCCEEDED(factory->CreateDecoderFromStream(stream.Get(), nullptr, WICDecodeMetadataCacheOnLoad, &decoder))
+        && SUCCEEDED(decoder->GetFrame(0, &frame))
+        && SUCCEEDED(factory->CreateFormatConverter(&converter))
+        && SUCCEEDED(converter->Initialize(
+            frame.Get(),
+            GUID_WICPixelFormat32bppRGBA,
+            WICBitmapDitherTypeNone,
+            nullptr,
+            0.0,
+            WICBitmapPaletteTypeCustom))) {
+        UINT w = 0;
+        UINT h = 0;
+        if (SUCCEEDED(converter->GetSize(&w, &h)) && w > 0 && h > 0 && w <= 8192 && h <= 8192) {
+            out.width = w;
+            out.height = h;
+            out.rgba.resize(static_cast<size_t>(w) * h * 4);
+            ok = SUCCEEDED(converter->CopyPixels(nullptr, w * 4, static_cast<UINT>(out.rgba.size()), out.rgba.data()));
+        }
+    }
+    if (com == S_OK) {
+        CoUninitialize();
+    }
+    return ok;
+}
+
+bool DecodeTextureFile(const std::string& path, MeshTextureCpu& out)
+{
+    std::wstring wide;
+    const int need = MultiByteToWideChar(CP_UTF8, 0, path.c_str(), -1, nullptr, 0);
+    if (need <= 1) {
+        return false;
+    }
+    wide.assign(static_cast<size_t>(need), L'\0');
+    MultiByteToWideChar(CP_UTF8, 0, path.c_str(), -1, wide.data(), need);
+    FILE* file = _wfopen(wide.c_str(), L"rb");
+    if (!file) {
+        return false;
+    }
+    if (fseek(file, 0, SEEK_END) != 0) {
+        fclose(file);
+        return false;
+    }
+    const long size = ftell(file);
+    if (size <= 0) {
+        fclose(file);
+        return false;
+    }
+    rewind(file);
+    std::vector<unsigned char> bytes(static_cast<size_t>(size));
+    const size_t read = fread(bytes.data(), 1, bytes.size(), file);
+    fclose(file);
+    if (read != bytes.size()) {
+        return false;
+    }
+    return DecodeTextureBytes(bytes.data(), bytes.size(), out);
+}
+
+const void* EmbeddedBytes(const ufbx_texture* tex, size_t& size)
+{
+    size = 0;
+    if (!tex) {
+        return nullptr;
+    }
+    if (tex->content.size > 0 && tex->content.data) {
+        size = tex->content.size;
+        return tex->content.data;
+    }
+    if (tex->video && tex->video->content.size > 0 && tex->video->content.data) {
+        size = tex->video->content.size;
+        return tex->video->content.data;
+    }
+    return nullptr;
+}
+
+const char* TexturePath(const ufbx_texture* tex)
+{
+    if (!tex) {
+        return "";
+    }
+    if (tex->relative_filename.data && tex->relative_filename.data[0]) {
+        return tex->relative_filename.data;
+    }
+    if (tex->filename.data && tex->filename.data[0]) {
+        return tex->filename.data;
+    }
+    if (tex->video) {
+        if (tex->video->relative_filename.data && tex->video->relative_filename.data[0]) {
+            return tex->video->relative_filename.data;
+        }
+        if (tex->video->filename.data && tex->video->filename.data[0]) {
+            return tex->video->filename.data;
+        }
+    }
+    return "";
+}
+
+bool LoadTexture(const ufbx_texture* tex, const char* fbxPath, MeshTextureCpu& out)
+{
+    if (!tex) {
+        return false;
+    }
+    size_t embedded = 0;
+    if (const void* bytes = EmbeddedBytes(tex, embedded)) {
+        return DecodeTextureBytes(bytes, embedded, out);
+    }
+    std::string path;
+    if (!ResolveTextureFile(tex, fbxPath, path)) {
+        return false;
+    }
+    return DecodeTextureFile(path, out);
+}
+
+const ufbx_texture* BaseColorTexture(const ufbx_material* mat)
+{
+    if (!mat) {
+        return nullptr;
+    }
+    if (mat->pbr.base_color.texture) {
+        return mat->pbr.base_color.texture;
+    }
+    return mat->fbx.diffuse_color.texture;
+}
+
+void NoteMissing(MeshCpu& cpu, const char* rel)
+{
+        const char* name = rel ? rel : "";
+        const char* slash = std::strrchr(name, '\\');
+        const char* slash2 = std::strrchr(name, '/');
         if (slash2 && (!slash || slash2 > slash)) {
             slash = slash2;
         }
@@ -168,6 +361,42 @@ void CountTextures(const ufbx_scene* scene, const char* fbxPath, MeshCpu& cpu)
             std::memcpy(cpu.info.missing_names + used + sep, name, take);
             cpu.info.missing_names[used + sep + take] = 0;
         }
+}
+
+void CountTextures(const ufbx_scene* scene, const char* fbxPath, MeshCpu& cpu)
+{
+    int missing = 0;
+    int embedded = 0;
+    for (size_t i = 0; i < scene->textures.count; ++i) {
+        const ufbx_texture* tex = scene->textures.data[i];
+        if (!tex) {
+            continue;
+        }
+        size_t embeddedSize = 0;
+        if (EmbeddedBytes(tex, embeddedSize)) {
+            embedded++;
+            MeshTextureCpu decoded;
+            if (LoadTexture(tex, fbxPath, decoded)) {
+                cpu.textureKeys.push_back(TextureKey(tex, i));
+                cpu.textures.push_back(std::move(decoded));
+            } else {
+                missing++;
+                NoteMissing(cpu, "embedded texture");
+            }
+            continue;
+        }
+        const char* rel = TexturePath(tex);
+        if (!rel || !rel[0]) {
+            continue;
+        }
+        MeshTextureCpu decoded;
+        if (LoadTexture(tex, fbxPath, decoded)) {
+            cpu.textureKeys.push_back(TextureKey(tex, i));
+            cpu.textures.push_back(std::move(decoded));
+            continue;
+        }
+        missing++;
+        NoteMissing(cpu, rel);
     }
     cpu.info.missing_textures = missing;
     cpu.info.embedded_textures = embedded;
@@ -176,7 +405,19 @@ void CountTextures(const ufbx_scene* scene, const char* fbxPath, MeshCpu& cpu)
     cpu.info.animations = static_cast<int>(scene->anim_stacks.count);
 }
 
-void ConvertMaterial(const ufbx_material* mat, MeshDraw& draw)
+std::string TextureKey(const ufbx_texture* tex, size_t index)
+{
+    if (!tex) {
+        return "";
+    }
+    size_t embedded = 0;
+    if (EmbeddedBytes(tex, embedded)) {
+        return "embedded:" + std::to_string(index);
+    }
+    return TexturePath(tex);
+}
+
+void ConvertMaterial(const ufbx_material* mat, MeshDraw& draw, const ufbx_scene* scene, const MeshCpu& cpu)
 {
     if (!mat) {
         return;
@@ -205,6 +446,24 @@ void ConvertMaterial(const ufbx_material* mat, MeshDraw& draw)
                  + mat->fbx.specular_color.value_vec3.z) / 3.0);
             draw.metallic = spec > 0.5f ? 0.15f : 0.f;
         }
+    }
+
+    const ufbx_texture* tex = BaseColorTexture(mat);
+    if (!tex || !scene) {
+        return;
+    }
+    for (size_t i = 0; i < scene->textures.count; ++i) {
+        if (scene->textures.data[i] != tex) {
+            continue;
+        }
+        const std::string key = TextureKey(tex, i);
+        for (size_t k = 0; k < cpu.textureKeys.size(); ++k) {
+            if (cpu.textureKeys[k] == key) {
+                draw.textureIndex = static_cast<int>(k);
+                return;
+            }
+        }
+        return;
     }
 }
 
@@ -255,10 +514,20 @@ void AppendFace(
             std::swap(order[1], order[2]);
         }
         for (uint32_t ix : order) {
-            ufbx_vec3 p = ufbx_get_vertex_vec3(&mesh->vertex_position, ix);
-            p = ufbx_transform_position(&world, p);
+            const bool skinned = mesh->skin_deformers.count > 0 && mesh->skinned_position.exists;
+            ufbx_vec3 p = skinned
+                ? ufbx_get_vertex_vec3(&mesh->skinned_position, ix)
+                : ufbx_get_vertex_vec3(&mesh->vertex_position, ix);
+            if (!skinned || mesh->skinned_is_local) {
+                p = ufbx_transform_position(&world, p);
+            }
             ufbx_vec3 n{0, 1, 0};
-            if (mesh->vertex_normal.exists) {
+            if (skinned && mesh->skinned_normal.exists) {
+                n = ufbx_get_vertex_vec3(&mesh->skinned_normal, ix);
+                if (mesh->skinned_is_local) {
+                    n = TransformNormal(nmat, n);
+                }
+            } else if (mesh->vertex_normal.exists) {
                 n = TransformNormal(nmat, ufbx_get_vertex_vec3(&mesh->vertex_normal, ix));
             }
             ufbx_vec2 uv{0, 0};
@@ -347,6 +616,10 @@ bool MeshParseFbx(const char* utf8Path, MeshParsed& out)
         return false;
     }
     const unsigned long long bytes = FileSizeUtf8(utf8Path);
+    if (bytes == 0) {
+        Fail(out, PM3_LOAD_FAILED, "Couldn't open this model: file is empty");
+        return false;
+    }
     if (bytes > kMaxFileBytes) {
         Fail(out, PM3_TOO_LARGE, "Model too large to preview");
         return false;
@@ -357,6 +630,7 @@ bool MeshParseFbx(const char* utf8Path, MeshParsed& out)
     opts.target_unit_meters = 1.0;
     opts.space_conversion = UFBX_SPACE_CONVERSION_MODIFY_GEOMETRY;
     opts.generate_missing_normals = true;
+    opts.evaluate_skinning = true;
     opts.temp_allocator.memory_limit = kMemoryLimit;
     opts.result_allocator.memory_limit = kMemoryLimit;
 
@@ -371,14 +645,26 @@ bool MeshParseFbx(const char* utf8Path, MeshParsed& out)
     };
     std::unique_ptr<ufbx_scene, SceneFree> scene(ufbx_load_file(utf8Path, &opts, &error));
     if (!scene) {
+        // Animation curves are not played in this preview. A file that fails
+        // while those curves are loaded is retried without them.
+        ufbx_error retryError{};
+        opts.ignore_animation = true;
+        scene.reset(ufbx_load_file(utf8Path, &opts, &retryError));
+        if (scene) {
+            error = {};
+        }
+    }
+    if (!scene) {
         if (error.type == UFBX_ERROR_OUT_OF_MEMORY
             || error.type == UFBX_ERROR_MEMORY_LIMIT
             || error.type == UFBX_ERROR_ALLOCATION_LIMIT) {
             Fail(out, PM3_TOO_LARGE, "Model too large to preview");
             return false;
         }
+        char detail[192];
+        ufbx_format_error(detail, sizeof(detail), &error);
         char msg[256];
-        std::snprintf(msg, sizeof(msg), "Couldn't open this model: %s", error.description.data ? error.description.data : "FBX load failed");
+        std::snprintf(msg, sizeof(msg), "Couldn't open this model: %s", detail[0] ? detail : "FBX load failed");
         Fail(out, PM3_LOAD_FAILED, msg);
         return false;
     }
@@ -427,10 +713,21 @@ bool MeshParseFbx(const char* utf8Path, MeshParsed& out)
         const ufbx_matrix nmat = ufbx_matrix_for_normals(&world);
         const bool flip = Determinant3(world) < 0.f;
 
+        auto materialFor = [&](const ufbx_mesh_part* part, size_t partIndex) -> const ufbx_material* {
+            const ufbx_material_list& mats = node->materials.count > 0 ? node->materials : mesh->materials;
+            if (part && part->index < mats.count) {
+                return mats.data[part->index];
+            }
+            if (partIndex < mats.count) {
+                return mats.data[partIndex];
+            }
+            return mats.count > 0 ? mats.data[0] : nullptr;
+        };
+
         auto emitPart = [&](const ufbx_mesh_part* part, const ufbx_material* mat) {
             std::vector<MeshVertex> corners;
             MeshDraw material;
-            ConvertMaterial(mat, material);
+            ConvertMaterial(mat, material, scene.get(), cpu);
             if (part) {
                 for (size_t fi = 0; fi < part->face_indices.count; ++fi) {
                     const uint32_t faceIndex = part->face_indices.data[fi];
@@ -451,16 +748,10 @@ bool MeshParseFbx(const char* utf8Path, MeshParsed& out)
         if (mesh->material_parts.count > 0) {
             for (size_t pi = 0; pi < mesh->material_parts.count; ++pi) {
                 const ufbx_mesh_part& part = mesh->material_parts.data[pi];
-                const ufbx_material* mat = nullptr;
-                if (part.index < mesh->materials.count) {
-                    mat = mesh->materials.data[part.index];
-                } else if (pi < mesh->materials.count) {
-                    mat = mesh->materials.data[pi];
-                }
-                emitPart(&part, mat);
+                emitPart(&part, materialFor(&part, pi));
             }
         } else {
-            emitPart(nullptr, mesh->materials.count > 0 ? mesh->materials.data[0] : nullptr);
+            emitPart(nullptr, materialFor(nullptr, 0));
         }
     }
 
@@ -476,7 +767,7 @@ bool MeshParseFbx(const char* utf8Path, MeshParsed& out)
         return false;
     }
     if (cpu.vertices.empty()) {
-        Fail(out, PM3_LOAD_FAILED, "Couldn't open this model");
+        Fail(out, PM3_LOAD_FAILED, "This model has no mesh to preview");
         return false;
     }
 

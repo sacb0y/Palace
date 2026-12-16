@@ -78,6 +78,38 @@ public sealed class MeshViewerTests
         Assert.Equal(MeshTurntableState.Running, table.State);
         table.Toggle();
         Assert.Equal(MeshTurntableState.Off, table.State);
+        Assert.True(MeshTurntableChrome.IsChecked(MeshTurntableState.Paused));
+        Assert.Equal(0.6, MeshTurntableChrome.Opacity(MeshTurntableState.Paused));
+        Assert.Equal(1.0, MeshTurntableChrome.Opacity(MeshTurntableState.Running));
+        table.Toggle();
+        table.PauseFromUser();
+        table.Toggle();
+        Assert.Equal(MeshTurntableState.Running, table.State);
+        Assert.True(MeshTurntableChrome.IsChecked(table.State));
+        Assert.Equal(1.0, MeshTurntableChrome.Opacity(table.State));
+        Assert.Equal("Turntable (T)", MeshTurntableChrome.Tooltip(table.State, true));
+        table.OnReset();
+        Assert.Equal(MeshTurntableState.Paused, table.State);
+        Assert.Equal("Turntable (T) · paused", MeshTurntableChrome.Tooltip(table.State, true));
+    }
+
+    [Fact]
+    public void Empty_or_non_fbx_model_uses_the_failed_placeholder()
+    {
+        Assert.Equal("Couldn't open this model", MeshPlaceholder.ForPath("empty.gltf"));
+        var empty = Path.Combine(Path.GetTempPath(), "palace-empty-" + Guid.NewGuid().ToString("N") + ".gltf");
+        File.WriteAllBytes(empty, []);
+        try
+        {
+            Assert.Equal("Couldn't open this model", MeshPlaceholder.ForPath(empty));
+        }
+        finally
+        {
+            File.Delete(empty);
+        }
+
+        Assert.Equal("This model has no mesh to preview", MeshPlaceholder.ForLoadError(6, "This model has no mesh to preview"));
+        Assert.Equal("Couldn't open this model", MeshPlaceholder.ForLoadError(6, "Couldn't open this model: file is empty"));
     }
 
     [Fact]

@@ -8,7 +8,7 @@ cbuffer MeshCB : register(b0)
     float4 LightDir;
     float4 Params;   // x shading, y wire, z unused, w unused
     float4 BaseColor;
-    float4 Material; // x metallic, y roughness
+    float4 Material; // x metallic, y roughness, z has albedo texture
     float4 BgTop;
     float4 BgBottom;
     float4 BgMode;   // x mode, y light theme, z width, w height
@@ -78,12 +78,20 @@ float V_Smith(float NoV, float NoL, float a)
     return 0.5 / max(gv + gl, 1e-5);
 }
 
+Texture2D g_Albedo;
+SamplerState g_Albedo_sampler;
+
 float4 MeshPS(VSOut input) : SV_Target
 {
     float3 N = normalize(input.nrm);
     float3 V = normalize(Eye.xyz - input.world);
     float3 L = normalize(LightDir.xyz);
     float3 albedo = BaseColor.rgb;
+    if (Material.z > 0.5)
+    {
+        float4 sampled = g_Albedo.Sample(g_Albedo_sampler, input.uv);
+        albedo *= SrgbToLinear(sampled.rgb);
+    }
     int mode = (int)Params.x;
     float3 lit;
     if (mode == 1)

@@ -38,18 +38,27 @@ struct MeshVertex {
     float u, v;
 };
 
+struct MeshTextureCpu {
+    unsigned width = 0;
+    unsigned height = 0;
+    std::vector<unsigned char> rgba;
+};
+
 struct MeshDraw {
     unsigned indexStart = 0;
     unsigned indexCount = 0;
     float baseColor[4] = {0.72f, 0.74f, 0.78f, 1.f};
     float metallic = 0.f;
     float roughness = 0.55f;
+    int textureIndex = -1;
 };
 
 struct MeshCpu {
     std::vector<MeshVertex> vertices;
     std::vector<unsigned> indices;
     std::vector<MeshDraw> draws;
+    std::vector<MeshTextureCpu> textures;
+    std::vector<std::string> textureKeys;
     pm3_mesh_info info{};
 };
 
@@ -95,6 +104,8 @@ struct MeshHost {
     RefCntAutoPtr<IBuffer> meshCb;
     RefCntAutoPtr<IBuffer> vb;
     RefCntAutoPtr<IBuffer> ib;
+    RefCntAutoPtr<ITexture> whiteAlbedo;
+    std::vector<RefCntAutoPtr<ITexture>> albedo;
     RefCntAutoPtr<ITexture> depth;
     bool ready = false;
 #endif

@@ -85,6 +85,142 @@ public sealed class MeshFbxFixtureTests
         }
     }
 
+    [WindowsMeshFact]
+    public void Shipping_loader_reports_a_file_with_no_mesh()
+    {
+        Assert.True(MeshPresenterNative.IsAvailable, "palace_mesh3d.dll must load on Windows CI.");
+        var parsed = MeshPresenterNative.ParseFbx(Fixture("no-mesh.fbx"), out var info, out var error);
+        Assert.Equal(0, parsed);
+        Assert.Contains("no mesh", error, StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(6, info.LoadStatus);
+    }
+
+    [WindowsMeshFact]
+    public void Shipping_loader_opens_a_multi_take_mesh()
+    {
+        Assert.True(MeshPresenterNative.IsAvailable, "palace_mesh3d.dll must load on Windows CI.");
+        var parsed = MeshPresenterNative.ParseFbx(Fixture("multi-take-box.fbx"), out var info, out var error);
+        Assert.True(parsed != 0, error);
+        try
+        {
+            Assert.True(info.Meshes >= 1);
+            Assert.True(info.Vertices > 0);
+            Assert.True(info.Animations >= 2);
+        }
+        finally
+        {
+            MeshPresenterNative.FreeParsed(parsed);
+        }
+    }
+
+    [WindowsMeshFact]
+    public void Shipping_loader_reports_a_missing_texture_and_accepts_one_beside_the_file()
+    {
+        Assert.True(MeshPresenterNative.IsAvailable, "palace_mesh3d.dll must load on Windows CI.");
+        var missing = MeshPresenterNative.ParseFbx(Fixture("textured-box.fbx"), out var missingInfo, out var missingError);
+        Assert.True(missing != 0, missingError);
+        try
+        {
+            Assert.True(missingInfo.MissingTextures >= 1);
+            Assert.Contains("albedo.png", missingInfo.MissingNames, StringComparison.OrdinalIgnoreCase);
+        }
+        finally
+        {
+            MeshPresenterNative.FreeParsed(missing);
+        }
+
+        var dir = Path.Combine(Path.GetTempPath(), "palace-mesh-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            var fbx = Path.Combine(dir, "textured-box.fbx");
+            File.Copy(Fixture("textured-box.fbx"), fbx);
+            File.WriteAllBytes(Path.Combine(dir, "albedo.png"), OnePixelPng());
+            var parsed = MeshPresenterNative.ParseFbx(fbx, out var info, out var error);
+            Assert.True(parsed != 0, error);
+            try
+            {
+                Assert.Equal(0, info.MissingTextures);
+            }
+            finally
+            {
+                MeshPresenterNative.FreeParsed(parsed);
+            }
+        }
+        finally
+        {
+            Directory.Delete(dir, true);
+        }
+
+        var fbmDir = Path.Combine(Path.GetTempPath(), "palace-mesh-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(Path.Combine(fbmDir, "textured-box.fbm"));
+        try
+        {
+            var fbx = Path.Combine(fbmDir, "textured-box.fbx");
+            File.Copy(Fixture("textured-box.fbx"), fbx);
+            File.WriteAllBytes(Path.Combine(fbmDir, "textured-box.fbm", "albedo.png"), OnePixelPng());
+            var parsed = MeshPresenterNative.ParseFbx(fbx, out var info, out var error);
+            Assert.True(parsed != 0, error);
+            try
+            {
+                Assert.Equal(0, info.MissingTextures);
+            }
+            finally
+            {
+                MeshPresenterNative.FreeParsed(parsed);
+            }
+        }
+        finally
+        {
+            Directory.Delete(fbmDir, true);
+        }
+    }
+
+    [WindowsMeshFact]
+    public void Shipping_loader_applies_geometric_translation_between_parts()
+    {
+        Assert.True(MeshPresenterNative.IsAvailable, "palace_mesh3d.dll must load on Windows CI.");
+        var parsed = MeshPresenterNative.ParseFbx(Fixture("pivot-pair.fbx"), out var info, out var error);
+        Assert.True(parsed != 0, error);
+        try
+        {
+            Assert.Equal(2, info.Meshes);
+            Assert.True(info.MaxX - info.MinX > 8f, "geometric translation should separate the parts");
+        }
+        finally
+        {
+            MeshPresenterNative.FreeParsed(parsed);
+        }
+    }
+
+    [WindowsMeshFact]
+    public void Shipping_loader_rejects_an_empty_fbx()
+    {
+        Assert.True(MeshPresenterNative.IsAvailable, "palace_mesh3d.dll must load on Windows CI.");
+        var empty = Path.Combine(Path.GetTempPath(), "palace-empty-" + Guid.NewGuid().ToString("N") + ".fbx");
+        File.WriteAllBytes(empty, []);
+        try
+        {
+            var parsed = MeshPresenterNative.ParseFbx(empty, out var info, out var error);
+            Assert.Equal(0, parsed);
+            Assert.Contains("empty", error, StringComparison.OrdinalIgnoreCase);
+            Assert.Equal(6, info.LoadStatus);
+        }
+        finally
+        {
+            File.Delete(empty);
+        }
+    }
+
+    private static byte[] OnePixelPng() =>
+    [
+        0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52,
+        0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x02, 0x00, 0x00, 0x00, 0x90, 0x77, 0x53,
+        0xDE, 0x00, 0x00, 0x00, 0x0C, 0x49, 0x44, 0x41, 0x54, 0x08, 0xD7, 0x63, 0xF8, 0xCF, 0xC0, 0x00,
+        0x00, 0x00, 0x03, 0x00, 0x01, 0x18, 0xDD, 0x8D, 0xB4, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4E,
+        0x44, 0xAE, 0x42, 0x60, 0x82
+    ];
+
     private static string Fixture(string name)
     {
         var beside = Path.Combine(AppContext.BaseDirectory, name);

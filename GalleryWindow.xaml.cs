@@ -178,11 +178,17 @@ public sealed partial class GalleryWindow : Window
 
     private void BtnGalleryWindowClose_Click(object sender, RoutedEventArgs e) => Close();
 
-    private void BtnGalleryWindowMeshFrame_Click(object sender, RoutedEventArgs e) =>
+    private void BtnGalleryWindowMeshFrame_Click(object sender, RoutedEventArgs e)
+    {
         SrfViewer.Mesh.FrameModel();
+        SyncMeshToolbar();
+    }
 
-    private void BtnGalleryWindowMeshReset_Click(object sender, RoutedEventArgs e) =>
+    private void BtnGalleryWindowMeshReset_Click(object sender, RoutedEventArgs e)
+    {
         SrfViewer.Mesh.ResetView();
+        SyncMeshToolbar();
+    }
 
     private void BtnGalleryWindowMeshWireframe_Click(object sender, RoutedEventArgs e)
     {
@@ -445,42 +451,26 @@ public sealed partial class GalleryWindow : Window
     {
         BtnGalleryWindowMeshWireframe.IsChecked = MeshViewerSession.Wireframe;
         var turn = MeshViewerSession.Turntable.State;
-        var paused = turn == MeshTurntableState.Paused;
-        BtnGalleryWindowMeshTurntable.IsChecked = turn != MeshTurntableState.Off;
-        BtnGalleryWindowMeshTurntable.IsEnabled = MeshViewerSession.Turntable.EnabledByMotion;
-        ApplyTurntablePauseLook(paused);
+        var motion = MeshViewerSession.Turntable.EnabledByMotion;
+        BtnGalleryWindowMeshTurntable.IsChecked = MeshTurntableChrome.IsChecked(turn);
+        BtnGalleryWindowMeshTurntable.IsEnabled = motion;
+        ApplyTurntablePauseLook(turn);
         DispatcherQueue.TryEnqueue(() =>
-            ApplyTurntablePauseLook(MeshViewerSession.Turntable.State == MeshTurntableState.Paused));
-        var tip = MeshViewerSession.Turntable.EnabledByMotion
-            ? "Turntable (T)"
-            : "Turntable (off: animation effects are disabled in Windows)";
-        if (paused && MeshViewerSession.Turntable.EnabledByMotion)
         {
-            tip += " · paused";
-        }
-
-        ToolTipService.SetToolTip(BtnGalleryWindowMeshTurntable, tip);
+            var state = MeshViewerSession.Turntable.State;
+            BtnGalleryWindowMeshTurntable.IsChecked = MeshTurntableChrome.IsChecked(state);
+            ApplyTurntablePauseLook(state);
+            ToolTipService.SetToolTip(
+                BtnGalleryWindowMeshTurntable,
+                MeshTurntableChrome.Tooltip(state, MeshViewerSession.Turntable.EnabledByMotion));
+        });
+        ToolTipService.SetToolTip(BtnGalleryWindowMeshTurntable, MeshTurntableChrome.Tooltip(turn, motion));
     }
 
-    private void ApplyTurntablePauseLook(bool paused)
+    private void ApplyTurntablePauseLook(MeshTurntableState state)
     {
-        BtnGalleryWindowMeshTurntable.Opacity = paused ? 0.6 : 1.0;
-        if (!paused)
-        {
-            BtnGalleryWindowMeshTurntable.ClearValue(Control.BackgroundProperty);
-            return;
-        }
-
-        if (Application.Current?.Resources.TryGetValue("AccentFillColorDefaultBrush", out var accent) == true
-            && accent is SolidColorBrush brush)
-        {
-            var color = brush.Color;
-            BtnGalleryWindowMeshTurntable.Background = new SolidColorBrush(Windows.UI.Color.FromArgb(
-                (byte)Math.Round(color.A * 0.6),
-                color.R,
-                color.G,
-                color.B));
-        }
+        BtnGalleryWindowMeshTurntable.ClearValue(Control.BackgroundProperty);
+        BtnGalleryWindowMeshTurntable.Opacity = MeshTurntableChrome.Opacity(state);
     }
 
     private void RebindStillSurfaces()

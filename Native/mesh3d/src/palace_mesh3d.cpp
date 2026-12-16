@@ -102,6 +102,7 @@ void FillCb(MeshHost* host, MeshCbCpu& cb, const MeshDraw* draw)
         cb.baseColor[3] = draw->baseColor[3];
         cb.material[0] = draw->metallic;
         cb.material[1] = draw->roughness;
+        cb.material[2] = draw->textureIndex >= 0 ? 1.f : 0.f;
     } else {
         cb.baseColor[0] = 0.72f;
         cb.baseColor[1] = 0.74f;
@@ -109,8 +110,8 @@ void FillCb(MeshHost* host, MeshCbCpu& cb, const MeshDraw* draw)
         cb.baseColor[3] = 1.f;
         cb.material[0] = 0.f;
         cb.material[1] = 0.55f;
+        cb.material[2] = 0.f;
     }
-    cb.material[2] = 0.f;
     cb.material[3] = 0.f;
     cb.bgMode[0] = static_cast<float>(host->background);
     cb.bgMode[1] = host->lightTheme ? 1.f : 0.f;
@@ -279,6 +280,23 @@ bool MeshCreatePipelines(MeshHost* host)
         pso.GraphicsPipeline.InputLayout.LayoutElements = layout;
         pso.GraphicsPipeline.InputLayout.NumElements = 3;
         pso.PSODesc.ResourceLayout.DefaultVariableType = SHADER_RESOURCE_VARIABLE_TYPE_STATIC;
+        ShaderResourceVariableDesc vars[] = {
+            {SHADER_TYPE_PIXEL, "g_Albedo", SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE},
+        };
+        ImmutableSamplerDesc samp{};
+        samp.ShaderStages = SHADER_TYPE_PIXEL;
+        samp.SamplerOrTextureName = "g_Albedo";
+        samp.Desc.MinFilter = FILTER_TYPE_LINEAR;
+        samp.Desc.MagFilter = FILTER_TYPE_LINEAR;
+        samp.Desc.MipFilter = FILTER_TYPE_LINEAR;
+        samp.Desc.AddressU = TEXTURE_ADDRESS_WRAP;
+        samp.Desc.AddressV = TEXTURE_ADDRESS_WRAP;
+        if (fill == FILL_MODE_SOLID) {
+            pso.PSODesc.ResourceLayout.Variables = vars;
+            pso.PSODesc.ResourceLayout.NumVariables = 1;
+            pso.PSODesc.ResourceLayout.ImmutableSamplers = &samp;
+            pso.PSODesc.ResourceLayout.NumImmutableSamplers = 1;
+        }
         pso.pVS = vs;
         pso.pPS = pixel;
         host->device->CreateGraphicsPipelineState(pso, out);
@@ -375,6 +393,7 @@ void MeshReleaseGpuMesh(MeshHost* host)
     if (!host) return;
     host->vb.Release();
     host->ib.Release();
+    host->albedo.clear();
 }
 
 void MeshReleaseDepth(MeshHost* host)
@@ -425,6 +444,39 @@ bool MeshUpload(MeshHost* host)
     ib.BindFlags = BIND_INDEX_BUFFER;
     BufferData id{host->cpu.indices.data(), ib.Size};
     host->device->CreateBuffer(ib, &id, &host->ib);
+    host->albedo.clear();
+    host->albedo.resize(host->cpu.textures.size());
+    for (size_t i = 0; i < host->cpu.textures.size(); ++i) {
+        const MeshTextureCpu& src = host->cpu.textures[i];
+        if (src.width == 0 || src.height == 0 || src.rgba.size() < static_cast<size_t>(src.width) * src.height * 4) {
+            continue;
+        }
+        TextureDesc td{};
+        td.Name = "MeshAlbedo";
+        td.Type = RESOURCE_DIM_TEX_2D;
+        td.Width = src.width;
+        td.Height = src.height;
+        td.Format = TEX_FORMAT_RGBA8_UNORM;
+        td.BindFlags = BIND_SHADER_RESOURCE;
+        td.Usage = USAGE_IMMUTABLE;
+        TextureSubResData sub{src.rgba.data(), static_cast<Uint64>(src.width) * 4};
+        TextureData data{&sub, 1};
+        host->device->CreateTexture(td, &data, &host->albedo[i]);
+    }
+    if (!host->whiteAlbedo) {
+        const unsigned char white[4] = {255, 255, 255, 255};
+        TextureDesc td{};
+        td.Name = "MeshAlbedoWhite";
+        td.Type = RESOURCE_DIM_TEX_2D;
+        td.Width = 1;
+        td.Height = 1;
+        td.Format = TEX_FORMAT_RGBA8_UNORM;
+        td.BindFlags = BIND_SHADER_RESOURCE;
+        td.Usage = USAGE_IMMUTABLE;
+        TextureSubResData sub{white, 4};
+        TextureData data{&sub, 1};
+        host->device->CreateTexture(td, &data, &host->whiteAlbedo);
+    }
     host->gpuDirty = false;
     return host->vb && host->ib;
 }
@@ -513,6 +565,20 @@ int MeshRender(MeshHost* host)
             FillCb(host, cb, &draw);
             if (!MapCb(host, cb)) {
                 return PM3_FAILED;
+            }
+            ITextureView* view = nullptr;
+            if (draw.textureIndex >= 0
+                && static_cast<size_t>(draw.textureIndex) < host->albedo.size()
+                && host->albedo[static_cast<size_t>(draw.textureIndex)]) {
+                view = host->albedo[static_cast<size_t>(draw.textureIndex)]->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE);
+            } else if (host->whiteAlbedo) {
+                view = host->whiteAlbedo->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE);
+            }
+            if (view && host->meshSrb) {
+                if (auto* var = host->meshSrb->GetVariableByName(SHADER_TYPE_PIXEL, "g_Albedo")) {
+                    var->Set(view);
+                }
+                host->context->CommitShaderResources(host->meshSrb, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
             }
             DrawIndexedAttribs di{};
             di.NumIndices = draw.indexCount;

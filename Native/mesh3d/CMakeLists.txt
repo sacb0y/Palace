@@ -54,7 +54,7 @@ target_compile_definitions(palace_mesh3d PRIVATE
   NOMINMAX
   WIN32_LEAN_AND_MEAN
 )
-target_link_libraries(palace_mesh3d PRIVATE d3d12 d3d11 dxgi d3dcompiler)
+target_link_libraries(palace_mesh3d PRIVATE d3d12 d3d11 dxgi d3dcompiler windowscodecs ole32)
 
 if(PALACE_MESH3D_WITH_DILIGENT)
   palace_diligent_fetch()

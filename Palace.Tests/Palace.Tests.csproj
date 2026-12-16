@@ -147,6 +147,7 @@
     <Compile Include="..\Helpers\SmoothStillGate.cs" Link="SmoothStillGate.cs" />
     <Compile Include="..\Helpers\MeshCamera.cs" Link="MeshCamera.cs" />
     <Compile Include="..\Helpers\MeshTurntable.cs" Link="MeshTurntable.cs" />
+    <Compile Include="..\Helpers\MeshTurntableChrome.cs" Link="MeshTurntableChrome.cs" />
     <Compile Include="..\Helpers\MeshPaging.cs" Link="MeshPaging.cs" />
     <Compile Include="..\Helpers\MeshBackground.cs" Link="MeshBackground.cs" />
     <Compile Include="..\Helpers\MeshViewerSession.cs" Link="MeshViewerSession.cs" />
