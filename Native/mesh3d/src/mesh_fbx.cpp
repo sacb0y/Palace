@@ -5,6 +5,7 @@
 #include <wincodec.h>
 #include <wrl/client.h>
 
+#include <cctype>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -19,6 +20,7 @@ constexpr unsigned long long kMaxFileBytes = 512ull * 1024ull * 1024ull;
 constexpr int kMaxTriangles = 20000000;
 constexpr int kLargeTriangles = 5000000;
 constexpr size_t kMemoryLimit = 1024ull * 1024ull * 1024ull;
+constexpr unsigned long long kMaxTextureBytes = 256ull * 1024ull * 1024ull;
 
 const char* AxisName(ufbx_coordinate_axis axis)
 {
@@ -118,21 +120,83 @@ std::string FileNameOf(const char* path)
     return s.substr(slash + 1);
 }
 
-std::string JoinPath(const std::string& dir, const char* rel)
+bool IsRejectedTexturePath(const char* path)
 {
-    std::string name = rel ? rel : "";
+    if (!path || !path[0]) {
+        return true;
+    }
+    if (path[0] == '/' || path[0] == '\\') {
+        return true;
+    }
+    return std::isalpha(static_cast<unsigned char>(path[0])) && path[1] == ':';
+}
+
+std::string NormalizeSlashes(const char* path)
+{
+    std::string name = path ? path : "";
     for (char& c : name) {
         if (c == '/') {
             c = '\\';
         }
     }
-    if (name.size() >= 2 && name[1] == ':') {
-        return name;
+    return name;
+}
+
+bool FullPathUtf8(const std::string& path, std::string& out)
+{
+    const int need = MultiByteToWideChar(CP_UTF8, 0, path.c_str(), -1, nullptr, 0);
+    if (need <= 1) {
+        return false;
     }
-    if (!name.empty() && (name[0] == '\\' || name[0] == '/')) {
-        return name;
+    std::wstring wide(static_cast<size_t>(need), L'\0');
+    if (MultiByteToWideChar(CP_UTF8, 0, path.c_str(), -1, wide.data(), need) <= 0) {
+        return false;
     }
-    return dir + "\\" + name;
+    wchar_t full[MAX_PATH];
+    const DWORD n = GetFullPathNameW(wide.c_str(), MAX_PATH, full, nullptr);
+    if (n == 0 || n >= MAX_PATH) {
+        return false;
+    }
+    const int bytes = WideCharToMultiByte(CP_UTF8, 0, full, -1, nullptr, 0, nullptr, nullptr);
+    if (bytes <= 1) {
+        return false;
+    }
+    out.assign(static_cast<size_t>(bytes), '\0');
+    WideCharToMultiByte(CP_UTF8, 0, full, -1, out.data(), bytes, nullptr, nullptr);
+    if (!out.empty() && out.back() == '\0') {
+        out.pop_back();
+    }
+    return true;
+}
+
+bool PathStaysUnder(const std::string& root, const std::string& path)
+{
+    std::string prefix = root;
+    if (!prefix.empty() && prefix.back() != '\\') {
+        prefix.push_back('\\');
+    }
+    if (path.size() < prefix.size()) {
+        return false;
+    }
+    return _strnicmp(path.c_str(), prefix.c_str(), prefix.size()) == 0;
+}
+
+bool AcceptResolved(const std::string& modelDir, const std::string& fbmDir, const std::string& candidate, std::string& outPath)
+{
+    std::string full;
+    std::string modelFull;
+    std::string fbmFull;
+    if (!FullPathUtf8(candidate, full) || !FullPathUtf8(modelDir, modelFull) || !FullPathUtf8(fbmDir, fbmFull)) {
+        return false;
+    }
+    if (!PathStaysUnder(modelFull, full) && !PathStaysUnder(fbmFull, full)) {
+        return false;
+    }
+    if (!FileExistsUtf8(full.c_str())) {
+        return false;
+    }
+    outPath = full;
+    return true;
 }
 
 bool ResolveTextureFile(const ufbx_texture* tex, const char* fbxPath, std::string& outPath)
@@ -141,46 +205,34 @@ bool ResolveTextureFile(const ufbx_texture* tex, const char* fbxPath, std::strin
         return false;
     }
     const std::string dir = DirOf(fbxPath);
-    const char* candidates[] = {
-        tex->filename.data,
-        tex->relative_filename.data,
-        tex->absolute_filename.data,
-        tex->video ? tex->video->filename.data : nullptr,
-        tex->video ? tex->video->relative_filename.data : nullptr,
-        tex->video ? tex->video->absolute_filename.data : nullptr,
-    };
     std::string stem = fbxPath ? fbxPath : "";
     const auto dot = stem.find_last_of('.');
     if (dot != std::string::npos) {
         stem.resize(dot);
     }
+    const std::string fbm = stem + ".fbm";
+    const char* candidates[] = {
+        tex->relative_filename.data,
+        tex->filename.data,
+        tex->video ? tex->video->relative_filename.data : nullptr,
+        tex->video ? tex->video->filename.data : nullptr,
+    };
     for (const char* rel : candidates) {
-        if (!rel || !rel[0]) {
+        if (!rel || !rel[0] || IsRejectedTexturePath(rel)) {
             continue;
         }
-        if (FileExistsUtf8(rel)) {
-            outPath = rel;
-            return true;
-        }
-        const std::string beside = JoinPath(dir, rel);
-        if (FileExistsUtf8(beside.c_str())) {
-            outPath = beside;
+        const std::string joined = dir + "\\" + NormalizeSlashes(rel);
+        if (AcceptResolved(dir, fbm, joined, outPath)) {
             return true;
         }
         const std::string leaf = FileNameOf(rel);
-        const std::string besideLeaf = dir + "\\" + leaf;
-        if (FileExistsUtf8(besideLeaf.c_str())) {
-            outPath = besideLeaf;
+        if (leaf.empty() || leaf == "." || leaf == "..") {
+            continue;
+        }
+        if (AcceptResolved(dir, fbm, dir + "\\" + leaf, outPath)) {
             return true;
         }
-        const std::string inFbm = stem + ".fbm\\" + leaf;
-        if (FileExistsUtf8(inFbm.c_str())) {
-            outPath = inFbm;
-            return true;
-        }
-        const std::string inFbmRel = JoinPath(stem + ".fbm", rel);
-        if (FileExistsUtf8(inFbmRel.c_str())) {
-            outPath = inFbmRel;
+        if (AcceptResolved(dir, fbm, fbm + "\\" + leaf, outPath)) {
             return true;
         }
     }
@@ -252,7 +304,7 @@ bool DecodeTextureFile(const std::string& path, MeshTextureCpu& out)
         return false;
     }
     const long size = ftell(file);
-    if (size <= 0) {
+    if (size <= 0 || static_cast<unsigned long long>(size) > kMaxTextureBytes) {
         fclose(file);
         return false;
     }
@@ -305,19 +357,21 @@ const char* TexturePath(const ufbx_texture* tex)
     return "";
 }
 
-bool LoadTexture(const ufbx_texture* tex, const char* fbxPath, MeshTextureCpu& out)
+bool LoadTexture(const ufbx_texture* tex, const char* fbxPath, MeshTextureCpu& out, std::string& key)
 {
     if (!tex) {
         return false;
     }
     size_t embedded = 0;
     if (const void* bytes = EmbeddedBytes(tex, embedded)) {
+        key = "embedded";
         return DecodeTextureBytes(bytes, embedded, out);
     }
     std::string path;
     if (!ResolveTextureFile(tex, fbxPath, path)) {
         return false;
     }
+    key = path;
     return DecodeTextureFile(path, out);
 }
 
@@ -376,9 +430,20 @@ void CountTextures(const ufbx_scene* scene, const char* fbxPath, MeshCpu& cpu)
         if (EmbeddedBytes(tex, embeddedSize)) {
             embedded++;
             MeshTextureCpu decoded;
-            if (LoadTexture(tex, fbxPath, decoded)) {
-                cpu.textureKeys.push_back(TextureKey(tex, i));
-                cpu.textures.push_back(std::move(decoded));
+            std::string key;
+            if (LoadTexture(tex, fbxPath, decoded, key)) {
+                const std::string cacheKey = "embedded:" + std::to_string(i);
+                bool seen = false;
+                for (const std::string& existing : cpu.textureKeys) {
+                    if (existing == cacheKey) {
+                        seen = true;
+                        break;
+                    }
+                }
+                if (!seen) {
+                    cpu.textureKeys.push_back(cacheKey);
+                    cpu.textures.push_back(std::move(decoded));
+                }
             } else {
                 missing++;
                 NoteMissing(cpu, "embedded texture");
@@ -390,9 +455,19 @@ void CountTextures(const ufbx_scene* scene, const char* fbxPath, MeshCpu& cpu)
             continue;
         }
         MeshTextureCpu decoded;
-        if (LoadTexture(tex, fbxPath, decoded)) {
-            cpu.textureKeys.push_back(TextureKey(tex, i));
-            cpu.textures.push_back(std::move(decoded));
+        std::string key;
+        if (LoadTexture(tex, fbxPath, decoded, key)) {
+            bool seen = false;
+            for (const std::string& existing : cpu.textureKeys) {
+                if (existing == key) {
+                    seen = true;
+                    break;
+                }
+            }
+            if (!seen) {
+                cpu.textureKeys.push_back(key);
+                cpu.textures.push_back(std::move(decoded));
+            }
             continue;
         }
         missing++;
@@ -417,7 +492,7 @@ std::string TextureKey(const ufbx_texture* tex, size_t index)
     return TexturePath(tex);
 }
 
-void ConvertMaterial(const ufbx_material* mat, MeshDraw& draw, const ufbx_scene* scene, const MeshCpu& cpu)
+void ConvertMaterial(const ufbx_material* mat, MeshDraw& draw, const ufbx_scene* scene, const MeshCpu& cpu, const char* fbxPath)
 {
     if (!mat) {
         return;
@@ -456,10 +531,21 @@ void ConvertMaterial(const ufbx_material* mat, MeshDraw& draw, const ufbx_scene*
         if (scene->textures.data[i] != tex) {
             continue;
         }
-        const std::string key = TextureKey(tex, i);
+        std::string key;
+        size_t embedded = 0;
+        if (EmbeddedBytes(tex, embedded)) {
+            key = "embedded:" + std::to_string(i);
+        } else {
+            ResolveTextureFile(tex, fbxPath, key);
+        }
         for (size_t k = 0; k < cpu.textureKeys.size(); ++k) {
             if (cpu.textureKeys[k] == key) {
                 draw.textureIndex = static_cast<int>(k);
+                if (!mat->pbr.base_color.has_value && !mat->fbx.diffuse_color.has_value) {
+                    draw.baseColor[0] = 1.f;
+                    draw.baseColor[1] = 1.f;
+                    draw.baseColor[2] = 1.f;
+                }
                 return;
             }
         }
@@ -599,6 +685,24 @@ void EmitIndexed(MeshCpu& cpu, std::vector<MeshVertex>& corners, const MeshDraw&
     cpu.draws.push_back(draw);
 }
 
+bool RetryWithoutAnimation(ufbx_error_type type)
+{
+    switch (type) {
+    case UFBX_ERROR_UNKNOWN:
+    case UFBX_ERROR_TRUNCATED_FILE:
+    case UFBX_ERROR_UNRECOGNIZED_FILE_FORMAT:
+    case UFBX_ERROR_INVALID_UTF8:
+    case UFBX_ERROR_BAD_NURBS:
+    case UFBX_ERROR_BAD_INDEX:
+    case UFBX_ERROR_NODE_DEPTH_LIMIT:
+    case UFBX_ERROR_THREADED_ASCII_PARSE:
+    case UFBX_ERROR_UNSUPPORTED_VERSION:
+        return true;
+    default:
+        return false;
+    }
+}
+
 void Fail(MeshParsed& out, int status, const char* message)
 {
     out.status = status;
@@ -644,14 +748,14 @@ bool MeshParseFbx(const char* utf8Path, MeshParsed& out)
         }
     };
     std::unique_ptr<ufbx_scene, SceneFree> scene(ufbx_load_file(utf8Path, &opts, &error));
-    if (!scene) {
-        // Animation curves are not played in this preview. A file that fails
-        // while those curves are loaded is retried without them.
+    if (!scene && RetryWithoutAnimation(error.type)) {
+        // Animation curves are not played in this preview. A parse or
+        // animation failure is retried without those curves.
         ufbx_error retryError{};
         opts.ignore_animation = true;
         scene.reset(ufbx_load_file(utf8Path, &opts, &retryError));
-        if (scene) {
-            error = {};
+        if (!scene) {
+            error = retryError;
         }
     }
     if (!scene) {
@@ -727,7 +831,7 @@ bool MeshParseFbx(const char* utf8Path, MeshParsed& out)
         auto emitPart = [&](const ufbx_mesh_part* part, const ufbx_material* mat) {
             std::vector<MeshVertex> corners;
             MeshDraw material;
-            ConvertMaterial(mat, material, scene.get(), cpu);
+            ConvertMaterial(mat, material, scene.get(), cpu, utf8Path);
             if (part) {
                 for (size_t fi = 0; fi < part->face_indices.count; ++fi) {
                     const uint32_t faceIndex = part->face_indices.data[fi];
@@ -793,6 +897,11 @@ bool MeshParseFbx(const char* utf8Path, MeshParsed& out)
     cpu.info.bounds_max[0] = bmax[0];
     cpu.info.bounds_max[1] = bmax[1];
     cpu.info.bounds_max[2] = bmax[2];
+    if (!cpu.draws.empty()) {
+        cpu.info.base_color[0] = cpu.draws[0].baseColor[0];
+        cpu.info.base_color[1] = cpu.draws[0].baseColor[1];
+        cpu.info.base_color[2] = cpu.draws[0].baseColor[2];
+    }
     cpu.info.load_status = PM3_OK;
     out.status = PM3_OK;
     return true;

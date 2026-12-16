@@ -62,6 +62,7 @@ typedef struct pm3_mesh_info {
     int textures;
     int animations;
     char missing_names[256];
+    float base_color[3];
 } pm3_mesh_info;
 
 /*

@@ -6,4 +6,5 @@
 - `no-mesh.fbx` — synthetic ASCII FBX with a node and no mesh.
 - `multi-take-box.fbx` — the centimetre box plus two animation stacks.
 - `textured-box.fbx` — the centimetre box with one external `albedo.png`.
+- `texture-only-box.fbx` — the same box with a texture and no base colour.
 - `pivot-pair.fbx` — two centimetre boxes; the second has `GeometricTranslation` 1000 cm on X.

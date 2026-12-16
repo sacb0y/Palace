@@ -182,6 +182,10 @@ public static class MeshPresenterNative
                 return Encoding.UTF8.GetString(MissingNamesUtf8, 0, n < 0 ? MissingNamesUtf8.Length : n);
             }
         }
+
+        public float BaseR;
+        public float BaseG;
+        public float BaseB;
     }
 
     [StructLayout(LayoutKind.Sequential)]

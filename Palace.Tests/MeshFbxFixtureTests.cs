@@ -194,6 +194,124 @@ public sealed class MeshFbxFixtureTests
     }
 
     [WindowsMeshFact]
+    public void Shipping_loader_uses_a_white_factor_for_a_texture_only_material()
+    {
+        Assert.True(MeshPresenterNative.IsAvailable, "palace_mesh3d.dll must load on Windows CI.");
+        var dir = Path.Combine(Path.GetTempPath(), "palace-mesh-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            var fbx = Path.Combine(dir, "texture-only-box.fbx");
+            File.Copy(Fixture("texture-only-box.fbx"), fbx);
+            File.WriteAllBytes(Path.Combine(dir, "albedo.png"), OnePixelPng());
+            var parsed = MeshPresenterNative.ParseFbx(fbx, out var info, out var error);
+            Assert.True(parsed != 0, error);
+            try
+            {
+                Assert.Equal(0, info.MissingTextures);
+                Assert.Equal(1f, info.BaseR, 3);
+                Assert.Equal(1f, info.BaseG, 3);
+                Assert.Equal(1f, info.BaseB, 3);
+            }
+            finally
+            {
+                MeshPresenterNative.FreeParsed(parsed);
+            }
+        }
+        finally
+        {
+            Directory.Delete(dir, true);
+        }
+    }
+
+    [WindowsMeshFact]
+    public void Shipping_loader_rejects_absolute_unc_and_parent_texture_paths()
+    {
+        Assert.True(MeshPresenterNative.IsAvailable, "palace_mesh3d.dll must load on Windows CI.");
+        var root = Path.Combine(Path.GetTempPath(), "palace-mesh-" + Guid.NewGuid().ToString("N"));
+        var model = Path.Combine(root, "model");
+        Directory.CreateDirectory(model);
+        try
+        {
+            var outside = Path.Combine(root, "albedo.png");
+            File.WriteAllBytes(outside, OnePixelPng());
+            File.WriteAllBytes(Path.Combine(model, "albedo.png"), OnePixelPng());
+
+            AssertMissing(WriteTexturePath(model, "absolute.fbx", outside));
+            AssertMissing(WriteTexturePath(model, "unc.fbx", @"\\localhost\share\albedo.png"));
+            AssertMissing(WriteTexturePath(model, "parent.fbx", @"..\albedo.png"));
+
+            var sibling = WriteTexturePath(model, "sibling.fbx", "albedo.png");
+            var parsed = MeshPresenterNative.ParseFbx(sibling, out var info, out var error);
+            Assert.True(parsed != 0, error);
+            try
+            {
+                Assert.Equal(0, info.MissingTextures);
+            }
+            finally
+            {
+                MeshPresenterNative.FreeParsed(parsed);
+            }
+        }
+        finally
+        {
+            Directory.Delete(root, true);
+        }
+    }
+
+    [WindowsMeshFact]
+    public void Shipping_loader_does_not_retry_an_empty_file_as_an_animation_failure()
+    {
+        Assert.True(MeshPresenterNative.IsAvailable, "palace_mesh3d.dll must load on Windows CI.");
+        var empty = Path.Combine(Path.GetTempPath(), "palace-empty-" + Guid.NewGuid().ToString("N") + ".fbx");
+        File.WriteAllBytes(empty, []);
+        try
+        {
+            var parsed = MeshPresenterNative.ParseFbx(empty, out _, out var error);
+            Assert.Equal(0, parsed);
+            Assert.Contains("empty", error, StringComparison.OrdinalIgnoreCase);
+        }
+        finally
+        {
+            File.Delete(empty);
+        }
+
+        var opened = MeshPresenterNative.ParseFbx(Fixture("multi-take-box.fbx"), out var info, out var openError);
+        Assert.True(opened != 0, openError);
+        try
+        {
+            Assert.True(info.Meshes >= 1);
+        }
+        finally
+        {
+            MeshPresenterNative.FreeParsed(opened);
+        }
+    }
+
+    private static void AssertMissing(string fbx)
+    {
+        var parsed = MeshPresenterNative.ParseFbx(fbx, out var info, out var error);
+        Assert.True(parsed != 0, error);
+        try
+        {
+            Assert.True(info.MissingTextures >= 1);
+        }
+        finally
+        {
+            MeshPresenterNative.FreeParsed(parsed);
+        }
+    }
+
+    private static string WriteTexturePath(string dir, string name, string texturePath)
+    {
+        var text = File.ReadAllText(Fixture("textured-box.fbx"))
+            .Replace("albedo.png", texturePath.Replace("\\", "\\\\"), StringComparison.Ordinal);
+        var path = Path.Combine(dir, name);
+        File.WriteAllText(path, text);
+        return path;
+    }
+
+    [WindowsMeshFact]
     public void Shipping_loader_rejects_an_empty_fbx()
     {
         Assert.True(MeshPresenterNative.IsAvailable, "palace_mesh3d.dll must load on Windows CI.");
