@@ -541,11 +541,17 @@ void ConvertMaterial(const ufbx_material* mat, MeshDraw& draw, const ufbx_scene*
         for (size_t k = 0; k < cpu.textureKeys.size(); ++k) {
             if (cpu.textureKeys[k] == key) {
                 draw.textureIndex = static_cast<int>(k);
-                if (!mat->pbr.base_color.has_value && !mat->fbx.diffuse_color.has_value) {
-                    draw.baseColor[0] = 1.f;
-                    draw.baseColor[1] = 1.f;
-                    draw.baseColor[2] = 1.f;
+                // A connected texture replaces the material colour. Keep only
+                // the factor, so an exporter's default grey does not tint it.
+                float factor = 1.f;
+                if (mat->pbr.base_color.texture && mat->pbr.base_factor.has_value) {
+                    factor = static_cast<float>(mat->pbr.base_factor.value_real);
+                } else if (mat->fbx.diffuse_color.texture && mat->fbx.diffuse_factor.has_value) {
+                    factor = static_cast<float>(mat->fbx.diffuse_factor.value_real);
                 }
+                draw.baseColor[0] = factor;
+                draw.baseColor[1] = factor;
+                draw.baseColor[2] = factor;
                 return;
             }
         }

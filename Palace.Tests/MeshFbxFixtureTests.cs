@@ -217,6 +217,24 @@ public sealed class MeshFbxFixtureTests
             {
                 MeshPresenterNative.FreeParsed(parsed);
             }
+
+            var tinted = File.ReadAllText(Fixture("textured-box.fbx"))
+                .Replace("A\",1,1,1", "A\",0.8,0.8,0.8", StringComparison.Ordinal);
+            var tintedPath = Path.Combine(dir, "textured-grey.fbx");
+            File.WriteAllText(tintedPath, tinted);
+            var grey = MeshPresenterNative.ParseFbx(tintedPath, out var greyInfo, out var greyError);
+            Assert.True(grey != 0, greyError);
+            try
+            {
+                Assert.Equal(0, greyInfo.MissingTextures);
+                Assert.Equal(1f, greyInfo.BaseR, 3);
+                Assert.Equal(1f, greyInfo.BaseG, 3);
+                Assert.Equal(1f, greyInfo.BaseB, 3);
+            }
+            finally
+            {
+                MeshPresenterNative.FreeParsed(grey);
+            }
         }
         finally
         {
