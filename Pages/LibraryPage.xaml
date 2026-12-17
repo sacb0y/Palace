@@ -3441,7 +3441,7 @@
                                     Style="{StaticResource AccentButtonStyle}"
                                     UseSystemFocusVisuals="True">
                                     <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <ic:FluentIcon Icon="OpenInNewWindow" IconSize="Size16" IconVariant="Regular" />
+                                        <ic:FluentIcon Icon="WindowNew" IconSize="Size16" IconVariant="Regular" />
                                         <TextBlock
                                             x:Name="TxtLibraryMeshOpen"
                                             VerticalAlignment="Center"
