@@ -199,6 +199,20 @@ bool AcceptResolved(const std::string& modelDir, const std::string& fbmDir, cons
     return true;
 }
 
+bool TryTextureLeaf(const std::string& dir, const std::string& fbm, const std::string& leaf, std::string& outPath)
+{
+    if (leaf.empty() || leaf == "." || leaf == "..") {
+        return false;
+    }
+    if (AcceptResolved(dir, fbm, dir + "\\" + leaf, outPath)) {
+        return true;
+    }
+    if (AcceptResolved(dir, fbm, dir + "\\Textures\\" + leaf, outPath)) {
+        return true;
+    }
+    return AcceptResolved(dir, fbm, fbm + "\\" + leaf, outPath);
+}
+
 bool ResolveTextureFile(const ufbx_texture* tex, const char* fbxPath, std::string& outPath)
 {
     if (!tex) {
@@ -218,21 +232,19 @@ bool ResolveTextureFile(const ufbx_texture* tex, const char* fbxPath, std::strin
         tex->video ? tex->video->filename.data : nullptr,
     };
     for (const char* rel : candidates) {
-        if (!rel || !rel[0] || IsRejectedTexturePath(rel)) {
+        if (!rel || !rel[0]) {
             continue;
         }
-        const std::string joined = dir + "\\" + NormalizeSlashes(rel);
-        if (AcceptResolved(dir, fbm, joined, outPath)) {
-            return true;
+        // Absolute, drive, and UNC paths are never opened directly.
+        // Still look up the bare filename beside the model, in Textures\,
+        // or in the .fbm folder. AcceptResolved keeps every read contained.
+        if (!IsRejectedTexturePath(rel)) {
+            const std::string joined = dir + "\\" + NormalizeSlashes(rel);
+            if (AcceptResolved(dir, fbm, joined, outPath)) {
+                return true;
+            }
         }
-        const std::string leaf = FileNameOf(rel);
-        if (leaf.empty() || leaf == "." || leaf == "..") {
-            continue;
-        }
-        if (AcceptResolved(dir, fbm, dir + "\\" + leaf, outPath)) {
-            return true;
-        }
-        if (AcceptResolved(dir, fbm, fbm + "\\" + leaf, outPath)) {
+        if (TryTextureLeaf(dir, fbm, FileNameOf(rel), outPath)) {
             return true;
         }
     }
@@ -417,10 +429,22 @@ void NoteMissing(MeshCpu& cpu, const char* rel)
         }
 }
 
+bool SeenName(const std::vector<std::string>& names, const std::string& name)
+{
+    for (const std::string& existing : names) {
+        if (_stricmp(existing.c_str(), name.c_str()) == 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
 void CountTextures(const ufbx_scene* scene, const char* fbxPath, MeshCpu& cpu)
 {
     int missing = 0;
     int embedded = 0;
+    std::vector<std::string> loadedNames;
+    std::vector<std::string> failedNames;
     for (size_t i = 0; i < scene->textures.count; ++i) {
         const ufbx_texture* tex = scene->textures.data[i];
         if (!tex) {
@@ -457,6 +481,10 @@ void CountTextures(const ufbx_scene* scene, const char* fbxPath, MeshCpu& cpu)
         MeshTextureCpu decoded;
         std::string key;
         if (LoadTexture(tex, fbxPath, decoded, key)) {
+            const std::string leaf = FileNameOf(key.c_str());
+            if (!leaf.empty() && !SeenName(loadedNames, leaf)) {
+                loadedNames.push_back(leaf);
+            }
             bool seen = false;
             for (const std::string& existing : cpu.textureKeys) {
                 if (existing == key) {
@@ -470,8 +498,17 @@ void CountTextures(const ufbx_scene* scene, const char* fbxPath, MeshCpu& cpu)
             }
             continue;
         }
+        const std::string leaf = FileNameOf(rel);
+        if (!leaf.empty() && !SeenName(failedNames, leaf)) {
+            failedNames.push_back(leaf);
+        }
+    }
+    for (const std::string& leaf : failedNames) {
+        if (SeenName(loadedNames, leaf)) {
+            continue;
+        }
         missing++;
-        NoteMissing(cpu, rel);
+        NoteMissing(cpu, leaf.c_str());
     }
     cpu.info.missing_textures = missing;
     cpu.info.embedded_textures = embedded;

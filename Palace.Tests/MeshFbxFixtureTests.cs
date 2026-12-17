@@ -251,21 +251,67 @@ public sealed class MeshFbxFixtureTests
         Directory.CreateDirectory(model);
         try
         {
-            var outside = Path.Combine(root, "albedo.png");
-            File.WriteAllBytes(outside, OnePixelPng());
+            var outsideAbs = Path.Combine(root, "outside-abs.png");
+            File.WriteAllBytes(outsideAbs, OnePixelPng());
             File.WriteAllBytes(Path.Combine(root, "escaped.png"), OnePixelPng());
-            File.WriteAllBytes(Path.Combine(model, "albedo.png"), OnePixelPng());
 
-            AssertMissing(WriteTexturePath(model, "absolute.fbx", outside));
-            AssertMissing(WriteTexturePath(model, "unc.fbx", @"\\localhost\share\albedo.png"));
+            AssertMissing(WriteTexturePath(model, "absolute-missing.fbx", outsideAbs));
+            AssertMissing(WriteTexturePath(model, "unc-missing.fbx", @"\\localhost\share\outside-unc.png"));
             AssertMissing(WriteTexturePath(model, "parent.fbx", @"..\escaped.png"));
 
-            var sibling = WriteTexturePath(model, "sibling.fbx", "albedo.png");
-            var parsed = MeshPresenterNative.ParseFbx(sibling, out var info, out var error);
+            File.WriteAllBytes(Path.Combine(model, "beside.png"), OnePixelPng());
+            AssertFound(WriteTexturePath(model, "absolute-beside.fbx", Path.Combine(root, "gone", "beside.png")));
+
+            Directory.CreateDirectory(Path.Combine(model, "Textures"));
+            File.WriteAllBytes(Path.Combine(model, "Textures", "in-textures.png"), OnePixelPng());
+            AssertFound(WriteTexturePath(model, "absolute-textures.fbx", Path.Combine(root, "gone", "in-textures.png")));
+
+            File.WriteAllBytes(Path.Combine(model, "albedo.png"), OnePixelPng());
+            AssertFound(WriteTexturePath(model, "sibling.fbx", "albedo.png"));
+        }
+        finally
+        {
+            Directory.Delete(root, true);
+        }
+    }
+
+    [WindowsMeshFact]
+    public void Shipping_loader_counts_a_repeated_missing_texture_once()
+    {
+        Assert.True(MeshPresenterNative.IsAvailable, "palace_mesh3d.dll must load on Windows CI.");
+        var dir = Path.Combine(Path.GetTempPath(), "palace-mesh-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            var text = File.ReadAllText(Fixture("textured-box.fbx"));
+            const string second = """
+	Texture: 3000003, "Texture::albedo2", "" {
+		Type: "TextureVideoClip"
+		Version: 202
+		TextureName: "Texture::albedo2"
+		Media: "Video::albedo2"
+		FileName: "albedo.png"
+		RelativeFilename: "albedo.png"
+		ModelUVTranslation: 0,0
+		ModelUVScaling: 1,1
+		Texture_Alpha_Source: "None"
+		Cropping: 0,0,0,0
+	}
+
+""";
+            text = text.Replace("Connections:", second + "Connections:", StringComparison.Ordinal);
+            text = text.Replace(
+                "C: \"OP\",3000002,3000001, \"DiffuseColor\"",
+                "C: \"OP\",3000002,3000001, \"DiffuseColor\"\n\tC: \"OO\",3000003,3000001",
+                StringComparison.Ordinal);
+            var fbx = Path.Combine(dir, "repeated-missing.fbx");
+            File.WriteAllText(fbx, text);
+            var parsed = MeshPresenterNative.ParseFbx(fbx, out var info, out var error);
             Assert.True(parsed != 0, error);
             try
             {
-                Assert.Equal(0, info.MissingTextures);
+                Assert.Equal(1, info.MissingTextures);
+                Assert.Equal("albedo.png", info.MissingNames);
             }
             finally
             {
@@ -274,7 +320,7 @@ public sealed class MeshFbxFixtureTests
         }
         finally
         {
-            Directory.Delete(root, true);
+            Directory.Delete(dir, true);
         }
     }
 
@@ -314,6 +360,20 @@ public sealed class MeshFbxFixtureTests
         try
         {
             Assert.True(info.MissingTextures >= 1);
+        }
+        finally
+        {
+            MeshPresenterNative.FreeParsed(parsed);
+        }
+    }
+
+    private static void AssertFound(string fbx)
+    {
+        var parsed = MeshPresenterNative.ParseFbx(fbx, out var info, out var error);
+        Assert.True(parsed != 0, error);
+        try
+        {
+            Assert.Equal(0, info.MissingTextures);
         }
         finally
         {
