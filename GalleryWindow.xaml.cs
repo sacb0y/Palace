@@ -156,15 +156,14 @@ public sealed partial class GalleryWindow : Window
 
     public static GalleryWindow? FindOpenWindow()
     {
-        foreach (var window in OpenWindows)
+        var mesh = new bool[OpenWindows.Count];
+        for (var i = 0; i < OpenWindows.Count; i++)
         {
-            if (window.Gallery.IsMesh)
-            {
-                return window;
-            }
+            mesh[i] = OpenWindows[i].Gallery.IsMesh;
         }
 
-        return OpenWindows.Count > 0 ? OpenWindows[0] : null;
+        var index = GalleryWindowShow.IndexOfReusableMeshWindow(mesh);
+        return index >= 0 ? OpenWindows[index] : null;
     }
 
     public void BringForward()
@@ -178,18 +177,40 @@ public sealed partial class GalleryWindow : Window
         Activate();
     }
 
-    public void ShowFromLibrary(GalleryViewModel gallery)
+    /// <summary>
+    /// Load a Library model into this window. When the id is already in this
+    /// window's list, retarget the live view model so title, position, and paging
+    /// stay bound. Otherwise rebuild, refresh bindings, and release the old model.
+    /// </summary>
+    public bool ShowFromLibrary(string assetId, Func<GalleryViewModel?> rebuild)
     {
-        if (!ReferenceEquals(Gallery, gallery))
+        if (GalleryWindowShow.ShouldRetarget(Gallery.ContainsAsset(assetId))
+            && Gallery.TryShowAsset(assetId))
         {
-            Gallery.PropertyChanged -= Gallery_PropertyChanged;
-            Gallery.StopGifPlayback();
-            Gallery = gallery;
+            UpdateMedia();
+            OpenWindowsChanged?.Invoke();
+            return true;
+        }
+
+        var next = rebuild();
+        if (next is null)
+        {
+            return false;
+        }
+
+        if (!ReferenceEquals(Gallery, next))
+        {
+            var previous = Gallery;
+            previous.PropertyChanged -= Gallery_PropertyChanged;
+            previous.StopGifPlayback();
+            Gallery = next;
             Gallery.PropertyChanged += Gallery_PropertyChanged;
+            Bindings.Update();
         }
 
         UpdateMedia();
         OpenWindowsChanged?.Invoke();
+        return true;
     }
 
     private void Gallery_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)

@@ -17,7 +17,6 @@ public sealed class LibraryMeshCardTests
     [Fact]
     public void Enter_OpensOnlyWhenTheViewerHasFocusAndNothingElseOwnsTheKey()
     {
-        Assert.False(LibraryMeshCard.ViewerEnterAlreadyBound);
         Assert.True(LibraryMeshCard.ShouldOpenFromKey(
             viewerHasFocus: true,
             textInputFocused: false,

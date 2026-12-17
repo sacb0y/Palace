@@ -17,37 +17,23 @@ public static class LibraryMeshCard
     public const string OpenLabel = "Open in window";
     public const string SwitchLabel = "Switch to window";
 
-    /// <summary>
-    /// Bare Enter is not bound in the open Library viewer. Alt+Enter toggles Details,
-    /// and Enter on the mosaic opens the viewer only while the viewer is closed.
-    /// </summary>
-    public const bool ViewerEnterAlreadyBound = false;
-
-    public static bool UsesControlEnter => ViewerEnterAlreadyBound;
-
     public static string Label(bool windowShowsThisModel) =>
         windowShowsThisModel ? SwitchLabel : OpenLabel;
 
-    public static string Tooltip(bool windowShowsThisModel)
-    {
-        var label = Label(windowShowsThisModel);
-        return UsesControlEnter ? label + " (Ctrl+Enter)" : label + " (Enter)";
-    }
+    public static string Tooltip(bool windowShowsThisModel) =>
+        Label(windowShowsThisModel) + " (Enter)";
 
     public static bool ShouldOpenFromKey(
         bool viewerHasFocus,
         bool textInputFocused,
         bool flyoutOpen,
         bool controlDown,
-        int keyCode)
-    {
-        if (!viewerHasFocus || textInputFocused || flyoutOpen || keyCode != KeyEnter)
-        {
-            return false;
-        }
-
-        return UsesControlEnter ? controlDown : !controlDown;
-    }
+        int keyCode) =>
+        viewerHasFocus
+        && !textInputFocused
+        && !flyoutOpen
+        && !controlDown
+        && keyCode == KeyEnter;
 
     public static bool CancelsButton(double deltaX, double deltaY) =>
         Math.Sqrt((deltaX * deltaX) + (deltaY * deltaY)) > ButtonCancelDip;

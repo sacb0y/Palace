@@ -185,12 +185,12 @@ public sealed partial class LibraryPage
                 open!.BringForward();
                 break;
             case LibraryMeshCard.ReopenAction.LoadIntoWindow:
-                if (!ViewModel.TryCreateGalleryForWindow(current, out var next))
+                if (!open!.ShowFromLibrary(current.Id, () =>
+                    ViewModel.TryCreateGalleryForWindow(current, out var next) ? next : null))
                 {
                     return;
                 }
 
-                open!.ShowFromLibrary(next);
                 open.BringForward();
                 break;
             default:
@@ -252,6 +252,7 @@ public sealed partial class LibraryPage
         _meshPressPoint = point.Position;
         _meshPressTicks = Environment.TickCount64;
         _meshButtonCanceled = false;
+        _meshOpenedFromPointer = false;
         _meshPressOnButton = IsInsideMeshOpenButton(e.OriginalSource as DependencyObject);
         var touchOrPen = e.Pointer.PointerDeviceType is PointerDeviceType.Touch or PointerDeviceType.Pen;
         _meshSwipeTracking = touchOrPen && !_meshPressOnButton;
@@ -313,6 +314,14 @@ public sealed partial class LibraryPage
             }
         }
 
+        // A canceled press released off the button never raises Click, so a
+        // leftover cancel flag would swallow the next keyboard activation.
+        if (_meshPressOnButton && !ReleaseHitsOpenButton(point))
+        {
+            _meshButtonCanceled = false;
+            _meshOpenedFromPointer = false;
+        }
+
         _meshSwipeTracking = false;
         _meshPressOnButton = false;
         GrdLibraryMeshStage.ReleasePointerCapture(e.Pointer);
@@ -320,9 +329,33 @@ public sealed partial class LibraryPage
 
     private void LibraryMeshStage_PointerCanceled(object sender, PointerRoutedEventArgs e)
     {
+        if (e.Pointer.PointerId != _meshPointerId)
+        {
+            return;
+        }
+
         _meshSwipeTracking = false;
         _meshPressOnButton = false;
-        _meshButtonCanceled = true;
+        _meshButtonCanceled = false;
+        _meshOpenedFromPointer = false;
+    }
+
+    private bool ReleaseHitsOpenButton(Point stagePoint)
+    {
+        try
+        {
+            var origin = BtnLibraryMeshOpen.TransformToVisual(GrdLibraryMeshStage).TransformPoint(new Point(0, 0));
+            var width = BtnLibraryMeshOpen.ActualWidth;
+            var height = BtnLibraryMeshOpen.ActualHeight;
+            return stagePoint.X >= origin.X
+                && stagePoint.X <= origin.X + width
+                && stagePoint.Y >= origin.Y
+                && stagePoint.Y <= origin.Y + height;
+        }
+        catch
+        {
+            return false;
+        }
     }
 
     private bool IsInsideMeshOpenButton(DependencyObject? node)

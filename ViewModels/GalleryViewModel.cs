@@ -1098,6 +1098,24 @@ public partial class GalleryViewModel : ObservableObject
     public AssetItem? ItemAt(int index) =>
         index >= 0 && index < _items.Count ? _items[index] : null;
 
+    public bool ContainsAsset(string? assetId)
+    {
+        if (string.IsNullOrEmpty(assetId))
+        {
+            return false;
+        }
+
+        for (var i = 0; i < _items.Count; i++)
+        {
+            if (string.Equals(_items[i].Id, assetId, StringComparison.Ordinal))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private static readonly object NeighborPathCacheGate = new();
     private static readonly Dictionary<string, string?> NeighborPathCache =
         new(StringComparer.OrdinalIgnoreCase);
