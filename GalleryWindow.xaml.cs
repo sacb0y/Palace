@@ -27,7 +27,9 @@ public sealed partial class GalleryWindow : Window
     [DllImport("user32.dll")]
     private static extern uint GetDpiForWindow(IntPtr hWnd);
 
-    public GalleryViewModel Gallery { get; }
+    public GalleryViewModel Gallery { get; private set; }
+
+    public static event Action? OpenWindowsChanged;
 
     private Border? _chipFadeOld;
     private TextBlock? _chipFadeOldTitle;
@@ -90,51 +92,16 @@ public sealed partial class GalleryWindow : Window
         SrfViewer.Mesh.MeshDetailsCleared += OnMeshDetailsCleared;
         SrfViewer.Mesh.MeshDetailsFailed += OnMeshDetailsFailed;
 
-        Gallery.PropertyChanged += (_, e) =>
-        {
-            // Skip CurrentKind — it fires with StillRevision and double-fired UpdateMedia.
-            if (e.PropertyName is nameof(GalleryViewModel.StillRevision)
-                or nameof(GalleryViewModel.IsVideo)
-                or nameof(GalleryViewModel.IsImage)
-                or nameof(GalleryViewModel.Surface))
-            {
-                if (e.PropertyName is nameof(GalleryViewModel.StillRevision))
-                {
-                    // Same-path reload (TryShowAsset / rename / hydrate): keep legacy
-                    // so Smooth does not remount → fail → flicker (D2).
-                    var path = Gallery.CurrentPath;
-                    if (!string.Equals(_smoothFailedPath, path, StringComparison.OrdinalIgnoreCase))
-                    {
-                        _smoothDecodeFailed = false;
-                        _smoothFailedPath = null;
-                    }
-                }
-
-                // Smooth owns still→still paging only when already bound. GIF / cloud
-                // preview → still must RebindStillSurfaces (UsesSmoothStill flips while
-                // SrfSmoothStill is still unbound).
-                if (UsesSmoothStill
-                    && e.PropertyName is nameof(GalleryViewModel.StillRevision)
-                    && SrfSmoothStill.IsGalleryBound)
-                {
-                    return;
-                }
-
-                UpdateMedia();
-            }
-
-            if (e.PropertyName is nameof(GalleryViewModel.LoopVideo))
-            {
-                ApplyLoop();
-            }
-        };
+        Gallery.PropertyChanged += Gallery_PropertyChanged;
 
         SrfSmoothStill.DecodeFailedNeedLegacy += OnSmoothDecodeFailedNeedLegacy;
 
         OpenWindows.Add(this);
+        OpenWindowsChanged?.Invoke();
         Closed += (_, _) =>
         {
             OpenWindows.Remove(this);
+            OpenWindowsChanged?.Invoke();
             SrfSmoothStill.DecodeFailedNeedLegacy -= OnSmoothDecodeFailedNeedLegacy;
             Gallery.StopGifPlayback();
             SrfWindowStill.ReviewSwipeCommitted -= OnWindowStillSwipe;
@@ -166,6 +133,103 @@ public sealed partial class GalleryWindow : Window
     {
         var window = new GalleryWindow(gallery);
         window.Activate();
+    }
+
+    public static GalleryWindow? FindShowingModel(string? path)
+    {
+        if (string.IsNullOrEmpty(path))
+        {
+            return null;
+        }
+
+        foreach (var window in OpenWindows)
+        {
+            if (window.Gallery.IsMesh
+                && string.Equals(window.Gallery.CurrentPath, path, StringComparison.OrdinalIgnoreCase))
+            {
+                return window;
+            }
+        }
+
+        return null;
+    }
+
+    public static GalleryWindow? FindOpenWindow()
+    {
+        foreach (var window in OpenWindows)
+        {
+            if (window.Gallery.IsMesh)
+            {
+                return window;
+            }
+        }
+
+        return OpenWindows.Count > 0 ? OpenWindows[0] : null;
+    }
+
+    public void BringForward()
+    {
+        if (AppWindow.Presenter is OverlappedPresenter presenter
+            && presenter.State == OverlappedPresenterState.Minimized)
+        {
+            presenter.Restore();
+        }
+
+        Activate();
+    }
+
+    public void ShowFromLibrary(GalleryViewModel gallery)
+    {
+        if (!ReferenceEquals(Gallery, gallery))
+        {
+            Gallery.PropertyChanged -= Gallery_PropertyChanged;
+            Gallery.StopGifPlayback();
+            Gallery = gallery;
+            Gallery.PropertyChanged += Gallery_PropertyChanged;
+        }
+
+        UpdateMedia();
+        OpenWindowsChanged?.Invoke();
+    }
+
+    private void Gallery_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        // Skip CurrentKind — it fires with StillRevision and double-fired UpdateMedia.
+        if (e.PropertyName is nameof(GalleryViewModel.StillRevision)
+            or nameof(GalleryViewModel.IsVideo)
+            or nameof(GalleryViewModel.IsImage)
+            or nameof(GalleryViewModel.Surface))
+        {
+            if (e.PropertyName is nameof(GalleryViewModel.StillRevision))
+            {
+                // Same-path reload (TryShowAsset / rename / hydrate): keep legacy
+                // so Smooth does not remount → fail → flicker (D2).
+                var path = Gallery.CurrentPath;
+                if (!string.Equals(_smoothFailedPath, path, StringComparison.OrdinalIgnoreCase))
+                {
+                    _smoothDecodeFailed = false;
+                    _smoothFailedPath = null;
+                }
+            }
+
+            // Smooth owns still→still paging only when already bound. GIF / cloud
+            // preview → still must RebindStillSurfaces (UsesSmoothStill flips while
+            // SrfSmoothStill is still unbound).
+            if (UsesSmoothStill
+                && e.PropertyName is nameof(GalleryViewModel.StillRevision)
+                && SrfSmoothStill.IsGalleryBound)
+            {
+                return;
+            }
+
+            UpdateMedia();
+            OpenWindowsChanged?.Invoke();
+        }
+
+        if (e.PropertyName is nameof(GalleryViewModel.LoopVideo))
+        {
+            ApplyLoop();
+        }
     }
 
     public static void CloseAll()
