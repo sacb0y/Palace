@@ -1,0 +1,4 @@
+ufbx 0.21.3 (MIT / public-domain dual licence; Palace uses the MIT option).
+Source: https://github.com/bqqbarbhg/ufbx/archive/refs/tags/v0.21.3.zip
+SHA-256: 3534f5fbc453911bbc0a771ee8285945805bd1b8680681f040e74ff5e142e9c7
+Files: ufbx.c, ufbx.h, LICENSE (verbatim).

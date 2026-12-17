@@ -3372,6 +3372,85 @@
                         MediaAutomationId="MpeGalleryOverlay"
                         MeshAutomationId="BrdLibraryOverlayMesh"
                         Surface="{x:Bind ViewModel.OverlayGallery.Surface, Mode=OneWay}" />
+                    <Grid
+                        x:Name="GrdLibraryMeshStage"
+                        AutomationProperties.AutomationId="GrdLibraryMeshStage"
+                        PointerCanceled="LibraryMeshStage_PointerCanceled"
+                        PointerMoved="LibraryMeshStage_PointerMoved"
+                        PointerPressed="LibraryMeshStage_PointerPressed"
+                        PointerReleased="LibraryMeshStage_PointerReleased"
+                        SizeChanged="LibraryMeshStage_SizeChanged"
+                        Visibility="Collapsed">
+                        <Border
+                            x:Name="BrdLibraryMeshCard"
+                            Width="320"
+                            Padding="24"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            AutomationProperties.AutomationId="BrdLibraryMeshCard"
+                            Background="{ThemeResource ViewerDetailsSurfaceBrush}"
+                            BorderBrush="{ThemeResource ViewerDetailsBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8">
+                            <StackPanel HorizontalAlignment="Center" Spacing="8">
+                                <Border
+                                    Width="160"
+                                    Height="160"
+                                    HorizontalAlignment="Center"
+                                    CornerRadius="4">
+                                    <Grid>
+                                        <Image
+                                            x:Name="ImgLibraryMeshThumb"
+                                            MaxWidth="160"
+                                            MaxHeight="160"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            Stretch="Uniform" />
+                                        <ic:FluentIcon
+                                            x:Name="IcnLibraryMeshPlaceholder"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Icon="Cube"
+                                            IconSize="Size48"
+                                            IconVariant="Regular" />
+                                    </Grid>
+                                </Border>
+                                <TextBlock
+                                    x:Name="TxtLibraryMeshName"
+                                    HorizontalAlignment="Center"
+                                    Style="{StaticResource BodyStrongTextBlockStyle}"
+                                    TextAlignment="Center"
+                                    TextTrimming="None"
+                                    TextWrapping="NoWrap" />
+                                <TextBlock
+                                    x:Name="TxtLibraryMeshMeta"
+                                    HorizontalAlignment="Center"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Style="{StaticResource CaptionTextBlockStyle}"
+                                    TextAlignment="Center" />
+                                <Button
+                                    x:Name="BtnLibraryMeshOpen"
+                                    MinWidth="160"
+                                    Height="40"
+                                    Margin="0,8,0,0"
+                                    HorizontalAlignment="Center"
+                                    AutomationProperties.AutomationId="BtnLibraryMeshOpen"
+                                    AutomationProperties.Name="Open in window"
+                                    Click="BtnLibraryMeshOpen_Click"
+                                    Style="{StaticResource AccentButtonStyle}"
+                                    UseSystemFocusVisuals="True">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <ic:FluentIcon Icon="Open" IconSize="Size16" IconVariant="Regular" />
+                                        <TextBlock
+                                            x:Name="TxtLibraryMeshOpen"
+                                            VerticalAlignment="Center"
+                                            Text="Open in window" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
                     <!-- Paused browse swipe: AddHandler on MpeOverlay (touch only) so mouse/pen reach transport + ContextFlyout. -->
                     <controls:VolumeControl
                         x:Name="VolOverlay"

@@ -58,4 +58,6 @@ public sealed partial class ViewerSurfaceHost : UserControl
     public MediaPlayerElement Player => MpeVideo;
 
     public Border MeshHost => BrdMesh;
+
+    public SmoothMeshSurface Mesh => SrfMesh;
 }

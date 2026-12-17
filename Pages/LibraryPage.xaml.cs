@@ -196,6 +196,7 @@ public sealed partial class LibraryPage : Page
             {
                 HookOverlayGallery();
                 UpdateOverlayMedia();
+                SyncLibraryMeshCard();
                 SyncViewerOverlayAutoHide();
                 if (ViewModel.IsGalleryOverlayOpen)
                 {
@@ -294,6 +295,7 @@ public sealed partial class LibraryPage : Page
                 CardViewerDetails.AttachInFlow(GrdGalleryOverlay);
                 ViewerMediaElement.SuppressFullWindow(MpeOverlay);
                 HookOverlayGallery();
+                HookLibraryMeshCard();
                 TryHookMosaicScroll();
                 LogLibraryShow(pageReused: true);
                 _thumbsMayUpgrade = true;
@@ -328,6 +330,7 @@ public sealed partial class LibraryPage : Page
             UpdatePreview();
             InvalidateMosaicLayout();
             HookOverlayGallery();
+            HookLibraryMeshCard();
             RefreshRealizedTiles();
             HookFolderTreeExpansion();
             HookModifierSuppressLifetime();
@@ -380,6 +383,7 @@ public sealed partial class LibraryPage : Page
             OwnedDelegate.ClearIfOurs(ref sectionEnded, OnSectionToggleEnded);
             ViewModel.SectionToggleEnded = sectionEnded;
 
+            UnhookLibraryMeshCard();
             if (_hookedOverlay is not null)
             {
                 _hookedOverlay.PropertyChanged -= OverlayGallery_PropertyChanged;
@@ -3584,6 +3588,12 @@ public sealed partial class LibraryPage : Page
             .HasFlag(CoreVirtualKeyStates.Down);
         var alt = InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Menu)
             .HasFlag(CoreVirtualKeyStates.Down);
+        if (TryHandleLibraryMeshOpenKey(e, control))
+        {
+            e.Handled = true;
+            return;
+        }
+
         if (ViewModel.TryHandleReviewShortcut(
                 control,
                 (int)e.Key,
@@ -3691,6 +3701,28 @@ public sealed partial class LibraryPage : Page
                 break;
             case VirtualKey.PageUp:
             case VirtualKey.PageDown:
+                if (ViewModel.IsReviewMode)
+                {
+                    e.Handled = true;
+                    break;
+                }
+
+                if (ViewModel.OverlayGallery is { IsMesh: true }
+                    && ViewerFocusCycle.AllowsArrowNavigate(_viewerFocusZone))
+                {
+                    if (e.Key == VirtualKey.PageUp)
+                    {
+                        ViewModel.OverlayGallery.GoPreviousCommand.Execute(null);
+                    }
+                    else
+                    {
+                        ViewModel.OverlayGallery.GoNextCommand.Execute(null);
+                    }
+
+                    e.Handled = true;
+                }
+
+                break;
             case VirtualKey.Home:
             case VirtualKey.End:
                 if (ViewModel.IsReviewMode)
@@ -4994,6 +5026,7 @@ public sealed partial class LibraryPage : Page
         var gallery = ViewModel.OverlayGallery;
         SrfOverlayStill.IsReviewMode = ViewModel.IsReviewMode;
         SrfOverlayStill.Bind(ViewModel.IsGalleryOverlayOpen && gallery is { IsImage: true } ? gallery : null);
+        SyncLibraryMeshCard();
 
         if (gallery is { IsVideo: true, CurrentPath: not null } video
             && !AccessService.WouldHydrateOnOpen(video.CurrentPath))
