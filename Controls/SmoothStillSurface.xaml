@@ -67,19 +67,35 @@
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <Grid x:Name="GrdSmoothStillRoot" Background="Black">
+    <Grid x:Name="GrdSmoothStillRoot" Background="#FF212735">
         <!-- Low-res Fit preview under the swap-chain while Smooth arms (same reduced
-             decode as Info hist). Hidden after present-before-show reveal. -->
-        <Image
-            x:Name="ImgArmPreview"
+             decode as Info hist). Canvas host so WinUI does not layout-clip the
+             native-px Image before RenderTransform (150% DPI / M1). -->
+        <!-- Opacity 0 until V2 armed in Gallery (skip Tick too) — dark stage, no test pattern.
+             Keep Visible so SwapChainPanel still sizes for TryStart. -->
+        <controls:SmoothSwapChainHost x:Name="HostSmooth" Opacity="0" Canvas.ZIndex="0" />
+        <Canvas
+            x:Name="CnvArmPreviewHost"
+            Canvas.ZIndex="1"
             HorizontalAlignment="Stretch"
             VerticalAlignment="Stretch"
             IsHitTestVisible="False"
-            Stretch="Uniform"
-            Visibility="Collapsed" />
-        <!-- Opacity 0 until V2 armed in Gallery (skip Tick too) — dark stage, no test pattern.
-             Keep Visible so SwapChainPanel still sizes for TryStart. -->
-        <controls:SmoothSwapChainHost x:Name="HostSmooth" Opacity="0" />
+            SizeChanged="CnvArmPreviewHost_SizeChanged">
+            <Canvas.Clip>
+                <RectangleGeometry x:Name="RctArmPreviewClip" />
+            </Canvas.Clip>
+            <Image
+                x:Name="ImgArmPreview"
+                Canvas.Left="0"
+                Canvas.Top="0"
+                IsHitTestVisible="False"
+                Stretch="Fill"
+                Visibility="Collapsed">
+                <Image.RenderTransform>
+                    <CompositeTransform />
+                </Image.RenderTransform>
+            </Image>
+        </Canvas>
 
         <!-- Debug-only toolbar (debug host). Collapsed in GalleryWindow. -->
         <Border
@@ -131,6 +147,86 @@
                         <TextBlock VerticalAlignment="Center" Text="Grid" />
                     </StackPanel>
                 </ToggleButton>
+            </StackPanel>
+        </Border>
+
+        <!-- Loading pill: viewport bottom-center, 16 px up, dark acrylic (GalleryWindow). -->
+        <Border
+            x:Name="BrdSmoothLoadPill"
+            Height="36"
+            Margin="0,0,0,16"
+            Padding="10,4"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Bottom"
+            Canvas.ZIndex="2"
+            Background="#E6202020"
+            BorderBrush="#33FFFFFF"
+            BorderThickness="1"
+            CornerRadius="8"
+            Opacity="0"
+            Visibility="Collapsed"
+            IsHitTestVisible="False"
+            AutomationProperties.AutomationId="BrdSmoothLoadPill"
+            AutomationProperties.Name="Loading full quality"
+            AutomationProperties.LiveSetting="Polite">
+            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <ProgressRing
+                    x:Name="RngSmoothLoad"
+                    Width="20"
+                    Height="20"
+                    Foreground="#FF4CC2FF"
+                    IsActive="True" />
+                <TextBlock
+                    x:Name="TxtSmoothLoadLabel"
+                    VerticalAlignment="Center"
+                    FontSize="12"
+                    FontWeight="SemiBold"
+                    Foreground="#FFFFFFFF"
+                    Text="Full quality" />
+            </StackPanel>
+        </Border>
+
+        <!-- Quiet load failure: stay on the preview, Retry restarts Smooth. -->
+        <Border
+            x:Name="BrdSmoothLoadError"
+            MinHeight="36"
+            Margin="0,0,0,60"
+            Padding="10,4"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Bottom"
+            Canvas.ZIndex="2"
+            Background="#E6202020"
+            BorderBrush="#33FFFFFF"
+            BorderThickness="1"
+            CornerRadius="8"
+            Visibility="Collapsed"
+            AutomationProperties.AutomationId="BrdSmoothLoadError"
+            AutomationProperties.Name="Couldn't load full quality"
+            AutomationProperties.LiveSetting="Polite">
+            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <ic:FluentIcon
+                    Foreground="#FF4CC2FF"
+                    Icon="Warning"
+                    IconSize="Size16"
+                    IconVariant="Regular" />
+                <TextBlock
+                    VerticalAlignment="Center"
+                    FontSize="12"
+                    FontWeight="SemiBold"
+                    Foreground="#FFFFFFFF"
+                    Text="Couldn't load full quality" />
+                <Button
+                    x:Name="BtnSmoothLoadRetry"
+                    MinHeight="28"
+                    Padding="10,2"
+                    AutomationProperties.AutomationId="BtnSmoothLoadRetry"
+                    AutomationProperties.Name="Retry"
+                    Background="#FF4CC2FF"
+                    BorderThickness="0"
+                    Click="BtnSmoothLoadRetry_Click"
+                    CornerRadius="5"
+                    Foreground="#FF00131F"
+                    Content="Retry" />
             </StackPanel>
         </Border>
 

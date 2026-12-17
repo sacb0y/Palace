@@ -64,35 +64,4 @@ public static class SmoothStillLoadSequencer
 
         return StageResult.Completed;
     }
-
-    /// <summary>
-    /// Cancel prior load CTS and await it (size probe included). Does <b>not</b>
-    /// call a shared working-decode Cancel. When <paramref name="awaitTimeout"/>
-    /// is positive, a hung prior (probe ignoring token) cannot block forever.
-    /// </summary>
-    public static async Task CancelPriorLoadAsync(
-        CancellationTokenSource? priorCts,
-        Task? priorTask,
-        TimeSpan awaitTimeout = default)
-    {
-        priorCts?.Cancel();
-        if (priorTask is not null && !priorTask.IsCompleted)
-        {
-            try
-            {
-                if (awaitTimeout > TimeSpan.Zero)
-                {
-                    await priorTask.WaitAsync(awaitTimeout);
-                }
-                else
-                {
-                    await priorTask;
-                }
-            }
-            catch
-            {
-                // canceled / faulted / timed out
-            }
-        }
-    }
 }

@@ -198,6 +198,14 @@ public sealed class SmoothTileSession
                 bytes = SmoothWorkingDecode.TileFromWorkingAtLevel(
                     _workingRgba, _workingW, _workingH, id.Level, id.TileX, id.TileY);
             }
+            else if (id.Level > CoarseLevel
+                && _workingRgba is null
+                && _retainedLevel0 is not null)
+            {
+                // Strip sessions keep coarse tiles on CPU. Levels coarser than
+                // coarse are needed when fit zoom selects them on a small panel.
+                bytes = TryBuildCoarserTile(id);
+            }
             else if (id.Level > 0
                 && _workingRgba is null
                 && _retainedLevel0 is not null)
@@ -484,6 +492,74 @@ public sealed class SmoothTileSession
 
         throw new InvalidOperationException(
             $"Missing tile {id}; V2 requires retained Working, V1 level>0 must come from prior mip.");
+    }
+
+    private byte[]? TryBuildCoarserTile(SmoothTileId id)
+    {
+        if (id.Level <= CoarseLevel || id.Level > MaxLevel)
+        {
+            return null;
+        }
+
+        var childLevel = id.Level - 1;
+        var childW = SmoothTileMath.LevelWidth(FullWidth, childLevel);
+        var childH = SmoothTileMath.LevelHeight(FullHeight, childLevel);
+        var (childNx, childNy) = SmoothTileMath.TileCounts(childW, childH);
+        var parentW = SmoothTileMath.LevelWidth(FullWidth, id.Level);
+        var parentH = SmoothTileMath.LevelHeight(FullHeight, id.Level);
+        var (ox, oy, _, _) = SmoothTileMath.ContentRect(id.TileX, id.TileY, parentW, parentH);
+
+        var childX0 = Math.Max(0, (id.TileX * 2) - 1);
+        var childY0 = Math.Max(0, (id.TileY * 2) - 1);
+        var childX1 = Math.Min(childNx - 1, (id.TileX * 2) + 2);
+        var childY1 = Math.Min(childNy - 1, (id.TileY * 2) + 2);
+        for (var ty = childY0; ty <= childY1; ty++)
+        {
+            for (var tx = childX0; tx <= childX1; tx++)
+            {
+                var childId = new SmoothTileId(childLevel, tx, ty);
+                if (Cpu.TryGet(childId, out _))
+                {
+                    continue;
+                }
+
+                if (childLevel > CoarseLevel)
+                {
+                    var built = TryBuildCoarserTile(childId);
+                    if (built is not null)
+                    {
+                        Cpu.Set(childId, built);
+                    }
+                }
+            }
+        }
+
+        try
+        {
+            var src = AssembleParentFootprint(
+                childLevel,
+                childW,
+                childH,
+                childNx,
+                childNy,
+                ox,
+                oy,
+                out var patchOriginX,
+                out var patchOriginY,
+                out var patchW,
+                out var patchH);
+            var f32 = SmoothMipDownsampleCpu.BoxDownsampleTileSlot(
+                src,
+                patchW,
+                patchH,
+                ox - (patchOriginX / 2),
+                oy - (patchOriginY / 2));
+            return Float32SlotToRgba16F(f32);
+        }
+        catch (InvalidOperationException)
+        {
+            return null;
+        }
     }
 
     private float[] AssembleParentFootprint(

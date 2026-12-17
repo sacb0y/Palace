@@ -82,6 +82,7 @@ public sealed partial class GalleryWindow : Window
         SrfWindowStill.ChipCrossFadeRequested += OnWindowChipCrossFade;
         SrfSmoothStill.ReviewSwipeCommitted += OnWindowStillSwipe;
         SrfSmoothStill.ChipCrossFadeRequested += OnWindowChipCrossFade;
+        SrfSmoothStill.PreviewZoomChromeChanged += OnSmoothPreviewZoomChromeChanged;
 
         Gallery.PropertyChanged += (_, e) =>
         {
@@ -134,6 +135,7 @@ public sealed partial class GalleryWindow : Window
             SrfWindowStill.ChipCrossFadeRequested -= OnWindowChipCrossFade;
             SrfSmoothStill.ReviewSwipeCommitted -= OnWindowStillSwipe;
             SrfSmoothStill.ChipCrossFadeRequested -= OnWindowChipCrossFade;
+            SrfSmoothStill.PreviewZoomChromeChanged -= OnSmoothPreviewZoomChromeChanged;
             SrfWindowStill.Bind(null);
             SrfSmoothStill.Bind(null);
             MpeGallery.Source = null;
@@ -423,6 +425,12 @@ public sealed partial class GalleryWindow : Window
     private void GalleryVolume_Changed(object? sender, EventArgs e) => ApplyVolume();
 
     private VideoBrowseSwipeBinder? _videoBrowseSwipe;
+
+    private void OnSmoothPreviewZoomChromeChanged(string? text, bool visible)
+    {
+        TxtGalleryWindowPreviewZoom.Text = text ?? "";
+        TxtGalleryWindowPreviewZoom.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+    }
 
     private void OnWindowStillSwipe(TouchGestures.SwipeAction action)
     {

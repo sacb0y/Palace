@@ -73,21 +73,26 @@ public sealed class SmoothStillLoadSequencerTests
             loadToken: cts1.Token);
 
         bindEpoch = 2;
-        await SmoothStillLoadSequencer.CancelPriorLoadAsync(cts1, load1, TestTimeout)
-            .WaitAsync(TestTimeout);
+        using var cts2 = new CancellationTokenSource();
+        SmoothStillLoadSequencer.StageResult? r2 = null;
+        await SmoothStillGalleryLoad.StartAsync(
+            cts1,
+            load1,
+            () => Task.CompletedTask,
+            async ct =>
+            {
+                fake.SizeProbeHold.TrySetResult();
+                r2 = await SmoothStillLoadSequencer.RunAsync(
+                    loadEpoch: 2,
+                    getBindEpoch: () => bindEpoch,
+                    sizeProbeAsync: _ => Task.CompletedTask,
+                    workingDecodeAsync: fake.WorkingAsync,
+                    loadToken: ct);
+            },
+            cts2).WaitAsync(TestTimeout);
 
         var r1 = await load1.WaitAsync(TestTimeout);
         Assert.Equal(SmoothStillLoadSequencer.StageResult.Canceled, r1);
-        Assert.Equal(0, fake.WorkingStarts);
-
-        using var cts2 = new CancellationTokenSource();
-        fake.SizeProbeHold.TrySetResult();
-        var r2 = await SmoothStillLoadSequencer.RunAsync(
-            loadEpoch: 2,
-            getBindEpoch: () => bindEpoch,
-            sizeProbeAsync: _ => Task.CompletedTask,
-            workingDecodeAsync: fake.WorkingAsync,
-            loadToken: cts2.Token);
         Assert.Equal(SmoothStillLoadSequencer.StageResult.Completed, r2);
         Assert.Equal(1, fake.WorkingStarts);
     }
@@ -125,11 +130,42 @@ public sealed class SmoothStillLoadSequencerTests
             workingDecodeAsync: fake.WorkingAsync,
             loadToken: cts.Token);
 
-        await SmoothStillLoadSequencer.CancelPriorLoadAsync(cts, load, TestTimeout)
-            .WaitAsync(TestTimeout);
+        using var nextCts = new CancellationTokenSource();
+        await SmoothStillGalleryLoad.StartAsync(
+            cts,
+            load,
+            () => Task.CompletedTask,
+            _ => Task.CompletedTask,
+            nextCts).WaitAsync(TestTimeout);
         var result = await load.WaitAsync(TestTimeout);
         Assert.Equal(SmoothStillLoadSequencer.StageResult.Canceled, result);
         Assert.Equal(0, fake.WorkingStarts);
+    }
+
+    [Fact]
+    public async Task StartAsync_PriorThatIgnoresToken_DoesNotBlockNewLoad()
+    {
+        var hold = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var priorCts = new CancellationTokenSource();
+        var prior = hold.Task;
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var loadCts = new CancellationTokenSource();
+        var load = SmoothStillGalleryLoad.StartAsync(
+            priorCts,
+            prior,
+            () => Task.CompletedTask,
+            _ =>
+            {
+                started.TrySetResult();
+                return Task.CompletedTask;
+            },
+            loadCts);
+
+        await started.Task.WaitAsync(TimeSpan.FromSeconds(2));
+        Assert.True(priorCts.IsCancellationRequested);
+        Assert.False(prior.IsCompleted);
+        hold.TrySetResult();
+        await load.WaitAsync(TimeSpan.FromSeconds(2));
     }
 
     [Fact]
@@ -283,14 +319,17 @@ public sealed class SmoothStillLoadSequencerTests
     public void TerminalSmoothFailures_RaiseNeedLegacyFallback()
     {
         var cs = StripCSharpComments(SmoothStillSurfaceSource());
-        Assert.Contains("RaiseNeedLegacyFallback(dataDir, \"pool_prep\")", cs, StringComparison.Ordinal);
-        Assert.Contains("RaiseNeedLegacyFallback(dataDir, \"decode:\" + reason)", cs, StringComparison.Ordinal);
         Assert.Contains(
-            "RaiseNeedLegacyFallback(CatalogStore.DataDir(), \"gpu_unavailable\")",
+            "RaiseNeedLegacyFallback(dataDir, SmoothArmPreview.LoadFailureReason.PoolPrep)",
+            cs,
+            StringComparison.Ordinal);
+        Assert.Contains("RaiseNeedLegacyFallback(dataDir, reason)", cs, StringComparison.Ordinal);
+        Assert.Contains(
+            "RaiseNeedLegacyFallback(CatalogStore.DataDir(), SmoothArmPreview.LoadFailureReason.GpuUnavailable)",
             cs,
             StringComparison.Ordinal);
         Assert.Contains(
-            "RaiseNeedLegacyFallback(dataDir, \"host_start_exhausted\")",
+            "RaiseNeedLegacyFallback(dataDir, SmoothArmPreview.LoadFailureReason.HostStartExhausted)",
             cs,
             StringComparison.Ordinal);
         Assert.Contains("DecodeFailedNeedLegacy?.Invoke(this, EventArgs.Empty)", cs, StringComparison.Ordinal);
@@ -305,10 +344,27 @@ public sealed class SmoothStillLoadSequencerTests
         Assert.Contains("TryEnqueue", body, StringComparison.Ordinal);
         Assert.Contains("_bindEpoch", body, StringComparison.Ordinal);
 
-        // Epoch-compare early return (one arm per bind epoch).
+        // Dedup return and epoch arm store, both before the pill branch.
         Assert.Matches(
-            @"if\s*\(\s*_legacyFallbackEpoch\s*==\s*epoch\s*\)\s*\{\s*return\s*;",
+            @"if\s*\(\s*route\s*==\s*SmoothArmPreview\.LoadFailureRoute\.Dedup\s*\)\s*\{\s*return\s*;",
             body);
+        Assert.Matches(
+            @"_legacyFallbackEpoch\s*=\s*epoch\s*;",
+            body);
+        var dedupAt = body.IndexOf("LoadFailureRoute.Dedup", StringComparison.Ordinal);
+        var armAt = body.IndexOf("_legacyFallbackEpoch = epoch", StringComparison.Ordinal);
+        var pillAt = body.IndexOf("ShowPreviewLoadFailure", StringComparison.Ordinal);
+        Assert.True(dedupAt >= 0 && armAt > dedupAt && pillAt > armAt,
+            "Dedup return and epoch arm must precede the Retry pill branch");
+
+        var showFail = Regex.Match(
+            cs,
+            @"private void ShowPreviewLoadFailure\(\)\s*\{(?<body>.*?)\r?\n    \}",
+            RegexOptions.Singleline);
+        Assert.True(showFail.Success, "ShowPreviewLoadFailure not found");
+        Assert.Matches(
+            @"if\s*\(\s*_previewFailed\s*&&\s*BrdSmoothLoadError is not null\s*&&\s*BrdSmoothLoadError\.Visibility\s*==\s*Visibility\.Visible\s*\)\s*\{\s*return\s*;",
+            showFail.Groups["body"].Value);
 
         // Dropped enqueue: conditional reset only when arm still matches this epoch.
         Assert.Matches(
@@ -329,7 +385,7 @@ public sealed class SmoothStillLoadSequencerTests
 
         // Tick _gpuUnavailable branch must re-raise (dead GPU after dropped page).
         Assert.Matches(
-            @"if\s*\(\s*_gpuUnavailable\s*\)\s*\{[^}]*RaiseNeedLegacyFallback\(\s*CatalogStore\.DataDir\(\)\s*,\s*""gpu_unavailable""\s*\)",
+            @"if\s*\(\s*_gpuUnavailable\s*\)\s*\{[^}]*RaiseNeedLegacyFallback\(\s*CatalogStore\.DataDir\(\)\s*,\s*SmoothArmPreview\.LoadFailureReason\.GpuUnavailable\s*\)",
             cs);
     }
 

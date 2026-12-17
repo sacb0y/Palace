@@ -104,6 +104,52 @@ public sealed class SmoothTileSessionTests
         Assert.InRange(wr / Math.Max(1e-6f, working.WorkingRgba[si]), 0.98f, 1.02f);
     }
 
+    [Fact]
+    public async Task StripSession_BuildsTileCoarserThanCoarse()
+    {
+        const int w = 3000;
+        const int h = 1600;
+        using var decode = new SmoothWorkingDecode();
+        var working = await decode.DecodeStripToRgba16FAsync(
+            w, h, (x, y) => (0.4f, 0.2f, 0.1f, 1f));
+        Assert.NotNull(working);
+        Assert.False(working!.HasFloatWorking);
+
+        var session = new SmoothTileSession(w, h, availableVramBytes: 1L << 30);
+        Assert.True(session.CoarseLevel >= 1);
+        Assert.True(session.MaxLevel > session.CoarseLevel);
+        _ = await session.BuildFromWorkingAsync(working, CancellationToken.None);
+
+        var coarser = new SmoothTileId(session.CoarseLevel + 1, 0, 0);
+        Assert.False(session.Cpu.TryGet(coarser, out _));
+        Assert.True(session.TryEnsureCpuTile(coarser));
+        Assert.True(session.Cpu.TryGet(coarser, out var bytes));
+        Assert.Equal(SmoothTileMath.BytesPerTileRgba16F(), bytes.Length);
+    }
+
+    [Fact]
+    public async Task StripSession_BuildsTwoLevelsAboveCoarse_ByRecursing()
+    {
+        const int w = 3000;
+        const int h = 1600;
+        using var decode = new SmoothWorkingDecode();
+        var working = await decode.DecodeStripToRgba16FAsync(
+            w, h, (x, y) => (0.4f, 0.2f, 0.1f, 1f));
+        Assert.NotNull(working);
+
+        var session = new SmoothTileSession(w, h, availableVramBytes: 1L << 30);
+        Assert.True(session.MaxLevel >= session.CoarseLevel + 2);
+        _ = await session.BuildFromWorkingAsync(working!, CancellationToken.None);
+
+        var twoUp = new SmoothTileId(session.CoarseLevel + 2, 0, 0);
+        var oneUp = new SmoothTileId(session.CoarseLevel + 1, 0, 0);
+        Assert.False(session.Cpu.TryGet(oneUp, out _));
+        Assert.True(session.TryEnsureCpuTile(twoUp));
+        Assert.True(session.Cpu.TryGet(twoUp, out var bytes));
+        Assert.Equal(SmoothTileMath.BytesPerTileRgba16F(), bytes.Length);
+        Assert.True(session.Cpu.TryGet(oneUp, out _));
+    }
+
     private static float HalfBitsToFloat(byte lo, byte hi) =>
         (float)BitConverter.UInt16BitsToHalf((ushort)(lo | (hi << 8)));
 }

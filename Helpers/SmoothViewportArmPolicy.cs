@@ -346,8 +346,21 @@ public static class SmoothArmingWatchdog
     /// <summary>No decode progress for this long while Arming → act.</summary>
     public const int StallMs = 20_000;
 
+    /// <summary>
+    /// An in-flight Working decode may hide a stall this long. Longer than
+    /// <see cref="StallMs"/> so a healthy 18–25 s decode is not cancelled.
+    /// </summary>
+    public const int DecodeStallMs = 60_000;
+
     /// <summary>One automatic reload before Failed.</summary>
     public const int MaxReloads = 1;
+
+    /// <summary>
+    /// An in-flight decode may hide a stall only until <see cref="StallMs"/>.
+    /// A hung decode must not suppress the watchdog forever.
+    /// </summary>
+    public static bool DecodeSuppressesWatchdog(bool decodeInFlight, double decodeElapsedMs) =>
+        decodeInFlight && decodeElapsedMs < DecodeStallMs;
 
     public static bool ShouldReload(
         bool isArming,

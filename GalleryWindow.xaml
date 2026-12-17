@@ -348,6 +348,16 @@
                             <TextBlock VerticalAlignment="Center" Text="Fill" />
                         </StackPanel>
                     </Button>
+                    <TextBlock
+                        x:Name="TxtGalleryWindowPreviewZoom"
+                        Margin="4,0,0,0"
+                        VerticalAlignment="Center"
+                        AutomationProperties.AutomationId="TxtGalleryWindowPreviewZoom"
+                        AutomationProperties.Name="Preview zoom"
+                        FontSize="12"
+                        FontWeight="SemiBold"
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Visibility="Collapsed" />
                 </StackPanel>
                 <StackPanel
                     Margin="0,16,16,0"
