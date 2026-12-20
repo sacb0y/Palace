@@ -156,14 +156,15 @@ public sealed partial class GalleryWindow : Window
 
     public static GalleryWindow? FindOpenWindow()
     {
-        var mesh = new bool[OpenWindows.Count];
-        for (var i = 0; i < OpenWindows.Count; i++)
+        foreach (var window in OpenWindows)
         {
-            mesh[i] = OpenWindows[i].Gallery.IsMesh;
+            if (window.Gallery.IsMesh)
+            {
+                return window;
+            }
         }
 
-        var index = GalleryWindowShow.IndexOfReusableMeshWindow(mesh);
-        return index >= 0 ? OpenWindows[index] : null;
+        return null;
     }
 
     public void BringForward()
@@ -184,7 +185,7 @@ public sealed partial class GalleryWindow : Window
     /// </summary>
     public bool ShowFromLibrary(string assetId, Func<GalleryViewModel?> rebuild)
     {
-        if (GalleryWindowShow.ShouldRetarget(Gallery.ContainsAsset(assetId))
+        if (Gallery.ContainsAsset(assetId)
             && Gallery.TryShowAsset(assetId))
         {
             UpdateMedia();

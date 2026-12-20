@@ -3419,6 +3419,7 @@
                                 <TextBlock
                                     x:Name="TxtLibraryMeshName"
                                     HorizontalAlignment="Center"
+                                    Foreground="{ThemeResource ViewerOverlayButtonGlyphBrush}"
                                     Style="{StaticResource BodyStrongTextBlockStyle}"
                                     TextAlignment="Center"
                                     TextTrimming="None"
@@ -3426,7 +3427,7 @@
                                 <TextBlock
                                     x:Name="TxtLibraryMeshMeta"
                                     HorizontalAlignment="Center"
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Foreground="{ThemeResource ViewerOverlayButtonGlyphBrush}"
                                     Style="{StaticResource CaptionTextBlockStyle}"
                                     TextAlignment="Center" />
                                 <Button
