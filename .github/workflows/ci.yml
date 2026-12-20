@@ -59,32 +59,16 @@ jobs:
         id: cache-diligent
         uses: actions/cache/restore@v4
         with:
-          path: |
-            Native/smooth/build/_deps
-            Native/mesh3d/build/_deps
-          key: palace-smooth-diligent-v2.5.6-mt-${{ hashFiles('Native/smooth/CMakeLists.txt', 'Native/cmake/PalaceDiligent.cmake', 'Native/smooth/src/**', 'Native/smooth/include/**') }}
+          path: Native/gpu/build/_deps
+          key: palace-gpu-diligent-v2.5.6-mt-${{ hashFiles('Native/gpu/CMakeLists.txt', 'Native/cmake/PalaceDiligent.cmake', 'Native/gpu/src/**', 'Native/gpu/include/**', 'Native/smooth/src/**', 'Native/smooth/include/**', 'Native/mesh3d/src/**', 'Native/mesh3d/include/**') }}
 
-      # Smooth Viewer V0: Diligent presenter DLL (FetchContent DiligentCore).
-      # In-tree build/_deps is gitignored + DefaultItemExcluded (no SharpGen / Diligent.NET).
-      # --target palace_smooth: static engines only (shared Diligent DLLs EXCLUDE_FROM_ALL).
-      - name: Build palace_smooth.dll (Diligent)
+      # One Diligent runtime for still and 3D. Shared Diligent DLLs stay EXCLUDE_FROM_ALL.
+      - name: Build palace_gpu.dll (Diligent)
         id: build-smooth
         shell: pwsh
         run: |
-          $build = "Native/smooth/build"
-          cmake -S Native/smooth -B $build -A x64 -DCMAKE_BUILD_TYPE=Release -DPALACE_SMOOTH_WITH_DILIGENT=ON
-          cmake --build $build --config Release --parallel --target palace_smooth
-          New-Item -ItemType Directory -Force -Path Native/smooth/win-x64 | Out-Null
-          $dll = Get-ChildItem -Path $build -Recurse -Filter palace_smooth.dll | Select-Object -First 1
-          if (-not $dll) { throw "palace_smooth.dll not found after cmake build" }
-          Copy-Item -Force $dll.FullName Native/smooth/win-x64/palace_smooth.dll
-          Write-Host "Packaged $($dll.FullName) -> Native/smooth/win-x64/palace_smooth.dll"
-
-      - name: Build palace_mesh3d.dll (Diligent + ufbx)
-        shell: pwsh
-        run: |
-          $build = "Native/mesh3d/build"
-          cmake -S Native/mesh3d -B $build -A x64 -DCMAKE_BUILD_TYPE=Release -DPALACE_MESH3D_WITH_DILIGENT=ON
+          $build = "Native/gpu/build"
+          cmake -S Native/gpu -B $build -A x64 -DCMAKE_BUILD_TYPE=Release
           $hlsl = (Get-Content -Raw "Native/mesh3d/shaders/MeshSurface.hlsl") -replace "`r`n", "`n"
           $header = (Get-Content -Raw (Join-Path $build "mesh_shader_src.h")) -replace "`r`n", "`n"
           $start = $header.IndexOf("R`"HLSL(`n")
@@ -92,20 +76,18 @@ jobs:
           if ($start -lt 0 -or $end -lt 0) { throw "generated mesh_shader_src.h is missing the embedded shader" }
           $embedded = $header.Substring($start + 8, $end - ($start + 8))
           if ($embedded.Trim() -ne $hlsl.Trim()) { throw "generated mesh_shader_src.h does not match MeshSurface.hlsl" }
-          cmake --build $build --config Release --parallel --target palace_mesh3d
-          New-Item -ItemType Directory -Force -Path Native/mesh3d/win-x64 | Out-Null
-          $dll = Get-ChildItem -Path $build -Recurse -Filter palace_mesh3d.dll | Select-Object -First 1
-          if (-not $dll) { throw "palace_mesh3d.dll not found after cmake build" }
-          Copy-Item -Force $dll.FullName Native/mesh3d/win-x64/palace_mesh3d.dll
-          Write-Host "Packaged $($dll.FullName) -> Native/mesh3d/win-x64/palace_mesh3d.dll"
+          cmake --build $build --config Release --parallel --target palace_gpu
+          New-Item -ItemType Directory -Force -Path Native/gpu/win-x64 | Out-Null
+          $dll = Get-ChildItem -Path $build -Recurse -Filter palace_gpu.dll | Select-Object -First 1
+          if (-not $dll) { throw "palace_gpu.dll not found after cmake build" }
+          Copy-Item -Force $dll.FullName Native/gpu/win-x64/palace_gpu.dll
+          Write-Host "Packaged $($dll.FullName) -> Native/gpu/win-x64/palace_gpu.dll"
 
       - name: Save DiligentCore _deps cache
         if: always() && steps.cache-diligent.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
-          path: |
-            Native/smooth/build/_deps
-            Native/mesh3d/build/_deps
+          path: Native/gpu/build/_deps
           key: ${{ steps.cache-diligent.outputs.cache-primary-key }}
 
       # V1/V2 evidence: FXC cs_5_0 mip + vs/ps_5_0 SmoothImage (ToneMap include).
@@ -143,10 +125,10 @@ jobs:
 
       # Runtime HLSL uses D3DCompile (d3dcompiler) / Diligent FXC path — no dxcompiler/dxil package.
       # Static CRT: refuse MSVCP140 / VCRUNTIME140*; also refuse Diligent shared / DXC DLLs.
-      - name: Verify palace_smooth.dll dependents
+      - name: Verify palace_gpu.dll dependents
         shell: pwsh
         run: |
-          $dll = Resolve-Path "Native/smooth/win-x64/palace_smooth.dll"
+          $dll = Resolve-Path "Native/gpu/win-x64/palace_gpu.dll"
           $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
           $vs = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
           $dumpbin = Get-ChildItem -Path $vs -Recurse -Filter dumpbin.exe |
@@ -161,7 +143,7 @@ jobs:
           )
           foreach ($name in $bad) {
             if ($out -match [regex]::Escape($name)) {
-              throw "palace_smooth.dll must not depend on $name (got: matched in dumpbin output)"
+              throw "palace_gpu.dll must not depend on $name (got: matched in dumpbin output)"
             }
           }
           foreach ($need in @('d3d12.dll', 'dxgi.dll', 'd3dcompiler')) {
@@ -172,7 +154,7 @@ jobs:
           # Release must not contain RemoveDevice evidence hooks (PSV_TEST_HOOKS is Debug-only).
           $strings = & $dumpbin.FullName /STRINGS $dll.Path 2>&1 | Out-String
           if ($strings -match 'RemoveDevice invoked') {
-            throw "Release palace_smooth.dll must not contain RemoveDevice hook strings (PSV_TEST_HOOKS leak)"
+            throw "Release palace_gpu.dll must not contain RemoveDevice hook strings (PSV_TEST_HOOKS leak)"
           }
           Write-Host "OK: Release DLL has no RemoveDevice hook strings"
 
@@ -202,7 +184,7 @@ jobs:
           /restore
 
       # SideloadOnly writes Palace_*.msix (zip), not an expanded AppX folder.
-      - name: Verify palace_smooth.dll at Appx package root
+      - name: Verify palace_gpu.dll at Appx package root
         shell: pwsh
         run: |
           $msix = Get-ChildItem -Path Artifacts\Msix -Recurse -Filter *.msix -ErrorAction SilentlyContinue |
@@ -216,12 +198,16 @@ jobs:
             $names = @($zip.Entries | ForEach-Object { ($_.FullName -replace '\\', '/').TrimStart('/') })
             $dlls = $names | Where-Object { $_ -match '\.dll$' }
             Write-Host "MSIX root-ish DLLs:"; $dlls | Where-Object { $_ -notmatch '/' } | ForEach-Object { Write-Host "  $_" }
-            $root = $names | Where-Object { $_ -eq 'palace_smooth.dll' }
+            $root = $names | Where-Object { $_ -eq 'palace_gpu.dll' }
             if (-not $root) {
-              $any = $names | Where-Object { $_ -match '(^|/)palace_smooth\.dll$' }
-              throw "palace_smooth.dll not at MSIX package root. Found: $($any -join '; ')"
+              $any = $names | Where-Object { $_ -match '(^|/)palace_gpu\.dll$' }
+              throw "palace_gpu.dll not at MSIX package root. Found: $($any -join '; ')"
             }
-            Write-Host "OK: palace_smooth.dll at MSIX package root"
+            Write-Host "OK: palace_gpu.dll at MSIX package root"
+            $dupSmooth = @($names | Where-Object { $_ -match 'palace_smooth\.dll$|palace_mesh3d\.dll$' })
+            if ($dupSmooth.Count -ne 0) {
+              throw "MSIX must not ship a second Diligent presenter DLL. Found: $($dupSmooth -join '; ')"
+            }
             $thumbHits = @($names | Where-Object { $_ -eq "Assets/Backgrounds/ribbons-dark-thumb.jpg" })
             if ($thumbHits.Count -ne 1) {
               $anyThumb = @($names | Where-Object { $_ -match "ribbons-dark-thumb\.jpg$" })
@@ -245,10 +231,10 @@ jobs:
           } finally {
             $zip.Dispose()
           }
-          $binDll = Get-ChildItem -Path bin -Recurse -Filter palace_smooth.dll -ErrorAction SilentlyContinue |
+          $binDll = Get-ChildItem -Path bin -Recurse -Filter palace_gpu.dll -ErrorAction SilentlyContinue |
             Where-Object { Test-Path (Join-Path $_.DirectoryName 'Palace.exe') } |
             Select-Object -First 1
-          if (-not $binDll) { throw "palace_smooth.dll missing from bin output beside Palace.exe" }
+          if (-not $binDll) { throw "palace_gpu.dll missing from bin output beside Palace.exe" }
           Write-Host "OK: $($binDll.FullName)"
 
       - name: Test

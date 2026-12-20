@@ -153,6 +153,8 @@
     <Compile Include="..\Helpers\MeshPaging.cs" Link="MeshPaging.cs" />
     <Compile Include="..\Helpers\MeshBackground.cs" Link="MeshBackground.cs" />
     <Compile Include="..\Helpers\LibraryMeshCard.cs" Link="LibraryMeshCard.cs" />
+    <Compile Include="..\Helpers\GpuCompositionPolicy.cs" Link="GpuCompositionPolicy.cs" />
+    <Compile Include="..\Helpers\GpuCompositionHold.cs" Link="GpuCompositionHold.cs" />
     <Compile Include="..\Helpers\MeshViewerSession.cs" Link="MeshViewerSession.cs" />
     <Compile Include="..\Helpers\MeshGpuSlot.cs" Link="MeshGpuSlot.cs" />
     <Compile Include="..\Helpers\MeshSlotClient.cs" Link="MeshSlotClient.cs" />
@@ -300,7 +302,7 @@
   <ItemGroup>
     <None Include="Fixtures\exr\*.exr" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Fixtures\mesh\*" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="..\Native\mesh3d\win-x64\palace_mesh3d.dll" Link="palace_mesh3d.dll" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\Native\mesh3d\win-x64\palace_mesh3d.dll')" />
+    <None Include="..\Native\gpu\win-x64\palace_gpu.dll" Link="palace_gpu.dll" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\Native\gpu\win-x64\palace_gpu.dll')" />
     <None Include="Fixtures\jxl\*.jxl" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Fixtures\imaging\**\*" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\Native\openexr\win-x64\palace_exr.dll" Link="palace_exr.dll" CopyToOutputDirectory="PreserveNewest" Condition="'$(OS)' == 'Windows_NT'" />

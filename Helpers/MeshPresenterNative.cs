@@ -3,10 +3,10 @@ using System.Text;
 
 namespace Palace.Helpers;
 
-/// <summary>P/Invoke for <c>palace_mesh3d.dll</c>. Missing DLL leaves the mesh placeholder.</summary>
+/// <summary>P/Invoke for the 3D exports in <c>palace_gpu.dll</c>. Missing DLL leaves the mesh placeholder.</summary>
 public static class MeshPresenterNative
 {
-    public const string Lib = "palace_mesh3d";
+    public const string Lib = "palace_gpu";
 
     public static bool IsAvailable
     {

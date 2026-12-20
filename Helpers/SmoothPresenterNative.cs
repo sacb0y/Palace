@@ -10,7 +10,7 @@ namespace Palace.Helpers;
 /// </summary>
 public static class SmoothPresenterNative
 {
-    public const string Lib = "palace_smooth";
+    public const string Lib = "palace_gpu";
 
     public enum StatusCode
     {
@@ -128,7 +128,7 @@ public static class SmoothPresenterNative
     public static string AvailabilityCaption =>
         IsAvailable
             ? $"palace_smooth {Version}"
-            : "palace_smooth.dll not built (cmake Native/smooth on x64 Windows)";
+            : "palace_gpu.dll not built (cmake Native/gpu on x64 Windows)";
 
     public static bool IsSupportedArchitecture =>
         RuntimeInformation.ProcessArchitecture is Architecture.X64;

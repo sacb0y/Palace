@@ -204,7 +204,7 @@ public sealed class SmoothPresenterPackagingTests
             SmoothPresenterPackaging.ExpectedNativePath(root),
             StringComparison.OrdinalIgnoreCase);
         Assert.Contains(
-            Path.Combine("Native", "smooth", "win-x64"),
+            Path.Combine("Native", "gpu", "win-x64"),
             SmoothPresenterPackaging.ExpectedNativePath(root),
             StringComparison.OrdinalIgnoreCase);
     }

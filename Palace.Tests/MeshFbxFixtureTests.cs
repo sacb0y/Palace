@@ -19,7 +19,7 @@ public sealed class MeshFbxFixtureTests
     [WindowsMeshFact]
     public void Shipping_loader_converts_the_z_up_centimetre_box_onto_each_axis()
     {
-        Assert.True(MeshPresenterNative.IsAvailable, "palace_mesh3d.dll must load on Windows CI.");
+        Assert.True(MeshPresenterNative.IsAvailable, "palace_gpu.dll must load on Windows CI.");
         var parsed = MeshPresenterNative.ParseFbx(Fixture("z-up-cm-box.fbx"), out var info, out var error);
         Assert.True(parsed != 0, error);
         try
@@ -41,7 +41,7 @@ public sealed class MeshFbxFixtureTests
     [WindowsMeshFact]
     public void Shipping_loader_opens_the_cc0_binary_character()
     {
-        Assert.True(MeshPresenterNative.IsAvailable, "palace_mesh3d.dll must load on Windows CI.");
+        Assert.True(MeshPresenterNative.IsAvailable, "palace_gpu.dll must load on Windows CI.");
         var parsed = MeshPresenterNative.ParseFbx(Fixture("kenney-character-small.fbx"), out var info, out var error);
         Assert.True(parsed != 0, error);
         try
@@ -59,7 +59,7 @@ public sealed class MeshFbxFixtureTests
     [WindowsMeshFact]
     public void Shipping_loader_opens_the_cc0_floor_half()
     {
-        Assert.True(MeshPresenterNative.IsAvailable, "palace_mesh3d.dll must load on Windows CI.");
+        Assert.True(MeshPresenterNative.IsAvailable, "palace_gpu.dll must load on Windows CI.");
         var parsed = MeshPresenterNative.ParseFbx(Fixture("kenney-floor-half.fbx"), out var info, out var error);
         Assert.True(parsed != 0, error);
         try
@@ -88,7 +88,7 @@ public sealed class MeshFbxFixtureTests
     [WindowsMeshFact]
     public void Shipping_loader_reports_a_file_with_no_mesh()
     {
-        Assert.True(MeshPresenterNative.IsAvailable, "palace_mesh3d.dll must load on Windows CI.");
+        Assert.True(MeshPresenterNative.IsAvailable, "palace_gpu.dll must load on Windows CI.");
         var parsed = MeshPresenterNative.ParseFbx(Fixture("no-mesh.fbx"), out var info, out var error);
         Assert.Equal(0, parsed);
         Assert.Contains("no mesh", error, StringComparison.OrdinalIgnoreCase);
@@ -98,7 +98,7 @@ public sealed class MeshFbxFixtureTests
     [WindowsMeshFact]
     public void Shipping_loader_opens_a_multi_take_mesh()
     {
-        Assert.True(MeshPresenterNative.IsAvailable, "palace_mesh3d.dll must load on Windows CI.");
+        Assert.True(MeshPresenterNative.IsAvailable, "palace_gpu.dll must load on Windows CI.");
         var parsed = MeshPresenterNative.ParseFbx(Fixture("multi-take-box.fbx"), out var info, out var error);
         Assert.True(parsed != 0, error);
         try
@@ -116,7 +116,7 @@ public sealed class MeshFbxFixtureTests
     [WindowsMeshFact]
     public void Shipping_loader_reports_a_missing_texture_and_accepts_one_beside_the_file()
     {
-        Assert.True(MeshPresenterNative.IsAvailable, "palace_mesh3d.dll must load on Windows CI.");
+        Assert.True(MeshPresenterNative.IsAvailable, "palace_gpu.dll must load on Windows CI.");
         var missing = MeshPresenterNative.ParseFbx(Fixture("textured-box.fbx"), out var missingInfo, out var missingError);
         Assert.True(missing != 0, missingError);
         try
@@ -179,7 +179,7 @@ public sealed class MeshFbxFixtureTests
     [WindowsMeshFact]
     public void Shipping_loader_applies_geometric_translation_between_parts()
     {
-        Assert.True(MeshPresenterNative.IsAvailable, "palace_mesh3d.dll must load on Windows CI.");
+        Assert.True(MeshPresenterNative.IsAvailable, "palace_gpu.dll must load on Windows CI.");
         var parsed = MeshPresenterNative.ParseFbx(Fixture("pivot-pair.fbx"), out var info, out var error);
         Assert.True(parsed != 0, error);
         try
@@ -196,7 +196,7 @@ public sealed class MeshFbxFixtureTests
     [WindowsMeshFact]
     public void Shipping_loader_uses_a_white_factor_for_a_texture_only_material()
     {
-        Assert.True(MeshPresenterNative.IsAvailable, "palace_mesh3d.dll must load on Windows CI.");
+        Assert.True(MeshPresenterNative.IsAvailable, "palace_gpu.dll must load on Windows CI.");
         var dir = Path.Combine(Path.GetTempPath(), "palace-mesh-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dir);
         try
@@ -245,7 +245,7 @@ public sealed class MeshFbxFixtureTests
     [WindowsMeshFact]
     public void Shipping_loader_rejects_absolute_unc_and_parent_texture_paths()
     {
-        Assert.True(MeshPresenterNative.IsAvailable, "palace_mesh3d.dll must load on Windows CI.");
+        Assert.True(MeshPresenterNative.IsAvailable, "palace_gpu.dll must load on Windows CI.");
         var root = Path.Combine(Path.GetTempPath(), "palace-mesh-" + Guid.NewGuid().ToString("N"));
         var model = Path.Combine(root, "model");
         Directory.CreateDirectory(model);
@@ -278,7 +278,7 @@ public sealed class MeshFbxFixtureTests
     [WindowsMeshFact]
     public void Shipping_loader_counts_a_repeated_missing_texture_once()
     {
-        Assert.True(MeshPresenterNative.IsAvailable, "palace_mesh3d.dll must load on Windows CI.");
+        Assert.True(MeshPresenterNative.IsAvailable, "palace_gpu.dll must load on Windows CI.");
         var dir = Path.Combine(Path.GetTempPath(), "palace-mesh-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dir);
         try
@@ -327,7 +327,7 @@ public sealed class MeshFbxFixtureTests
     [WindowsMeshFact]
     public void Shipping_loader_does_not_retry_an_empty_file_as_an_animation_failure()
     {
-        Assert.True(MeshPresenterNative.IsAvailable, "palace_mesh3d.dll must load on Windows CI.");
+        Assert.True(MeshPresenterNative.IsAvailable, "palace_gpu.dll must load on Windows CI.");
         var empty = Path.Combine(Path.GetTempPath(), "palace-empty-" + Guid.NewGuid().ToString("N") + ".fbx");
         File.WriteAllBytes(empty, []);
         try
@@ -393,7 +393,7 @@ public sealed class MeshFbxFixtureTests
     [WindowsMeshFact]
     public void Shipping_loader_rejects_an_empty_fbx()
     {
-        Assert.True(MeshPresenterNative.IsAvailable, "palace_mesh3d.dll must load on Windows CI.");
+        Assert.True(MeshPresenterNative.IsAvailable, "palace_gpu.dll must load on Windows CI.");
         var empty = Path.Combine(Path.GetTempPath(), "palace-empty-" + Guid.NewGuid().ToString("N") + ".fbx");
         File.WriteAllBytes(empty, []);
         try
