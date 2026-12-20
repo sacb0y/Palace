@@ -16,6 +16,8 @@ namespace Palace.Pages;
 /// <summary>Library page: folder tree menu, inline folder name editor, and dragging tiles onto folders.</summary>
 public sealed partial class LibraryPage
 {
+    private readonly HashSet<FolderNode> _folderEditDirty = [];
+
     private bool _lastPressWasMouse = true;
     private bool _lastPressWasTouch;
     /// <summary>Touch long-press is select — suppress the ItemContainer context flyout.</summary>
@@ -129,7 +131,20 @@ public sealed partial class LibraryPage
     {
         if (sender is TextBox box)
         {
+            if (NodeOf(box) is { } node)
+            {
+                _folderEditDirty.Remove(node);
+            }
+
             FocusEditorSoon(box);
+        }
+    }
+
+    private void FolderEditor_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (sender is TextBox box && NodeOf(box) is { } node)
+        {
+            _folderEditDirty.Add(node);
         }
     }
 
@@ -167,6 +182,7 @@ public sealed partial class LibraryPage
         if (e.Key == VirtualKey.Escape)
         {
             e.Handled = true;
+            _folderEditDirty.Remove(node);
             ViewModel.CancelFolderEdit(node);
             TreFolders.Focus(FocusState.Programmatic);
         }
@@ -178,6 +194,7 @@ public sealed partial class LibraryPage
             {
                 if (await ViewModel.CommitFolderEditAsync(node, text, keepOpenOnError: true))
                 {
+                    _folderEditDirty.Remove(node);
                     TreFolders.Focus(FocusState.Programmatic);
                 }
             });
@@ -317,6 +334,14 @@ public sealed partial class LibraryPage
                 return;
             }
 
+            // Context menu close / first focus hop must not create with the default placeholder before typing.
+            if (node.IsPending && !_folderEditDirty.Contains(node))
+            {
+                FocusEditorSoon(box);
+                return;
+            }
+
+            _folderEditDirty.Remove(node);
             var text = box.Text;
             await ErrorReporter.RunAsync("Folder name", ViewModel.Notify,
                 () => ViewModel.CommitFolderEditAsync(node, text, keepOpenOnError: false));

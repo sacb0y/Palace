@@ -100,7 +100,7 @@ public partial class LibraryViewModel
     private void ReplaceFolderTree(IReadOnlyList<FolderNode> roots)
     {
         // Keep an in-progress New folder / rename editor; a concurrent refresh must not wipe it.
-        if (HasFolderEditInProgress(FolderTree))
+        if (FolderTreeEditGate.HasEditInProgress(FolderTree, n => n.Children))
         {
             return;
         }
@@ -118,24 +118,6 @@ public partial class LibraryViewModel
 
         StampFolderSelection(SelectedFolder);
         NotifyAccentScan();
-    }
-
-    private static bool HasFolderEditInProgress(IEnumerable<FolderNode> nodes)
-    {
-        foreach (var node in nodes)
-        {
-            if (node.IsEditing || node.IsPending)
-            {
-                return true;
-            }
-
-            if (HasFolderEditInProgress(node.Children))
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     private static void ApplyCollapsed(IEnumerable<FolderNode> nodes, HashSet<string> collapsed)

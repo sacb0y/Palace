@@ -281,6 +281,7 @@
     <Compile Include="..\Helpers\MosaicMove.cs" Link="MosaicMove.cs" />
     <Compile Include="..\Helpers\FolderTreeBuilder.cs" Link="FolderTreeBuilder.cs" />
     <Compile Include="..\Helpers\FolderTreeVm.cs" Link="FolderTreeVm.cs" />
+    <Compile Include="..\Helpers\FolderTreeEditGate.cs" Link="FolderTreeEditGate.cs" />
     <Compile Include="..\Helpers\NaturalStringComparer.cs" Link="NaturalStringComparer.cs" />
     <Compile Include="..\Helpers\AssetDrag.cs" Link="AssetDrag.cs" />
     <Compile Include="..\Helpers\MosaicSectionScrollRestore.cs" Link="MosaicSectionScrollRestore.cs" />

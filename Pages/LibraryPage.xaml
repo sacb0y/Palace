@@ -668,6 +668,7 @@
                                     KeyDown="FolderEditor_KeyDown"
                                     Loaded="FolderEditor_Loaded"
                                     LostFocus="FolderEditor_LostFocus"
+                                    TextChanged="FolderEditor_TextChanged"
                                     Tag="{x:Bind}"
                                     Text="{x:Bind EditName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                                 <Border
