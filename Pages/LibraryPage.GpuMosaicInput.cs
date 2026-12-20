@@ -228,8 +228,8 @@ public sealed partial class LibraryPage
             return fromTree;
         }
 
-        if ((uint)GpuMosaic.HitTestIndex(local.X, local.Y) is int hit and >= 0
-            && (uint)hit < (uint)ViewModel.Assets.Count)
+        var hit = GpuMosaic.HitTestIndex(local.X, local.Y);
+        if ((uint)hit < (uint)ViewModel.Assets.Count)
         {
             return ViewModel.Assets[hit];
         }
