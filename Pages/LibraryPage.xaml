@@ -44,38 +44,38 @@
                 Text="0 selected"
                 Visibility="Collapsed" />
             <MenuFlyoutSeparator Tag="MnuBatchHeaderSep" Visibility="Collapsed" />
-            <MenuFlyoutItem Tag="MnuKeep" Command="{x:Bind GetKeepSelectedCommand()}" Text="Keep" Visibility="Collapsed">
+            <MenuFlyoutItem Tag="MnuKeep" Command="{x:Bind pages:LibraryPage.GetKeepSelectedCommand()}" Text="Keep" Visibility="Collapsed">
                 <MenuFlyoutItem.Icon>
                     <ic:FluentIcon Icon="Checkmark" IconSize="Size16" IconVariant="Regular" />
                 </MenuFlyoutItem.Icon>
             </MenuFlyoutItem>
-            <MenuFlyoutItem Tag="MnuReject" Command="{x:Bind GetRejectSelectedCommand()}" Text="Reject" Visibility="Collapsed">
+            <MenuFlyoutItem Tag="MnuReject" Command="{x:Bind pages:LibraryPage.GetRejectSelectedCommand()}" Text="Reject" Visibility="Collapsed">
                 <MenuFlyoutItem.Icon>
                     <ic:FluentIcon Icon="Dismiss" IconSize="Size16" IconVariant="Regular" />
                 </MenuFlyoutItem.Icon>
             </MenuFlyoutItem>
-            <MenuFlyoutItem AutomationProperties.AutomationId="MnuOpen" Command="{x:Bind GetOpenOverlayCommand()}" Text="Open">
+            <MenuFlyoutItem AutomationProperties.AutomationId="MnuOpen" Command="{x:Bind pages:LibraryPage.GetOpenOverlayCommand()}" Text="Open">
                 <MenuFlyoutItem.Icon>
                     <ic:FluentIcon Icon="Open" IconSize="Size16" IconVariant="Regular" />
                 </MenuFlyoutItem.Icon>
             </MenuFlyoutItem>
-            <MenuFlyoutItem AutomationProperties.AutomationId="MnuOpenInNewWindow" Command="{x:Bind GetOpenInNewWindowCommand()}" Text="Open in new window">
+            <MenuFlyoutItem AutomationProperties.AutomationId="MnuOpenInNewWindow" Command="{x:Bind pages:LibraryPage.GetOpenInNewWindowCommand()}" Text="Open in new window">
                 <MenuFlyoutItem.Icon>
                     <ic:FluentIcon Icon="WindowNew" IconSize="Size16" IconVariant="Regular" />
                 </MenuFlyoutItem.Icon>
             </MenuFlyoutItem>
-            <MenuFlyoutItem AutomationProperties.AutomationId="MnuShowInExplorer" Command="{x:Bind GetShowInExplorerCommand()}" Text="Show in File Explorer">
+            <MenuFlyoutItem AutomationProperties.AutomationId="MnuShowInExplorer" Command="{x:Bind pages:LibraryPage.GetShowInExplorerCommand()}" Text="Show in File Explorer">
                 <MenuFlyoutItem.Icon>
                     <ic:FluentIcon Icon="FolderOpen" IconSize="Size16" IconVariant="Regular" />
                 </MenuFlyoutItem.Icon>
             </MenuFlyoutItem>
             <MenuFlyoutSeparator />
-            <MenuFlyoutItem AutomationProperties.AutomationId="MnuCopy" Command="{x:Bind GetCopyFilesCommand()}" Text="Copy">
+            <MenuFlyoutItem AutomationProperties.AutomationId="MnuCopy" Command="{x:Bind pages:LibraryPage.GetCopyFilesCommand()}" Text="Copy">
                 <MenuFlyoutItem.Icon>
                     <ic:FluentIcon Icon="Copy" IconSize="Size16" IconVariant="Regular" />
                 </MenuFlyoutItem.Icon>
             </MenuFlyoutItem>
-            <MenuFlyoutItem AutomationProperties.AutomationId="MnuCopyPath" Command="{x:Bind GetCopyPathCommand()}" Text="Copy path">
+            <MenuFlyoutItem AutomationProperties.AutomationId="MnuCopyPath" Command="{x:Bind pages:LibraryPage.GetCopyPathCommand()}" Text="Copy path">
                 <MenuFlyoutItem.Icon>
                     <ic:FluentIcon Icon="DocumentCopy" IconSize="Size16" IconVariant="Regular" />
                 </MenuFlyoutItem.Icon>
@@ -85,35 +85,35 @@
                     <ic:FluentIcon Icon="History" IconSize="Size16" IconVariant="Regular" />
                 </MenuFlyoutSubItem.Icon>
             </MenuFlyoutSubItem>
-            <MenuFlyoutItem AutomationProperties.AutomationId="MnuMoveToFolder" Command="{x:Bind GetMoveToFolderCommand()}" KeyboardAcceleratorTextOverride="M" Text="Move to folder…">
+            <MenuFlyoutItem AutomationProperties.AutomationId="MnuMoveToFolder" Command="{x:Bind pages:LibraryPage.GetMoveToFolderCommand()}" KeyboardAcceleratorTextOverride="M" Text="Move to folder…">
                 <MenuFlyoutItem.Icon>
                     <ic:FluentIcon Icon="FolderArrowRight" IconSize="Size16" IconVariant="Regular" />
                 </MenuFlyoutItem.Icon>
             </MenuFlyoutItem>
             <MenuFlyoutSeparator />
-            <MenuFlyoutItem AutomationProperties.AutomationId="MnuAddToRoom" Command="{x:Bind GetAddSelectionToRoomCommand()}" Text="Add to room">
+            <MenuFlyoutItem AutomationProperties.AutomationId="MnuAddToRoom" Command="{x:Bind pages:LibraryPage.GetAddSelectionToRoomCommand()}" Text="Add to room">
                 <MenuFlyoutItem.Icon>
                     <ic:FluentIcon Icon="Door" IconSize="Size16" IconVariant="Regular" />
                 </MenuFlyoutItem.Icon>
             </MenuFlyoutItem>
-            <MenuFlyoutItem AutomationProperties.AutomationId="MnuAddTag" Command="{x:Bind GetFocusAssignTagCommand()}" KeyboardAcceleratorTextOverride="T" Text="Add tags…">
+            <MenuFlyoutItem AutomationProperties.AutomationId="MnuAddTag" Command="{x:Bind pages:LibraryPage.GetFocusAssignTagCommand()}" KeyboardAcceleratorTextOverride="T" Text="Add tags…">
                 <MenuFlyoutItem.Icon>
                     <ic:FluentIcon Icon="Tag" IconSize="Size16" IconVariant="Regular" />
                 </MenuFlyoutItem.Icon>
             </MenuFlyoutItem>
             <MenuFlyoutSeparator />
-            <MenuFlyoutItem AutomationProperties.AutomationId="MnuDelete" Command="{x:Bind GetDeleteFilesCommand()}" Text="Delete">
+            <MenuFlyoutItem AutomationProperties.AutomationId="MnuDelete" Command="{x:Bind pages:LibraryPage.GetDeleteFilesCommand()}" Text="Delete">
                 <MenuFlyoutItem.Icon>
                     <ic:FluentIcon Icon="Delete" IconSize="Size16" IconVariant="Regular" />
                 </MenuFlyoutItem.Icon>
             </MenuFlyoutItem>
             <MenuFlyoutSeparator Tag="MnuBatchTailSep" Visibility="Collapsed" />
-            <MenuFlyoutItem Tag="MnuSelectAll" Command="{x:Bind GetSelectAllVisibleCommand()}" Text="Select all" Visibility="Collapsed">
+            <MenuFlyoutItem Tag="MnuSelectAll" Command="{x:Bind pages:LibraryPage.GetSelectAllVisibleCommand()}" Text="Select all" Visibility="Collapsed">
                 <MenuFlyoutItem.Icon>
                     <ic:FluentIcon Icon="Multiselect" IconSize="Size16" IconVariant="Regular" />
                 </MenuFlyoutItem.Icon>
             </MenuFlyoutItem>
-            <MenuFlyoutItem Tag="MnuClearSelection" Command="{x:Bind GetClearSelectionAndExitCommand()}" Text="Clear selection" Visibility="Collapsed">
+            <MenuFlyoutItem Tag="MnuClearSelection" Command="{x:Bind pages:LibraryPage.GetClearSelectionAndExitCommand()}" Text="Clear selection" Visibility="Collapsed">
                 <MenuFlyoutItem.Icon>
                     <ic:FluentIcon Icon="DismissCircle" IconSize="Size16" IconVariant="Regular" />
                 </MenuFlyoutItem.Icon>
