@@ -30,7 +30,7 @@
             </Style>
         </DropDownButton.Style>
         <StackPanel Orientation="Horizontal" Spacing="6">
-            <ic:FluentIcon Icon="Layer" IconSize="Size16" IconVariant="Regular" />
+            <ic:FluentIcon Icon="Color" IconSize="Size16" IconVariant="Regular" />
             <TextBlock VerticalAlignment="Center" Text="{x:Bind Gallery.ChannelToolbarLabel, Mode=OneWay}" />
         </StackPanel>
         <DropDownButton.Flyout>
