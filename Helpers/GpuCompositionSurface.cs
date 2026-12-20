@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 using Microsoft.UI.Composition;
 using WinRT;
 using WinRT.Interop;
-using Windows.Graphics.DirectX;
+using Microsoft.Graphics.DirectX;
 
 namespace Palace.Helpers;
 
