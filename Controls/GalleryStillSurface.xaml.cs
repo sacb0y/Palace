@@ -2741,9 +2741,9 @@ public sealed partial class GalleryStillSurface : UserControl
 
     private async Task RefreshSdrChannelAsync()
     {
-        GalleryViewModel? gallery;
-        string? path;
-        ImageChannelMode mode;
+        GalleryViewModel? gallery = null;
+        string? path = null;
+        var mode = ImageChannelMode.Rgb;
         await UiDispatch.RunAsync(() =>
         {
             gallery = _gallery;
