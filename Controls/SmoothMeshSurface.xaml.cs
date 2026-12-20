@@ -449,14 +449,7 @@ public sealed partial class SmoothMeshSurface : UserControl
         var path = _path;
         try
         {
-            if (!_slot.ClaimForLoad())
-            {
-                BrdMeshWarning.Visibility = Visibility.Collapsed;
-                _drawDirty = false;
-                ShowPlaceholder("Close the other 3D view to preview here");
-                MeshDetailsCleared?.Invoke();
-                return;
-            }
+            _slot.ClaimForLoad();
 
             if (!EnsureAttached() || _native == 0 || !_attached)
             {

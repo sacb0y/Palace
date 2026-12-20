@@ -1,4 +1,5 @@
 #include "mesh_internal.hpp"
+#include "gpu_runtime.hpp"
 #include "mesh_shader_src.h"
 
 #include <algorithm>
@@ -163,77 +164,28 @@ void MeshSetError(MeshHost* host, const char* msg)
 
 bool MeshInitDevice(MeshHost* host, int prefer)
 {
-    auto try12 = [&]() -> bool {
-        HRESULT hr = D3D12CreateDevice(nullptr, D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(&host->d3d12Device));
-        if (FAILED(hr) || !host->d3d12Device) {
-            return false;
-        }
-        if (host->d3d12Device->GetDeviceRemovedReason() != S_OK) {
-            host->d3d12Device.Reset();
-            return false;
-        }
-        D3D12_COMMAND_QUEUE_DESC qd{};
-        qd.Type = D3D12_COMMAND_LIST_TYPE_DIRECT;
-        hr = host->d3d12Device->CreateCommandQueue(&qd, IID_PPV_ARGS(&host->d3d12Queue));
-        if (FAILED(hr)) {
-            return false;
-        }
-        auto* factory = GetEngineFactoryD3D12();
-        if (!factory) {
-            return false;
-        }
-        factory->LoadD3D12();
-        RefCntAutoPtr<ICommandQueueD3D12> cmdQueue;
-        factory->CreateCommandQueueD3D12(host->d3d12Device.Get(), host->d3d12Queue.Get(), nullptr, &cmdQueue);
-        if (!cmdQueue) {
-            return false;
-        }
-        EngineD3D12CreateInfo ci{};
-        ICommandQueueD3D12* queues[] = {cmdQueue};
-        IDeviceContext* contexts[1] = {};
-        factory->AttachToD3D12Device(host->d3d12Device.Get(), 1, queues, ci, &host->device, contexts);
-        if (!host->device || !contexts[0]) {
-            return false;
-        }
-        host->context.Attach(contexts[0]);
-        host->backend = PM3_BACKEND_D3D12;
-        return true;
-    };
-
-    auto try11 = [&]() -> bool {
-        auto* factory = GetEngineFactoryD3D11();
-        if (!factory) {
-            return false;
-        }
-        EngineD3D11CreateInfo ci{};
-        IDeviceContext* contexts[1] = {};
-        factory->CreateDeviceAndContextsD3D11(ci, &host->device, contexts);
-        if (!host->device || !contexts[0]) {
-            return false;
-        }
-        host->context.Attach(contexts[0]);
-        RefCntAutoPtr<IRenderDeviceD3D11> device11(host->device, IID_RenderDeviceD3D11);
-        if (!device11) {
-            return false;
-        }
-        host->d3d11Device = device11->GetD3D11Device();
-        if (host->d3d11Device) {
-            host->d3d11Device->GetImmediateContext(&host->d3d11Context);
-        }
-        host->backend = PM3_BACKEND_D3D11;
-        return true;
-    };
-
-    bool ok = false;
-    if (prefer == PM3_BACKEND_D3D11) {
-        ok = try11();
-    } else if (prefer == PM3_BACKEND_D3D12) {
-        ok = try12();
-    } else {
-        ok = try12() || try11();
+    GpuDeviceView view{};
+    char error[160]{};
+    if (!GpuAttach(prefer, &view, error, sizeof(error))) {
+        MeshSetError(host, error[0] ? error : "shared GPU device failed");
+        return false;
     }
-    if (!ok) {
-        MeshSetError(host, "Diligent device create failed");
+    host->gpuAttached = true;
+    host->backend = view.backend;
+    host->d3d12Device = view.d3d12;
+    host->d3d12Queue = view.queue;
+    host->d3d11Device = view.d3d11;
+    host->d3d11Context = view.d3d11Context;
+    if (view.diligent) {
+        view.diligent->AddRef();
+        host->device.Attach(view.diligent);
+    }
+    if (view.context) {
+        view.context->AddRef();
+        host->context.Attach(view.context);
+    }
+    if (!host->device || !host->context) {
+        MeshSetError(host, "shared Diligent device missing");
         return false;
     }
     return MeshCreatePipelines(host);
@@ -721,6 +673,7 @@ PM3_API void pm3_destroy(void* raw)
 {
     auto* host = static_cast<MeshHost*>(raw);
     if (!host) return;
+    GpuLock();
 #if defined(PALACE_MESH3D_WITH_DILIGENT)
     MeshReleaseGpuMesh(host);
     MeshReleaseDepth(host);
@@ -746,7 +699,12 @@ PM3_API void pm3_destroy(void* raw)
     host->d3d11Device.Reset();
     host->d3d12Queue.Reset();
     host->d3d12Device.Reset();
+    if (host->gpuAttached) {
+        host->gpuAttached = false;
+        GpuDetach();
+    }
     delete host;
+    GpuUnlock();
 }
 
 PM3_API int pm3_create_composition_swapchain(void* raw, unsigned width, unsigned height, void** outSwap)
@@ -990,7 +948,10 @@ PM3_API int pm3_render(void* raw)
 {
     auto* host = static_cast<MeshHost*>(raw);
     if (!host) return PM3_BAD_ARGUMENT;
-    return MeshRender(host);
+    GpuLock();
+    const int status = MeshRender(host);
+    GpuUnlock();
+    return status;
 }
 
 PM3_API int pm3_mesh_info_get(void* raw, pm3_mesh_info* out)

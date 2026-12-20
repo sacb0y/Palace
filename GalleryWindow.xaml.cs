@@ -516,7 +516,7 @@ public sealed partial class GalleryWindow : Window
 
     private void OnGpuSlotReleasedForStill()
     {
-        if (_rebindingStill || Gallery.IsMesh || !UsesSmoothStill || _stillGpuToken != 0 || MeshGpuSlot.Owner is not null)
+        if (_rebindingStill || Gallery.IsMesh || !UsesSmoothStill || _stillGpuToken != 0)
         {
             return;
         }
@@ -594,16 +594,8 @@ public sealed partial class GalleryWindow : Window
         if (UsesSmoothStill)
         {
             _stillGpuToken = MeshGpuSlot.TryClaim(MeshGpuSlot.Still, _stillGpuToken);
-            if (_stillGpuToken == 0)
-            {
-                SrfSmoothStill.Bind(null);
-                SrfWindowStill.Bind(Gallery);
-            }
-            else
-            {
-                SrfWindowStill.Bind(null);
-                SrfSmoothStill.Bind(Gallery);
-            }
+            SrfWindowStill.Bind(null);
+            SrfSmoothStill.Bind(Gallery);
         }
         else
         {

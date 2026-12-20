@@ -8,12 +8,12 @@ namespace Palace.Helpers;
 /// </summary>
 public static class SmoothPresenterPackaging
 {
-    public const string DllFileName = "palace_smooth.dll";
-    public const string NativeRelativeDir = "Native/smooth/win-x64";
-    public const string CsprojContentSnippet = @"Native\smooth\win-x64\palace_smooth.dll";
+    public const string DllFileName = "palace_gpu.dll";
+    public const string NativeRelativeDir = "Native/gpu/win-x64";
+    public const string CsprojContentSnippet = @"Native\gpu\win-x64\palace_gpu.dll";
 
     public static string ExpectedNativePath(string repoRoot) =>
-        Path.Combine(repoRoot, "Native", "smooth", "win-x64", DllFileName);
+        Path.Combine(repoRoot, "Native", "gpu", "win-x64", DllFileName);
 
     public static bool CsprojPackagesDll(string csprojText) =>
         !string.IsNullOrEmpty(csprojText)

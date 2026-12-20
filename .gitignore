@@ -91,3 +91,5 @@ Native/smooth/build/
 Native/smooth/out/
 Native/mesh3d/build/
 Native/mesh3d/win-x64/*.dll
+Native/gpu/build/
+Native/gpu/win-x64/*.dll

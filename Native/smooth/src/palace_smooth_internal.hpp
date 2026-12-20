@@ -61,6 +61,9 @@ struct Host {
     RefCntAutoPtr<IPipelineState> patternPso;
     RefCntAutoPtr<IShaderResourceBinding> patternSrb;
     bool diligentReady = false;
+#endif
+    bool gpuAttached = false;
+#if defined(PALACE_SMOOTH_WITH_DILIGENT)
 
     /* V1 tile pool (RGBA16F Working, SMOOTH_SRGB8=0). */
     RefCntAutoPtr<ITexture> tileArray;

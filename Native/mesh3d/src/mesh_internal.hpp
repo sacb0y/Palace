@@ -109,6 +109,7 @@ struct MeshHost {
     RefCntAutoPtr<ITexture> depth;
     bool ready = false;
 #endif
+    bool gpuAttached = false;
 };
 
 void MeshSetError(MeshHost* host, const char* msg);

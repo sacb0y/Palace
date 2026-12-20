@@ -9,6 +9,7 @@
 
 #include "palace_smooth_internal.hpp"
 #include "pattern_hlsl.h"
+#include "gpu_runtime.hpp"
 
 #include <cmath>
 #include <cstdio>
@@ -313,124 +314,51 @@ bool CreatePatternPipeline(Host* host)
     return true;
 }
 
-bool InitDiligentD3D12(Host* host)
+bool AttachSharedDevice(Host* host, int prefer)
 {
-    /* Own D3D12 device + queue so CreateSwapChainForComposition can use the queue,
-     * then AttachToD3D12Device so Diligent shares the same device. */
 #if defined(PSV_TEST_HOOKS)
     TryEnableD3D12DebugLayerBeforeCreate();
 #endif
-    /* Release-safe: PALACE_SMOOTH_DRED=1 enables breadcrumbs + page-fault before create. */
     PsvTryEnableDredBeforeCreate();
-    HRESULT hr = D3D12CreateDevice(nullptr, D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(&host->d3d12Device));
-    if (FAILED(hr)) {
-        SetError(host, "D3D12CreateDevice failed");
+    GpuDeviceView view{};
+    char error[160]{};
+    if (!GpuAttach(prefer, &view, error, sizeof(error))) {
+        SetError(host, error[0] ? error : "shared GPU device failed");
         return false;
     }
-    /* TDR sticky: CreateDevice can hand back a removed device — never Diligent on it. */
-    {
-        const HRESULT reason = host->d3d12Device->GetDeviceRemovedReason();
-        if (reason != S_OK) {
-            PsvMarkDeviceLost(host, "create", reason);
-            SetError(host, "device still removed");
-            host->d3d12Device.Reset();
-            return false;
-        }
+    host->gpuAttached = true;
+    host->backend = view.backend;
+    host->d3d12Device = view.d3d12;
+    host->d3d12Queue = view.queue;
+    host->d3d11Device = view.d3d11;
+    host->d3d11Context = view.d3d11Context;
+    if (view.diligent) {
+        view.diligent->AddRef();
+        host->diligentDevice.Attach(view.diligent);
     }
-    D3D12_COMMAND_QUEUE_DESC qd{};
-    qd.Type = D3D12_COMMAND_LIST_TYPE_DIRECT;
-    hr = host->d3d12Device->CreateCommandQueue(&qd, IID_PPV_ARGS(&host->d3d12Queue));
-    if (FAILED(hr)) {
-        SetError(host, "CreateCommandQueue failed");
+    if (view.context) {
+        view.context->AddRef();
+        host->diligentContext.Attach(view.context);
+    }
+    if (!host->diligentDevice || !host->diligentContext) {
+        SetError(host, "shared Diligent device missing");
         return false;
     }
-
-    auto* factory = GetEngineFactoryD3D12();
-    if (!factory) {
-        SetError(host, "GetEngineFactoryD3D12 failed");
+    if (host->backend == PSV_BACKEND_D3D12 && host->d3d12Device
+        && host->d3d12Device->GetDeviceRemovedReason() != S_OK) {
+        PsvMarkDeviceLost(host, "create", host->d3d12Device->GetDeviceRemovedReason());
+        SetError(host, "device still removed");
         return false;
     }
-    factory->LoadD3D12();
-
-    RefCntAutoPtr<ICommandQueueD3D12> cmdQueue;
-    factory->CreateCommandQueueD3D12(host->d3d12Device.Get(), host->d3d12Queue.Get(), nullptr, &cmdQueue);
-    if (!cmdQueue) {
-        SetError(host, "CreateCommandQueueD3D12 failed");
-        return false;
-    }
-
-    EngineD3D12CreateInfo ci{};
-#if defined(_DEBUG)
-    ci.EnableValidation = true;
-#endif
-    ICommandQueueD3D12* queues[] = {cmdQueue};
-    IDeviceContext* contexts[1] = {};
-    factory->AttachToD3D12Device(
-        host->d3d12Device.Get(),
-        1,
-        queues,
-        ci,
-        &host->diligentDevice,
-        contexts);
-    if (!host->diligentDevice || !contexts[0]) {
-        SetError(host, "AttachToD3D12Device failed");
-        return false;
-    }
-    host->diligentContext.Attach(contexts[0]);
-
-    host->backend = PSV_BACKEND_D3D12;
     if (!BindDxgiAdapter3(host)) {
-        SetError(host, "BindDxgiAdapter3 failed after D3D12 init");
-        /* Non-fatal for present; VRAM query will fail until rebound. */
+        SetError(host, "BindDxgiAdapter3 failed after shared GPU init");
     }
     if (!CreatePatternPipeline(host)) {
         return false;
     }
     PsvInstallDiligentDebugLogging();
-    PsvSetupD3D12InfoQueue(host);
-    host->diligentReady = true;
-    ClearError(host);
-    return true;
-}
-
-bool InitDiligentD3D11(Host* host)
-{
-    auto* factory = GetEngineFactoryD3D11();
-    if (!factory) {
-        SetError(host, "GetEngineFactoryD3D11 failed");
-        return false;
-    }
-
-    EngineD3D11CreateInfo ci{};
-#if defined(_DEBUG)
-    ci.EnableValidation = true;
-#endif
-    IDeviceContext* contexts[1] = {};
-    factory->CreateDeviceAndContextsD3D11(ci, &host->diligentDevice, contexts);
-    if (!host->diligentDevice || !contexts[0]) {
-        SetError(host, "CreateDeviceAndContextsD3D11 failed");
-        return false;
-    }
-    host->diligentContext.Attach(contexts[0]);
-
-    RefCntAutoPtr<IRenderDeviceD3D11> device11(host->diligentDevice, IID_RenderDeviceD3D11);
-    if (!device11) {
-        SetError(host, "QI IRenderDeviceD3D11 failed");
-        return false;
-    }
-    host->d3d11Device = device11->GetD3D11Device();
-    if (!host->d3d11Device) {
-        SetError(host, "GetD3D11Device null");
-        return false;
-    }
-    host->d3d11Device->GetImmediateContext(&host->d3d11Context);
-
-    host->backend = PSV_BACKEND_D3D11;
-    if (!BindDxgiAdapter3(host)) {
-        SetError(host, "BindDxgiAdapter3 failed after D3D11 init");
-    }
-    if (!CreatePatternPipeline(host)) {
-        return false;
+    if (host->backend == PSV_BACKEND_D3D12) {
+        PsvSetupD3D12InfoQueue(host);
     }
     host->diligentReady = true;
     ClearError(host);
@@ -439,23 +367,20 @@ bool InitDiligentD3D11(Host* host)
 
 bool InitDiligent(Host* host, int prefer)
 {
-    if (prefer == PSV_BACKEND_D3D11) {
-        return InitDiligentD3D11(host);
-    }
-    if (prefer == PSV_BACKEND_D3D12) {
-        return InitDiligentD3D12(host);
-    }
-    if (InitDiligentD3D12(host)) {
+    if (AttachSharedDevice(host, prefer)) {
         return true;
     }
-    SetError(host, "D3D12 failed; trying D3D11");
-    host->diligentDevice.Release();
-    host->diligentContext.Release();
-    host->patternPso.Release();
-    host->patternSrb.Release();
-    host->d3d12Device.Reset();
-    host->d3d12Queue.Reset();
-    return InitDiligentD3D11(host);
+    if (host->gpuAttached) {
+        host->diligentContext.Release();
+        host->diligentDevice.Release();
+        host->d3d11Context.Reset();
+        host->d3d11Device.Reset();
+        host->d3d12Queue.Reset();
+        host->d3d12Device.Reset();
+        host->gpuAttached = false;
+        GpuDetach();
+    }
+    return false;
 }
 
 } // namespace (temp close for Unbind export)
@@ -740,6 +665,7 @@ PSV_API void psv_destroy(void* host_ptr)
     if (!host) {
         return;
     }
+    GpuLock();
 #if defined(PALACE_SMOOTH_WITH_DILIGENT)
     /* Drop all Diligent refs before touching the D3D device (TDR-safe order). */
     DestroyImagePass(host);
@@ -760,6 +686,8 @@ PSV_API void psv_destroy(void* host_ptr)
     host->d3d11Context.Reset();
     host->d3d11Device.Reset();
     host->d3d12Queue.Reset();
+    const bool attached = host->gpuAttached;
+    host->gpuAttached = false;
 
 #if defined(PSV_TEST_HOOKS)
     if (host->d3d12Device) {
@@ -778,7 +706,11 @@ PSV_API void psv_destroy(void* host_ptr)
     }
 #endif
     host->d3d12Device.Reset();
+    if (attached) {
+        GpuDetach();
+    }
     delete host;
+    GpuUnlock();
 }
 
 PSV_API int psv_create_composition_swapchain(void* host_ptr, unsigned width, unsigned height, void** out_dxgi_swapchain)
@@ -867,6 +799,10 @@ PSV_API int psv_set_dpi_scale(void* host_ptr, float scale_x, float scale_y)
 
 PSV_API int psv_render_frame(void* host_ptr)
 {
+    GpuLock();
+    struct Unlock {
+        ~Unlock() { GpuUnlock(); }
+    } unlock;
     PsvApiScope api("psv_render_frame");
     if (!host_ptr) {
         return PSV_BAD_ARGUMENT;
