@@ -26,7 +26,8 @@ enum psg_backend {
 /* Creates the process-wide Diligent/D3D runtime on first success. Later calls
  * reuse that runtime and ignore a conflicting backend preference. A lost
  * runtime is detached so the next ensure creates a fresh generation while
- * stale holders release the old one on their own schedule. */
+ * stale holders release the old one on their own schedule. D3D12 recovery
+ * opens an independent device when the lost singleton is still held. */
 PSG_API int psg_ensure(int backend);
 PSG_API void psg_release(void);
 PSG_API int psg_backend(void);

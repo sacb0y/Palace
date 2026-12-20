@@ -125,11 +125,100 @@ void ReleaseRuntime(GpuRuntime* runtime)
 
 #if defined(PALACE_GPU_WITH_DILIGENT)
 
+bool D3D12PointerHeld(ID3D12Device* device)
+{
+    if (!device) {
+        return false;
+    }
+    if (g_current && g_current->d3d12.Get() == device) {
+        return true;
+    }
+    for (GpuRuntime* retired : g_retired) {
+        if (retired && retired->d3d12.Get() == device) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool RetiredHoldsD3D12()
+{
+    for (GpuRuntime* retired : g_retired) {
+        if (retired && retired->d3d12) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool CreateIndependentD3D12Device(ID3D12Device** outDevice, char* error, int errorBytes)
+{
+    if (!outDevice) {
+        SetErr(error, errorBytes, "missing D3D12 device out");
+        return false;
+    }
+    *outDevice = nullptr;
+#if defined(__ID3D12DeviceFactory_INTERFACE_DEFINED__)
+    ComPtr<ID3D12DeviceFactory> factory;
+    HRESULT hr = D3D12GetInterface(CLSID_D3D12DeviceFactory, IID_PPV_ARGS(&factory));
+    if (FAILED(hr) || !factory) {
+        SetErr(error, errorBytes, "D3D12 device factory unavailable");
+        return false;
+    }
+    hr = factory->SetFlags(D3D12_DEVICE_FACTORY_FLAG_NONE);
+    if (FAILED(hr)) {
+        SetErr(error, errorBytes, "D3D12 device factory flags failed");
+        return false;
+    }
+    hr = factory->CreateDevice(nullptr, D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(outDevice));
+    if (FAILED(hr) || !*outDevice) {
+        ComPtr<IDXGIFactory4> dxgi;
+        ComPtr<IDXGIAdapter1> adapter;
+        if (SUCCEEDED(CreateDXGIFactory1(IID_PPV_ARGS(&dxgi))) && dxgi
+            && SUCCEEDED(dxgi->EnumAdapters1(0, &adapter)) && adapter) {
+            hr = factory->CreateDevice(adapter.Get(), D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(outDevice));
+        }
+    }
+    if (FAILED(hr) || !*outDevice) {
+        SetErr(error, errorBytes, "independent D3D12CreateDevice failed");
+        return false;
+    }
+    return true;
+#else
+    SetErr(error, errorBytes, "independent D3D12 devices unsupported");
+    return false;
+#endif
+}
+
 bool CreateD3D12(GpuRuntime* runtime, char* error, int errorBytes)
 {
-    HRESULT hr = D3D12CreateDevice(nullptr, D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(&runtime->d3d12));
-    if (FAILED(hr) || !runtime->d3d12) {
-        SetErr(error, errorBytes, "D3D12CreateDevice failed");
+    /* D3D12 devices are singletons per adapter. While a lost generation is still
+     * held by the other presenter, D3D12CreateDevice returns that same pointer.
+     * Recovery must open an independent device so the new generation is distinct. */
+    HRESULT hr = S_OK;
+    ID3D12Device* independent = nullptr;
+    if (RetiredHoldsD3D12()) {
+        if (!CreateIndependentD3D12Device(&independent, error, errorBytes)) {
+            return false;
+        }
+        runtime->d3d12.Attach(independent);
+    } else {
+        hr = D3D12CreateDevice(nullptr, D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(&runtime->d3d12));
+        if (FAILED(hr) || !runtime->d3d12) {
+            SetErr(error, errorBytes, "D3D12CreateDevice failed");
+            return false;
+        }
+        if (D3D12PointerHeld(runtime->d3d12.Get())) {
+            runtime->d3d12.Reset();
+            if (!CreateIndependentD3D12Device(&independent, error, errorBytes)) {
+                return false;
+            }
+            runtime->d3d12.Attach(independent);
+        }
+    }
+    if (!runtime->d3d12 || D3D12PointerHeld(runtime->d3d12.Get())) {
+        runtime->d3d12.Reset();
+        SetErr(error, errorBytes, "D3D12 device still held by a lost runtime");
         return false;
     }
     if (runtime->d3d12->GetDeviceRemovedReason() != S_OK) {
