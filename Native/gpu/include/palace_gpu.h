@@ -42,6 +42,50 @@ PSG_API unsigned long long psg_device_cookie(void);
  * an 11-on-12 device created on demand. Caller releases the pointer. */
 PSG_API int psg_d3d11_device(void** out_device);
 
+enum {
+    PSG_MOSAIC_ATLAS_SLOTS = 128,
+    PSG_MOSAIC_SLOT_SIZE = 512
+};
+
+#pragma pack(push, 4)
+struct psg_mosaic_tile {
+    float x, y, w, h;
+    float u0, v0, u1, v1;
+    float radius_px;
+    float thumb_opacity;
+    float placeholder_opacity;
+    int slot;
+    int flags; /* 1 selected, 2 hover */
+};
+#pragma pack(pop)
+
+/* Mosaic renderer on the shared GpuRuntime D3D device. create holds a runtime ref. */
+PSG_API int psg_mosaic_create(void** out_handle);
+PSG_API void psg_mosaic_destroy(void* handle);
+PSG_API int psg_mosaic_reset(void* handle);
+PSG_API int psg_mosaic_upload(
+    void* handle,
+    int slot,
+    int width,
+    int height,
+    const unsigned char* bgra,
+    int stride);
+PSG_API int psg_mosaic_draw(
+    void* handle,
+    void* d3d11_texture,
+    int offset_x,
+    int offset_y,
+    int pixel_width,
+    int pixel_height,
+    const struct psg_mosaic_tile* tiles,
+    int tile_count,
+    const float* backing_rgba,
+    const float* placeholder_rgba,
+    const float* accent_rgba,
+    float outline_px,
+    float inner_px);
+PSG_API unsigned long long psg_mosaic_device_cookie(void* handle);
+
 #ifdef __cplusplus
 }
 #endif

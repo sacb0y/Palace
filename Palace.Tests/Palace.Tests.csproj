@@ -155,6 +155,12 @@
     <Compile Include="..\Helpers\LibraryMeshCard.cs" Link="LibraryMeshCard.cs" />
     <Compile Include="..\Helpers\GpuCompositionPolicy.cs" Link="GpuCompositionPolicy.cs" />
     <Compile Include="..\Helpers\GpuCompositionHold.cs" Link="GpuCompositionHold.cs" />
+    <Compile Include="..\Helpers\GpuMosaicLayout.cs" Link="GpuMosaicLayout.cs" />
+    <Compile Include="..\Helpers\GpuMosaicScrollAnchor.cs" Link="GpuMosaicScrollAnchor.cs" />
+    <Compile Include="..\Helpers\GpuMosaicPlaceholder.cs" Link="GpuMosaicPlaceholder.cs" />
+    <Compile Include="..\Helpers\GpuMosaicAtlasLru.cs" Link="GpuMosaicAtlasLru.cs" />
+    <Compile Include="..\Helpers\GpuMosaicHostState.cs" Link="GpuMosaicHostState.cs" />
+    <Compile Include="..\Helpers\GpuMosaicNative.cs" Link="GpuMosaicNative.cs" />
     <Compile Include="..\Helpers\MeshViewerSession.cs" Link="MeshViewerSession.cs" />
     <Compile Include="..\Helpers\MeshGpuSlot.cs" Link="MeshGpuSlot.cs" />
     <Compile Include="..\Helpers\MeshSlotClient.cs" Link="MeshSlotClient.cs" />

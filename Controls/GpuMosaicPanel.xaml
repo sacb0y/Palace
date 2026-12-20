@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="Palace.Controls.GpuMosaicPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ic="using:FluentIcons.WinUI"
+    Background="Transparent"
+    IsTabStop="True"
+    UseSystemFocusVisuals="True">
+    <Grid Background="Transparent">
+        <Grid
+            x:Name="SurfaceHost"
+            Background="Transparent"
+            HorizontalAlignment="Stretch"
+            VerticalAlignment="Stretch" />
+        <Canvas
+            x:Name="HeaderLayer"
+            Background="Transparent"
+            IsHitTestVisible="True" />
+        <ScrollBar
+            x:Name="ScrMosaic"
+            Width="16"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Stretch"
+            AutomationProperties.AutomationId="ScrGpuMosaic"
+            Orientation="Vertical"
+            Scroll="ScrMosaic_Scroll" />
+    </Grid>
+</UserControl>

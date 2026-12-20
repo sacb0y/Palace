@@ -34,3 +34,6 @@ int GpuRefCount();
 void GpuMarkLost();
 void GpuLock();
 void GpuUnlock();
+/* Composition D3D11 device + immediate context for the live runtime.
+ * D3D12 creates an 11-on-12 device on demand. Pointers are not AddRef'd. */
+bool GpuComposition11(ID3D11Device** device, ID3D11DeviceContext** context);

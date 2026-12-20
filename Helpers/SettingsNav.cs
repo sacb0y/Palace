@@ -69,7 +69,7 @@ public static class SettingsNav
             "Performance",
             "Database",
             "BtnSettingsNav_Performance",
-            ["performance", "storage", "cache", "media cache", "catalog", "gpu", "preview", "thumbs", "performance & storage"]),
+            ["performance", "storage", "cache", "media cache", "catalog", "gpu", "preview", "thumbs", "gpu grid", "mosaic", "performance & storage"]),
         new(
             About,
             "About",
@@ -112,6 +112,7 @@ public static class SettingsNav
         new(Performance, "CardCatalogPath", ["catalog", "palace.db", "durable", "catalog folder"]),
         new(Performance, "CardThumbConcurrency", ["thumbnail decode", "fewer", "more", "auto decode"]),
         new(Performance, "CardPreviewQuality", ["preview quality", "high preview", "standard preview"]),
+        new(Performance, "CardGpuMosaicGrid", ["gpu", "gpu grid", "library grid", "mosaic"]),
         new(Performance, "CardGpuPreview", ["gpu", "gpu preview", "decode load"]),
         new(About, "CardAppVersion", ["version", "about", "palace", "infancy", "copy version"]),
         new(About, "CardUpdateChannel", ["update", "channel", "preview channel"]),

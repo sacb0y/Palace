@@ -8,6 +8,7 @@ public static class PerformanceSettings
 {
     public const string ThumbConcurrencyKey = "PerfThumbConcurrency";
     public const string PreviewQualityKey = "PerfPreviewQuality";
+    public const string GpuMosaicGridKey = "PerfGpuMosaicGrid";
 
     public const string ConcurrencyAuto = "Auto";
     public const string ConcurrencyFewer = "Fewer";
@@ -18,6 +19,13 @@ public static class PerformanceSettings
 
     public const string DefaultConcurrency = ConcurrencyAuto;
     public const string DefaultPreviewQuality = QualityStandard;
+
+    public const bool DefaultGpuMosaicGrid = false;
+
+    public const string GpuMosaicGridLabel = "GPU-accelerated Library grid";
+
+    public const string GpuMosaicGridDescription =
+        "Preview: draws the Library mosaic on the GPU with the see-through background kept. Turn off to use the current grid.";
 
     /// <summary>High preview long-edge ceiling (Standard keeps <see cref="ThumbScheduler.MaxDecodePixels"/>).</summary>
     public const int HighMaxDecodePixels = 3072;
@@ -39,21 +47,37 @@ public static class PerformanceSettings
 
     public static string PreviewQuality { get; private set; } = DefaultPreviewQuality;
 
+    public static bool GpuMosaicGrid { get; private set; } = DefaultGpuMosaicGrid;
+
     public static event EventHandler? Changed;
 
-    public static void Apply(string? thumbConcurrency, string? previewQuality)
+    public static void Apply(string? thumbConcurrency, string? previewQuality) =>
+        Apply(thumbConcurrency, previewQuality, GpuMosaicGrid);
+
+    public static void Apply(string? thumbConcurrency, string? previewQuality, bool gpuMosaicGrid)
     {
         var concurrency = NormalizeConcurrency(thumbConcurrency);
         var quality = NormalizePreviewQuality(previewQuality);
-        if (ThumbConcurrency == concurrency && PreviewQuality == quality)
+        if (ThumbConcurrency == concurrency
+            && PreviewQuality == quality
+            && GpuMosaicGrid == gpuMosaicGrid)
         {
             return;
         }
 
         ThumbConcurrency = concurrency;
         PreviewQuality = quality;
+        GpuMosaicGrid = gpuMosaicGrid;
         Changed?.Invoke(null, EventArgs.Empty);
     }
+
+    public static bool ParseGpuMosaicGrid(object? stored) => stored switch
+    {
+        bool flag => flag,
+        string text when bool.TryParse(text, out var parsed) => parsed,
+        int number => number != 0,
+        _ => DefaultGpuMosaicGrid
+    };
 
     public static string NormalizeConcurrency(string? stored)
     {

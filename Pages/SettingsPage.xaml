@@ -1500,6 +1500,20 @@
                             Style="{StaticResource PalaceSettingsExpanderStyle}">
                             <controls:SettingsExpander.Items>
                                 <controls:SettingsCard
+                                    x:Name="CardGpuMosaicGrid"
+                                    HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Stretch"
+                                    AutomationProperties.AutomationId="CardGpuMosaicGrid"
+                                    Description="{x:Bind ViewModel.GpuMosaicGridDescription, Mode=OneWay}"
+                                    Header="GPU-accelerated Library grid"
+                                    Style="{StaticResource PalaceSettingsCardStyle}">
+                                    <ToggleSwitch
+                                        x:Name="TglGpuMosaicGrid"
+                                        AutomationProperties.AutomationId="TglGpuMosaicGrid"
+                                        AutomationProperties.Name="GPU-accelerated Library grid"
+                                        IsOn="{x:Bind ViewModel.GpuMosaicGridEnabled, Mode=TwoWay}" />
+                                </controls:SettingsCard>
+                                <controls:SettingsCard
                                     x:Name="CardThumbConcurrency"
                                     HorizontalAlignment="Stretch"
                                     HorizontalContentAlignment="Stretch"

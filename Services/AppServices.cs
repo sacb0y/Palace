@@ -326,7 +326,8 @@ public static class AppServices
         var values = ApplicationData.Current.LocalSettings.Values;
         PerformanceSettings.Apply(
             PerformanceSettings.ParseConcurrency(values[PerformanceSettings.ThumbConcurrencyKey]),
-            PerformanceSettings.ParsePreviewQuality(values[PerformanceSettings.PreviewQualityKey]));
+            PerformanceSettings.ParsePreviewQuality(values[PerformanceSettings.PreviewQualityKey]),
+            PerformanceSettings.ParseGpuMosaicGrid(values[PerformanceSettings.GpuMosaicGridKey]));
     }
 
     /// <summary>

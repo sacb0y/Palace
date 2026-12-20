@@ -39,6 +39,7 @@ endif()
 
 add_library(palace_gpu SHARED
   src/gpu_runtime.cpp
+  src/mosaic_renderer.cpp
   ../smooth/src/palace_smooth.cpp
   ../smooth/src/palace_smooth_tiles.cpp
   ../smooth/src/palace_smooth_image.cpp
