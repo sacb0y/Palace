@@ -159,8 +159,12 @@ bool CreateIndependentD3D12Device(ID3D12Device** outDevice, char* error, int err
     }
     *outDevice = nullptr;
 #if defined(__ID3D12DeviceFactory_INTERFACE_DEFINED__)
+    /* Local GUID: the CI Windows SDK declares CLSID_D3D12DeviceFactory but its
+     * import library does not export that symbol, and this link does not use dxguid. */
+    static const GUID kClsidD3D12DeviceFactory = {
+        0x114863bf, 0xc386, 0x4aee, {0xb3, 0x9d, 0x8f, 0x0b, 0xbb, 0x06, 0x29, 0x55}};
     ComPtr<ID3D12DeviceFactory> factory;
-    HRESULT hr = D3D12GetInterface(CLSID_D3D12DeviceFactory, IID_PPV_ARGS(&factory));
+    HRESULT hr = D3D12GetInterface(kClsidD3D12DeviceFactory, IID_PPV_ARGS(&factory));
     if (FAILED(hr) || !factory) {
         SetErr(error, errorBytes, "D3D12 device factory unavailable");
         return false;
