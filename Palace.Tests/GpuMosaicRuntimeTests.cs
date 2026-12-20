@@ -92,6 +92,36 @@ public sealed class GpuMosaicRuntimeTests
     }
 
     [Fact]
+    public void Deferred_zero_size_try_start_succeeds_without_fallback()
+    {
+        const double zero = 0;
+        const double sized = 800;
+        Assert.False(GpuMosaicEnsurePolicy.IsLaidOut(disposed: false, hasXamlRoot: true, zero, zero));
+        Assert.False(
+            GpuMosaicEnsurePolicy.ShouldFallbackAfterTryStart(
+                laidOut: false,
+                initSucceeded: false));
+        Assert.True(GpuMosaicEnsurePolicy.TryStartSucceeds(laidOut: false, initSucceeded: false));
+
+        Assert.True(GpuMosaicEnsurePolicy.IsLaidOut(disposed: false, hasXamlRoot: true, sized, sized));
+        Assert.False(GpuMosaicEnsurePolicy.TryStartSucceeds(laidOut: true, initSucceeded: false));
+        Assert.True(GpuMosaicEnsurePolicy.ShouldFallbackAfterTryStart(laidOut: true, initSucceeded: false));
+        Assert.True(
+            GpuMosaicEnsurePolicy.ShouldRaiseGpuFailedWhenSized(laidOut: true, initSucceeded: false));
+        Assert.False(
+            GpuMosaicEnsurePolicy.ShouldRaiseGpuFailedWhenSized(laidOut: false, initSucceeded: false));
+    }
+
+    [Fact]
+    public void Sized_init_success_does_not_fallback()
+    {
+        Assert.True(GpuMosaicEnsurePolicy.TryStartSucceeds(laidOut: true, initSucceeded: true));
+        Assert.False(GpuMosaicEnsurePolicy.ShouldFallbackAfterTryStart(laidOut: true, initSucceeded: true));
+        Assert.False(
+            GpuMosaicEnsurePolicy.ShouldRaiseGpuFailedWhenSized(laidOut: true, initSucceeded: true));
+    }
+
+    [Fact]
     public void Fallback_keeps_the_toggle_on_and_returns_to_items_view()
     {
         var state = new GpuMosaicHostState();

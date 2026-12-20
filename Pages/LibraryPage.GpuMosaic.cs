@@ -63,6 +63,7 @@ public sealed partial class LibraryPage
         {
             GpuMosaic.Visibility = Visibility.Visible;
             GrdAssets.Visibility = Visibility.Collapsed;
+            GpuMosaic.UpdateLayout();
             GpuMosaic.SetItems(ViewModel.Assets, ViewModel.MosaicRowHeight);
             if (!GpuMosaic.TryStart())
             {

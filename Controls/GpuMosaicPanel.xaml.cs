@@ -86,13 +86,23 @@ public sealed partial class GpuMosaicPanel : UserControl, IDisposable
             return false;
         }
 
-        if (!EnsureSurface())
+        var laidOut = GpuMosaicEnsurePolicy.IsLaidOut(
+            _disposed,
+            XamlRoot is not null,
+            ActualWidth,
+            ActualHeight);
+        var initOk = laidOut && TryEnsureSurface();
+        if (GpuMosaicEnsurePolicy.ShouldFallbackAfterTryStart(laidOut, initOk))
         {
             GpuFailed?.Invoke(this, EventArgs.Empty);
             return false;
         }
 
-        RequestDraw();
+        if (initOk)
+        {
+            RequestDraw();
+        }
+
         return true;
     }
 
@@ -137,7 +147,10 @@ public sealed partial class GpuMosaicPanel : UserControl, IDisposable
             XamlRoot.Changed += XamlRoot_Changed;
         }
 
-        TryStart();
+        if (Visibility == Visibility.Visible)
+        {
+            TryStart();
+        }
     }
 
     private void GpuMosaicPanel_Unloaded(object sender, RoutedEventArgs e)
@@ -155,14 +168,14 @@ public sealed partial class GpuMosaicPanel : UserControl, IDisposable
 
     private void XamlRoot_Changed(XamlRoot sender, XamlRootChangedEventArgs args)
     {
-        EnsureSurface();
+        TrySizedEnsure();
         Relayout(keepAnchor: true);
         RequestDraw();
     }
 
     private void GpuMosaicPanel_SizeChanged(object sender, SizeChangedEventArgs e)
     {
-        EnsureSurface();
+        TrySizedEnsure();
         Relayout(keepAnchor: true);
         RequestDraw();
         ViewportChanged?.Invoke(this, EventArgs.Empty);
@@ -287,7 +300,30 @@ public sealed partial class GpuMosaicPanel : UserControl, IDisposable
         return _items.FirstOrDefault(a => a.IsSelected && !a.IsFolderHeader);
     }
 
-    private bool EnsureSurface()
+    private void TrySizedEnsure()
+    {
+        var laidOut = GpuMosaicEnsurePolicy.IsLaidOut(
+            _disposed,
+            XamlRoot is not null,
+            ActualWidth,
+            ActualHeight);
+        if (!laidOut)
+        {
+            return;
+        }
+
+        if (!TryEnsureSurface()
+            && GpuMosaicEnsurePolicy.ShouldRaiseGpuFailedWhenSized(laidOut, false))
+        {
+            GpuFailed?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    private bool EnsureSurface() =>
+        GpuMosaicEnsurePolicy.IsLaidOut(_disposed, XamlRoot is not null, ActualWidth, ActualHeight)
+        && TryEnsureSurface();
+
+    private bool TryEnsureSurface()
     {
         if (_disposed || XamlRoot is null || ActualWidth < 1 || ActualHeight < 1)
         {
@@ -302,24 +338,46 @@ public sealed partial class GpuMosaicPanel : UserControl, IDisposable
         {
             TearDownGpu();
             _surface.Dispose();
-            if (!_surface.TryRecover(compositor, pxW, pxH) || !AttachNative())
+            if (!_surface.TryRecover(compositor, pxW, pxH))
             {
-                GpuFailed?.Invoke(this, EventArgs.Empty);
+                LogGpuInitFailure("TryRecover");
+                return false;
+            }
+
+            if (!AttachNative())
+            {
+                LogGpuInitFailure("AttachNative after recover");
                 return false;
             }
         }
         else if (!_surface.IsReady)
         {
-            if (!_surface.TryCreate(compositor, pxW, pxH) || !AttachNative())
+            if (!_surface.TryCreate(compositor, pxW, pxH))
             {
+                LogGpuInitFailure("TryCreate");
+                TearDownGpu();
+                return false;
+            }
+
+            if (!AttachNative())
+            {
+                LogGpuInitFailure("AttachNative");
                 TearDownGpu();
                 return false;
             }
         }
         else if (!_surface.TryResize(pxW, pxH))
         {
-            if (!_surface.TryCreate(compositor, pxW, pxH) || !AttachNative())
+            if (!_surface.TryCreate(compositor, pxW, pxH))
             {
+                LogGpuInitFailure("TryCreate after resize fail");
+                TearDownGpu();
+                return false;
+            }
+
+            if (!AttachNative())
+            {
+                LogGpuInitFailure("AttachNative after resize");
                 TearDownGpu();
                 return false;
             }
@@ -328,6 +386,9 @@ public sealed partial class GpuMosaicPanel : UserControl, IDisposable
         BindVisual();
         return _surface.IsReady && _native != 0;
     }
+
+    private static void LogGpuInitFailure(string step) =>
+        Debug.WriteLine($"Palace.GpuMosaic {step} failed");
 
     private bool AttachNative()
     {
@@ -338,16 +399,19 @@ public sealed partial class GpuMosaicPanel : UserControl, IDisposable
 
         try
         {
-            if (GpuMosaicNative.Create(out _native) != GpuMosaicNative.Ok || _native == 0)
+            var status = GpuMosaicNative.Create(out _native);
+            if (status != GpuMosaicNative.Ok || _native == 0)
             {
+                Debug.WriteLine($"Palace.GpuMosaic GpuMosaicNative.Create failed status={status}");
                 _native = 0;
                 return false;
             }
 
             return true;
         }
-        catch
+        catch (Exception ex)
         {
+            Debug.WriteLine($"Palace.GpuMosaic GpuMosaicNative.Create exception: {ex.Message}");
             _native = 0;
             return false;
         }
@@ -582,7 +646,14 @@ public sealed partial class GpuMosaicPanel : UserControl, IDisposable
                 {
                     TearDownGpu();
                     _surface.Dispose();
-                    if (!EnsureSurface())
+                    var laidOut = GpuMosaicEnsurePolicy.IsLaidOut(
+                        _disposed,
+                        XamlRoot is not null,
+                        ActualWidth,
+                        ActualHeight);
+                    if (laidOut
+                        && !TryEnsureSurface()
+                        && GpuMosaicEnsurePolicy.ShouldRaiseGpuFailedWhenSized(laidOut, false))
                     {
                         GpuFailed?.Invoke(this, EventArgs.Empty);
                     }
