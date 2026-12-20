@@ -16,19 +16,10 @@
         MinHeight="40"
         Padding="8,4"
         AutomationProperties.Name="Channels"
+        Background="{x:Bind helpers:BindHelpers.ChannelDropdownBackground(Gallery.ChannelToolbarUsesAccent), Mode=OneWay}"
+        BorderBrush="{x:Bind helpers:BindHelpers.ChannelDropdownBorderBrush(Gallery.ChannelToolbarUsesAccent), Mode=OneWay}"
         ToolTipService.ToolTip="Image channels (C)"
         Visibility="{x:Bind helpers:BindHelpers.BoolToVisibility(Gallery.CanShowImageChannels), Mode=OneWay}">
-        <DropDownButton.Style>
-            <Style BasedOn="{StaticResource DefaultButtonStyle}" TargetType="DropDownButton">
-                <Setter Property="BorderBrush" Value="{ThemeResource ControlStrokeColorDefaultBrush}" />
-                <Style.Triggers>
-                    <DataTrigger Binding="{x:Bind Gallery.ChannelToolbarUsesAccent, Mode=OneWay}" Value="True">
-                        <Setter Property="Background" Value="#334CC2FF" />
-                        <Setter Property="BorderBrush" Value="{StaticResource ChannelAccentBrush}" />
-                    </DataTrigger>
-                </Style.Triggers>
-            </Style>
-        </DropDownButton.Style>
         <StackPanel Orientation="Horizontal" Spacing="6">
             <ic:FluentIcon Icon="Color" IconSize="Size16" IconVariant="Regular" />
             <TextBlock VerticalAlignment="Center" Text="{x:Bind Gallery.ChannelToolbarLabel, Mode=OneWay}" />
