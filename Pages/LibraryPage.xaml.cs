@@ -2134,8 +2134,8 @@ public sealed partial class LibraryPage : Page
     {
         if (GpuMosaicActive)
         {
-            var local = e.GetCurrentPoint(GpuMosaic).Position;
-            var idx = GpuMosaic.HitTestIndex(local.X, local.Y);
+            var gpuLocal = e.GetCurrentPoint(GpuMosaic).Position;
+            var idx = GpuMosaic.HitTestIndex(gpuLocal.X, gpuLocal.Y);
             if ((uint)idx < (uint)ViewModel.Assets.Count)
             {
                 return ViewModel.Assets[idx];
