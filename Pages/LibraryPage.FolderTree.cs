@@ -16,7 +16,11 @@ namespace Palace.Pages;
 /// <summary>Library page: folder tree menu, inline folder name editor, and dragging tiles onto folders.</summary>
 public sealed partial class LibraryPage
 {
-    private readonly HashSet<FolderNode> _folderEditDirty = [];
+    private const int FolderEditSettleMs = 450;
+
+    private FolderNode? _folderEditActive;
+    private long _folderEditOpenedAtMs;
+    private bool _folderEditDirty;
 
     private bool _lastPressWasMouse = true;
     private bool _lastPressWasTouch;
@@ -133,7 +137,9 @@ public sealed partial class LibraryPage
         {
             if (NodeOf(box) is { } node)
             {
-                _folderEditDirty.Remove(node);
+                _folderEditActive = node;
+                _folderEditOpenedAtMs = Environment.TickCount64;
+                _folderEditDirty = false;
             }
 
             FocusEditorSoon(box);
@@ -142,11 +148,22 @@ public sealed partial class LibraryPage
 
     private void FolderEditor_TextChanged(object sender, TextChangedEventArgs e)
     {
-        if (sender is TextBox box && NodeOf(box) is { } node)
+        if (sender is TextBox box && NodeOf(box) is { } node && ReferenceEquals(node, _folderEditActive))
         {
-            _folderEditDirty.Add(node);
+            _folderEditDirty = true;
         }
     }
+
+    private void ClearFolderEditSession()
+    {
+        _folderEditActive = null;
+        _folderEditDirty = false;
+        _folderEditOpenedAtMs = 0;
+    }
+
+    private bool IsWithinFolderEditSettleWindow(FolderNode node) =>
+        ReferenceEquals(node, _folderEditActive)
+        && Environment.TickCount64 - _folderEditOpenedAtMs < FolderEditSettleMs;
 
     /// <summary>After the TreeView finishes its own focus work for the new row.</summary>
     private void FocusEditorSoon(TextBox box) =>
@@ -182,7 +199,7 @@ public sealed partial class LibraryPage
         if (e.Key == VirtualKey.Escape)
         {
             e.Handled = true;
-            _folderEditDirty.Remove(node);
+            ClearFolderEditSession();
             ViewModel.CancelFolderEdit(node);
             TreFolders.Focus(FocusState.Programmatic);
         }
@@ -194,7 +211,7 @@ public sealed partial class LibraryPage
             {
                 if (await ViewModel.CommitFolderEditAsync(node, text, keepOpenOnError: true))
                 {
-                    _folderEditDirty.Remove(node);
+                    ClearFolderEditSession();
                     TreFolders.Focus(FocusState.Programmatic);
                 }
             });
@@ -334,14 +351,21 @@ public sealed partial class LibraryPage
                 return;
             }
 
-            // Context menu close / first focus hop must not create with the default placeholder before typing.
-            if (node.IsPending && !_folderEditDirty.Contains(node))
+            // Context menu close / realization: brief settle only — then click-away cancels untouched pending rows.
+            if (node.IsPending && !_folderEditDirty)
             {
-                FocusEditorSoon(box);
+                if (IsWithinFolderEditSettleWindow(node))
+                {
+                    FocusEditorSoon(box);
+                    return;
+                }
+
+                ClearFolderEditSession();
+                ViewModel.CancelFolderEdit(node);
                 return;
             }
 
-            _folderEditDirty.Remove(node);
+            ClearFolderEditSession();
             var text = box.Text;
             await ErrorReporter.RunAsync("Folder name", ViewModel.Notify,
                 () => ViewModel.CommitFolderEditAsync(node, text, keepOpenOnError: false));
