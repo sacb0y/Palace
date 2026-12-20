@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices.WindowsRuntime;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
@@ -92,13 +93,30 @@ public sealed partial class LibraryPage
             const double thumbW = 120;
             const double thumbH = 90;
             ImageSource? source = item.ThumbImage;
+            if (source is null
+                && !string.IsNullOrEmpty(item.ThumbPath)
+                && File.Exists(item.ThumbPath))
+            {
+                var thumbBitmap = new BitmapImage { DecodePixelWidth = 120 };
+                using (var fileStream = File.OpenRead(item.ThumbPath))
+                {
+                    await thumbBitmap.SetSourceAsync(fileStream.AsRandomAccessStream());
+                }
+
+                source = thumbBitmap;
+            }
+
+            if (source is null)
+            {
+                return null;
+            }
+
             var image = new Image
             {
                 Width = thumbW,
                 Height = thumbH,
                 Stretch = Stretch.UniformToFill,
-                Source = source,
-                Opacity = AssetDrag.DragPreviewOpacity
+                Source = source
             };
 
             var tileBorder = new Border
@@ -165,6 +183,8 @@ public sealed partial class LibraryPage
             {
                 reader.ReadBytes(pixelBytes);
             }
+
+            AssetDrag.ScalePremultipliedBgraAlpha(pixelBytes, AssetDrag.DragPreviewOpacity);
 
             using var stream = new InMemoryRandomAccessStream();
             var encoder = await BitmapEncoder.CreateAsync(BitmapEncoder.PngEncoderId, stream);
