@@ -130,6 +130,7 @@ public sealed class GpuMosaicLayoutTests
             srcH: 100,
             dstW: 100,
             dstH: 100,
+            topWeightedPortraitCrop: false,
             out u0,
             out v0,
             out u1,
@@ -141,6 +142,38 @@ public sealed class GpuMosaicLayoutTests
         Assert.Equal(baseHalf, v0, 5);
         Assert.Equal(baseH, v1, 5);
         Assert.True(u0 < u1);
+    }
+
+    [Fact]
+    public void UniformToFill_top_weighted_portrait_anchors_crop_to_top()
+    {
+        GpuMosaicLayout.UniformToFillUv(
+            srcW: 400,
+            srcH: 1000,
+            dstW: 240,
+            dstH: 140,
+            topWeightedPortraitCrop: true,
+            out _,
+            out var v0,
+            out _,
+            out var v1);
+        Assert.Equal(0f, v0);
+        Assert.True(v1 > 0 && v1 < 1);
+        var visible = v1;
+
+        GpuMosaicLayout.UniformToFillUv(
+            srcW: 400,
+            srcH: 1000,
+            dstW: 240,
+            dstH: 140,
+            topWeightedPortraitCrop: false,
+            out _,
+            out v0,
+            out _,
+            out v1);
+        Assert.True(v0 > 0);
+        Assert.True(v1 < 1);
+        Assert.Equal(visible, v1 - v0, 5);
     }
 
     [Fact]

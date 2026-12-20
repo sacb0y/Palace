@@ -283,6 +283,8 @@
     <Compile Include="..\Helpers\FolderTreeVm.cs" Link="FolderTreeVm.cs" />
     <Compile Include="..\Helpers\NaturalStringComparer.cs" Link="NaturalStringComparer.cs" />
     <Compile Include="..\Helpers\AssetDrag.cs" Link="AssetDrag.cs" />
+    <Compile Include="..\Helpers\MosaicSectionScrollRestore.cs" Link="MosaicSectionScrollRestore.cs" />
+    <Compile Include="..\Helpers\GalleryOverlayArrowKeys.cs" Link="GalleryOverlayArrowKeys.cs" />
     <Compile Include="..\Helpers\SettingsConfirm.cs" Link="SettingsConfirm.cs" />
     <Compile Include="..\Helpers\SettingsNav.cs" Link="SettingsNav.cs" />
   </ItemGroup>

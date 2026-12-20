@@ -56,6 +56,8 @@ public sealed partial class LibraryPage : Page
     private AssetItem? _stickySection;
     private double _restoreScrollOffset;
     private bool _restoreScrollPending;
+    private GpuMosaicAnchor _sectionToggleGpuAnchor;
+    private bool _sectionToggleGpuAnchorValid;
     private readonly ThumbLoadQueue _thumbQueue = new(
         ThumbScheduler.EffectiveConcurrencyCap(Environment.ProcessorCount));
     private readonly ThumbMemoryCache<ImageSource> _thumbMemory = new(256);
@@ -200,7 +202,7 @@ public sealed partial class LibraryPage : Page
                 SyncViewerOverlayAutoHide();
                 if (ViewModel.IsGalleryOverlayOpen)
                 {
-                    GrdGalleryOverlay.Focus(FocusState.Programmatic);
+                    RequestGalleryOverlayFocus();
                 }
             }
 
@@ -435,6 +437,7 @@ public sealed partial class LibraryPage : Page
         GrdAssets.AddHandler(UIElement.TappedEvent, new TappedEventHandler(GrdAssets_RangeTapped), true);
         GrdAssets.AddHandler(UIElement.HoldingEvent, new HoldingEventHandler(GrdAssets_RangeHolding), true);
         _gridHandlersAdded = true;
+        EnsureGpuMosaicHandlers();
     }
 
     /// <summary>
@@ -1561,6 +1564,12 @@ public sealed partial class LibraryPage : Page
 
     private void RestoreMosaicSelectionHighlights()
     {
+        if (GpuMosaicActive)
+        {
+            GpuMosaic.NotifySelectionChanged();
+            return;
+        }
+
         var assets = ViewModel.Assets;
         for (var i = 0; i < assets.Count; i++)
         {
@@ -1706,13 +1715,16 @@ public sealed partial class LibraryPage : Page
             return;
         }
 
-        var point = e.GetCurrentPoint(GrdAssets);
+        var host = MosaicInputHost;
+        var point = e.GetCurrentPoint(host);
         if (e.Pointer.PointerDeviceType == PointerDeviceType.Mouse && !point.Properties.IsLeftButtonPressed)
         {
             return;
         }
 
-        var item = FindAssetItem(e.OriginalSource);
+        var item = GpuMosaicActive
+            ? ResolveMosaicPressItem(e.OriginalSource, point.Position)
+            : FindAssetItem(e.OriginalSource);
         if (item is null || item.IsFolderHeader)
         {
             return;
@@ -1882,7 +1894,7 @@ public sealed partial class LibraryPage : Page
             return;
         }
 
-        var point = e.GetCurrentPoint(GrdAssets);
+        var point = e.GetCurrentPoint(MosaicInputHost);
         var dx = point.Position.X - _rangePressPoint.X;
         var dy = point.Position.Y - _rangePressPoint.Y;
         var elapsed = (int)(Environment.TickCount64 - _rangePressMs);
@@ -1923,7 +1935,9 @@ public sealed partial class LibraryPage : Page
                 return;
             }
 
-            var holdItem = FindAssetItem(e.OriginalSource);
+            var holdItem = GpuMosaicActive
+                ? ResolveMosaicPressItem(e.OriginalSource, e.GetPosition(GpuMosaic))
+                : FindAssetItem(e.OriginalSource);
             if (holdItem is null
                 || !SelectMode.EnterFromHold(false, ViewModel.IsGalleryOverlayOpen, holdItem.IsFolderHeader))
             {
@@ -2062,6 +2076,24 @@ public sealed partial class LibraryPage : Page
 
     private void ApplyRangeIndexes(IReadOnlyList<int> indexes, bool liveDrag, int? from = null, int? to = null)
     {
+        if (GpuMosaicActive)
+        {
+            if (from is not null && to is not null)
+            {
+                ViewModel.ApplyMosaicRange(from.Value, to.Value, RangeSelect.LoadsPreview(liveDrag));
+            }
+            else if (_rangeSelect is not null)
+            {
+                ViewModel.ApplyMosaicRange(
+                    _rangeSelect.AnchorIndex,
+                    _rangeSelect.EndIndex,
+                    RangeSelect.LoadsPreview(liveDrag));
+            }
+
+            GpuMosaic.NotifySelectionChanged();
+            return;
+        }
+
         _suppressMosaicSelection = true;
         try
         {
@@ -2104,6 +2136,18 @@ public sealed partial class LibraryPage : Page
 
     private AssetItem? HitMosaicItem(PointerRoutedEventArgs e)
     {
+        if (GpuMosaicActive)
+        {
+            var gpuLocal = e.GetCurrentPoint(GpuMosaic).Position;
+            var idx = GpuMosaic.HitTestIndex(gpuLocal.X, gpuLocal.Y);
+            if ((uint)idx < (uint)ViewModel.Assets.Count)
+            {
+                return ViewModel.Assets[idx];
+            }
+
+            return null;
+        }
+
         var local = e.GetCurrentPoint(GrdAssets).Position;
         var origin = GrdAssets.TransformToVisual(null).TransformPoint(default);
         var (x, y) = RangeSelect.ToWindowPoint(local.X, local.Y, origin.X, origin.Y);
@@ -2128,7 +2172,7 @@ public sealed partial class LibraryPage : Page
             return;
         }
 
-        _rangeCaptured = GrdAssets.CapturePointer(pointer);
+        _rangeCaptured = MosaicInputHost.CapturePointer(pointer);
         _rangePointer = pointer;
     }
 
@@ -2144,7 +2188,7 @@ public sealed partial class LibraryPage : Page
         {
             try
             {
-                GrdAssets.ReleasePointerCapture(release);
+                MosaicInputHost.ReleasePointerCapture(release);
             }
             catch (ArgumentException)
             {
@@ -2351,14 +2395,20 @@ public sealed partial class LibraryPage : Page
     }
 
     private void GrdAssets_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e) =>
-        TryOpenOverlayFromDoubleTap(e.OriginalSource, e);
+        TryOpenOverlayFromDoubleTap(sender, e);
 
     private void AssetItem_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e) =>
         TryOpenOverlayFromDoubleTap(sender, e);
 
     private void TryOpenOverlayFromDoubleTap(object? source, DoubleTappedRoutedEventArgs e)
     {
-        var item = FindAssetItem(source) ?? FindAssetItem(e.OriginalSource);
+        AssetItem? item = null;
+        if (GpuMosaicActive)
+        {
+            item = ResolveMosaicPressItem(e.OriginalSource, e.GetPosition(GpuMosaic));
+        }
+
+        item ??= FindAssetItem(source) ?? FindAssetItem(e.OriginalSource);
         if (!GalleryMedia.ShouldOpenOverlayFromDoubleTap(
                 item?.IsFolderHeader == true,
                 MillisecondsSinceHeaderGesture()))
@@ -2412,6 +2462,7 @@ public sealed partial class LibraryPage : Page
                 (int)e.Key))
         {
             ViewModel.SelectAllMosaicAssets();
+            RestoreMosaicSelectionHighlights();
             e.Handled = true;
             return;
         }
@@ -2426,6 +2477,59 @@ public sealed partial class LibraryPage : Page
         {
             e.Handled = true;
             return;
+        }
+
+        if (!typing
+            && !ViewModel.IsGalleryOverlayOpen
+            && GpuMosaicActive
+            && !controlDown
+            && !shiftDown
+            && e.Key is VirtualKey.Left or VirtualKey.Right or VirtualKey.Up or VirtualKey.Down)
+        {
+            var flags = ViewModel.Assets.Select(a => a.IsFolderHeader).ToList();
+            var focus = ViewModel.SelectionFocus
+                ?? ViewModel.SelectedAsset
+                ?? ViewModel.Assets.FirstOrDefault(a => !a.IsFolderHeader);
+            if (focus is not null && !focus.IsFolderHeader)
+            {
+                var focusIndex = ViewModel.Assets.IndexOf(focus);
+                if (focusIndex >= 0)
+                {
+                    var slots = TryBuildMosaicSlots();
+                    var next = MosaicModifierSelect.StepFocus(flags, slots, focusIndex, (int)e.Key);
+                    if (next >= 0)
+                    {
+                        var target = ViewModel.Assets[next];
+                        ViewModel.SelectAsset(target, toggle: false);
+                        ViewModel.SetSelectionFocus(target);
+                        BringMosaicIndexIntoView(next);
+                        e.Handled = true;
+                        return;
+                    }
+                }
+            }
+        }
+
+        if (!typing
+            && !ViewModel.IsGalleryOverlayOpen
+            && GpuMosaicActive
+            && !controlDown
+            && !shiftDown)
+        {
+            var scrollTo = e.Key switch
+            {
+                VirtualKey.PageDown => GpuMosaic.VerticalOffset + GpuMosaic.ViewportHeight,
+                VirtualKey.PageUp => GpuMosaic.VerticalOffset - GpuMosaic.ViewportHeight,
+                VirtualKey.Home => 0d,
+                VirtualKey.End => double.MaxValue,
+                _ => double.NaN
+            };
+            if (!double.IsNaN(scrollTo))
+            {
+                GpuMosaic.ScrollTo(scrollTo);
+                e.Handled = true;
+                return;
+            }
         }
 
         var item = FindAssetItem(e.OriginalSource)
@@ -2620,6 +2724,14 @@ public sealed partial class LibraryPage : Page
     {
         if ((uint)index >= (uint)ViewModel.Assets.Count)
         {
+            return;
+        }
+
+        if (GpuMosaicActive)
+        {
+            GpuMosaic.SetFocusIndex(index);
+            GpuMosaic.ScrollIndexIntoView(index);
+            GpuMosaic.NotifySelectionChanged();
             return;
         }
 
@@ -3289,16 +3401,42 @@ public sealed partial class LibraryPage : Page
             return;
         }
 
+        if (GpuMosaicActive)
+        {
+            var local = e.GetCurrentPoint(GpuMosaic).Position;
+            var item = ResolveMosaicPressItem(e.OriginalSource, local);
+            var arm = item is not null
+                && AssetDrag.PreArmsCanDragOnMouseHover(
+                    isMouse: true,
+                    ViewModel.IsSelectMode,
+                    item.IsSelected,
+                    item.IsFolderHeader,
+                    ViewModel.IsGalleryOverlayOpen);
+            GpuMosaic.CanDrag = arm;
+            if (arm)
+            {
+                PrefetchAssetDragGhost(item);
+            }
+
+            if (_canDragArmed is not null)
+            {
+                _canDragArmed.CanDrag = false;
+                _canDragArmed = null;
+            }
+
+            return;
+        }
+
         var container = FindAncestor<ItemContainer>(e.OriginalSource as DependencyObject);
-        var item = container is null ? null : FindAssetItem(container);
-        var arm = item is not null
+        var gridItem = container is null ? null : FindAssetItem(container);
+        var gridArm = gridItem is not null
             && AssetDrag.PreArmsCanDragOnMouseHover(
                 isMouse: true,
                 ViewModel.IsSelectMode,
-                item.IsSelected,
-                item.IsFolderHeader,
+                gridItem.IsSelected,
+                gridItem.IsFolderHeader,
                 ViewModel.IsGalleryOverlayOpen);
-        if (!arm || container is null)
+        if (!gridArm || container is null)
         {
             DisarmCanDrag();
             return;
@@ -3312,10 +3450,16 @@ public sealed partial class LibraryPage : Page
         DisarmCanDrag();
         container.CanDrag = true;
         _canDragArmed = container;
+        PrefetchAssetDragGhost(gridItem);
     }
 
     private void DisarmCanDrag()
     {
+        if (GpuMosaicActive)
+        {
+            GpuMosaic.CanDrag = false;
+        }
+
         if (_canDragArmed is null)
         {
             return;
@@ -3681,30 +3825,9 @@ public sealed partial class LibraryPage : Page
                 e.Handled = true;
                 break;
             case VirtualKey.Left:
-                if (ViewModel.IsReviewMode)
-                {
-                    // Review advances via Keep / Reject / Skip only — not arrows.
-                    e.Handled = true;
-                    break;
-                }
-
-                if (ViewerFocusCycle.AllowsArrowNavigate(_viewerFocusZone))
-                {
-                    ViewModel.OverlayGallery.GoPreviousCommand.Execute(null);
-                    e.Handled = true;
-                }
-
-                break;
             case VirtualKey.Right:
-                if (ViewModel.IsReviewMode)
+                if (TryExecuteGalleryOverlayHorizontalNav((int)e.Key, e.OriginalSource))
                 {
-                    e.Handled = true;
-                    break;
-                }
-
-                if (ViewerFocusCycle.AllowsArrowNavigate(_viewerFocusZone))
-                {
-                    ViewModel.OverlayGallery.GoNextCommand.Execute(null);
                     e.Handled = true;
                 }
 
@@ -3741,6 +3864,64 @@ public sealed partial class LibraryPage : Page
                 }
 
                 break;
+        }
+    }
+
+    private bool TryExecuteGalleryOverlayHorizontalNav(int virtualKey, object? focusSource)
+    {
+        if (ViewModel.OverlayGallery is null)
+        {
+            return false;
+        }
+
+        var action = GalleryOverlayArrowKeys.ClassifyHorizontalNav(
+            virtualKey,
+            ViewModel.IsReviewMode,
+            _viewerFocusZone,
+            FocusIsTextInput(focusSource),
+            FocusIsGifSlider(focusSource),
+            VolOverlay.OwnsFocus(focusSource));
+        return ExecuteGalleryOverlayHorizontalNav(action);
+    }
+
+    private bool TryExecuteGalleryOverlayHorizontalNavFromRoot(KeyRoutedEventArgs e)
+    {
+        if (!GalleryOverlayArrowKeys.ShouldRouteFromLibraryRoot(ViewModel.IsGalleryOverlayOpen)
+            || ViewModel.OverlayGallery is null)
+        {
+            return false;
+        }
+
+        var action = GalleryOverlayArrowKeys.ClassifyHorizontalNav(
+            (int)e.Key,
+            ViewModel.IsReviewMode,
+            _viewerFocusZone,
+            FocusIsTextInput(e.OriginalSource),
+            FocusIsGifSlider(e.OriginalSource),
+            VolOverlay.OwnsFocus(e.OriginalSource));
+        if (!ExecuteGalleryOverlayHorizontalNav(action))
+        {
+            return false;
+        }
+
+        _viewerOverlayAutoHide?.Show(resetIdle: true);
+        return true;
+    }
+
+    private bool ExecuteGalleryOverlayHorizontalNav(GalleryOverlayArrowKeys.HorizontalNavAction action)
+    {
+        switch (action)
+        {
+            case GalleryOverlayArrowKeys.HorizontalNavAction.BlockInReview:
+                return true;
+            case GalleryOverlayArrowKeys.HorizontalNavAction.GoPrevious:
+                ViewModel.OverlayGallery!.GoPreviousCommand.Execute(null);
+                return true;
+            case GalleryOverlayArrowKeys.HorizontalNavAction.GoNext:
+                ViewModel.OverlayGallery!.GoNextCommand.Execute(null);
+                return true;
+            default:
+                return false;
         }
     }
 
@@ -3809,7 +3990,8 @@ public sealed partial class LibraryPage : Page
         }
 
         var already = item.IsSelected
-            || GrdAssets.SelectedItems.OfType<AssetItem>().Any(a => a.Id == item.Id);
+            || (!GpuMosaicActive
+                && GrdAssets.SelectedItems.OfType<AssetItem>().Any(a => a.Id == item.Id));
         if (already)
         {
             return;
@@ -3830,6 +4012,14 @@ public sealed partial class LibraryPage : Page
 
         if (!SelectMode.ReplacesSelectionForContext(ViewModel.IsSelectMode))
         {
+            return;
+        }
+
+        if (GpuMosaicActive)
+        {
+            ViewModel.SetSelection([item], loadPreview: false);
+            GpuMosaic.SetFocusIndex(index);
+            RestoreMosaicSelectionHighlights();
             return;
         }
 
@@ -3858,7 +4048,9 @@ public sealed partial class LibraryPage : Page
                 continue;
             }
 
-            if (asset.IsSelected || GrdAssets.IsSelected(i) || asset.Id == item.Id)
+            if (asset.IsSelected
+                || (!GpuMosaicActive && GrdAssets.IsSelected(i))
+                || asset.Id == item.Id)
             {
                 selected.Add(asset);
             }
@@ -3867,6 +4059,14 @@ public sealed partial class LibraryPage : Page
         if (selected.All(a => a.Id != item.Id))
         {
             selected.Add(item);
+        }
+
+        if (GpuMosaicActive)
+        {
+            ViewModel.SetSelection(selected, loadPreview: false);
+            GpuMosaic.SetFocusIndex(index);
+            RestoreMosaicSelectionHighlights();
+            return;
         }
 
         _suppressMosaicSelection = true;
@@ -3910,7 +4110,17 @@ public sealed partial class LibraryPage : Page
 
         _thumbJobs.Clear();
         _realizedTiles.Clear();
-        InvalidateMosaicLayout();
+        MosaicLayout.Relayout();
+        if (_restoreScrollPending && _sectionToggleGpuAnchorValid && GpuMosaicActive)
+        {
+            GpuMosaic.RestoreAnchor(_sectionToggleGpuAnchor);
+        }
+
+        if (!_restoreScrollPending)
+        {
+            RefreshGpuMosaic();
+        }
+
         UpdateStickyFolderHeader();
     }
 
@@ -4515,8 +4725,11 @@ public sealed partial class LibraryPage : Page
 
         var offset = CurrentMosaicVerticalOffset();
         // Same inputs as the repeater: last arrange width + XAML spacing/caption/header.
-        var headers = MosaicLayout.LastPinnableHeaders;
-        if (headers.Count == 0 || MosaicLayout.LastLaidOutWidth < 1)
+        var headers = GpuMosaicActive
+            ? GpuMosaic.PinnableHeaderSlots()
+            : MosaicLayout.LastPinnableHeaders;
+        var laidOutWidth = GpuMosaicActive ? GpuMosaic.ViewportWidth : MosaicLayout.LastLaidOutWidth;
+        if (headers.Count == 0 || laidOutWidth < 1)
         {
             HideStickyFolderHeader();
             return;
@@ -4577,6 +4790,16 @@ public sealed partial class LibraryPage : Page
         // finally blocks cannot clear the guard while Assets rebuild.
         _restoreScrollOffset = CurrentMosaicVerticalOffset();
         _restoreScrollPending = true;
+        if (GpuMosaicActive)
+        {
+            _sectionToggleGpuAnchor = GpuMosaic.CaptureAnchor();
+            _sectionToggleGpuAnchorValid = true;
+        }
+        else
+        {
+            _sectionToggleGpuAnchorValid = false;
+        }
+
         return _sectionToggleGuard.Start();
     }
 
@@ -4628,13 +4851,21 @@ public sealed partial class LibraryPage : Page
             if (restoreScroll)
             {
                 offset = ClampMosaicVerticalOffset(offset);
-                _mosaicScrollViewer?.ChangeView(null, offset, null, disableAnimation: true);
-                _mosaicScrollView?.ScrollTo(
-                    0,
-                    offset,
-                    new ScrollingScrollOptions(ScrollingAnimationMode.Disabled));
+                if (GpuMosaicActive)
+                {
+                    GpuMosaic.ScrollTo(offset);
+                }
+                else
+                {
+                    _mosaicScrollViewer?.ChangeView(null, offset, null, disableAnimation: true);
+                    _mosaicScrollView?.ScrollTo(
+                        0,
+                        offset,
+                        new ScrollingScrollOptions(ScrollingAnimationMode.Disabled));
+                }
             }
 
+            _sectionToggleGpuAnchorValid = false;
             UpdateStickyFolderHeader();
         });
     }
@@ -4659,6 +4890,7 @@ public sealed partial class LibraryPage : Page
         // (tiles are displayed again so MergeVisibleWithHiddenSelected cannot
         // preserve them). Matches 87e299d EndSectionToggleSelectionGuard order.
         _restoreScrollPending = false;
+        _sectionToggleGpuAnchorValid = false;
         ViewModel.PendingSectionFocusPath = null;
         _suppressMosaicSelection = true;
         try
@@ -4693,6 +4925,7 @@ public sealed partial class LibraryPage : Page
     {
         _sectionToggleGuard.OnLoaded();
         _restoreScrollPending = false;
+        _sectionToggleGpuAnchorValid = false;
         _sectionToggleRestoreEpoch = 0;
         _sectionToggleFocusPath = null;
         ViewModel.PendingSectionFocusPath = null;
@@ -4709,19 +4942,33 @@ public sealed partial class LibraryPage : Page
 
     private double ClampMosaicVerticalOffset(double offset)
     {
+        if (GpuMosaicActive)
+        {
+            return MosaicSectionScrollRestore.ClampAfterExtentChange(
+                offset,
+                GpuMosaic.Slots,
+                GpuMosaic.ViewportHeight);
+        }
+
         var viewport = _mosaicScrollViewer?.ViewportHeight
             ?? _mosaicScrollView?.ViewportHeight
             ?? 0;
         var extent = _mosaicScrollViewer?.ExtentHeight
             ?? _mosaicScrollView?.ExtentHeight
             ?? 0;
-        if (viewport <= 0 || extent <= 0)
-        {
-            return Math.Max(0, offset);
-        }
+        return MosaicSectionScrollRestore.ClampVerticalOffset(offset, viewport, extent);
+    }
 
-        var max = Math.Max(0, extent - viewport);
-        return Math.Clamp(offset, 0, max);
+    private void RequestGalleryOverlayFocus()
+    {
+        GrdGalleryOverlay.Focus(FocusState.Programmatic);
+        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+        {
+            if (ViewModel.IsGalleryOverlayOpen)
+            {
+                GrdGalleryOverlay.Focus(FocusState.Programmatic);
+            }
+        });
     }
 
     private void FocusFolderHeader(string sectionPath)

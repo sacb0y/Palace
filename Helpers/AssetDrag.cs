@@ -9,6 +9,12 @@ public static class AssetDrag
     /// <summary>DataPackage property carrying newline-joined catalog asset ids.</summary>
     public const string DataKey = "PalaceAssetIds";
 
+    /// <summary>Semi-transparent mosaic tile drag ghost (Fenrir UX).</summary>
+    public const double DragPreviewOpacity = 0.575;
+
+    /// <summary>Source tile opacity while the custom ghost follows the pointer.</summary>
+    public const double DragSourceOpacity = 0.45;
+
     public static bool CanStart(bool isMouse, bool isSelectMode, bool isSelected, bool isFolderHeader, bool overlayOpen) =>
         isMouse && !isFolderHeader && !overlayOpen && (!isSelectMode || isSelected);
 
@@ -82,4 +88,42 @@ public static class AssetDrag
 
     public static string Caption(int count, string folderName) =>
         count == 1 ? $"Move to {folderName}" : $"Move {count} files to {folderName}";
+
+    public static string MultiBadge(int count) =>
+        count <= 1 ? "" : $"{count} files";
+
+    public static string ThumbVersion(string? contentHash, string? thumbPath) =>
+        string.IsNullOrEmpty(contentHash) ? thumbPath ?? "" : contentHash;
+
+    public static string GhostCacheKey(string? assetId, int selectionCount, string? thumbVersion) =>
+        $"{assetId ?? ""}\n{Math.Max(1, selectionCount)}\n{thumbVersion ?? ""}";
+
+    public static bool TryGetCachedGhostKey(
+        string? cacheKey,
+        string? assetId,
+        int selectionCount,
+        string? thumbVersion) =>
+        !string.IsNullOrEmpty(cacheKey)
+        && string.Equals(cacheKey, GhostCacheKey(assetId, selectionCount, thumbVersion), StringComparison.Ordinal);
+
+    /// <summary>Premultiply one straight BGRA channel for PNG drag ghosts.</summary>
+    public static byte PremultipliedChannel(byte straight, double opacity) =>
+        (byte)Math.Clamp((int)Math.Round(straight * opacity, MidpointRounding.AwayFromZero), 0, 255);
+
+    /// <summary>Scale premultiplied BGRA alpha (A channel) by preview opacity.</summary>
+    public static void ScalePremultipliedBgraAlpha(Span<byte> premultipliedBgra, double opacity)
+    {
+        if (opacity >= 0.999)
+        {
+            return;
+        }
+
+        for (var i = 3; i < premultipliedBgra.Length; i += 4)
+        {
+            premultipliedBgra[i] = PremultipliedChannel(premultipliedBgra[i], opacity);
+            premultipliedBgra[i - 1] = PremultipliedChannel(premultipliedBgra[i - 1], opacity);
+            premultipliedBgra[i - 2] = PremultipliedChannel(premultipliedBgra[i - 2], opacity);
+            premultipliedBgra[i - 3] = PremultipliedChannel(premultipliedBgra[i - 3], opacity);
+        }
+    }
 }

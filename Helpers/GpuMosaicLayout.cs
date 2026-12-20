@@ -82,6 +82,7 @@ public static class GpuMosaicLayout
         double srcH,
         double dstW,
         double dstH,
+        bool topWeightedPortraitCrop,
         out float u0,
         out float v0,
         out float u1,
@@ -108,9 +109,17 @@ public static class GpuMosaicLayout
         else if (srcAspect < dstAspect)
         {
             var visible = srcAspect / dstAspect;
-            var inset = (1 - visible) * 0.5;
-            v0 = (float)inset;
-            v1 = (float)(1 - inset);
+            if (topWeightedPortraitCrop)
+            {
+                v0 = 0;
+                v1 = (float)visible;
+            }
+            else
+            {
+                var inset = (1 - visible) * 0.5;
+                v0 = (float)inset;
+                v1 = (float)(1 - inset);
+            }
         }
     }
 
@@ -143,12 +152,22 @@ public static class GpuMosaicLayout
         double srcH,
         double dstW,
         double dstH,
+        bool topWeightedPortraitCrop,
         out float u0,
         out float v0,
         out float u1,
         out float v1)
     {
-        UniformToFillUv(srcW, srcH, dstW, dstH, out var fu0, out var fv0, out var fu1, out var fv1);
+        UniformToFillUv(
+            srcW,
+            srcH,
+            dstW,
+            dstH,
+            topWeightedPortraitCrop,
+            out var fu0,
+            out var fv0,
+            out var fu1,
+            out var fv1);
         SlotUploadedUvBounds(uploadedW, uploadedH, out var bu0, out var bv0, out var bu1, out var bv1);
         u0 = bu0 + fu0 * (bu1 - bu0);
         v0 = bv0 + fv0 * (bv1 - bv0);
