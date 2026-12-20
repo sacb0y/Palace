@@ -210,7 +210,7 @@ public sealed class ReviewRejectQueue
 
         if (job.State is JobState.Queued or JobState.Running)
         {
-            await job.Completion.ConfigureAwait(false);
+            await job.Completion;
         }
 
         return job.State switch

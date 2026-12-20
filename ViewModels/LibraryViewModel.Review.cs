@@ -202,6 +202,7 @@ public partial class LibraryViewModel
                 if (session.TryPeekUndo(out var pending) && pending.Decision == ReviewDecision.Reject)
                 {
                     var prep = await _reviewRejectQueue.PrepareUndoAsync(pending.AssetId);
+                    await UiDispatch.RunAsync(() => { });
                     if (!ReferenceEquals(_review, session))
                     {
                         return;
@@ -213,9 +214,42 @@ public partial class LibraryViewModel
                         if (prep.Kind == ReviewRejectQueue.UndoPrepKind.FailedNoDisk
                             && !string.IsNullOrWhiteSpace(prep.MoveBatchId))
                         {
-                            session.TryAssignRejectBatch(pending.AssetId, prep.MoveBatchId);
+                            await UiDispatch.RunAsync(() =>
+                                session.TryAssignRejectBatch(pending.AssetId, prep.MoveBatchId));
                         }
                         else
+                        {
+                            await UiDispatch.RunAsync(() =>
+                            {
+                                if (!session.TryPeekUndo(out var still)
+                                    || still.Decision != ReviewDecision.Reject
+                                    || !string.Equals(still.AssetId, pending.AssetId, StringComparison.Ordinal))
+                                {
+                                    BumpReview();
+                                    return;
+                                }
+
+                                if (!session.TryCommitUndo())
+                                {
+                                    Notify("Couldn't roll back the review step.", Microsoft.UI.Xaml.Controls.InfoBarSeverity.Warning);
+                                    return;
+                                }
+
+                                BumpReview();
+                                SyncReviewGallery(preferId: pending.AssetId);
+                            });
+                            return;
+                        }
+                    }
+                    else if (prep.Kind == ReviewRejectQueue.UndoPrepKind.ReadyToUndoDisk)
+                    {
+                        await UiDispatch.RunAsync(() =>
+                            session.TryAssignRejectBatch(pending.AssetId, prep.MoveBatchId));
+                    }
+                    else if (prep.Kind == ReviewRejectQueue.UndoPrepKind.NotFound
+                        && string.IsNullOrWhiteSpace(pending.MoveBatchId))
+                    {
+                        await UiDispatch.RunAsync(() =>
                         {
                             if (!session.TryCommitUndo())
                             {
@@ -225,33 +259,30 @@ public partial class LibraryViewModel
 
                             BumpReview();
                             SyncReviewGallery(preferId: pending.AssetId);
-                            return;
-                        }
-                    }
-                    else if (prep.Kind == ReviewRejectQueue.UndoPrepKind.ReadyToUndoDisk)
-                    {
-                        session.TryAssignRejectBatch(pending.AssetId, prep.MoveBatchId);
-                    }
-                    else if (prep.Kind == ReviewRejectQueue.UndoPrepKind.NotFound
-                        && string.IsNullOrWhiteSpace(pending.MoveBatchId))
-                    {
-                        if (!session.TryCommitUndo())
-                        {
-                            Notify("Couldn't roll back the review step.", Microsoft.UI.Xaml.Controls.InfoBarSeverity.Warning);
-                            return;
-                        }
-
-                        BumpReview();
-                        SyncReviewGallery(preferId: pending.AssetId);
+                        });
                         return;
                     }
                 }
 
-                var (rolledBack, entry, message) = await ReviewUndoFlow.TryUndoAsync(
-                    session,
-                    async batchId =>
+                if (!session.TryPeekUndo(out var entry))
+                {
+                    return;
+                }
+
+                string? undoMessage = null;
+                var diskOk = true;
+                if (entry.Decision == ReviewDecision.Reject)
+                {
+                    if (string.IsNullOrWhiteSpace(entry.MoveBatchId))
                     {
-                        var result = await _fileOps.UndoBatchAsync(projectId, batchId);
+                        diskOk = false;
+                        undoMessage = "Can't undo this reject — missing move journal.";
+                    }
+                    else
+                    {
+                        var result = await _fileOps.UndoBatchAsync(projectId, entry.MoveBatchId);
+                        diskOk = result.Ok;
+                        undoMessage = result.Message;
                         if (result.Ok && result.Moves.Count > 0)
                         {
                             await ApplyMovesToUiAsync(result.Moves, destinationDir: null);
@@ -259,31 +290,43 @@ public partial class LibraryViewModel
                         }
 
                         await RefreshUndoStateAsync();
-                        return new ReviewUndoFlow.DiskUndoResult(result.Ok, result.Message);
-                    });
-
-                if (!ReferenceEquals(_review, session))
-                {
-                    return;
+                    }
                 }
 
-                if (!rolledBack)
+                await UiDispatch.RunAsync(() =>
                 {
-                    if (!string.IsNullOrWhiteSpace(message))
+                    if (!ReferenceEquals(_review, session))
                     {
-                        Notify(message, Microsoft.UI.Xaml.Controls.InfoBarSeverity.Warning);
+                        return;
                     }
 
-                    return;
-                }
+                    if (!diskOk)
+                    {
+                        if (!string.IsNullOrWhiteSpace(undoMessage))
+                        {
+                            Notify(undoMessage, Microsoft.UI.Xaml.Controls.InfoBarSeverity.Warning);
+                        }
 
-                BumpReview();
-                SyncReviewGallery(preferId: entry?.AssetId);
+                        return;
+                    }
+
+                    if (!session.TryCommitUndo())
+                    {
+                        Notify("Couldn't roll back the review step.", Microsoft.UI.Xaml.Controls.InfoBarSeverity.Warning);
+                        return;
+                    }
+
+                    BumpReview();
+                    SyncReviewGallery(preferId: entry.AssetId);
+                });
             }
             finally
             {
-                _reviewApply.End();
-                BumpReview();
+                await UiDispatch.RunAsync(() =>
+                {
+                    _reviewApply.End();
+                    BumpReview();
+                });
             }
         });
 
@@ -437,83 +480,67 @@ public partial class LibraryViewModel
         var projectId = string.IsNullOrWhiteSpace(job.ProjectId)
             ? AppServices.CurrentProject.Id
             : job.ProjectId;
-        string? absorb = null;
-        var createdFolder = false;
-        if (!Directory.Exists(job.DestDir))
-        {
-            var created = await _fileOps.CreateFolderAsync(
-                job.ParentDir,
-                ReviewReject.FolderName,
-                projectId);
-            if (!created.Ok || string.IsNullOrWhiteSpace(created.Path))
-            {
-                if (!Directory.Exists(job.DestDir))
-                {
-                    await UiDispatch.RunAsync(() =>
-                        Notify(created.Message, Microsoft.UI.Xaml.Controls.InfoBarSeverity.Warning));
-                    return new ReviewRejectQueue.MoveOutcome(false, null, created.Message);
-                }
-            }
-            else
-            {
-                absorb = created.Path;
-                createdFolder = true;
-            }
-        }
+        var moved = await ReviewRejectMove.ExecuteAsync(
+            _fileOps,
+            _catalog,
+            job.AssetId,
+            job.DestDir,
+            job.ParentDir,
+            projectId);
 
-        FileOpResult result;
-        try
+        if (moved.Moves.Count > 0)
         {
-            var assets = await _catalog.GetAssetsByIdsAsync([job.AssetId]);
-            result = await _fileOps.MoveAssetsAsync(
-                assets,
-                job.DestDir,
-                projectId,
-                absorbCreatedFolder: absorb);
+            await ApplyMovesToUiAsync(moved.Moves, moved.DestinationDir);
+            await UiDispatch.RunAsync(() => OverlayGallery?.ApplyPathMoves(moved.Moves));
         }
-        catch (Exception ex)
+        else if (moved.CreatedFolder)
         {
-            await UiDispatch.RunAsync(() =>
-                Notify(ex.Message, Microsoft.UI.Xaml.Controls.InfoBarSeverity.Warning));
-            return new ReviewRejectQueue.MoveOutcome(false, null, ex.Message);
-        }
-
-        if (result.Moves.Count > 0)
-        {
-            await ApplyMovesToUiAsync(result.Moves, result.Path);
-            await UiDispatch.RunAsync(() => OverlayGallery?.ApplyPathMoves(result.Moves));
-        }
-        else if (createdFolder)
-        {
-            await RebuildFolderTreeAsync();
+            await UiDispatch.RunAsync(() => RebuildFolderTreeAsync());
         }
 
         await RefreshUndoStateAsync();
 
-        var ok = result.Ok && result.Moves.Count > 0 && !string.IsNullOrWhiteSpace(result.BatchId);
-        if (ok)
-        {
-            job.Session?.TryAssignRejectBatch(job.AssetId, result.BatchId);
-        }
-
         await UiDispatch.RunAsync(() =>
         {
-            if (!string.IsNullOrWhiteSpace(result.Message))
+            if (moved.Ok)
             {
-                StatusText = result.Message;
+                job.Session?.TryAssignRejectBatch(job.AssetId, moved.BatchId);
+            }
+            else
+            {
+                ReconcileFailedReviewReject(job);
             }
 
-            if (!ok)
+            if (!string.IsNullOrWhiteSpace(moved.Message))
+            {
+                StatusText = moved.Message;
+            }
+
+            if (!moved.Ok)
             {
                 Notify(
-                    string.IsNullOrWhiteSpace(result.Message) ? "Couldn't reject this file." : result.Message,
+                    string.IsNullOrWhiteSpace(moved.Message) ? "Couldn't reject this file." : moved.Message,
                     Microsoft.UI.Xaml.Controls.InfoBarSeverity.Warning);
             }
 
             BumpReview();
         });
 
-        return new ReviewRejectQueue.MoveOutcome(ok, result.BatchId, result.Message);
+        return new ReviewRejectQueue.MoveOutcome(moved.Ok, moved.BatchId, moved.Message);
+    }
+
+    private void ReconcileFailedReviewReject(ReviewRejectQueue.Job job)
+    {
+        var session = job.Session;
+        if (session is null || !session.TryDropFailedReject(job.AssetId))
+        {
+            return;
+        }
+
+        if (ReferenceEquals(_review, session) && IsReviewMode)
+        {
+            SyncReviewGallery();
+        }
     }
 
     private AssetItem? FindReviewItem(string assetId) =>
@@ -551,6 +578,9 @@ public partial class LibraryViewModel
         OverlayGallery.TryShowAsset(id);
         HydrateAfterLibraryOpen(OverlayGallery.Current);
     }
+
+    /// <summary>Finish queued Review Reject disk moves (used on window close).</summary>
+    public Task DrainPendingReviewRejectsAsync() => _reviewRejectQueue.DrainAsync();
 
     private void BumpReview()
     {

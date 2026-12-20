@@ -133,4 +133,65 @@ public sealed class ReviewSessionTests
         Assert.Equal("batch-a", assigned.MoveBatchId);
         Assert.False(session.TryAssignRejectBatch("missing", "batch-x"));
     }
+
+    [Fact]
+    public async Task ConcurrentDecideAssignAndUndo_DoesNotCorruptHistory()
+    {
+        var session = new ReviewSession(["a", "b", "c", "d"]);
+        Assert.True(session.TryDecide(ReviewDecision.Reject));
+        var assign = Task.Run(() =>
+        {
+            for (var i = 0; i < 200; i++)
+            {
+                session.TryAssignRejectBatch("a", "batch-a");
+                _ = session.RejectedCount;
+                _ = session.ProgressText;
+            }
+        });
+        var decide = Task.Run(() =>
+        {
+            session.TryDecide(ReviewDecision.Keep);
+            session.TryDecide(ReviewDecision.Skip);
+        });
+        await Task.WhenAll(assign, decide);
+        Assert.True(session.DecidedCount >= 1);
+        Assert.True(session.TryPeekUndo(out _));
+        while (session.CanUndo)
+        {
+            Assert.True(session.TryCommitUndo());
+        }
+
+        Assert.Equal("a", session.CurrentId);
+        Assert.Equal(0, session.DecidedCount);
+    }
+
+    [Fact]
+    public void TryDropFailedReject_LastDecision_RewindsAndClearsCount()
+    {
+        var session = new ReviewSession(["a"]);
+        Assert.True(session.TryDecide(ReviewDecision.Reject));
+        Assert.True(session.IsComplete);
+        Assert.Equal(1, session.RejectedCount);
+        Assert.True(session.TryDropFailedReject("a"));
+        Assert.Equal(0, session.RejectedCount);
+        Assert.Equal("a", session.CurrentId);
+        Assert.False(session.IsComplete);
+        Assert.False(session.CanDeleteRejected);
+    }
+
+    [Fact]
+    public void TryDropFailedReject_AfterLaterKeep_KeepsQueuePosition()
+    {
+        var session = new ReviewSession(["a", "b"]);
+        Assert.True(session.TryDecide(ReviewDecision.Reject));
+        Assert.True(session.TryDecide(ReviewDecision.Keep));
+        Assert.True(session.IsComplete);
+        Assert.Equal(1, session.RejectedCount);
+        Assert.True(session.TryDropFailedReject("a"));
+        Assert.Equal(0, session.RejectedCount);
+        Assert.Equal(1, session.KeepCount);
+        Assert.True(session.IsComplete);
+        Assert.True(session.TryPeekUndo(out var last));
+        Assert.Equal(ReviewDecision.Keep, last.Decision);
+    }
 }

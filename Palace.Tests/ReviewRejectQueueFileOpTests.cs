@@ -8,7 +8,8 @@ using Xunit;
 namespace Palace.Tests;
 
 /// <summary>
-/// Review reject queue driving real <see cref="FileOpService"/> moves.
+/// Review reject queue driving <see cref="ReviewRejectMove"/> (same disk path
+/// as LibraryViewModel).
 /// </summary>
 public sealed class ReviewRejectQueueFileOpTests : IAsyncLifetime
 {
@@ -62,6 +63,32 @@ public sealed class ReviewRejectQueueFileOpTests : IAsyncLifetime
         return (await _catalog.GetAssetByIdAsync(asset.Id))!;
     }
 
+    private ReviewRejectQueue CreateQueue()
+    {
+        var queue = new ReviewRejectQueue();
+        queue.EnsurePump(async job =>
+        {
+            var moved = await ReviewRejectMove.ExecuteAsync(
+                _ops,
+                _catalog,
+                job.AssetId,
+                job.DestDir,
+                job.ParentDir,
+                job.ProjectId);
+            if (moved.Ok)
+            {
+                job.Session?.TryAssignRejectBatch(job.AssetId, moved.BatchId);
+            }
+            else
+            {
+                job.Session?.TryDropFailedReject(job.AssetId);
+            }
+
+            return new ReviewRejectQueue.MoveOutcome(moved.Ok, moved.BatchId, moved.Message);
+        });
+        return queue;
+    }
+
     [Fact]
     public async Task FifoMoves_CreateRejectedOnce_ThenUndoLast()
     {
@@ -70,34 +97,7 @@ public sealed class ReviewRejectQueueFileOpTests : IAsyncLifetime
         var session = new ReviewSession([a.Id, b.Id]);
         var dest = ReviewReject.DestinationDir(a.Path)!;
         var parent = ReviewReject.ParentDir(a.Path)!;
-        var creates = 0;
-
-        var queue = new ReviewRejectQueue();
-        queue.EnsurePump(async job =>
-        {
-            string? absorb = null;
-            if (!Directory.Exists(job.DestDir))
-            {
-                var created = await _ops.CreateFolderAsync(job.ParentDir, ReviewReject.FolderName, job.ProjectId);
-                if (!created.Ok)
-                {
-                    return new ReviewRejectQueue.MoveOutcome(false, null, created.Message);
-                }
-
-                absorb = created.Path;
-                Interlocked.Increment(ref creates);
-            }
-
-            var assets = await _catalog.GetAssetsByIdsAsync([job.AssetId]);
-            var moved = await _ops.MoveAssetsAsync(assets, job.DestDir, job.ProjectId, absorbCreatedFolder: absorb);
-            if (moved.Ok && moved.Moves.Count > 0)
-            {
-                job.Session?.TryAssignRejectBatch(job.AssetId, moved.BatchId);
-                return new ReviewRejectQueue.MoveOutcome(true, moved.BatchId, moved.Message);
-            }
-
-            return new ReviewRejectQueue.MoveOutcome(false, moved.BatchId, moved.Message);
-        });
+        var queue = CreateQueue();
 
         Assert.True(session.TryDecide(ReviewDecision.Reject));
         queue.Enqueue(a.Id, a.Path, dest, parent, _projectId, session);
@@ -108,9 +108,10 @@ public sealed class ReviewRejectQueueFileOpTests : IAsyncLifetime
         Assert.True(session.IsComplete);
 
         await queue.DrainAsync();
-        Assert.Equal(1, creates);
+        Assert.True(Directory.Exists(dest));
         Assert.True(File.Exists(Path.Combine(dest, "a.png")));
         Assert.True(File.Exists(Path.Combine(dest, "b.png")));
+        Assert.Equal(2, session.RejectedCount);
         Assert.True(session.TryPeekUndo(out var last));
         Assert.Equal(b.Id, last.AssetId);
         Assert.False(string.IsNullOrWhiteSpace(last.MoveBatchId));
@@ -120,5 +121,27 @@ public sealed class ReviewRejectQueueFileOpTests : IAsyncLifetime
         Assert.True(session.TryCommitUndo());
         Assert.Equal(b.Id, session.CurrentId);
         Assert.True(File.Exists(b.Path));
+    }
+
+    [Fact]
+    public async Task FailedMove_DropsRejectFromSessionCounts()
+    {
+        var a = await AddAssetAsync("gone.png");
+        File.Delete(a.Path);
+        var session = new ReviewSession([a.Id]);
+        var dest = ReviewReject.DestinationDir(a.Path)!;
+        var parent = ReviewReject.ParentDir(a.Path)!;
+        var queue = CreateQueue();
+
+        Assert.True(session.TryDecide(ReviewDecision.Reject));
+        queue.Enqueue(a.Id, a.Path, dest, parent, _projectId, session);
+        Assert.True(session.IsComplete);
+        Assert.Equal(1, session.RejectedCount);
+
+        await queue.DrainAsync();
+        Assert.Equal(0, session.RejectedCount);
+        Assert.False(session.CanDeleteRejected);
+        Assert.Equal(a.Id, session.CurrentId);
+        Assert.False(session.IsComplete);
     }
 }
