@@ -19,8 +19,6 @@ public sealed partial class LibraryPage
             return;
         }
 
-        GpuMosaic.AssetSelected += GpuMosaic_AssetSelected;
-        GpuMosaic.AssetOpened += GpuMosaic_AssetOpened;
         GpuMosaic.HeaderInvoked += GpuMosaic_HeaderInvoked;
         GpuMosaic.HeaderCollapseToggled += GpuMosaic_HeaderCollapseToggled;
         GpuMosaic.ViewportChanged += GpuMosaic_ViewportChanged;
@@ -35,8 +33,6 @@ public sealed partial class LibraryPage
             return;
         }
 
-        GpuMosaic.AssetSelected -= GpuMosaic_AssetSelected;
-        GpuMosaic.AssetOpened -= GpuMosaic_AssetOpened;
         GpuMosaic.HeaderInvoked -= GpuMosaic_HeaderInvoked;
         GpuMosaic.HeaderCollapseToggled -= GpuMosaic_HeaderCollapseToggled;
         GpuMosaic.ViewportChanged -= GpuMosaic_ViewportChanged;
@@ -156,20 +152,17 @@ public sealed partial class LibraryPage
                 Microsoft.UI.Xaml.Controls.ScrollingAnimationMode.Disabled));
     }
 
-    private void GpuMosaic_AssetSelected(object? sender, AssetItem item) =>
-        ViewModel.SelectAsset(item, toggle: ViewModel.IsSelectMode);
-
-    private void GpuMosaic_AssetOpened(object? sender, AssetItem item) =>
-        OpenOverlayFor(item);
-
     private void GpuMosaic_HeaderInvoked(object? sender, AssetItem item) =>
         ViewModel.ActivateFolderHeaderCommand.Execute(item);
 
     private void GpuMosaic_HeaderCollapseToggled(object? sender, AssetItem item) =>
         ViewModel.ToggleFolderSectionCommand.Execute(item);
 
-    private void GpuMosaic_ViewportChanged(object? sender, EventArgs e) =>
+    private void GpuMosaic_ViewportChanged(object? sender, EventArgs e)
+    {
         ScheduleThumbPlan("gpu-scroll");
+        UpdateStickyFolderHeader();
+    }
 
     private void GpuMosaic_GpuFailed(object? sender, EventArgs e)
     {

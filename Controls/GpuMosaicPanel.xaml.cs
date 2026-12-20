@@ -51,13 +51,8 @@ public sealed partial class GpuMosaicPanel : UserControl, IDisposable
         PointerWheelChanged += GpuMosaicPanel_PointerWheelChanged;
         PointerMoved += GpuMosaicPanel_PointerMoved;
         PointerExited += GpuMosaicPanel_PointerExited;
-        Tapped += GpuMosaicPanel_Tapped;
-        DoubleTapped += GpuMosaicPanel_DoubleTapped;
-        KeyDown += GpuMosaicPanel_KeyDown;
     }
 
-    public event EventHandler<AssetItem>? AssetSelected;
-    public event EventHandler<AssetItem>? AssetOpened;
     public event EventHandler<AssetItem>? HeaderInvoked;
     public event EventHandler<AssetItem>? HeaderCollapseToggled;
     public event EventHandler? ViewportChanged;
@@ -70,6 +65,46 @@ public sealed partial class GpuMosaicPanel : UserControl, IDisposable
     public double ViewportHeight => Math.Max(1, ActualHeight);
 
     public bool IsGpuReady => _surface.IsReady && _native != 0;
+
+    public IReadOnlyList<MosaicSlot> Slots => _slots;
+
+    public int HitTestIndex(double localX, double localY) =>
+        GpuMosaicLayout.HitTest(_slots, localX, localY + _scrollY);
+
+    public IReadOnlyList<MosaicHeaderSlot> PinnableHeaderSlots() =>
+        MosaicRows.PinnableHeaderSlots(MosaicRows.CollectHeaderSlots(
+            _slots,
+            i => (uint)i < (uint)_items.Count && _items[i].IsFolderHeader));
+
+    public void NotifySelectionChanged() => RequestDraw();
+
+    public void SetFocusIndex(int index)
+    {
+        _focusIndex = index;
+        RequestDraw();
+    }
+
+    public void ScrollIndexIntoView(int index)
+    {
+        if ((uint)index >= (uint)_slots.Count)
+        {
+            return;
+        }
+
+        var slot = _slots[index];
+        var top = slot.Y;
+        var bottom = slot.Y + slot.Height;
+        var viewTop = _scrollY;
+        var viewBottom = _scrollY + ViewportHeight;
+        if (top < viewTop)
+        {
+            ScrollTo(top);
+        }
+        else if (bottom > viewBottom)
+        {
+            ScrollTo(bottom - ViewportHeight);
+        }
+    }
 
     public void SetItems(IReadOnlyList<AssetItem> items, double rowHeight)
     {
@@ -212,93 +247,10 @@ public sealed partial class GpuMosaicPanel : UserControl, IDisposable
         RequestDraw();
     }
 
-    private void GpuMosaicPanel_Tapped(object sender, TappedRoutedEventArgs e)
-    {
-        var pt = e.GetPosition(this);
-        var hit = GpuMosaicLayout.HitTest(_slots, pt.X, pt.Y + _scrollY);
-        if ((uint)hit >= (uint)_items.Count)
-        {
-            return;
-        }
-
-        var item = _items[hit];
-        _focusIndex = hit;
-        Focus(FocusState.Pointer);
-        if (item.IsFolderHeader)
-        {
-            HeaderInvoked?.Invoke(this, item);
-            return;
-        }
-
-        AssetSelected?.Invoke(this, item);
-    }
-
-    private void GpuMosaicPanel_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
-    {
-        var pt = e.GetPosition(this);
-        var hit = GpuMosaicLayout.HitTest(_slots, pt.X, pt.Y + _scrollY);
-        if ((uint)hit >= (uint)_items.Count)
-        {
-            return;
-        }
-
-        var item = _items[hit];
-        if (item.IsFolderHeader)
-        {
-            return;
-        }
-
-        AssetOpened?.Invoke(this, item);
-        e.Handled = true;
-    }
-
-    private void GpuMosaicPanel_KeyDown(object sender, KeyRoutedEventArgs e)
-    {
-        if (e.Key is VirtualKey.Enter or VirtualKey.Space)
-        {
-            var item = FocusedAsset();
-            if (item is { IsFolderHeader: false })
-            {
-                AssetOpened?.Invoke(this, item);
-                e.Handled = true;
-            }
-
-            return;
-        }
-
-        var step = e.Key switch
-        {
-            VirtualKey.Down => 48d,
-            VirtualKey.Up => -48d,
-            VirtualKey.PageDown => ViewportHeight,
-            VirtualKey.PageUp => -ViewportHeight,
-            VirtualKey.Home => -_extent,
-            VirtualKey.End => _extent,
-            _ => 0d
-        };
-        if (step == 0)
-        {
-            return;
-        }
-
-        ScrollTo(_scrollY + step);
-        e.Handled = true;
-    }
-
     private void ScrMosaic_Scroll(object sender, ScrollEventArgs e) =>
         ScrollTo(e.NewValue);
 
     private void FadeTimer_Tick(object? sender, object e) => RequestDraw();
-
-    private AssetItem? FocusedAsset()
-    {
-        if ((uint)_focusIndex < (uint)_items.Count)
-        {
-            return _items[_focusIndex];
-        }
-
-        return _items.FirstOrDefault(a => a.IsSelected && !a.IsFolderHeader);
-    }
 
     private void TrySizedEnsure()
     {
@@ -754,6 +706,7 @@ public sealed partial class GpuMosaicPanel : UserControl, IDisposable
             if (decode is { Ready: true } && _atlas.TryGetSlot(item.Id, out atlasSlot))
             {
                 _atlas.Pin(item.Id, true);
+                var topWeighted = GalleryMedia.UsesTopWeightedCrop(false, item.AspectRatio);
                 GpuMosaicLayout.UniformToFillSlotUv(
                     decode.Width,
                     decode.Height,
@@ -761,6 +714,7 @@ public sealed partial class GpuMosaicPanel : UserControl, IDisposable
                     decode.Height,
                     slot.Width,
                     slot.Height,
+                    topWeighted,
                     out u0,
                     out v0,
                     out u1,

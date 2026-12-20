@@ -180,7 +180,9 @@ public static class GalleryMedia
     /// Clamped portraits use UniformToFill with top-weighted crop so faces stay in frame.
     /// </summary>
     public static bool UsesTopWeightedCrop(bool isFolderHeader, double aspectRatio) =>
-        !isFolderHeader && aspectRatio > 0 && aspectRatio < 1;
+        !isFolderHeader
+        && aspectRatio > 0
+        && aspectRatio < FolderSectionPrefs.MinPortraitAspect;
 
     /// <summary>Ctrl+A on the Library mosaic (not while typing / overlay).</summary>
     public static bool ShouldSelectAllMosaic(

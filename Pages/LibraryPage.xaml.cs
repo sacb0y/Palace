@@ -435,6 +435,7 @@ public sealed partial class LibraryPage : Page
         GrdAssets.AddHandler(UIElement.TappedEvent, new TappedEventHandler(GrdAssets_RangeTapped), true);
         GrdAssets.AddHandler(UIElement.HoldingEvent, new HoldingEventHandler(GrdAssets_RangeHolding), true);
         _gridHandlersAdded = true;
+        EnsureGpuMosaicHandlers();
     }
 
     /// <summary>
@@ -1561,6 +1562,12 @@ public sealed partial class LibraryPage : Page
 
     private void RestoreMosaicSelectionHighlights()
     {
+        if (GpuMosaicActive)
+        {
+            GpuMosaic.NotifySelectionChanged();
+            return;
+        }
+
         var assets = ViewModel.Assets;
         for (var i = 0; i < assets.Count; i++)
         {
@@ -1706,13 +1713,16 @@ public sealed partial class LibraryPage : Page
             return;
         }
 
-        var point = e.GetCurrentPoint(GrdAssets);
+        var host = MosaicInputHost;
+        var point = e.GetCurrentPoint(host);
         if (e.Pointer.PointerDeviceType == PointerDeviceType.Mouse && !point.Properties.IsLeftButtonPressed)
         {
             return;
         }
 
-        var item = FindAssetItem(e.OriginalSource);
+        var item = GpuMosaicActive
+            ? ResolveMosaicPressItem(e.OriginalSource, point.Position)
+            : FindAssetItem(e.OriginalSource);
         if (item is null || item.IsFolderHeader)
         {
             return;
@@ -1882,7 +1892,7 @@ public sealed partial class LibraryPage : Page
             return;
         }
 
-        var point = e.GetCurrentPoint(GrdAssets);
+        var point = e.GetCurrentPoint(MosaicInputHost);
         var dx = point.Position.X - _rangePressPoint.X;
         var dy = point.Position.Y - _rangePressPoint.Y;
         var elapsed = (int)(Environment.TickCount64 - _rangePressMs);
@@ -2062,6 +2072,24 @@ public sealed partial class LibraryPage : Page
 
     private void ApplyRangeIndexes(IReadOnlyList<int> indexes, bool liveDrag, int? from = null, int? to = null)
     {
+        if (GpuMosaicActive)
+        {
+            if (from is not null && to is not null)
+            {
+                ViewModel.ApplyMosaicRange(from.Value, to.Value, RangeSelect.LoadsPreview(liveDrag));
+            }
+            else if (_rangeSelect is not null)
+            {
+                ViewModel.ApplyMosaicRange(
+                    _rangeSelect.AnchorIndex,
+                    _rangeSelect.EndIndex,
+                    RangeSelect.LoadsPreview(liveDrag));
+            }
+
+            GpuMosaic.NotifySelectionChanged();
+            return;
+        }
+
         _suppressMosaicSelection = true;
         try
         {
@@ -2104,6 +2132,18 @@ public sealed partial class LibraryPage : Page
 
     private AssetItem? HitMosaicItem(PointerRoutedEventArgs e)
     {
+        if (GpuMosaicActive)
+        {
+            var local = e.GetCurrentPoint(GpuMosaic).Position;
+            var idx = GpuMosaic.HitTestIndex(local.X, local.Y);
+            if ((uint)idx < (uint)ViewModel.Assets.Count)
+            {
+                return ViewModel.Assets[idx];
+            }
+
+            return null;
+        }
+
         var local = e.GetCurrentPoint(GrdAssets).Position;
         var origin = GrdAssets.TransformToVisual(null).TransformPoint(default);
         var (x, y) = RangeSelect.ToWindowPoint(local.X, local.Y, origin.X, origin.Y);
@@ -2128,7 +2168,7 @@ public sealed partial class LibraryPage : Page
             return;
         }
 
-        _rangeCaptured = GrdAssets.CapturePointer(pointer);
+        _rangeCaptured = MosaicInputHost.CapturePointer(pointer);
         _rangePointer = pointer;
     }
 
@@ -2144,7 +2184,7 @@ public sealed partial class LibraryPage : Page
         {
             try
             {
-                GrdAssets.ReleasePointerCapture(release);
+                MosaicInputHost.ReleasePointerCapture(release);
             }
             catch (ArgumentException)
             {
@@ -2358,7 +2398,9 @@ public sealed partial class LibraryPage : Page
 
     private void TryOpenOverlayFromDoubleTap(object? source, DoubleTappedRoutedEventArgs e)
     {
-        var item = FindAssetItem(source) ?? FindAssetItem(e.OriginalSource);
+        var item = ReferenceEquals(source, GpuMosaic) && GpuMosaicActive
+            ? ResolveMosaicPressItem(source, e.GetPosition(GpuMosaic))
+            : FindAssetItem(source) ?? FindAssetItem(e.OriginalSource);
         if (!GalleryMedia.ShouldOpenOverlayFromDoubleTap(
                 item?.IsFolderHeader == true,
                 MillisecondsSinceHeaderGesture()))
@@ -2426,6 +2468,59 @@ public sealed partial class LibraryPage : Page
         {
             e.Handled = true;
             return;
+        }
+
+        if (!typing
+            && !ViewModel.IsGalleryOverlayOpen
+            && GpuMosaicActive
+            && !controlDown
+            && !shiftDown
+            && e.Key is VirtualKey.Left or VirtualKey.Right or VirtualKey.Up or VirtualKey.Down)
+        {
+            var flags = ViewModel.Assets.Select(a => a.IsFolderHeader).ToList();
+            var focus = ViewModel.SelectionFocus
+                ?? ViewModel.SelectedAsset
+                ?? ViewModel.Assets.FirstOrDefault(a => !a.IsFolderHeader);
+            if (focus is not null && !focus.IsFolderHeader)
+            {
+                var focusIndex = ViewModel.Assets.IndexOf(focus);
+                if (focusIndex >= 0)
+                {
+                    var slots = TryBuildMosaicSlots();
+                    var next = MosaicModifierSelect.StepFocus(flags, slots, focusIndex, (int)e.Key);
+                    if (next >= 0)
+                    {
+                        var target = ViewModel.Assets[next];
+                        ViewModel.SelectAsset(target, toggle: false);
+                        ViewModel.SetSelectionFocus(target);
+                        BringMosaicIndexIntoView(next);
+                        e.Handled = true;
+                        return;
+                    }
+                }
+            }
+        }
+
+        if (!typing
+            && !ViewModel.IsGalleryOverlayOpen
+            && GpuMosaicActive
+            && !controlDown
+            && !shiftDown)
+        {
+            var scrollTo = e.Key switch
+            {
+                VirtualKey.PageDown => GpuMosaic.VerticalOffset + GpuMosaic.ViewportHeight,
+                VirtualKey.PageUp => GpuMosaic.VerticalOffset - GpuMosaic.ViewportHeight,
+                VirtualKey.Home => 0d,
+                VirtualKey.End => double.MaxValue,
+                _ => double.NaN
+            };
+            if (!double.IsNaN(scrollTo))
+            {
+                GpuMosaic.ScrollTo(scrollTo);
+                e.Handled = true;
+                return;
+            }
         }
 
         var item = FindAssetItem(e.OriginalSource)
@@ -2620,6 +2715,14 @@ public sealed partial class LibraryPage : Page
     {
         if ((uint)index >= (uint)ViewModel.Assets.Count)
         {
+            return;
+        }
+
+        if (GpuMosaicActive)
+        {
+            GpuMosaic.SetFocusIndex(index);
+            GpuMosaic.ScrollIndexIntoView(index);
+            GpuMosaic.NotifySelectionChanged();
             return;
         }
 
@@ -3289,16 +3392,32 @@ public sealed partial class LibraryPage : Page
             return;
         }
 
+        if (GpuMosaicActive)
+        {
+            var local = e.GetCurrentPoint(GpuMosaic).Position;
+            var item = ResolveMosaicPressItem(e.OriginalSource, local);
+            var arm = item is not null
+                && AssetDrag.PreArmsCanDragOnMouseHover(
+                    isMouse: true,
+                    ViewModel.IsSelectMode,
+                    item.IsSelected,
+                    item.IsFolderHeader,
+                    ViewModel.IsGalleryOverlayOpen);
+            GpuMosaic.CanDrag = arm;
+            DisarmCanDrag();
+            return;
+        }
+
         var container = FindAncestor<ItemContainer>(e.OriginalSource as DependencyObject);
-        var item = container is null ? null : FindAssetItem(container);
-        var arm = item is not null
+        var gridItem = container is null ? null : FindAssetItem(container);
+        var gridArm = gridItem is not null
             && AssetDrag.PreArmsCanDragOnMouseHover(
                 isMouse: true,
                 ViewModel.IsSelectMode,
-                item.IsSelected,
-                item.IsFolderHeader,
+                gridItem.IsSelected,
+                gridItem.IsFolderHeader,
                 ViewModel.IsGalleryOverlayOpen);
-        if (!arm || container is null)
+        if (!gridArm || container is null)
         {
             DisarmCanDrag();
             return;
@@ -3316,6 +3435,11 @@ public sealed partial class LibraryPage : Page
 
     private void DisarmCanDrag()
     {
+        if (GpuMosaicActive)
+        {
+            GpuMosaic.CanDrag = false;
+        }
+
         if (_canDragArmed is null)
         {
             return;
@@ -4515,8 +4639,11 @@ public sealed partial class LibraryPage : Page
 
         var offset = CurrentMosaicVerticalOffset();
         // Same inputs as the repeater: last arrange width + XAML spacing/caption/header.
-        var headers = MosaicLayout.LastPinnableHeaders;
-        if (headers.Count == 0 || MosaicLayout.LastLaidOutWidth < 1)
+        var headers = GpuMosaicActive
+            ? GpuMosaic.PinnableHeaderSlots()
+            : MosaicLayout.LastPinnableHeaders;
+        var laidOutWidth = GpuMosaicActive ? GpuMosaic.ViewportWidth : MosaicLayout.LastLaidOutWidth;
+        if (headers.Count == 0 || laidOutWidth < 1)
         {
             HideStickyFolderHeader();
             return;

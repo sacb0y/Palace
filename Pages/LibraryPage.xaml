@@ -36,6 +36,89 @@
                 Style="{StaticResource CaptionTextBlockStyle}"
                 Text="{x:Bind Title}" />
         </DataTemplate>
+        <MenuFlyout x:Name="FlyGpuAssetMenu" Opening="GpuAssetMenu_Opening">
+            <MenuFlyoutItem
+                AutomationProperties.AutomationId="MnuBatchHeader"
+                IsEnabled="False"
+                Tag="MnuBatchHeader"
+                Text="0 selected"
+                Visibility="Collapsed" />
+            <MenuFlyoutSeparator Tag="MnuBatchHeaderSep" Visibility="Collapsed" />
+            <MenuFlyoutItem Tag="MnuKeep" Command="{x:Bind GetKeepSelectedCommand()}" Text="Keep" Visibility="Collapsed">
+                <MenuFlyoutItem.Icon>
+                    <ic:FluentIcon Icon="Checkmark" IconSize="Size16" IconVariant="Regular" />
+                </MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem Tag="MnuReject" Command="{x:Bind GetRejectSelectedCommand()}" Text="Reject" Visibility="Collapsed">
+                <MenuFlyoutItem.Icon>
+                    <ic:FluentIcon Icon="Dismiss" IconSize="Size16" IconVariant="Regular" />
+                </MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem AutomationProperties.AutomationId="MnuOpen" Command="{x:Bind GetOpenOverlayCommand()}" Text="Open">
+                <MenuFlyoutItem.Icon>
+                    <ic:FluentIcon Icon="Open" IconSize="Size16" IconVariant="Regular" />
+                </MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem AutomationProperties.AutomationId="MnuOpenInNewWindow" Command="{x:Bind GetOpenInNewWindowCommand()}" Text="Open in new window">
+                <MenuFlyoutItem.Icon>
+                    <ic:FluentIcon Icon="WindowNew" IconSize="Size16" IconVariant="Regular" />
+                </MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem AutomationProperties.AutomationId="MnuShowInExplorer" Command="{x:Bind GetShowInExplorerCommand()}" Text="Show in File Explorer">
+                <MenuFlyoutItem.Icon>
+                    <ic:FluentIcon Icon="FolderOpen" IconSize="Size16" IconVariant="Regular" />
+                </MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutSeparator />
+            <MenuFlyoutItem AutomationProperties.AutomationId="MnuCopy" Command="{x:Bind GetCopyFilesCommand()}" Text="Copy">
+                <MenuFlyoutItem.Icon>
+                    <ic:FluentIcon Icon="Copy" IconSize="Size16" IconVariant="Regular" />
+                </MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem AutomationProperties.AutomationId="MnuCopyPath" Command="{x:Bind GetCopyPathCommand()}" Text="Copy path">
+                <MenuFlyoutItem.Icon>
+                    <ic:FluentIcon Icon="DocumentCopy" IconSize="Size16" IconVariant="Regular" />
+                </MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutSubItem AutomationProperties.AutomationId="MnuMoveToRecent" Text="Move to recent">
+                <MenuFlyoutSubItem.Icon>
+                    <ic:FluentIcon Icon="History" IconSize="Size16" IconVariant="Regular" />
+                </MenuFlyoutSubItem.Icon>
+            </MenuFlyoutSubItem>
+            <MenuFlyoutItem AutomationProperties.AutomationId="MnuMoveToFolder" Command="{x:Bind GetMoveToFolderCommand()}" KeyboardAcceleratorTextOverride="M" Text="Move to folder…">
+                <MenuFlyoutItem.Icon>
+                    <ic:FluentIcon Icon="FolderArrowRight" IconSize="Size16" IconVariant="Regular" />
+                </MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutSeparator />
+            <MenuFlyoutItem AutomationProperties.AutomationId="MnuAddToRoom" Command="{x:Bind GetAddSelectionToRoomCommand()}" Text="Add to room">
+                <MenuFlyoutItem.Icon>
+                    <ic:FluentIcon Icon="Door" IconSize="Size16" IconVariant="Regular" />
+                </MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem AutomationProperties.AutomationId="MnuAddTag" Command="{x:Bind GetFocusAssignTagCommand()}" KeyboardAcceleratorTextOverride="T" Text="Add tags…">
+                <MenuFlyoutItem.Icon>
+                    <ic:FluentIcon Icon="Tag" IconSize="Size16" IconVariant="Regular" />
+                </MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutSeparator />
+            <MenuFlyoutItem AutomationProperties.AutomationId="MnuDelete" Command="{x:Bind GetDeleteFilesCommand()}" Text="Delete">
+                <MenuFlyoutItem.Icon>
+                    <ic:FluentIcon Icon="Delete" IconSize="Size16" IconVariant="Regular" />
+                </MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutSeparator Tag="MnuBatchTailSep" Visibility="Collapsed" />
+            <MenuFlyoutItem Tag="MnuSelectAll" Command="{x:Bind GetSelectAllVisibleCommand()}" Text="Select all" Visibility="Collapsed">
+                <MenuFlyoutItem.Icon>
+                    <ic:FluentIcon Icon="Multiselect" IconSize="Size16" IconVariant="Regular" />
+                </MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem Tag="MnuClearSelection" Command="{x:Bind GetClearSelectionAndExitCommand()}" Text="Clear selection" Visibility="Collapsed">
+                <MenuFlyoutItem.Icon>
+                    <ic:FluentIcon Icon="DismissCircle" IconSize="Size16" IconVariant="Regular" />
+                </MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+        </MenuFlyout>
     </Page.Resources>
 
     <Grid PreviewKeyDown="LibraryRoot_PreviewKeyDown">
@@ -2166,8 +2249,11 @@
                 </ItemsView>
                 <controls:GpuMosaicPanel
                     x:Name="GpuMosaic"
+                    AllowDrop="False"
                     AutomationProperties.AutomationId="GpuMosaic"
                     AutomationProperties.Name="Library grid"
+                    CanDrag="False"
+                    IsHoldingEnabled="True"
                     Visibility="Collapsed" />
                 <Border
                     x:Name="BrdStickyFolderHeader"

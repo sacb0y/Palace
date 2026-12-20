@@ -127,6 +127,7 @@ public sealed class GalleryMediaTests
         Assert.False(GalleryMedia.ShouldToggleFolderCollapse(true, false, true, false, 32));
         Assert.False(GalleryMedia.ShouldToggleFolderCollapse(false, true, true, false, 32));
         Assert.True(GalleryMedia.UsesTopWeightedCrop(false, 0.5));
+        Assert.False(GalleryMedia.UsesTopWeightedCrop(false, 0.7));
         Assert.False(GalleryMedia.UsesTopWeightedCrop(true, 0.5));
         Assert.False(GalleryMedia.UsesTopWeightedCrop(false, 1.5));
         Assert.True(GalleryMedia.ShouldSelectAllMosaic(false, false, true, 65));
