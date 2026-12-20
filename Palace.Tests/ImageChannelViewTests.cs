@@ -72,9 +72,25 @@ public sealed class ImageChannelViewTests
     {
         Assert.False(ImageChannelView.ShouldHandleChannelCycle(isReviewMode: true, canShowToolbar: true));
         Assert.True(ImageChannelView.ShouldHandleChannelCycle(isReviewMode: false, canShowToolbar: true));
-        Assert.True(ImageChannelView.IsChannelCycleKey(ImageChannelView.KeyLetterC, controlDown: false));
-        Assert.False(ImageChannelView.IsChannelCycleKey(ImageChannelView.KeyLetterC, controlDown: true));
         Assert.False(ImageChannelView.IsChannelCycleKey(ReviewHotkeys.KeyLetterZ, controlDown: false));
+    }
+
+    [Theory]
+    [InlineData(false, false, true)]
+    [InlineData(true, false, false)]
+    [InlineData(false, true, false)]
+    [InlineData(true, true, false)]
+    public void ChannelHotkey_Modifiers(bool controlDown, bool altDown, bool acceptsC)
+    {
+        Assert.Equal(
+            acceptsC,
+            ImageChannelView.IsChannelCycleKey(ImageChannelView.KeyLetterC, controlDown, altDown));
+    }
+
+    [Fact]
+    public void ChannelHotkey_ShiftDoesNotBlockC()
+    {
+        Assert.True(ImageChannelView.IsChannelCycleKey(ImageChannelView.KeyLetterC, controlDown: false, altDown: false));
     }
 
     [Fact]
@@ -82,5 +98,15 @@ public sealed class ImageChannelViewTests
     {
         Assert.Null(GalleryScale.FromKeyCode(ImageChannelView.KeyLetterC));
         Assert.False(GalleryScale.TogglesHeatmap(controlDown: false, ImageChannelView.KeyLetterC));
+    }
+
+    [Fact]
+    public void HdrPixelMap_ChannelView_BypassesToneMap()
+    {
+        var map = new HdrPixelMap(0.1f, 1f, Channel: ImageChannelMode.Green);
+        map.Apply(0.2f, 0.8f, 0.1f, out var r, out var g, out var b);
+        Assert.Equal(0.8f, r);
+        Assert.Equal(0.8f, g);
+        Assert.Equal(0.8f, b);
     }
 }

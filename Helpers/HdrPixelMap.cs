@@ -50,6 +50,14 @@ public readonly record struct HdrPixelMap(
     public void Apply(float r, float g, float b, float a, out float or, out float og, out float ob)
     {
         ImageChannelView.IsolateScrgb(Channel, ref r, ref g, ref b, a);
+        if (Channel != ImageChannelMode.Rgb)
+        {
+            or = r;
+            og = g;
+            ob = b;
+            return;
+        }
+
         if (Viz == HdrVizMode.Heatmap)
         {
             var nits = HdrAnalysis.PixelNits(r, g, b, CicpPrimaries);

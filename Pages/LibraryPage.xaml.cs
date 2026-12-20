@@ -3761,7 +3761,9 @@ public sealed partial class LibraryPage : Page
         if (ViewModel.OverlayGallery.TryHandleChannelShortcut(
                 shift,
                 (int)e.Key,
-                ViewModel.IsReviewMode))
+                ViewModel.IsReviewMode,
+                control,
+                alt))
         {
             e.Handled = true;
             return;

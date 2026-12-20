@@ -1,3 +1,5 @@
+using System.Collections.Concurrent;
+
 namespace Palace.Helpers;
 
 /// <summary>
@@ -6,6 +8,8 @@ namespace Palace.Helpers;
 public static class ImageChannelAlpha
 {
     public const int ProbeWindowBytes = 256 * 1024;
+
+    private static readonly ConcurrentDictionary<string, (long MtimeTicks, bool HasAlpha)> PathCache = new();
 
     public static bool ProbePath(string? path)
     {
@@ -18,6 +22,12 @@ public static class ImageChannelAlpha
 
         try
         {
+            var mtime = File.GetLastWriteTimeUtc(path).Ticks;
+            if (PathCache.TryGetValue(path, out var cached) && cached.MtimeTicks == mtime)
+            {
+                return cached.HasAlpha;
+            }
+
             using var fs = File.OpenRead(path);
             var n = (int)Math.Min(ProbeWindowBytes, fs.Length);
             if (n <= 0)
@@ -27,7 +37,40 @@ public static class ImageChannelAlpha
 
             var buf = new byte[n];
             _ = fs.Read(buf, 0, n);
-            return ProbeBytes(buf, PathSafe.Extension(path));
+            var hasAlpha = ProbeBytes(buf, PathSafe.Extension(path));
+            if (!hasAlpha
+                && (PathSafe.Extension(path) ?? "").Equals(".png", StringComparison.OrdinalIgnoreCase)
+                && PngFile.IsPng(buf)
+                && PngFile.TryReadIhdr(buf) is { ColorType: 3 }
+                && !PngChunkExists(buf, "tRNS"))
+            {
+                hasAlpha = ProbePngTailForTrns(path, fs.Length);
+            }
+
+            PathCache[path] = (mtime, hasAlpha);
+            return hasAlpha;
+        }
+        catch (IOException)
+        {
+            return false;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
+    private static bool ProbePngTailForTrns(string path, long fileLength)
+    {
+        try
+        {
+            const int tailBytes = 64 * 1024;
+            using var fs = File.OpenRead(path);
+            var start = (int)Math.Max(0, fileLength - tailBytes);
+            fs.Seek(start, SeekOrigin.Begin);
+            var buf = new byte[Math.Min(tailBytes, (int)(fileLength - start))];
+            var read = fs.Read(buf, 0, buf.Length);
+            return read > 0 && PngChunkExists(buf.AsSpan(0, read), "tRNS");
         }
         catch (IOException)
         {

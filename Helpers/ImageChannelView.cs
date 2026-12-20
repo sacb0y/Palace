@@ -47,8 +47,8 @@ public static class ImageChannelView
         return Effective(next, hasAlpha);
     }
 
-    public static bool IsChannelCycleKey(int virtualKey, bool controlDown) =>
-        !controlDown && virtualKey == KeyLetterC;
+    public static bool IsChannelCycleKey(int virtualKey, bool controlDown, bool altDown = false) =>
+        !controlDown && !altDown && virtualKey == KeyLetterC;
 
     public static bool ShouldHandleChannelCycle(bool isReviewMode, bool canShowToolbar) =>
         canShowToolbar && !isReviewMode;

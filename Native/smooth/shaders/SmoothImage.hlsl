@@ -347,7 +347,15 @@ float4 SmoothImagePS(VSOut i) : SV_Target
 
     float a = saturate(w.a);
     float3 straight = a > 1e-5 ? w.rgb / a : 0.0;
-    straight = ApplyChannelIsolation(straight, a, FilterParams.w);
+    float channelMode = FilterParams.w;
+    if (channelMode >= 0.5)
+    {
+        float3 gray = ApplyChannelIsolation(straight, a, channelMode);
+        gray = ApplyGrid(gray, floor(i.Pos.xy));
+        float o = saturate(t.Opacity);
+        return float4(gray * o, o);
+    }
+
     float3 mapped = ToneMapWorking(straight);
     float3 scrgb = PresentScrgb(Bt2020To709(mapped));
     scrgb = ApplyGrid(scrgb, floor(i.Pos.xy));

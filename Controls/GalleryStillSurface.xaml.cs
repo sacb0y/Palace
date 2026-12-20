@@ -691,6 +691,11 @@ public sealed partial class GalleryStillSurface : UserControl
             HideHdr();
             gallery.SetHdrPresentResult(false, false);
             QueueFileHistogram(gallery, still, hdr: false);
+            if (NeedsSdrChannelView(gallery))
+            {
+                await RefreshSdrChannelAsync();
+            }
+
             return;
         }
 
@@ -858,6 +863,11 @@ public sealed partial class GalleryStillSurface : UserControl
 
                 gallery.SetHdrPresentResult(false, false);
                 QueueFileHistogram(gallery, still, hdr: false);
+                if (NeedsSdrChannelView(gallery))
+                {
+                    _ = RefreshSdrChannelAsync();
+                }
+
                 return;
             }
 
@@ -2739,17 +2749,17 @@ public sealed partial class GalleryStillSurface : UserControl
 
     private int _sdrChannelEpoch;
 
+    private static bool NeedsSdrChannelView(GalleryViewModel gallery) =>
+        gallery.CanShowImageChannels
+        && gallery.ImageChannelPresentMode != ImageChannelMode.Rgb;
+
     private async Task RefreshSdrChannelAsync()
     {
-        GalleryViewModel? gallery = null;
-        string? path = null;
-        var mode = ImageChannelMode.Rgb;
-        await UiDispatch.RunAsync(() =>
-        {
-            gallery = _gallery;
-            path = _gallery?.CurrentPath ?? _gallery?.PreviewImageUri;
-            mode = _gallery?.ImageChannelPresentMode ?? ImageChannelMode.Rgb;
-        });
+        var (gallery, path, mode) = await UiDispatch.RunTaskAsync(() =>
+            Task.FromResult((
+                _gallery,
+                _gallery?.CurrentPath ?? _gallery?.PreviewImageUri,
+                _gallery?.ImageChannelPresentMode ?? ImageChannelMode.Rgb)));
 
         if (gallery is null || string.IsNullOrWhiteSpace(path))
         {
@@ -2790,7 +2800,8 @@ public sealed partial class GalleryStillSurface : UserControl
         CappedBgra? decoded;
         try
         {
-            decoded = await thumbs.DecodeCappedBgraAsync(path, boxW, boxH, CancellationToken.None);
+            decoded = await thumbs.DecodeCappedBgraAsync(
+                path, boxW, boxH, CancellationToken.None, forImageChannelView: true);
         }
         catch
         {

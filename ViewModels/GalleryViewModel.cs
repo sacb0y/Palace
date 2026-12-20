@@ -721,14 +721,19 @@ public partial class GalleryViewModel : ObservableObject
     private void ResetImageChannelToRgb() => ImageChannelChoice = ImageChannelMode.Rgb;
 
     /// <summary>C / Shift+C channel cycle (blocked while Review mode is active).</summary>
-    public bool TryHandleChannelShortcut(bool shiftDown, int keyCode, bool isReviewMode)
+    public bool TryHandleChannelShortcut(
+        bool shiftDown,
+        int keyCode,
+        bool isReviewMode,
+        bool controlDown = false,
+        bool altDown = false)
     {
         if (!ImageChannelView.ShouldHandleChannelCycle(isReviewMode, CanShowImageChannels))
         {
             return false;
         }
 
-        if (!ImageChannelView.IsChannelCycleKey(keyCode, controlDown: false))
+        if (!ImageChannelView.IsChannelCycleKey(keyCode, controlDown, altDown))
         {
             return false;
         }
@@ -1671,9 +1676,11 @@ public partial class GalleryViewModel : ObservableObject
                     CanScale = chrome.CanScale;
                     CurrentStillHasAlpha = onDisk && !onlineOnly && !apiOnly
                         && ImageChannelAlpha.ProbePath(item.Path);
+                    var animatedGif = item.Kind == AssetKind.Gif
+                        && (gifCanScrub || gifInfo is { FrameCount: > 1 });
                     CanShowImageChannels = ImageChannelView.CanShowToolbar(
                         chrome.IsImage,
-                        item.Kind == AssetKind.Gif);
+                        animatedGif);
                     NotifyImageChannelChrome();
                     HdrPresented = false;
                     ClearHistogram();

@@ -2382,7 +2382,8 @@ public sealed partial class TagsPage : Page
             .HasFlag(CoreVirtualKeyStates.Down);
         var alt = InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Menu)
             .HasFlag(CoreVirtualKeyStates.Down);
-        if (ViewModel.OverlayGallery.TryHandleChannelShortcut(shift, (int)e.Key, isReviewMode: false))
+        if (ViewModel.OverlayGallery.TryHandleChannelShortcut(
+                shift, (int)e.Key, isReviewMode: false, control, alt))
         {
             e.Handled = true;
             return;

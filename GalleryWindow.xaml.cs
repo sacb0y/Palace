@@ -329,7 +329,7 @@ public sealed partial class GalleryWindow : Window
             .HasFlag(CoreVirtualKeyStates.Down);
         var alt = InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Menu)
             .HasFlag(CoreVirtualKeyStates.Down);
-        if (Gallery.TryHandleChannelShortcut(shift, (int)e.Key, isReviewMode: false))
+        if (Gallery.TryHandleChannelShortcut(shift, (int)e.Key, isReviewMode: false, control, alt))
         {
             e.Handled = true;
             return;
