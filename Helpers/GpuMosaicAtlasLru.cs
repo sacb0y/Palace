@@ -52,6 +52,22 @@ public sealed class GpuMosaicAtlasLru
 
     public bool TryInsert(string id, out int slot, out string? evicted)
     {
+        if (!TryReserveSlot(id, out slot, out evicted))
+        {
+            return false;
+        }
+
+        if (!_idToSlot.ContainsKey(id))
+        {
+            CommitInsert(id, slot);
+        }
+
+        return true;
+    }
+
+    /// <summary>Reserve a slot for native upload; call <see cref="CommitInsert"/> only after upload succeeds.</summary>
+    public bool TryReserveSlot(string id, out int slot, out string? evicted)
+    {
         evicted = null;
         if (string.IsNullOrEmpty(id))
         {
@@ -74,14 +90,61 @@ public sealed class GpuMosaicAtlasLru
             }
 
             evicted = victim;
-            _free.Push(victimSlot);
+            slot = victimSlot;
+            _slotToId[slot] = null;
+            return true;
         }
 
         slot = _free.Pop();
+        _slotToId[slot] = null;
+        return true;
+    }
+
+    public void CommitInsert(string id, int slot)
+    {
+        if (string.IsNullOrEmpty(id) || slot < 0 || slot >= _capacity)
+        {
+            return;
+        }
+
+        if (_idToSlot.TryGetValue(id, out var existing) && existing == slot)
+        {
+            Touch(id);
+            return;
+        }
+
         _slotToId[slot] = id;
         _idToSlot[id] = slot;
+        if (_nodes.TryGetValue(id, out var node))
+        {
+            _order.Remove(node);
+        }
+
         _nodes[id] = _order.AddFirst(id);
-        return true;
+    }
+
+    public void AbortReserve(int slot, string? evicted)
+    {
+        if (slot < 0 || slot >= _capacity)
+        {
+            return;
+        }
+
+        if (!string.IsNullOrEmpty(_slotToId[slot]))
+        {
+            return;
+        }
+
+        if (!string.IsNullOrEmpty(evicted))
+        {
+            _slotToId[slot] = evicted;
+            _idToSlot[evicted] = slot;
+            _nodes[evicted] = _order.AddLast(evicted);
+            return;
+        }
+
+        _slotToId[slot] = null;
+        _free.Push(slot);
     }
 
     public void Pin(string id, bool pinned)

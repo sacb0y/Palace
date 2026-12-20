@@ -108,6 +108,42 @@ public sealed class GpuMosaicLayoutTests
     }
 
     [Fact]
+    public void Slot_uv_bounds_use_half_texel_inset_for_sub_512_uploads()
+    {
+        const float inv = 1f / GpuMosaicNative.SlotSize;
+        GpuMosaicLayout.SlotUploadedUvBounds(400, 300, out var u0, out var v0, out var u1, out var v1);
+        Assert.Equal(0.5f * inv, u0, 5);
+        Assert.Equal(0.5f * inv, v0, 5);
+        Assert.Equal((400 - 0.5f) * inv, u1, 5);
+        Assert.Equal((300 - 0.5f) * inv, v1, 5);
+
+        GpuMosaicLayout.SlotUploadedUvBounds(1, 1, out u0, out v0, out u1, out v1);
+        Assert.Equal(0.5f * inv, u0, 5);
+        Assert.Equal(0.5f * inv, v0, 5);
+        Assert.Equal(0.5f * inv, u1, 5);
+        Assert.Equal(0.5f * inv, v1, 5);
+
+        GpuMosaicLayout.UniformToFillSlotUv(
+            uploadedW: 200,
+            uploadedH: 100,
+            srcW: 200,
+            srcH: 100,
+            dstW: 100,
+            dstH: 100,
+            out u0,
+            out v0,
+            out u1,
+            out v1);
+        var baseH = (100 - 0.5f) * inv;
+        var baseHalf = 0.5f * inv;
+        Assert.InRange(u0, baseHalf, (200 - 0.5f) * inv);
+        Assert.InRange(u1, baseHalf, (200 - 0.5f) * inv);
+        Assert.Equal(baseHalf, v0, 5);
+        Assert.Equal(baseH, v1, 5);
+        Assert.True(u0 < u1);
+    }
+
+    [Fact]
     public void Stroke_snaps_to_whole_physical_pixels()
     {
         Assert.Equal(2, GpuMosaicLayout.SnapStrokePx(2, 1));

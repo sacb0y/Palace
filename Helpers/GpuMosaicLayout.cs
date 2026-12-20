@@ -113,4 +113,46 @@ public static class GpuMosaicLayout
             v1 = (float)(1 - inset);
         }
     }
+
+    /// <summary>
+    /// Half-texel UV bounds for pixels uploaded into a fixed <see cref="GpuMosaicNative.SlotSize"/> atlas slot.
+    /// </summary>
+    public static void SlotUploadedUvBounds(
+        int uploadedW,
+        int uploadedH,
+        out float u0,
+        out float v0,
+        out float u1,
+        out float v1)
+    {
+        var slot = GpuMosaicNative.SlotSize;
+        var w = Math.Clamp(uploadedW, 1, slot);
+        var h = Math.Clamp(uploadedH, 1, slot);
+        var half = 0.5f / slot;
+        u0 = half;
+        v0 = half;
+        u1 = Math.Max(half, (w - 0.5f) / slot);
+        v1 = Math.Max(half, (h - 0.5f) / slot);
+    }
+
+    /// <summary>UniformToFill within the uploaded sub-rectangle of a mosaic atlas slot.</summary>
+    public static void UniformToFillSlotUv(
+        int uploadedW,
+        int uploadedH,
+        double srcW,
+        double srcH,
+        double dstW,
+        double dstH,
+        out float u0,
+        out float v0,
+        out float u1,
+        out float v1)
+    {
+        UniformToFillUv(srcW, srcH, dstW, dstH, out var fu0, out var fv0, out var fu1, out var fv1);
+        SlotUploadedUvBounds(uploadedW, uploadedH, out var bu0, out var bv0, out var bu1, out var bv1);
+        u0 = bu0 + fu0 * (bu1 - bu0);
+        v0 = bv0 + fv0 * (bv1 - bv0);
+        u1 = bu0 + fu1 * (bu1 - bu0);
+        v1 = bv0 + fv1 * (bv1 - bv0);
+    }
 }

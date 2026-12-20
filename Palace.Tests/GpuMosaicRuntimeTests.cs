@@ -6,6 +6,34 @@ namespace Palace.Tests;
 public sealed class GpuMosaicRuntimeTests
 {
     [Fact]
+    public void Atlas_reserve_aborts_without_committing_a_failed_upload()
+    {
+        var atlas = new GpuMosaicAtlasLru(capacity: 2);
+        Assert.True(atlas.TryReserveSlot("a", out var slotA, out var evicted));
+        Assert.Null(evicted);
+        atlas.CommitInsert("a", slotA);
+        Assert.True(atlas.TryGetSlot("a", out _));
+
+        Assert.True(atlas.TryReserveSlot("b", out var slotB, out evicted));
+        Assert.Null(evicted);
+        atlas.AbortReserve(slotB, evicted);
+        Assert.False(atlas.TryGetSlot("b", out _));
+        Assert.Equal(1, atlas.ResidentCount);
+
+        Assert.True(atlas.TryReserveSlot("c", out _, out evicted));
+        Assert.Null(evicted);
+        atlas.CommitInsert("c", slotB);
+        Assert.True(atlas.TryGetSlot("c", out _));
+
+        Assert.True(atlas.TryReserveSlot("d", out var slotD, out evicted));
+        Assert.Equal("a", evicted);
+        atlas.AbortReserve(slotD, evicted);
+        Assert.True(atlas.TryGetSlot("a", out var restored));
+        Assert.Equal(slotA, restored);
+        Assert.False(atlas.TryGetSlot("d", out _));
+    }
+
+    [Fact]
     public void Atlas_lru_evicts_the_least_recent_unpinned_slot()
     {
         var atlas = new GpuMosaicAtlasLru(capacity: 3);

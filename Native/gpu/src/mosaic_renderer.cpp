@@ -1,6 +1,7 @@
 #include "palace_gpu.h"
 #include "gpu_runtime.hpp"
 
+#include <d3d11_1.h>
 #include <d3dcompiler.h>
 #include <algorithm>
 #include <cstring>
@@ -458,7 +459,22 @@ PSG_API int psg_mosaic_draw(
 
     const float clear[4] = {0, 0, 0, 0};
     context->OMSetRenderTargets(1, rtv.GetAddressOf(), nullptr);
-    context->ClearRenderTargetView(rtv.Get(), clear);
+    const D3D11_RECT clearRect{
+        offset_x,
+        offset_y,
+        offset_x + pixel_width,
+        offset_y + pixel_height};
+    bool cleared = false;
+    ComPtr<ID3D11DeviceContext1> context1;
+    if (SUCCEEDED(context->QueryInterface(IID_PPV_ARGS(&context1)))) {
+        context1->ClearView(rtv.Get(), clear, &clearRect, 1);
+        cleared = true;
+    }
+    if (!cleared) {
+        context->RSSetScissorRects(1, &clearRect);
+        context->RSSetState(host->raster.Get());
+        context->ClearRenderTargetView(rtv.Get(), clear);
+    }
 
     D3D11_VIEWPORT vp{};
     vp.TopLeftX = static_cast<float>(offset_x);
@@ -488,8 +504,14 @@ PSG_API int psg_mosaic_draw(
     cb.outlinePx = outline_px;
     cb.innerPx = inner_px;
 
+    auto unbindRenderTarget = [&]() {
+        ID3D11RenderTargetView* nullRtv = nullptr;
+        context->OMSetRenderTargets(1, &nullRtv, nullptr);
+    };
+
     D3D11_MAPPED_SUBRESOURCE mapped{};
     if (FAILED(context->Map(host->constants.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped))) {
+        unbindRenderTarget();
         GpuUnlock();
         return PSG_FAILED;
     }
@@ -498,10 +520,12 @@ PSG_API int psg_mosaic_draw(
 
     if (tile_count > 0 && tiles) {
         if (!EnsureTileBuffer(host, device, tile_count)) {
+            unbindRenderTarget();
             GpuUnlock();
             return PSG_FAILED;
         }
         if (FAILED(context->Map(host->tiles.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped))) {
+            unbindRenderTarget();
             GpuUnlock();
             return PSG_FAILED;
         }

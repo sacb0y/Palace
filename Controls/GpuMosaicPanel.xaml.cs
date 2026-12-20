@@ -302,7 +302,6 @@ public sealed partial class GpuMosaicPanel : UserControl, IDisposable
         {
             TearDownGpu();
             _surface.Dispose();
-            _atlas.Reset();
             if (!_surface.TryRecover(compositor, pxW, pxH) || !AttachNative())
             {
                 GpuFailed?.Invoke(this, EventArgs.Empty);
@@ -370,8 +369,19 @@ public sealed partial class GpuMosaicPanel : UserControl, IDisposable
         ElementCompositionPreview.SetElementChildVisual(SurfaceHost, visual);
     }
 
+    private void ClearTileUploadState()
+    {
+        _decodes.Clear();
+        _atlas.Reset();
+        if (_native != 0)
+        {
+            GpuMosaicNative.Reset(_native);
+        }
+    }
+
     private void TearDownGpu()
     {
+        ClearTileUploadState();
         if (_native != 0)
         {
             GpuMosaicNative.Destroy(_native);
@@ -672,7 +682,9 @@ public sealed partial class GpuMosaicPanel : UserControl, IDisposable
             if (decode is { Ready: true } && _atlas.TryGetSlot(item.Id, out atlasSlot))
             {
                 _atlas.Pin(item.Id, true);
-                GpuMosaicLayout.UniformToFillUv(
+                GpuMosaicLayout.UniformToFillSlotUv(
+                    decode.Width,
+                    decode.Height,
                     decode.Width,
                     decode.Height,
                     slot.Width,
@@ -787,15 +799,10 @@ public sealed partial class GpuMosaicPanel : UserControl, IDisposable
             }
 
             var pixels = bgra.Value;
-            if (!_atlas.TryInsert(item.Id, out var slot, out var evicted))
+            if (!_atlas.TryReserveSlot(item.Id, out var slot, out var evicted))
             {
                 decode.InFlight = false;
                 return;
-            }
-
-            if (evicted is not null)
-            {
-                _decodes.Remove(evicted);
             }
 
             var upload = GpuMosaicNative.Upload(
@@ -807,8 +814,16 @@ public sealed partial class GpuMosaicPanel : UserControl, IDisposable
                 pixels.Width * 4);
             if (upload != GpuMosaicNative.Ok)
             {
+                _atlas.AbortReserve(slot, evicted);
                 decode.InFlight = false;
                 return;
+            }
+
+            _atlas.CommitInsert(item.Id, slot);
+
+            if (evicted is not null)
+            {
+                _decodes.Remove(evicted);
             }
 
             var waited = NowMs() - decode.WaitStartMs >= GpuMosaicPlaceholder.WaitMs;

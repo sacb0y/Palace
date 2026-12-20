@@ -172,10 +172,13 @@ public sealed partial class LibraryPage
 
     private void GpuMosaic_GpuFailed(object? sender, EventArgs e)
     {
+        var anchor = CaptureMosaicAnchor();
         _gpuHost.NotifyGpuFailed();
         GpuMosaic.Visibility = Visibility.Collapsed;
         GrdAssets.Visibility = ViewModel.ShowRejectedEmpty
             ? Visibility.Collapsed
             : Visibility.Visible;
+        GrdAssets.UpdateLayout();
+        RestoreMosaicAnchor(anchor);
     }
 }
