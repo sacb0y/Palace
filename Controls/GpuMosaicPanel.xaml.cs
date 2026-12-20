@@ -471,7 +471,7 @@ public sealed partial class GpuMosaicPanel : UserControl, IDisposable
             collapse.Click += (_, _) => HeaderCollapseToggled?.Invoke(this, item);
             var title = new Button
             {
-                Padding = new Thickness(2, 0),
+                Padding = new Thickness(2, 0, 2, 0),
                 HorizontalAlignment = HorizontalAlignment.Stretch,
                 HorizontalContentAlignment = HorizontalAlignment.Left,
                 Background = new SolidColorBrush(Color.FromArgb(0, 0, 0, 0)),
