@@ -5,7 +5,7 @@ using Palace.Helpers;
 
 namespace Palace.Models;
 
-public sealed partial class FolderNode : ObservableObject
+public sealed partial class FolderNode : ObservableObject, IFolderTreeEditRow
 {
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(AutomationName))]

@@ -16,6 +16,14 @@ namespace Palace.Pages;
 /// <summary>Library page: folder tree menu, inline folder name editor, and dragging tiles onto folders.</summary>
 public sealed partial class LibraryPage
 {
+    private const int FolderEditSettleMs = 450;
+
+    private FolderNode? _folderEditActive;
+    private long _folderEditOpenedAtMs;
+    private bool _folderEditDirty;
+    private string _folderEditInitialText = string.Empty;
+    private bool _folderEditSettleReclaimed;
+
     private bool _lastPressWasMouse = true;
     private bool _lastPressWasTouch;
     /// <summary>Touch long-press is select — suppress the ItemContainer context flyout.</summary>
@@ -129,9 +137,39 @@ public sealed partial class LibraryPage
     {
         if (sender is TextBox box)
         {
+            if (NodeOf(box) is { } node)
+            {
+                _folderEditActive = node;
+                _folderEditOpenedAtMs = Environment.TickCount64;
+                _folderEditInitialText = node.EditName ?? string.Empty;
+                _folderEditDirty = false;
+                _folderEditSettleReclaimed = false;
+            }
+
             FocusEditorSoon(box);
         }
     }
+
+    private void FolderEditor_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (sender is TextBox box && NodeOf(box) is { } node && ReferenceEquals(node, _folderEditActive))
+        {
+            _folderEditDirty = FolderTreeEditGate.IsInlineEditDirty(box.Text, _folderEditInitialText);
+        }
+    }
+
+    private void ClearFolderEditSession()
+    {
+        _folderEditActive = null;
+        _folderEditDirty = false;
+        _folderEditInitialText = string.Empty;
+        _folderEditOpenedAtMs = 0;
+        _folderEditSettleReclaimed = false;
+    }
+
+    private bool IsWithinFolderEditSettleWindow(FolderNode node) =>
+        ReferenceEquals(node, _folderEditActive)
+        && Environment.TickCount64 - _folderEditOpenedAtMs < FolderEditSettleMs;
 
     /// <summary>After the TreeView finishes its own focus work for the new row.</summary>
     private void FocusEditorSoon(TextBox box) =>
@@ -167,6 +205,7 @@ public sealed partial class LibraryPage
         if (e.Key == VirtualKey.Escape)
         {
             e.Handled = true;
+            ClearFolderEditSession();
             ViewModel.CancelFolderEdit(node);
             TreFolders.Focus(FocusState.Programmatic);
         }
@@ -178,6 +217,7 @@ public sealed partial class LibraryPage
             {
                 if (await ViewModel.CommitFolderEditAsync(node, text, keepOpenOnError: true))
                 {
+                    ClearFolderEditSession();
                     TreFolders.Focus(FocusState.Programmatic);
                 }
             });
@@ -317,6 +357,22 @@ public sealed partial class LibraryPage
                 return;
             }
 
+            // Context menu close / realization: one focus reclaim during settle — then click-away cancels.
+            if (node.IsPending && !_folderEditDirty)
+            {
+                if (IsWithinFolderEditSettleWindow(node) && !_folderEditSettleReclaimed)
+                {
+                    _folderEditSettleReclaimed = true;
+                    FocusEditorSoon(box);
+                    return;
+                }
+
+                ClearFolderEditSession();
+                ViewModel.CancelFolderEdit(node);
+                return;
+            }
+
+            ClearFolderEditSession();
             var text = box.Text;
             await ErrorReporter.RunAsync("Folder name", ViewModel.Notify,
                 () => ViewModel.CommitFolderEditAsync(node, text, keepOpenOnError: false));

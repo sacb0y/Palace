@@ -80,6 +80,8 @@ This file is the always-loaded core. Topic rules live in `.cursor/rules/*.mdc` a
 - Thumbnails: ~2–4 concurrent decodes, lazy in viewport order, short prefetch, cancel on scroll-away, full decodes off the UI thread.
 - Accent: Follow Windows or Palace pink (`#ED9FBC` Dark, `#A14165` Light). Retint in `OnLaunched`; do not touch `Application.Resources` in the App constructor.
 - Backgrounds: 13 presets plus Default, Mica, Mica Alt, Neutral, Custom. Recent custom images kept as copies; blur / darkness per entry.
+- **Library mosaic (0.3.137–0.3.139):** shared `Native/gpu` runtime; opt-in **GPU mosaic grid** (`PerfGpuMosaicGrid`, default off) with selection / DnD / context menu on the GPU host, premultiplied drag ghost + thumb-path fallback, folder-section scroll restore, gallery arrow focus patterns. Justified CPU mosaic remains default.
+- **Folder tree (0.3.140):** pending **New folder** click-away cancels when the name is unchanged (`FolderTreeEditGate` rebuild gate + dirty baseline); Enter / dirty blur still commits via `FileOpService`.
 - Roadmap: Settings **0.3.0** done; Library / tags / HDR present polish continue on **0.3.x**. **Next:** Smooth GPU viewer **V0–V4** (Diligent presenter → input/HUD), then **3D**, then audio / Rooms moodboard.
 
 ## PR descriptions

@@ -120,6 +120,7 @@ public partial class LibraryViewModel
         var parentDir = Path.GetDirectoryName(node.Path.TrimEnd('\\', '/')) ?? "";
         if (node.IsPending)
         {
+            FolderTreeEditGate.BeginPendingCreate(node);
             var created = await CreateFolderAsync(parentDir, text);
             if (created.Ok)
             {
@@ -127,6 +128,7 @@ public partial class LibraryViewModel
                 return true;
             }
 
+            FolderTreeEditGate.RollbackPendingCreate(node);
             return FailEdit(node, text, created.Message, keepOpenOnError);
         }
 
