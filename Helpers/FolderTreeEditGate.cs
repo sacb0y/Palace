@@ -38,4 +38,8 @@ public static class FolderTreeEditGate
 
     /// <summary>Restore pending after a failed <see cref="Services.FileOpService.CreateFolderAsync"/>.</summary>
     public static void RollbackPendingCreate(IFolderTreeEditRow node) => node.IsPending = true;
+
+    /// <summary>True when inline editor text differs from the baseline captured at Loaded (ignores TwoWay binding echo).</summary>
+    public static bool IsInlineEditDirty(string? currentText, string initialText) =>
+        !string.Equals(currentText ?? string.Empty, initialText, StringComparison.Ordinal);
 }

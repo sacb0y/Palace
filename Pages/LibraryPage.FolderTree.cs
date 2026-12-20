@@ -21,6 +21,7 @@ public sealed partial class LibraryPage
     private FolderNode? _folderEditActive;
     private long _folderEditOpenedAtMs;
     private bool _folderEditDirty;
+    private string _folderEditInitialText = string.Empty;
     private bool _folderEditSettleReclaimed;
 
     private bool _lastPressWasMouse = true;
@@ -140,6 +141,7 @@ public sealed partial class LibraryPage
             {
                 _folderEditActive = node;
                 _folderEditOpenedAtMs = Environment.TickCount64;
+                _folderEditInitialText = node.EditName ?? string.Empty;
                 _folderEditDirty = false;
                 _folderEditSettleReclaimed = false;
             }
@@ -152,7 +154,7 @@ public sealed partial class LibraryPage
     {
         if (sender is TextBox box && NodeOf(box) is { } node && ReferenceEquals(node, _folderEditActive))
         {
-            _folderEditDirty = true;
+            _folderEditDirty = FolderTreeEditGate.IsInlineEditDirty(box.Text, _folderEditInitialText);
         }
     }
 
@@ -160,6 +162,7 @@ public sealed partial class LibraryPage
     {
         _folderEditActive = null;
         _folderEditDirty = false;
+        _folderEditInitialText = string.Empty;
         _folderEditOpenedAtMs = 0;
         _folderEditSettleReclaimed = false;
     }
@@ -366,7 +369,6 @@ public sealed partial class LibraryPage
 
                 ClearFolderEditSession();
                 ViewModel.CancelFolderEdit(node);
-                TreFolders.Focus(FocusState.Programmatic);
                 return;
             }
 

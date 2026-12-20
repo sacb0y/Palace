@@ -52,4 +52,19 @@ public sealed class FolderTreeEditGateTests
         Assert.True(pending.IsPending);
         Assert.True(FolderTreeEditGate.HasEditInProgress([root], n => n.Children));
     }
+
+    [Fact]
+    public void Initial_binding_text_does_not_mark_inline_edit_dirty()
+    {
+        const string baseline = "New folder";
+        Assert.False(FolderTreeEditGate.IsInlineEditDirty(baseline, baseline));
+        Assert.False(FolderTreeEditGate.IsInlineEditDirty(string.Empty, string.Empty));
+    }
+
+    [Fact]
+    public void Changed_inline_text_marks_dirty()
+    {
+        Assert.True(FolderTreeEditGate.IsInlineEditDirty("New folder 2", "New folder"));
+        Assert.True(FolderTreeEditGate.IsInlineEditDirty("", "New folder"));
+    }
 }
