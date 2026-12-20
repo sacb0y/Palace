@@ -89,3 +89,5 @@ ThirdParty/ffmpeg/
 # Smooth Viewer Diligent CMake / FetchContent outputs (DLL under win-x64 when built)
 Native/smooth/build/
 Native/smooth/out/
+Native/mesh3d/build/
+Native/mesh3d/win-x64/*.dll

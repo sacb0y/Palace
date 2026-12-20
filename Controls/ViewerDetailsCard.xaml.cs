@@ -171,7 +171,7 @@ public sealed partial class ViewerDetailsCard : UserControl
 
     private IEnumerable<Expander> SectionExpanders() =>
     [
-        ExpFile, ExpColorHdr, ExpHistogram, ExpGamut, ExpVideo, ExpTags, ExpGeneration
+        ExpFile, ExpColorHdr, ExpHistogram, ExpGamut, ExpVideo, ExpMesh, ExpTags, ExpGeneration
     ];
 
     private static void CompactExpanderHeader(Expander expander)
@@ -307,7 +307,8 @@ public sealed partial class ViewerDetailsCard : UserControl
             or nameof(GalleryViewModel.ShowHistogram)
             or nameof(GalleryViewModel.ShowGamut)
             or nameof(GalleryViewModel.InfoHasColorSection)
-            or nameof(GalleryViewModel.IsVideo))
+            or nameof(GalleryViewModel.IsVideo)
+            or nameof(GalleryViewModel.MeshGeometry))
         {
             UpdateModuleVisibility();
             UpdateLandmark();
@@ -520,6 +521,10 @@ public sealed partial class ViewerDetailsCard : UserControl
             showStill && Gallery?.ShowGamut == true);
         ExpVideo.Visibility = BindHelpers.BoolToVisibility(
             DetailsModuleCatalog.Includes(DetailsModuleKind.Video, kind));
+        ExpMesh.Visibility = BindHelpers.BoolToVisibility(
+            MeshDetailsPolicy.ShowsSection(
+                DetailsModuleCatalog.Includes(DetailsModuleKind.Mesh3D, kind),
+                Gallery?.MeshGeometry));
     }
 
     private void UpdateLandmark()

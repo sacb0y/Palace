@@ -107,6 +107,78 @@ public partial class GalleryViewModel : ObservableObject
     public partial string DetailsText { get; set; } = "";
 
     [ObservableProperty]
+    public partial string MeshGeometry { get; set; } = "";
+
+    [ObservableProperty]
+    public partial string MeshMaterials { get; set; } = "";
+
+    [ObservableProperty]
+    public partial string MeshTextures { get; set; } = "";
+
+    [ObservableProperty]
+    public partial string MeshAnimation { get; set; } = "";
+
+    public void ApplyMeshDetails(string geometry, string materials, string textures, string animation)
+    {
+        WriteMeshDetails(MeshDetailsPolicy.Resolve(
+            isModel: true,
+            loaded: true,
+            slotRefused: false,
+            loadFailed: false,
+            geometry,
+            materials,
+            textures,
+            animation));
+    }
+
+    public void ClearMeshDetails()
+    {
+        WriteMeshDetails(MeshDetailsPolicy.Resolve(
+            isModel: false,
+            loaded: false,
+            slotRefused: false,
+            loadFailed: false,
+            MeshGeometry,
+            MeshMaterials,
+            MeshTextures,
+            MeshAnimation));
+    }
+
+    public void ClearMeshDetailsForRefusal()
+    {
+        WriteMeshDetails(MeshDetailsPolicy.Resolve(
+            isModel: true,
+            loaded: false,
+            slotRefused: true,
+            loadFailed: false,
+            MeshGeometry,
+            MeshMaterials,
+            MeshTextures,
+            MeshAnimation));
+    }
+
+    public void ClearMeshDetailsForFailure()
+    {
+        WriteMeshDetails(MeshDetailsPolicy.Resolve(
+            isModel: true,
+            loaded: false,
+            slotRefused: false,
+            loadFailed: true,
+            MeshGeometry,
+            MeshMaterials,
+            MeshTextures,
+            MeshAnimation));
+    }
+
+    private void WriteMeshDetails(MeshDetailsSnapshot details)
+    {
+        MeshGeometry = details.Geometry;
+        MeshMaterials = details.Materials;
+        MeshTextures = details.Textures;
+        MeshAnimation = details.Animation;
+    }
+
+    [ObservableProperty]
     public partial string HdrStatus { get; set; } = "";
 
     /// <summary>
@@ -844,6 +916,7 @@ public partial class GalleryViewModel : ObservableObject
         _nativePixelWidth = width;
         _nativePixelHeight = height;
         DetailsText = GalleryPresent.DetailsLine(item.FileName, width, height, item.Kind, item.FileSize);
+        ClearMeshDetails();
         RefreshImageInfo();
     }
 
@@ -1024,6 +1097,24 @@ public partial class GalleryViewModel : ObservableObject
 
     public AssetItem? ItemAt(int index) =>
         index >= 0 && index < _items.Count ? _items[index] : null;
+
+    public bool ContainsAsset(string? assetId)
+    {
+        if (string.IsNullOrEmpty(assetId))
+        {
+            return false;
+        }
+
+        for (var i = 0; i < _items.Count; i++)
+        {
+            if (string.Equals(_items[i].Id, assetId, StringComparison.Ordinal))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     private static readonly object NeighborPathCacheGate = new();
     private static readonly Dictionary<string, string?> NeighborPathCache =
@@ -1330,6 +1421,7 @@ public partial class GalleryViewModel : ObservableObject
                         CanGoNext = false;
                         CanScale = chrome.CanScale;
                         DetailsText = "";
+                        ClearMeshDetails();
                         HdrStatus = "";
                         HdrPresented = false;
                         SetHdrForcesDisplayFit(false);
@@ -1486,6 +1578,7 @@ public partial class GalleryViewModel : ObservableObject
                         null, null, _headerPixelWidth, _headerPixelHeight, item.Width, item.Height, item.Undecodable);
                     DetailsText = GalleryPresent.DetailsLine(
                         item.FileName, detailsPixels?.Width, detailsPixels?.Height, item.Kind, item.FileSize);
+                    ClearMeshDetails();
                     HdrStatus = GalleryPresent.StatusLine(probe, false, false, GalleryPeak.Enabled, GalleryPeak.Nits) ?? "";
                     ApplyGenerationPreview(generation);
                     RefreshImageInfo();

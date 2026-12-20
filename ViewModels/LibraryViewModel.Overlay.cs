@@ -59,6 +59,9 @@ public partial class LibraryViewModel
         HydrateAfterLibraryOpen(item is { IsFolderHeader: true } ? gallery.Current : item ?? gallery.Current);
     }
 
+    internal bool TryCreateGalleryForWindow(AssetItem? item, out GalleryViewModel gallery) =>
+        TryCreateGallery(item, out gallery);
+
     private bool TryCreateGallery(AssetItem? item, out GalleryViewModel gallery)
     {
         gallery = null!;

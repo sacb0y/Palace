@@ -27,7 +27,9 @@ public sealed partial class GalleryWindow : Window
     [DllImport("user32.dll")]
     private static extern uint GetDpiForWindow(IntPtr hWnd);
 
-    public GalleryViewModel Gallery { get; }
+    public GalleryViewModel Gallery { get; private set; }
+
+    public static event Action? OpenWindowsChanged;
 
     private Border? _chipFadeOld;
     private TextBlock? _chipFadeOldTitle;
@@ -83,52 +85,23 @@ public sealed partial class GalleryWindow : Window
         SrfSmoothStill.ReviewSwipeCommitted += OnWindowStillSwipe;
         SrfSmoothStill.ChipCrossFadeRequested += OnWindowChipCrossFade;
         SrfSmoothStill.PreviewZoomChromeChanged += OnSmoothPreviewZoomChromeChanged;
+        MeshGpuSlot.Released += OnGpuSlotReleasedForStill;
+        SrfViewer.Mesh.ToolbarChanged += SyncMeshToolbar;
+        SrfViewer.Mesh.DetailsReady += OnMeshDetailsReady;
+        SrfViewer.Mesh.MeshSectionsReady += OnMeshSectionsReady;
+        SrfViewer.Mesh.MeshDetailsCleared += OnMeshDetailsCleared;
+        SrfViewer.Mesh.MeshDetailsFailed += OnMeshDetailsFailed;
 
-        Gallery.PropertyChanged += (_, e) =>
-        {
-            // Skip CurrentKind — it fires with StillRevision and double-fired UpdateMedia.
-            if (e.PropertyName is nameof(GalleryViewModel.StillRevision)
-                or nameof(GalleryViewModel.IsVideo)
-                or nameof(GalleryViewModel.IsImage)
-                or nameof(GalleryViewModel.Surface))
-            {
-                if (e.PropertyName is nameof(GalleryViewModel.StillRevision))
-                {
-                    // Same-path reload (TryShowAsset / rename / hydrate): keep legacy
-                    // so Smooth does not remount → fail → flicker (D2).
-                    var path = Gallery.CurrentPath;
-                    if (!string.Equals(_smoothFailedPath, path, StringComparison.OrdinalIgnoreCase))
-                    {
-                        _smoothDecodeFailed = false;
-                        _smoothFailedPath = null;
-                    }
-                }
-
-                // Smooth owns still→still paging only when already bound. GIF / cloud
-                // preview → still must RebindStillSurfaces (UsesSmoothStill flips while
-                // SrfSmoothStill is still unbound).
-                if (UsesSmoothStill
-                    && e.PropertyName is nameof(GalleryViewModel.StillRevision)
-                    && SrfSmoothStill.IsGalleryBound)
-                {
-                    return;
-                }
-
-                UpdateMedia();
-            }
-
-            if (e.PropertyName is nameof(GalleryViewModel.LoopVideo))
-            {
-                ApplyLoop();
-            }
-        };
+        Gallery.PropertyChanged += Gallery_PropertyChanged;
 
         SrfSmoothStill.DecodeFailedNeedLegacy += OnSmoothDecodeFailedNeedLegacy;
 
         OpenWindows.Add(this);
+        OpenWindowsChanged?.Invoke();
         Closed += (_, _) =>
         {
             OpenWindows.Remove(this);
+            OpenWindowsChanged?.Invoke();
             SrfSmoothStill.DecodeFailedNeedLegacy -= OnSmoothDecodeFailedNeedLegacy;
             Gallery.StopGifPlayback();
             SrfWindowStill.ReviewSwipeCommitted -= OnWindowStillSwipe;
@@ -138,6 +111,15 @@ public sealed partial class GalleryWindow : Window
             SrfSmoothStill.PreviewZoomChromeChanged -= OnSmoothPreviewZoomChromeChanged;
             SrfWindowStill.Bind(null);
             SrfSmoothStill.Bind(null);
+            SrfViewer.Mesh.ToolbarChanged -= SyncMeshToolbar;
+            SrfViewer.Mesh.DetailsReady -= OnMeshDetailsReady;
+            SrfViewer.Mesh.MeshSectionsReady -= OnMeshSectionsReady;
+            SrfViewer.Mesh.MeshDetailsCleared -= OnMeshDetailsCleared;
+            SrfViewer.Mesh.MeshDetailsFailed -= OnMeshDetailsFailed;
+            MeshGpuSlot.Released -= OnGpuSlotReleasedForStill;
+            SrfViewer.Mesh.Detach();
+            MeshGpuSlot.Release(MeshGpuSlot.Still, _stillGpuToken);
+            _stillGpuToken = 0;
             MpeGallery.Source = null;
             VolGallery.VolumeChanged -= GalleryVolume_Changed;
         };
@@ -153,6 +135,125 @@ public sealed partial class GalleryWindow : Window
         window.Activate();
     }
 
+    public static GalleryWindow? FindShowingModel(string? path)
+    {
+        if (string.IsNullOrEmpty(path))
+        {
+            return null;
+        }
+
+        foreach (var window in OpenWindows)
+        {
+            if (window.Gallery.IsMesh
+                && string.Equals(window.Gallery.CurrentPath, path, StringComparison.OrdinalIgnoreCase))
+            {
+                return window;
+            }
+        }
+
+        return null;
+    }
+
+    public static GalleryWindow? FindOpenWindow()
+    {
+        foreach (var window in OpenWindows)
+        {
+            if (window.Gallery.IsMesh)
+            {
+                return window;
+            }
+        }
+
+        return null;
+    }
+
+    public void BringForward()
+    {
+        if (AppWindow.Presenter is OverlappedPresenter presenter
+            && presenter.State == OverlappedPresenterState.Minimized)
+        {
+            presenter.Restore();
+        }
+
+        Activate();
+    }
+
+    /// <summary>
+    /// Load a Library model into this window. When the id is already in this
+    /// window's list, retarget the live view model so title, position, and paging
+    /// stay bound. Otherwise rebuild, refresh bindings, and release the old model.
+    /// </summary>
+    public bool ShowFromLibrary(string assetId, Func<GalleryViewModel?> rebuild)
+    {
+        if (Gallery.ContainsAsset(assetId)
+            && Gallery.TryShowAsset(assetId))
+        {
+            UpdateMedia();
+            OpenWindowsChanged?.Invoke();
+            return true;
+        }
+
+        var next = rebuild();
+        if (next is null)
+        {
+            return false;
+        }
+
+        if (!ReferenceEquals(Gallery, next))
+        {
+            var previous = Gallery;
+            previous.PropertyChanged -= Gallery_PropertyChanged;
+            previous.StopGifPlayback();
+            Gallery = next;
+            Gallery.PropertyChanged += Gallery_PropertyChanged;
+            Bindings.Update();
+        }
+
+        UpdateMedia();
+        OpenWindowsChanged?.Invoke();
+        return true;
+    }
+
+    private void Gallery_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        // Skip CurrentKind — it fires with StillRevision and double-fired UpdateMedia.
+        if (e.PropertyName is nameof(GalleryViewModel.StillRevision)
+            or nameof(GalleryViewModel.IsVideo)
+            or nameof(GalleryViewModel.IsImage)
+            or nameof(GalleryViewModel.Surface))
+        {
+            if (e.PropertyName is nameof(GalleryViewModel.StillRevision))
+            {
+                // Same-path reload (TryShowAsset / rename / hydrate): keep legacy
+                // so Smooth does not remount → fail → flicker (D2).
+                var path = Gallery.CurrentPath;
+                if (!string.Equals(_smoothFailedPath, path, StringComparison.OrdinalIgnoreCase))
+                {
+                    _smoothDecodeFailed = false;
+                    _smoothFailedPath = null;
+                }
+            }
+
+            // Smooth owns still→still paging only when already bound. GIF / cloud
+            // preview → still must RebindStillSurfaces (UsesSmoothStill flips while
+            // SrfSmoothStill is still unbound).
+            if (UsesSmoothStill
+                && e.PropertyName is nameof(GalleryViewModel.StillRevision)
+                && SrfSmoothStill.IsGalleryBound)
+            {
+                return;
+            }
+
+            UpdateMedia();
+            OpenWindowsChanged?.Invoke();
+        }
+
+        if (e.PropertyName is nameof(GalleryViewModel.LoopVideo))
+        {
+            ApplyLoop();
+        }
+    }
+
     public static void CloseAll()
     {
         foreach (var window in OpenWindows.ToArray())
@@ -162,6 +263,54 @@ public sealed partial class GalleryWindow : Window
     }
 
     private void BtnGalleryWindowClose_Click(object sender, RoutedEventArgs e) => Close();
+
+    private void BtnGalleryWindowMeshFrame_Click(object sender, RoutedEventArgs e)
+    {
+        SrfViewer.Mesh.FrameModel();
+        SyncMeshToolbar();
+    }
+
+    private void BtnGalleryWindowMeshReset_Click(object sender, RoutedEventArgs e)
+    {
+        SrfViewer.Mesh.ResetView();
+        SyncMeshToolbar();
+    }
+
+    private void BtnGalleryWindowMeshWireframe_Click(object sender, RoutedEventArgs e)
+    {
+        SrfViewer.Mesh.ToggleWireframe();
+        SyncMeshToolbar();
+    }
+
+    private void BtnGalleryWindowMeshTurntable_Click(object sender, RoutedEventArgs e)
+    {
+        SrfViewer.Mesh.ToggleTurntable();
+        SyncMeshToolbar();
+    }
+
+    private void MeshShadingLit_Click(object sender, RoutedEventArgs e) =>
+        SrfViewer.Mesh.SetShading(MeshShadingMode.Lit);
+
+    private void MeshShadingBase_Click(object sender, RoutedEventArgs e) =>
+        SrfViewer.Mesh.SetShading(MeshShadingMode.BaseColour);
+
+    private void MeshShadingToon_Click(object sender, RoutedEventArgs e) =>
+        SrfViewer.Mesh.SetShading(MeshShadingMode.Toon);
+
+    private void MeshBackgroundTheme_Click(object sender, RoutedEventArgs e) =>
+        SrfViewer.Mesh.SetBackground(MeshBackgroundMode.ThemeGradient);
+
+    private void MeshBackgroundNeutral_Click(object sender, RoutedEventArgs e) =>
+        SrfViewer.Mesh.SetBackground(MeshBackgroundMode.NeutralGrey);
+
+    private void MeshBackgroundDark_Click(object sender, RoutedEventArgs e) =>
+        SrfViewer.Mesh.SetBackground(MeshBackgroundMode.Dark);
+
+    private void MeshBackgroundLight_Click(object sender, RoutedEventArgs e) =>
+        SrfViewer.Mesh.SetBackground(MeshBackgroundMode.Light);
+
+    private void MeshBackgroundChecker_Click(object sender, RoutedEventArgs e) =>
+        SrfViewer.Mesh.SetBackground(MeshBackgroundMode.Checker);
 
     private void ViewerToolbar_Holding(object sender, HoldingRoutedEventArgs e)
     {
@@ -237,6 +386,28 @@ public sealed partial class GalleryWindow : Window
             && SmoothZoomHud.TogglesGrid(control, (int)e.Key))
         {
             SrfSmoothStill.TogglePixelGrid();
+            e.Handled = true;
+            return;
+        }
+
+        if (Gallery.IsMesh && !FocusIsTextInput(e.OriginalSource) && SrfViewer.Mesh.HandleKey(e.Key, shift, control))
+        {
+            SyncMeshToolbar();
+            e.Handled = true;
+            return;
+        }
+
+        if (Gallery.IsMesh && !FocusIsTextInput(e.OriginalSource) && e.Key is VirtualKey.PageUp or VirtualKey.PageDown)
+        {
+            if (e.Key == VirtualKey.PageUp)
+            {
+                Gallery.GoPreviousCommand.Execute(null);
+            }
+            else
+            {
+                Gallery.GoNextCommand.Execute(null);
+            }
+
             e.Handled = true;
             return;
         }
@@ -340,16 +511,105 @@ public sealed partial class GalleryWindow : Window
         RebindStillSurfaces();
     }
 
+    private int _stillGpuToken;
+    private bool _rebindingStill;
+
+    private void OnGpuSlotReleasedForStill()
+    {
+        if (_rebindingStill || Gallery.IsMesh || !UsesSmoothStill || _stillGpuToken != 0 || MeshGpuSlot.Owner is not null)
+        {
+            return;
+        }
+
+        RebindStillSurfaces();
+    }
+
+    private void OnMeshDetailsReady(string text) => Gallery.DetailsText = text;
+
+    private void OnMeshSectionsReady(string geometry, string materials, string textures, string animation) =>
+        Gallery.ApplyMeshDetails(geometry, materials, textures, animation);
+
+    private void OnMeshDetailsCleared() => Gallery.ClearMeshDetailsForRefusal();
+
+    private void OnMeshDetailsFailed() => Gallery.ClearMeshDetailsForFailure();
+
+    private void SyncMeshToolbar()
+    {
+        BtnGalleryWindowMeshWireframe.IsChecked = MeshViewerSession.Wireframe;
+        var turn = MeshViewerSession.Turntable.State;
+        var motion = MeshViewerSession.Turntable.EnabledByMotion;
+        BtnGalleryWindowMeshTurntable.IsChecked = MeshTurntableChrome.IsChecked(turn);
+        BtnGalleryWindowMeshTurntable.IsEnabled = motion;
+        ApplyTurntablePauseLook(turn);
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            var state = MeshViewerSession.Turntable.State;
+            BtnGalleryWindowMeshTurntable.IsChecked = MeshTurntableChrome.IsChecked(state);
+            ApplyTurntablePauseLook(state);
+            ToolTipService.SetToolTip(
+                BtnGalleryWindowMeshTurntable,
+                MeshTurntableChrome.Tooltip(state, MeshViewerSession.Turntable.EnabledByMotion));
+        });
+        ToolTipService.SetToolTip(BtnGalleryWindowMeshTurntable, MeshTurntableChrome.Tooltip(turn, motion));
+    }
+
+    private void ApplyTurntablePauseLook(MeshTurntableState state)
+    {
+        BtnGalleryWindowMeshTurntable.ClearValue(Control.BackgroundProperty);
+        BtnGalleryWindowMeshTurntable.Opacity = MeshTurntableChrome.Opacity(state);
+    }
+
     private void RebindStillSurfaces()
     {
+        if (_rebindingStill)
+        {
+            return;
+        }
+
+        _rebindingStill = true;
+        try
+        {
+            RebindStillSurfacesCore();
+        }
+        finally
+        {
+            _rebindingStill = false;
+        }
+    }
+
+    private void RebindStillSurfacesCore()
+    {
+        if (Gallery.IsMesh)
+        {
+            SrfSmoothStill.Bind(null);
+            SrfWindowStill.Bind(null);
+            MeshGpuSlot.Release(MeshGpuSlot.Still, _stillGpuToken);
+            _stillGpuToken = 0;
+            SyncMeshToolbar();
+            return;
+        }
+
+        SrfViewer.Mesh.ReleaseDevice();
+
         if (UsesSmoothStill)
         {
-            SrfWindowStill.Bind(null);
-            SrfSmoothStill.Bind(Gallery);
+            _stillGpuToken = MeshGpuSlot.TryClaim(MeshGpuSlot.Still, _stillGpuToken);
+            if (_stillGpuToken == 0)
+            {
+                SrfSmoothStill.Bind(null);
+                SrfWindowStill.Bind(Gallery);
+            }
+            else
+            {
+                SrfWindowStill.Bind(null);
+                SrfSmoothStill.Bind(Gallery);
+            }
         }
         else
         {
             SrfSmoothStill.Bind(null);
+            MeshGpuSlot.Release(MeshGpuSlot.Still, _stillGpuToken);
+            _stillGpuToken = 0;
             SrfWindowStill.Bind(
                 SmoothStillGate.ShouldBindLegacyStill(
                     Gallery.Surface,
@@ -365,6 +625,14 @@ public sealed partial class GalleryWindow : Window
     {
         var epoch = Interlocked.Increment(ref _mediaEpoch);
         RebindStillSurfaces();
+        if (Gallery.IsMesh)
+        {
+            SrfViewer.Mesh.ShowModel(Gallery.CurrentPath, Gallery.Current?.ThumbPath);
+            BtnGalleryWindowPrev.MinWidth = MeshPaging.ModelNavHitDip;
+            BtnGalleryWindowPrev.MinHeight = MeshPaging.ModelNavHitDip;
+            BtnGalleryWindowNext.MinWidth = MeshPaging.ModelNavHitDip;
+            BtnGalleryWindowNext.MinHeight = MeshPaging.ModelNavHitDip;
+        }
 
         if (Gallery.IsVideo && Gallery.CurrentPath is not null)
         {
