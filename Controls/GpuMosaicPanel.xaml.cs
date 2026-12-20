@@ -388,7 +388,7 @@ public sealed partial class GpuMosaicPanel : UserControl, IDisposable
     }
 
     private static void LogGpuInitFailure(string step) =>
-        Debug.WriteLine($"Palace.GpuMosaic {step} failed");
+        GpuCompositionDiag.LogFailure(step);
 
     private bool AttachNative()
     {
@@ -402,7 +402,7 @@ public sealed partial class GpuMosaicPanel : UserControl, IDisposable
             var status = GpuMosaicNative.Create(out _native);
             if (status != GpuMosaicNative.Ok || _native == 0)
             {
-                Debug.WriteLine($"Palace.GpuMosaic GpuMosaicNative.Create failed status={status}");
+                GpuCompositionDiag.LogFailure("GpuMosaicNative.Create", status);
                 _native = 0;
                 return false;
             }
@@ -411,7 +411,8 @@ public sealed partial class GpuMosaicPanel : UserControl, IDisposable
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"Palace.GpuMosaic GpuMosaicNative.Create exception: {ex.Message}");
+            Trace.WriteLine($"Palace.GpuComposition GpuMosaicNative.Create exception: {ex.Message}");
+            ErrorReporter.LogOnly("GpuComposition.GpuMosaicNative.Create", ex);
             _native = 0;
             return false;
         }

@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using System.Diagnostics;
 using Microsoft.UI.Composition;
 using WinRT;
 using WinRT.Interop;
@@ -59,14 +60,17 @@ public sealed class GpuCompositionSurface : IDisposable
                 DirectXAlphaMode.Premultiplied);
             if (Surface is null)
             {
+                GpuCompositionDiag.LogFailure("CreateDrawingSurface");
                 DisposeSurface();
                 return false;
             }
 
             return true;
         }
-        catch
+        catch (Exception ex)
         {
+            Trace.WriteLine($"Palace.GpuComposition TryCreate exception: {ex.Message}");
+            ErrorReporter.LogOnly("GpuComposition.TryCreate", ex);
             DisposeSurface();
             return false;
         }
@@ -173,10 +177,16 @@ public sealed class GpuCompositionSurface : IDisposable
         nint compositorPtr = compositor is IWinRTObject winrt
             ? winrt.NativeObject.ThisPtr
             : Marshal.GetIUnknownForObject(compositor);
-        var iid = typeof(ICompositorInterop).GUID;
+        var iid = GpuCompositionInterop.CompositorInteropIid;
         var hr = Marshal.QueryInterface(compositorPtr, in iid, out var interopPtr);
+        if (compositor is not IWinRTObject)
+        {
+            Marshal.Release(compositorPtr);
+        }
+
         if (hr < 0 || interopPtr == 0)
         {
+            GpuCompositionDiag.LogFailure("QueryInterface ICompositorInterop", hr);
             return null;
         }
 
@@ -184,10 +194,11 @@ public sealed class GpuCompositionSurface : IDisposable
         {
             var vtable = Marshal.ReadIntPtr(interopPtr);
             var create = Marshal.GetDelegateForFunctionPointer<CreateGraphicsDeviceFn>(
-                Marshal.ReadIntPtr(vtable, IntPtr.Size * 5));
+                Marshal.ReadIntPtr(vtable, IntPtr.Size * GpuCompositionInterop.CompositorCreateGraphicsDeviceSlot));
             hr = create(interopPtr, renderingDevice, out var graphicsAbi);
             if (hr < 0 || graphicsAbi == 0)
             {
+                GpuCompositionDiag.LogFailure("CreateGraphicsDevice", hr);
                 return null;
             }
 
@@ -209,16 +220,9 @@ public sealed class GpuCompositionSurface : IDisposable
     [UnmanagedFunctionPointer(CallingConvention.StdCall)]
     private delegate int CreateGraphicsDeviceFn(nint self, nint renderingDevice, out nint graphicsDevice);
 
-    [ComImport]
-    [Guid("25297D5C-3AD4-4C9C-B5CF-E36A38512330")]
-    [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-    private interface ICompositorInterop
-    {
-    }
-
     private static bool TryResizeSurface(CompositionDrawingSurface surface, float width, float height)
     {
-        if (!TryGetSurfaceInterop(surface, out var interopPtr))
+        if (!TryGetSurfaceInterop(surface, out var interopPtr, "QueryInterface ICompositionDrawingSurfaceInterop (Resize)"))
         {
             return false;
         }
@@ -227,7 +231,7 @@ public sealed class GpuCompositionSurface : IDisposable
         {
             var vtable = Marshal.ReadIntPtr(interopPtr);
             var resize = Marshal.GetDelegateForFunctionPointer<ResizeFn>(
-                Marshal.ReadIntPtr(vtable, IntPtr.Size * 5));
+                Marshal.ReadIntPtr(vtable, IntPtr.Size * GpuCompositionInterop.SurfaceResizeSlot));
             var size = new SizeInt { cx = (int)MathF.Round(width), cy = (int)MathF.Round(height) };
             return resize(interopPtr, size) >= 0;
         }
@@ -246,7 +250,7 @@ public sealed class GpuCompositionSurface : IDisposable
         texture = 0;
         offsetX = 0;
         offsetY = 0;
-        if (!TryGetSurfaceInterop(surface, out var interopPtr))
+        if (!TryGetSurfaceInterop(surface, out var interopPtr, "QueryInterface ICompositionDrawingSurfaceInterop (BeginDraw)"))
         {
             return false;
         }
@@ -255,11 +259,12 @@ public sealed class GpuCompositionSurface : IDisposable
         {
             var vtable = Marshal.ReadIntPtr(interopPtr);
             var begin = Marshal.GetDelegateForFunctionPointer<BeginDrawFn>(
-                Marshal.ReadIntPtr(vtable, IntPtr.Size * 3));
+                Marshal.ReadIntPtr(vtable, IntPtr.Size * GpuCompositionInterop.SurfaceBeginDrawSlot));
             var iid = typeof(ID3D11Texture2D).GUID;
             var hr = begin(interopPtr, nint.Zero, in iid, out texture, out var offset);
             if (hr < 0 || texture == 0)
             {
+                GpuCompositionDiag.LogFailure("BeginDraw", hr);
                 texture = 0;
                 return false;
             }
@@ -276,7 +281,7 @@ public sealed class GpuCompositionSurface : IDisposable
 
     private static void TryEndDrawSurface(CompositionDrawingSurface surface)
     {
-        if (!TryGetSurfaceInterop(surface, out var interopPtr))
+        if (!TryGetSurfaceInterop(surface, out var interopPtr, null))
         {
             return;
         }
@@ -285,7 +290,7 @@ public sealed class GpuCompositionSurface : IDisposable
         {
             var vtable = Marshal.ReadIntPtr(interopPtr);
             var end = Marshal.GetDelegateForFunctionPointer<EndDrawFn>(
-                Marshal.ReadIntPtr(vtable, IntPtr.Size * 4));
+                Marshal.ReadIntPtr(vtable, IntPtr.Size * GpuCompositionInterop.SurfaceEndDrawSlot));
             end(interopPtr);
         }
         finally
@@ -294,20 +299,30 @@ public sealed class GpuCompositionSurface : IDisposable
         }
     }
 
-    private static bool TryGetSurfaceInterop(CompositionDrawingSurface surface, out nint interopPtr)
+    private static bool TryGetSurfaceInterop(CompositionDrawingSurface surface, out nint interopPtr, string? queryFailureStep)
     {
         interopPtr = 0;
         nint surfacePtr = surface is IWinRTObject winrt
             ? winrt.NativeObject.ThisPtr
             : Marshal.GetIUnknownForObject(surface);
-        var iid = typeof(ICompositionDrawingSurfaceInterop).GUID;
+        var iid = GpuCompositionInterop.DrawingSurfaceInteropIid;
         var hr = Marshal.QueryInterface(surfacePtr, in iid, out interopPtr);
         if (surface is not IWinRTObject)
         {
             Marshal.Release(surfacePtr);
         }
 
-        return hr >= 0 && interopPtr != 0;
+        if (hr < 0 || interopPtr == 0)
+        {
+            if (queryFailureStep is not null)
+            {
+                GpuCompositionDiag.LogFailure(queryFailureStep, hr);
+            }
+
+            return false;
+        }
+
+        return true;
     }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -332,13 +347,6 @@ public sealed class GpuCompositionSurface : IDisposable
 
     [UnmanagedFunctionPointer(CallingConvention.StdCall)]
     private delegate int ResizeFn(nint self, SizeInt sizePixels);
-
-    [ComImport]
-    [Guid("FD04E6E3-FE0C-4C3C-AB19-A07601A576EE")]
-    [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-    private interface ICompositionDrawingSurfaceInterop
-    {
-    }
 
     [ComImport]
     [Guid("6f15aaf2-d208-4e89-9ab4-489535d34f9c")]
