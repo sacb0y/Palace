@@ -1933,7 +1933,9 @@ public sealed partial class LibraryPage : Page
                 return;
             }
 
-            var holdItem = FindAssetItem(e.OriginalSource);
+            var holdItem = GpuMosaicActive
+                ? ResolveMosaicPressItem(e.OriginalSource, e.GetPosition(GpuMosaic))
+                : FindAssetItem(e.OriginalSource);
             if (holdItem is null
                 || !SelectMode.EnterFromHold(false, ViewModel.IsGalleryOverlayOpen, holdItem.IsFolderHeader))
             {
@@ -2391,16 +2393,20 @@ public sealed partial class LibraryPage : Page
     }
 
     private void GrdAssets_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e) =>
-        TryOpenOverlayFromDoubleTap(e.OriginalSource, e);
+        TryOpenOverlayFromDoubleTap(sender, e);
 
     private void AssetItem_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e) =>
         TryOpenOverlayFromDoubleTap(sender, e);
 
     private void TryOpenOverlayFromDoubleTap(object? source, DoubleTappedRoutedEventArgs e)
     {
-        var item = ReferenceEquals(source, GpuMosaic) && GpuMosaicActive
-            ? ResolveMosaicPressItem(source, e.GetPosition(GpuMosaic))
-            : FindAssetItem(source) ?? FindAssetItem(e.OriginalSource);
+        AssetItem? item = null;
+        if (GpuMosaicActive)
+        {
+            item = ResolveMosaicPressItem(e.OriginalSource, e.GetPosition(GpuMosaic));
+        }
+
+        item ??= FindAssetItem(source) ?? FindAssetItem(e.OriginalSource);
         if (!GalleryMedia.ShouldOpenOverlayFromDoubleTap(
                 item?.IsFolderHeader == true,
                 MillisecondsSinceHeaderGesture()))
@@ -2454,6 +2460,7 @@ public sealed partial class LibraryPage : Page
                 (int)e.Key))
         {
             ViewModel.SelectAllMosaicAssets();
+            RestoreMosaicSelectionHighlights();
             e.Handled = true;
             return;
         }
@@ -3404,7 +3411,12 @@ public sealed partial class LibraryPage : Page
                     item.IsFolderHeader,
                     ViewModel.IsGalleryOverlayOpen);
             GpuMosaic.CanDrag = arm;
-            DisarmCanDrag();
+            if (_canDragArmed is not null)
+            {
+                _canDragArmed.CanDrag = false;
+                _canDragArmed = null;
+            }
+
             return;
         }
 
@@ -3933,7 +3945,8 @@ public sealed partial class LibraryPage : Page
         }
 
         var already = item.IsSelected
-            || GrdAssets.SelectedItems.OfType<AssetItem>().Any(a => a.Id == item.Id);
+            || (!GpuMosaicActive
+                && GrdAssets.SelectedItems.OfType<AssetItem>().Any(a => a.Id == item.Id));
         if (already)
         {
             return;
@@ -3954,6 +3967,14 @@ public sealed partial class LibraryPage : Page
 
         if (!SelectMode.ReplacesSelectionForContext(ViewModel.IsSelectMode))
         {
+            return;
+        }
+
+        if (GpuMosaicActive)
+        {
+            ViewModel.SetSelection([item], loadPreview: false);
+            GpuMosaic.SetFocusIndex(index);
+            RestoreMosaicSelectionHighlights();
             return;
         }
 
@@ -3982,7 +4003,9 @@ public sealed partial class LibraryPage : Page
                 continue;
             }
 
-            if (asset.IsSelected || GrdAssets.IsSelected(i) || asset.Id == item.Id)
+            if (asset.IsSelected
+                || (!GpuMosaicActive && GrdAssets.IsSelected(i))
+                || asset.Id == item.Id)
             {
                 selected.Add(asset);
             }
@@ -3991,6 +4014,14 @@ public sealed partial class LibraryPage : Page
         if (selected.All(a => a.Id != item.Id))
         {
             selected.Add(item);
+        }
+
+        if (GpuMosaicActive)
+        {
+            ViewModel.SetSelection(selected, loadPreview: false);
+            GpuMosaic.SetFocusIndex(index);
+            RestoreMosaicSelectionHighlights();
+            return;
         }
 
         _suppressMosaicSelection = true;

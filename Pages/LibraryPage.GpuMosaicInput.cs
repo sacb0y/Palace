@@ -106,7 +106,9 @@ public sealed partial class LibraryPage
         _suppressTouchContextFlyout = false;
         var item = hasPointer
             ? ResolveMosaicPressItem(e.OriginalSource, pt)
-            : FindAssetItem(e.OriginalSource);
+            : FindAssetItem(e.OriginalSource)
+                ?? ViewModel.SelectionFocus
+                ?? ViewModel.SelectedAsset;
         if (item is null || !TouchGestures.OpensContextFromRightClick(item.IsFolderHeader))
         {
             e.Handled = true;
@@ -115,7 +117,8 @@ public sealed partial class LibraryPage
 
         _gpuContextItem = item;
         EnsureSelectedForContext(item);
-        FlyGpuAssetMenu.ShowAt(GpuMosaic, hasPointer ? pt : default);
+        var menuPt = hasPointer ? pt : GpuMosaic.ContextMenuPointForAsset(item);
+        FlyGpuAssetMenu.ShowAt(GpuMosaic, menuPt);
         e.Handled = true;
     }
 

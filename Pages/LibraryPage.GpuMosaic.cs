@@ -100,6 +100,12 @@ public sealed partial class LibraryPage
         {
             ScheduleThumbPlan("gpu-mosaic");
         }
+
+        UpdateStickyFolderHeader();
+        if (GpuMosaicActive)
+        {
+            RestoreMosaicSelectionHighlights();
+        }
     }
 
     private void RefreshGpuMosaic()

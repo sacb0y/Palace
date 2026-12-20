@@ -84,6 +84,29 @@ public sealed partial class GpuMosaicPanel : UserControl, IDisposable
         RequestDraw();
     }
 
+    public Windows.Foundation.Point ContextMenuPointForAsset(AssetItem item)
+    {
+        for (var i = 0; i < _items.Count; i++)
+        {
+            if (!ReferenceEquals(_items[i], item))
+            {
+                continue;
+            }
+
+            if ((uint)i >= (uint)_slots.Count)
+            {
+                break;
+            }
+
+            var slot = _slots[i];
+            return new Windows.Foundation.Point(
+                slot.X + slot.Width * 0.5,
+                slot.Y + slot.Height * 0.5 - _scrollY);
+        }
+
+        return default;
+    }
+
     public void ScrollIndexIntoView(int index)
     {
         if ((uint)index >= (uint)_slots.Count)
