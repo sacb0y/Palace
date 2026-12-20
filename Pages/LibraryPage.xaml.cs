@@ -3758,6 +3758,15 @@ public sealed partial class LibraryPage : Page
             return;
         }
 
+        if (ViewModel.OverlayGallery.TryHandleChannelShortcut(
+                shift,
+                (int)e.Key,
+                ViewModel.IsReviewMode))
+        {
+            e.Handled = true;
+            return;
+        }
+
         if (ViewModel.OverlayGallery.TryHandleViewerShortcut(control, alt, (int)e.Key))
         {
             if (GalleryScale.TogglesDetails(control, alt, (int)e.Key))

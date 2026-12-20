@@ -356,7 +356,8 @@ public static class SmoothViewport
         float gridOpacity = 0f,
         float aaNearest = AaNearestDefault,
         float slotSize = SmoothTileMath.SlotSize,
-        float gutter = SmoothTileMath.Border)
+        float gutter = SmoothTileMath.Border,
+        float channelModeId = 0f)
     {
         if (dest.Length < 32)
         {
@@ -387,7 +388,7 @@ public static class SmoothViewport
         dest[20] = NearestStart;
         dest[21] = NearestFull;
         dest[22] = aaNearest;
-        dest[23] = 0f;
+        dest[23] = channelModeId;
         dest[24] = Math.Clamp(gridOpacity, 0f, 1f);
         dest[25] = GridZoomStart;
         dest[26] = GridZoomFull;

@@ -412,6 +412,20 @@ public sealed partial class GalleryStillSurface : UserControl
             return;
         }
 
+        if (e.PropertyName is nameof(GalleryViewModel.ImageChannelPresentMode))
+        {
+            if (_hdrFrame is not null)
+            {
+                PresentCached(HdrPresentCoalescer.ImmediateMs);
+            }
+            else
+            {
+                _ = RefreshSdrChannelAsync();
+            }
+
+            return;
+        }
+
         if (e.PropertyName is nameof(GalleryViewModel.Scaling)
             or nameof(GalleryViewModel.DisplayScaling))
         {
@@ -1164,12 +1178,14 @@ public sealed partial class GalleryStillSurface : UserControl
         HdrPresentOutcome outcome;
         try
         {
+            var channel = gallery?.ImageChannelPresentMode ?? ImageChannelMode.Rgb;
             outcome = await presenterRef.TryPresentAsync(
                 frameRef, scaling, (float)scale, dipW, dipH, peakOverride, mapMaxNits, StillCurrent, cts.Token,
                 contentProbe: contentProbe,
                 viz: viz, vizPrimaries: vizPrimaries,
                 sdrExposure: stickyExposure,
-                sdrReinhardWhite: stickyWhite);
+                sdrReinhardWhite: stickyWhite,
+                channel: channel);
         }
         catch (Exception ex)
         {
@@ -2719,6 +2735,98 @@ public sealed partial class GalleryStillSurface : UserControl
 
         ImgStill.Source = (ImageSource?)bmp ?? ToStillImage(gallery.Current?.Path);
         ApplyScaleLayout();
+    }
+
+    private int _sdrChannelEpoch;
+
+    private async Task RefreshSdrChannelAsync()
+    {
+        GalleryViewModel? gallery;
+        string? path;
+        ImageChannelMode mode;
+        await UiDispatch.RunAsync(() =>
+        {
+            gallery = _gallery;
+            path = _gallery?.CurrentPath ?? _gallery?.PreviewImageUri;
+            mode = _gallery?.ImageChannelPresentMode ?? ImageChannelMode.Rgb;
+        });
+
+        if (gallery is null || string.IsNullOrWhiteSpace(path))
+        {
+            return;
+        }
+
+        var epoch = Interlocked.Increment(ref _sdrChannelEpoch);
+        if (mode == ImageChannelMode.Rgb)
+        {
+            await UiDispatch.RunAsync(() =>
+            {
+                if (epoch != _sdrChannelEpoch || _gallery is null || _hdrFrame is not null)
+                {
+                    return;
+                }
+
+                ImgStill.Source = ToStillImage(path, animateGif: false);
+                ApplyScaleLayout();
+            });
+            return;
+        }
+
+        if (AppServices.Thumbnails is not { } thumbs)
+        {
+            return;
+        }
+
+        var boxW = 0;
+        var boxH = 0;
+        await UiDispatch.RunAsync(() =>
+        {
+            var viewW = ScrStill?.ActualWidth ?? ActualWidth;
+            var viewH = ScrStill?.ActualHeight ?? ActualHeight;
+            boxW = Math.Max(64, (int)viewW);
+            boxH = Math.Max(64, (int)viewH);
+        });
+
+        CappedBgra? decoded;
+        try
+        {
+            decoded = await thumbs.DecodeCappedBgraAsync(path, boxW, boxH, CancellationToken.None);
+        }
+        catch
+        {
+            return;
+        }
+
+        if (decoded is null)
+        {
+            return;
+        }
+
+        var bgra = decoded.Value.Bgra.ToArray();
+        ImageChannelView.IsolateBgraBuffer(bgra, mode);
+        var width = decoded.Value.Width;
+        var height = decoded.Value.Height;
+        await UiDispatch.RunAsync(() =>
+        {
+            if (epoch != _sdrChannelEpoch || _gallery is null || _hdrFrame is not null)
+            {
+                return;
+            }
+
+            try
+            {
+                var bmp = new WriteableBitmap(width, height);
+                using var stream = bmp.PixelBuffer.AsStream();
+                stream.Write(bgra, 0, bgra.Length);
+                bmp.Invalidate();
+                ImgStill.Source = bmp;
+                ApplyScaleLayout();
+            }
+            catch
+            {
+                // keep the prior still
+            }
+        });
     }
 
     private void ClearGifCache()

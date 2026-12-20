@@ -9,6 +9,10 @@ public static class TgaFile
 {
     public sealed record Image(byte[] Bgra, int Width, int Height);
 
+    /// <summary>True when the TGA descriptor reserves alpha attribute bits.</summary>
+    public static bool HasAlphaBits(ReadOnlySpan<byte> data) =>
+        TryHeader(data, out var h) && (h.Descriptor & 0x0F) > 0;
+
     public static (int Width, int Height)? TryReadSize(ReadOnlySpan<byte> data)
     {
         if (!TryHeader(data, out var h))

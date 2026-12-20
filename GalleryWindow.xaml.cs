@@ -104,6 +104,7 @@ public sealed partial class GalleryWindow : Window
             OpenWindowsChanged?.Invoke();
             SrfSmoothStill.DecodeFailedNeedLegacy -= OnSmoothDecodeFailedNeedLegacy;
             Gallery.StopGifPlayback();
+            Gallery.ResetImageChannelView();
             SrfWindowStill.ReviewSwipeCommitted -= OnWindowStillSwipe;
             SrfWindowStill.ChipCrossFadeRequested -= OnWindowChipCrossFade;
             SrfSmoothStill.ReviewSwipeCommitted -= OnWindowStillSwipe;
@@ -328,6 +329,12 @@ public sealed partial class GalleryWindow : Window
             .HasFlag(CoreVirtualKeyStates.Down);
         var alt = InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Menu)
             .HasFlag(CoreVirtualKeyStates.Down);
+        if (Gallery.TryHandleChannelShortcut(shift, (int)e.Key, isReviewMode: false))
+        {
+            e.Handled = true;
+            return;
+        }
+
         if (Gallery.TryHandleViewerShortcut(control, alt, (int)e.Key))
         {
             if (GalleryScale.TogglesDetails(control, alt, (int)e.Key))

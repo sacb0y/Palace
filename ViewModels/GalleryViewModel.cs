@@ -462,6 +462,40 @@ public partial class GalleryViewModel : ObservableObject
     /// <summary>Histogram bar shows the heatmap palette only while the heatmap is actually on.</summary>
     public bool HeatmapActive => VizMode == HdrVizMode.Heatmap;
 
+    /// <summary>User-selected channel mode; persists across paging, not in settings.</summary>
+    [ObservableProperty]
+    public partial ImageChannelMode ImageChannelChoice { get; set; } = ImageChannelMode.Rgb;
+
+    [ObservableProperty]
+    public partial bool CurrentStillHasAlpha { get; set; }
+
+    [ObservableProperty]
+    public partial bool CanShowImageChannels { get; set; }
+
+    public ImageChannelMode ImageChannelPresentMode =>
+        ImageChannelView.Effective(ImageChannelChoice, CurrentStillHasAlpha);
+
+    public bool ChannelToolbarUsesAccent => ImageChannelView.UsesAccent(ImageChannelPresentMode);
+
+    public string ChannelToolbarLabel => ImageChannelView.DropdownButtonLabel(ImageChannelPresentMode);
+
+    public bool ShowChannelStatePill =>
+        CanShowImageChannels && ChannelToolbarUsesAccent;
+
+    public string ChannelStatePillText => ImageChannelView.StatePillText(ImageChannelPresentMode);
+
+    public bool ImageChannelAlphaRowEnabled => CurrentStillHasAlpha;
+
+    public bool ChannelRowCheckRgb => ImageChannelPresentMode == ImageChannelMode.Rgb;
+
+    public bool ChannelRowCheckRed => ImageChannelPresentMode == ImageChannelMode.Red;
+
+    public bool ChannelRowCheckGreen => ImageChannelPresentMode == ImageChannelMode.Green;
+
+    public bool ChannelRowCheckBlue => ImageChannelPresentMode == ImageChannelMode.Blue;
+
+    public bool ChannelRowCheckAlpha => ImageChannelPresentMode == ImageChannelMode.Alpha;
+
     private CameraExif _cameraExif = CameraExif.None;
     private string? _genSampler;
     private string? _genSteps;
@@ -644,6 +678,67 @@ public partial class GalleryViewModel : ObservableObject
         OnPropertyChanged(nameof(VizMode));
         OnPropertyChanged(nameof(HeatmapActive));
     }
+
+    partial void OnImageChannelChoiceChanged(ImageChannelMode value) => NotifyImageChannelChrome();
+
+    partial void OnCurrentStillHasAlphaChanged(bool value) => NotifyImageChannelChrome();
+
+    partial void OnCanShowImageChannelsChanged(bool value) => NotifyImageChannelChrome();
+
+    private void NotifyImageChannelChrome()
+    {
+        OnPropertyChanged(nameof(ImageChannelPresentMode));
+        OnPropertyChanged(nameof(ChannelToolbarUsesAccent));
+        OnPropertyChanged(nameof(ChannelToolbarLabel));
+        OnPropertyChanged(nameof(ShowChannelStatePill));
+        OnPropertyChanged(nameof(ChannelStatePillText));
+        OnPropertyChanged(nameof(ImageChannelAlphaRowEnabled));
+        OnPropertyChanged(nameof(ChannelRowCheckRgb));
+        OnPropertyChanged(nameof(ChannelRowCheckRed));
+        OnPropertyChanged(nameof(ChannelRowCheckGreen));
+        OnPropertyChanged(nameof(ChannelRowCheckBlue));
+        OnPropertyChanged(nameof(ChannelRowCheckAlpha));
+    }
+
+    public void ResetImageChannelView() => ImageChannelChoice = ImageChannelMode.Rgb;
+
+    [RelayCommand]
+    private void SetImageChannelRgb() => ImageChannelChoice = ImageChannelMode.Rgb;
+
+    [RelayCommand]
+    private void SetImageChannelRed() => ImageChannelChoice = ImageChannelMode.Red;
+
+    [RelayCommand]
+    private void SetImageChannelGreen() => ImageChannelChoice = ImageChannelMode.Green;
+
+    [RelayCommand]
+    private void SetImageChannelBlue() => ImageChannelChoice = ImageChannelMode.Blue;
+
+    [RelayCommand]
+    private void SetImageChannelAlpha() => ImageChannelChoice = ImageChannelMode.Alpha;
+
+    [RelayCommand]
+    private void ResetImageChannelToRgb() => ImageChannelChoice = ImageChannelMode.Rgb;
+
+    /// <summary>C / Shift+C channel cycle (blocked while Review mode is active).</summary>
+    public bool TryHandleChannelShortcut(bool shiftDown, int keyCode, bool isReviewMode)
+    {
+        if (!ImageChannelView.ShouldHandleChannelCycle(isReviewMode, CanShowImageChannels))
+        {
+            return false;
+        }
+
+        if (!ImageChannelView.IsChannelCycleKey(keyCode, controlDown: false))
+        {
+            return false;
+        }
+
+        ImageChannelChoice = shiftDown
+            ? ImageChannelView.CycleBackward(ImageChannelChoice, CurrentStillHasAlpha)
+            : ImageChannelView.CycleForward(ImageChannelChoice, CurrentStillHasAlpha);
+        return true;
+    }
+
 
     partial void OnShowDetailsChanged(bool value)
     {
@@ -1420,6 +1515,9 @@ public partial class GalleryViewModel : ObservableObject
                         CanGoPrevious = false;
                         CanGoNext = false;
                         CanScale = chrome.CanScale;
+                        CurrentStillHasAlpha = false;
+                        CanShowImageChannels = false;
+                        NotifyImageChannelChrome();
                         DetailsText = "";
                         ClearMeshDetails();
                         HdrStatus = "";
@@ -1571,6 +1669,12 @@ public partial class GalleryViewModel : ObservableObject
                     CanGoPrevious = FindNavigableIndex(CurrentIndex, -1) is not null;
                     CanGoNext = FindNavigableIndex(CurrentIndex, 1) is not null;
                     CanScale = chrome.CanScale;
+                    CurrentStillHasAlpha = onDisk && !onlineOnly && !apiOnly
+                        && ImageChannelAlpha.ProbePath(item.Path);
+                    CanShowImageChannels = ImageChannelView.CanShowToolbar(
+                        chrome.IsImage,
+                        item.Kind == AssetKind.Gif);
+                    NotifyImageChannelChrome();
                     HdrPresented = false;
                     ClearHistogram();
                     ApplyGifState(gifCanScrub, gifInfo);

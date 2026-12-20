@@ -19,7 +19,8 @@ public readonly record struct HdrPixelMap(
     int? CicpPrimaries = null,
     float ReinhardWhite = 0f,
     bool SoftNegatives = false,
-    float OutputScale = 1f)
+    float OutputScale = 1f,
+    ImageChannelMode Channel = ImageChannelMode.Rgb)
 {
     /// <summary>
     /// Palette white for visualizations: SDR reference white on an HDR
@@ -42,6 +43,13 @@ public readonly record struct HdrPixelMap(
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Apply(float r, float g, float b, out float or, out float og, out float ob)
     {
+        Apply(r, g, b, 1f, out or, out og, out ob);
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public void Apply(float r, float g, float b, float a, out float or, out float og, out float ob)
+    {
+        ImageChannelView.IsolateScrgb(Channel, ref r, ref g, ref b, a);
         if (Viz == HdrVizMode.Heatmap)
         {
             var nits = HdrAnalysis.PixelNits(r, g, b, CicpPrimaries);

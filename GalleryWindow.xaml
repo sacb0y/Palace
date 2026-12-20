@@ -67,6 +67,20 @@
                     Style="{StaticResource BodyTextBlockStyle}"
                     Text="Missing"
                     Visibility="{x:Bind helpers:BindHelpers.BoolToVisibility(Gallery.IsMissing), Mode=OneWay}" />
+                <Button
+                    x:Name="BtnGalleryWindowChannelPill"
+                    MinHeight="40"
+                    Margin="16,16,0,0"
+                    Padding="12,6"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Top"
+                    AutomationProperties.AutomationId="BtnGalleryWindowChannelPill"
+                    AutomationProperties.Name="Channel view"
+                    Command="{x:Bind Gallery.ResetImageChannelToRgbCommand}"
+                    Style="{StaticResource AccentButtonStyle}"
+                    Visibility="{x:Bind helpers:BindHelpers.BoolToVisibility(Gallery.ShowChannelStatePill), Mode=OneWay}">
+                    <TextBlock Text="{x:Bind Gallery.ChannelStatePillText, Mode=OneWay}" />
+                </Button>
 
                 <!-- Toolbar + Details in one column: card is Grid row 1 (stable reopen dock). -->
                 <Grid
@@ -422,6 +436,9 @@
                     Orientation="Horizontal"
                     Spacing="8"
                     Visibility="{x:Bind helpers:BindHelpers.InvertBoolToVisibility(Gallery.IsMesh), Mode=OneWay}">
+                    <controls:ImageChannelDropdown
+                        ChannelsAutomationId="BtnGalleryWindowChannels"
+                        Gallery="{x:Bind Gallery, Mode=OneWay}" />
                     <Button
                         x:Name="BtnGalleryWindowScaleActual"
                         AutomationProperties.AutomationId="BtnGalleryWindowScaleActual"

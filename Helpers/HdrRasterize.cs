@@ -104,11 +104,12 @@ internal static class HdrRasterize
                 }
 
                 var si = (srcRow + sx) * 4;
-                map.Apply(src[si], src[si + 1], src[si + 2], out var r, out var g, out var b);
+                map.Apply(src[si], src[si + 1], src[si + 2], src[si + 3], out var r, out var g, out var b);
                 dest[di] = GalleryPresent.FloatToHalf(r);
                 dest[di + 1] = GalleryPresent.FloatToHalf(g);
                 dest[di + 2] = GalleryPresent.FloatToHalf(b);
-                dest[di + 3] = GalleryPresent.FloatToHalf(src[si + 3]);
+                dest[di + 3] = GalleryPresent.FloatToHalf(
+                    map.Channel == ImageChannelMode.Rgb ? src[si + 3] : 1f);
             }
         });
     }
@@ -118,11 +119,12 @@ internal static class HdrRasterize
         var end = start + (pixels * 4);
         for (var i = start; i < end; i += 4)
         {
-            map.Apply(src[i], src[i + 1], src[i + 2], out var r, out var g, out var b);
+            map.Apply(src[i], src[i + 1], src[i + 2], src[i + 3], out var r, out var g, out var b);
             dest[i] = GalleryPresent.FloatToHalf(r);
             dest[i + 1] = GalleryPresent.FloatToHalf(g);
             dest[i + 2] = GalleryPresent.FloatToHalf(b);
-            dest[i + 3] = GalleryPresent.FloatToHalf(src[i + 3]);
+            dest[i + 3] = GalleryPresent.FloatToHalf(
+                map.Channel == ImageChannelMode.Rgb ? src[i + 3] : 1f);
         }
     }
 }

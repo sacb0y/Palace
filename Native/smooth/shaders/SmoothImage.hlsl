@@ -23,7 +23,7 @@ cbuffer SmoothViewCB : register(b0)
     float4 DevToImg0;    // inverse of the above, same layout
     float4 DevToImg1;
     float4 Viewport;     // x: 2/W, y: 2/H (device px), z: Zoom (dev px per level-0 px), w: Lod = log2(1/Zoom)
-    float4 FilterParams; // x: NearestStart (4), y: NearestFull (6), z: AaNearest (1 = sharp-bilinear, 0 = hard nearest), w: unused
+    float4 FilterParams; // x: NearestStart (4), y: NearestFull (6), z: AaNearest (1 = sharp-bilinear, 0 = hard nearest), w: ChannelMode (0 RGB, 1 R, 2 G, 3 B, 4 A)
     float4 GridParams;   // x: GridOpacity (toggle * eased 0..1), y: GridZoomStart (8), z: GridZoomFull (10), w: unused
     float4 TileParams;   // x: SlotSize (512), y: Gutter (2), z: 1/SlotSize, w: unused
 };
@@ -270,6 +270,27 @@ float GridCoverage(float2 devPx)
     return max(hit.x, hit.y);
 }
 
+float3 ApplyChannelIsolation(float3 rgb, float alpha, float mode)
+{
+    if (mode < 0.5)
+    {
+        return rgb;
+    }
+    if (mode < 1.5)
+    {
+        return rgb.rrr;
+    }
+    if (mode < 2.5)
+    {
+        return rgb.ggg;
+    }
+    if (mode < 3.5)
+    {
+        return rgb.bbb;
+    }
+    return alpha.xxx;
+}
+
 float3 ApplyGrid(float3 scrgb, float2 devPx)
 {
     float zoom = Viewport.z;
@@ -326,6 +347,7 @@ float4 SmoothImagePS(VSOut i) : SV_Target
 
     float a = saturate(w.a);
     float3 straight = a > 1e-5 ? w.rgb / a : 0.0;
+    straight = ApplyChannelIsolation(straight, a, FilterParams.w);
     float3 mapped = ToneMapWorking(straight);
     float3 scrgb = PresentScrgb(Bt2020To709(mapped));
     scrgb = ApplyGrid(scrgb, floor(i.Pos.xy));

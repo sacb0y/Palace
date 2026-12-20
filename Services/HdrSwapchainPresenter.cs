@@ -70,7 +70,8 @@ internal sealed class HdrSwapchainPresenter : IDisposable
         HdrVizMode viz = HdrVizMode.None,
         int? vizPrimaries = null,
         float? sdrExposure = null,
-        float? sdrReinhardWhite = null)
+        float? sdrReinhardWhite = null,
+        ImageChannelMode channel = ImageChannelMode.Rgb)
     {
         // sdrExposure / sdrReinhardWhite kept for GalleryStillSurface call sites;
         // Imaging owns the curve (P6) so sticky Reinhard is ignored.
@@ -323,7 +324,7 @@ internal sealed class HdrSwapchainPresenter : IDisposable
                     scaling,
                     vw,
                     vh,
-                    HdrPixelMap.From(map, viz, displayHdr, vizPrimaries),
+                    HdrPixelMap.From(map, viz, displayHdr, vizPrimaries) with { Channel = channel },
                     half,
                     cancellation),
                 cancellation).ConfigureAwait(false);
