@@ -21,6 +21,7 @@ public sealed partial class LibraryPage
     private FolderNode? _folderEditActive;
     private long _folderEditOpenedAtMs;
     private bool _folderEditDirty;
+    private bool _folderEditSettleReclaimed;
 
     private bool _lastPressWasMouse = true;
     private bool _lastPressWasTouch;
@@ -140,6 +141,7 @@ public sealed partial class LibraryPage
                 _folderEditActive = node;
                 _folderEditOpenedAtMs = Environment.TickCount64;
                 _folderEditDirty = false;
+                _folderEditSettleReclaimed = false;
             }
 
             FocusEditorSoon(box);
@@ -159,6 +161,7 @@ public sealed partial class LibraryPage
         _folderEditActive = null;
         _folderEditDirty = false;
         _folderEditOpenedAtMs = 0;
+        _folderEditSettleReclaimed = false;
     }
 
     private bool IsWithinFolderEditSettleWindow(FolderNode node) =>
@@ -351,17 +354,19 @@ public sealed partial class LibraryPage
                 return;
             }
 
-            // Context menu close / realization: brief settle only — then click-away cancels untouched pending rows.
+            // Context menu close / realization: one focus reclaim during settle — then click-away cancels.
             if (node.IsPending && !_folderEditDirty)
             {
-                if (IsWithinFolderEditSettleWindow(node))
+                if (IsWithinFolderEditSettleWindow(node) && !_folderEditSettleReclaimed)
                 {
+                    _folderEditSettleReclaimed = true;
                     FocusEditorSoon(box);
                     return;
                 }
 
                 ClearFolderEditSession();
                 ViewModel.CancelFolderEdit(node);
+                TreFolders.Focus(FocusState.Programmatic);
                 return;
             }
 
