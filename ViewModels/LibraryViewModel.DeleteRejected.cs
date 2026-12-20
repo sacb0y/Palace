@@ -176,10 +176,13 @@ public partial class LibraryViewModel
         OpenDeleteRejectedAsync(DeleteRejectedScope.ThisView, preferViewPrefix: CurrentRejectedViewPrefix());
 
     [RelayCommand]
-    private Task DeleteRejectedFromReviewAsync()
+    private async Task DeleteRejectedFromReviewAsync()
     {
+        // Finish queued Review Reject moves so Delete rejected cannot miss a file
+        // that is still on its way into _rejected.
+        await _reviewRejectQueue.DrainAsync();
         // Session-scoped: this view = Review folder (SelectedFolder / mosaic root).
-        return OpenDeleteRejectedAsync(
+        await OpenDeleteRejectedAsync(
             DeleteRejectedScope.ThisView,
             preferViewPrefix: SelectedFolder?.Path ?? CurrentRejectedViewPrefix());
     }
@@ -252,6 +255,8 @@ public partial class LibraryViewModel
         {
             return;
         }
+
+        await _reviewRejectQueue.DrainAsync();
 
         var projectId = AppServices.CurrentProject.Id;
         var all = await _catalog.GetAssetsAsync(projectId: projectId);

@@ -17,6 +17,7 @@ public partial class LibraryViewModel
     private ReviewSession? _review;
     private List<AssetItem> _reviewItems = [];
     private readonly ReviewApplyGate _reviewApply = new();
+    private readonly ReviewRejectQueue _reviewRejectQueue = new();
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ReviewProgressText))]
@@ -130,6 +131,36 @@ public partial class LibraryViewModel
             return;
         }
 
+        if (_reviewRejectQueue.HasUnfinished)
+        {
+            _ = ReviewSkippedAfterDrainAsync();
+            return;
+        }
+
+        StartSkippedPassCore();
+    }
+
+    private async Task ReviewSkippedAfterDrainAsync()
+    {
+        await _reviewRejectQueue.DrainAsync();
+        await UiDispatch.RunAsync(() =>
+        {
+            if (_review is null || !_review.CanReviewSkipped || _reviewApply.IsBusy)
+            {
+                return;
+            }
+
+            StartSkippedPassCore();
+        });
+    }
+
+    private void StartSkippedPassCore()
+    {
+        if (_review is null)
+        {
+            return;
+        }
+
         var next = _review.StartSkippedPass();
         if (next is null)
         {
@@ -168,53 +199,139 @@ public partial class LibraryViewModel
             {
                 BumpReview();
                 var projectId = AppServices.CurrentProject.Id;
-                var (rolledBack, entry, message) = await ReviewUndoFlow.TryUndoAsync(
-                    session,
-                    async batchId =>
+                if (session.TryPeekUndo(out var pending) && pending.Decision == ReviewDecision.Reject)
+                {
+                    var prep = await _reviewRejectQueue.PrepareUndoAsync(pending.AssetId);
+                    await UiDispatch.RunAsync(() => { });
+                    if (!ReferenceEquals(_review, session))
                     {
-                        var result = await _fileOps.UndoBatchAsync(projectId, batchId);
-                        if (!ReferenceEquals(_review, session))
-                        {
-                            return new ReviewUndoFlow.DiskUndoResult(result.Ok, result.Message);
-                        }
+                        return;
+                    }
 
+                    if (prep.Kind is ReviewRejectQueue.UndoPrepKind.CancelledQueued
+                        or ReviewRejectQueue.UndoPrepKind.FailedNoDisk)
+                    {
+                        if (prep.Kind == ReviewRejectQueue.UndoPrepKind.FailedNoDisk
+                            && !string.IsNullOrWhiteSpace(prep.MoveBatchId))
+                        {
+                            await UiDispatch.RunAsync(() =>
+                                session.TryAssignRejectBatch(pending.AssetId, prep.MoveBatchId));
+                        }
+                        else
+                        {
+                            await UiDispatch.RunAsync(() =>
+                            {
+                                if (!session.TryPeekUndo(out var still)
+                                    || still.Decision != ReviewDecision.Reject
+                                    || !string.Equals(still.AssetId, pending.AssetId, StringComparison.Ordinal))
+                                {
+                                    BumpReview();
+                                    return;
+                                }
+
+                                if (!session.TryCommitUndo())
+                                {
+                                    Notify("Couldn't roll back the review step.", Microsoft.UI.Xaml.Controls.InfoBarSeverity.Warning);
+                                    return;
+                                }
+
+                                BumpReview();
+                                SyncReviewGallery(preferId: pending.AssetId);
+                            });
+                            return;
+                        }
+                    }
+                    else if (prep.Kind == ReviewRejectQueue.UndoPrepKind.ReadyToUndoDisk)
+                    {
+                        await UiDispatch.RunAsync(() =>
+                            session.TryAssignRejectBatch(pending.AssetId, prep.MoveBatchId));
+                    }
+                    else if (prep.Kind == ReviewRejectQueue.UndoPrepKind.NotFound
+                        && string.IsNullOrWhiteSpace(pending.MoveBatchId))
+                    {
+                        await UiDispatch.RunAsync(() =>
+                        {
+                            if (!session.TryCommitUndo())
+                            {
+                                Notify("Couldn't roll back the review step.", Microsoft.UI.Xaml.Controls.InfoBarSeverity.Warning);
+                                return;
+                            }
+
+                            BumpReview();
+                            SyncReviewGallery(preferId: pending.AssetId);
+                        });
+                        return;
+                    }
+                }
+
+                if (!session.TryPeekUndo(out var entry))
+                {
+                    return;
+                }
+
+                string? undoMessage = null;
+                var diskOk = true;
+                if (entry.Decision == ReviewDecision.Reject)
+                {
+                    if (string.IsNullOrWhiteSpace(entry.MoveBatchId))
+                    {
+                        diskOk = false;
+                        undoMessage = "Can't undo this reject — missing move journal.";
+                    }
+                    else
+                    {
+                        var result = await _fileOps.UndoBatchAsync(projectId, entry.MoveBatchId);
+                        diskOk = result.Ok;
+                        undoMessage = result.Message;
                         if (result.Ok && result.Moves.Count > 0)
                         {
                             await ApplyMovesToUiAsync(result.Moves, destinationDir: null);
-                            OverlayGallery?.ApplyPathMoves(result.Moves);
+                            await UiDispatch.RunAsync(() => OverlayGallery?.ApplyPathMoves(result.Moves));
                         }
 
                         await RefreshUndoStateAsync();
-                        return new ReviewUndoFlow.DiskUndoResult(result.Ok, result.Message);
-                    });
-
-                if (!ReferenceEquals(_review, session))
-                {
-                    return;
+                    }
                 }
 
-                if (!rolledBack)
+                await UiDispatch.RunAsync(() =>
                 {
-                    if (!string.IsNullOrWhiteSpace(message))
+                    if (!ReferenceEquals(_review, session))
                     {
-                        Notify(message, Microsoft.UI.Xaml.Controls.InfoBarSeverity.Warning);
+                        return;
                     }
 
-                    return;
-                }
+                    if (!diskOk)
+                    {
+                        if (!string.IsNullOrWhiteSpace(undoMessage))
+                        {
+                            Notify(undoMessage, Microsoft.UI.Xaml.Controls.InfoBarSeverity.Warning);
+                        }
 
-                BumpReview();
-                SyncReviewGallery(preferId: entry?.AssetId);
+                        return;
+                    }
+
+                    if (!session.TryCommitUndo())
+                    {
+                        Notify("Couldn't roll back the review step.", Microsoft.UI.Xaml.Controls.InfoBarSeverity.Warning);
+                        return;
+                    }
+
+                    BumpReview();
+                    SyncReviewGallery(preferId: entry.AssetId);
+                });
             }
             finally
             {
-                _reviewApply.End();
-                BumpReview();
+                await UiDispatch.RunAsync(() =>
+                {
+                    _reviewApply.End();
+                    BumpReview();
+                });
             }
         });
 
     /// <summary>
-    /// Overlay hotkeys X / K / S and Ctrl+Z while Review is active.
+    /// Overlay hotkeys Z / X / C and Ctrl+Z while Review is active.
     /// Ignores text focus and key auto-repeat for decision keys.
     /// Swallows Ctrl+Z while busy so Review undo cannot get stuck behind a
     /// fall-through global Undo.
@@ -277,165 +394,154 @@ public partial class LibraryViewModel
     }
 
     private Task ApplyReviewDecisionAsync(ReviewDecision decision) =>
-        ErrorReporter.RunAsync("Review", Notify, async () =>
+        ErrorReporter.RunAsync("Review", Notify, () => ApplyReviewDecisionCoreAsync(decision));
+
+    private async Task ApplyReviewDecisionCoreAsync(ReviewDecision decision)
+    {
+        var session = _review;
+        if (session is null
+            || !_reviewApply.TryBegin(session.CurrentId, out var assetId))
         {
-            var session = _review;
-            if (session is null
-                || !_reviewApply.TryBegin(session.CurrentId, out var assetId))
+            return;
+        }
+
+        try
+        {
+            BumpReview();
+            var item = FindReviewItem(assetId);
+            if (item is null)
             {
                 return;
             }
 
-            try
+            string? rejectDest = null;
+            string? rejectParent = null;
+            if (decision == ReviewDecision.Reject)
             {
-                BumpReview();
-                var item = FindReviewItem(assetId);
-                if (item is null)
+                if (ReviewReject.IsAlreadyRejected(item.Path))
                 {
+                    Notify("Already in _rejected.");
                     return;
                 }
 
-                string? moveBatchId = null;
-                if (decision == ReviewDecision.Reject)
+                rejectDest = ReviewReject.DestinationDir(item.Path);
+                rejectParent = ReviewReject.ParentDir(item.Path);
+                if (rejectDest is null || rejectParent is null)
                 {
-                    if (ReviewReject.IsAlreadyRejected(item.Path))
-                    {
-                        Notify("Already in _rejected.");
-                        return;
-                    }
-
-                    var dest = ReviewReject.DestinationDir(item.Path);
-                    var parent = ReviewReject.ParentDir(item.Path);
-                    if (dest is null || parent is null)
-                    {
-                        Notify("Can't reject this file.");
-                        return;
-                    }
-
-                    string? absorb = null;
-                    if (!Directory.Exists(dest))
-                    {
-                        var created = await _fileOps.CreateFolderAsync(
-                            parent,
-                            ReviewReject.FolderName,
-                            AppServices.CurrentProject.Id);
-                        if (!ReferenceEquals(_review, session))
-                        {
-                            return;
-                        }
-
-                        if (!created.Ok || string.IsNullOrWhiteSpace(created.Path))
-                        {
-                            if (!Directory.Exists(dest))
-                            {
-                                Notify(created.Message, Microsoft.UI.Xaml.Controls.InfoBarSeverity.Warning);
-                                return;
-                            }
-                        }
-                        else
-                        {
-                            absorb = created.Path;
-                            await RebuildFolderTreeAsync();
-                            if (!ReferenceEquals(_review, session))
-                            {
-                                return;
-                            }
-                        }
-                    }
-
-                    BeginBusy("Rejecting…");
-                    FileOpResult? result = null;
-                    try
-                    {
-                        var assets = await _catalog.GetAssetsByIdsAsync([assetId]);
-                        if (!ReferenceEquals(_review, session))
-                        {
-                            return;
-                        }
-
-                        result = await _fileOps.MoveAssetsAsync(
-                            assets,
-                            dest,
-                            AppServices.CurrentProject.Id,
-                            absorbCreatedFolder: absorb);
-                        if (!ReferenceEquals(_review, session))
-                        {
-                            return;
-                        }
-
-                        if (result.Moves.Count > 0)
-                        {
-                            await ApplyMovesToUiAsync(result.Moves, result.Path);
-                            if (!ReferenceEquals(_review, session))
-                            {
-                                return;
-                            }
-
-                            OverlayGallery?.ApplyPathMoves(result.Moves);
-                        }
-                    }
-                    finally
-                    {
-                        var status = result?.Message;
-                        await UiDispatch.RunAsync(() =>
-                        {
-                            EndBusy();
-                            if (!string.IsNullOrWhiteSpace(status))
-                            {
-                                StatusText = status!;
-                            }
-                        });
-                    }
-
-                    if (!ReferenceEquals(_review, session))
-                    {
-                        return;
-                    }
-
-                    await RefreshUndoStateAsync();
-                    if (!ReferenceEquals(_review, session))
-                    {
-                        return;
-                    }
-
-                    if (result is null || !result.Ok || result.Moves.Count == 0)
-                    {
-                        if (result is not null)
-                        {
-                            Notify(result.Message, Microsoft.UI.Xaml.Controls.InfoBarSeverity.Warning);
-                        }
-
-                        return;
-                    }
-
-                    moveBatchId = result.BatchId;
-                }
-
-                if (!ReferenceEquals(_review, session)
-                    || !_reviewApply.StillOnCaptured(session.CurrentId))
-                {
+                    Notify("Can't reject this file.");
                     return;
                 }
-
-                if (!session.TryDecide(decision, moveBatchId))
-                {
-                    return;
-                }
-
-                BumpReview();
-                if (session.IsComplete)
-                {
-                    return;
-                }
-
-                SyncReviewGallery();
             }
-            finally
+
+            if (!ReferenceEquals(_review, session)
+                || !_reviewApply.StillOnCaptured(session.CurrentId))
             {
-                _reviewApply.End();
-                BumpReview();
+                return;
             }
+
+            if (!session.TryDecide(decision, moveBatchId: null))
+            {
+                return;
+            }
+
+            if (decision == ReviewDecision.Reject)
+            {
+                _reviewRejectQueue.Enqueue(
+                    assetId,
+                    item.Path,
+                    rejectDest!,
+                    rejectParent!,
+                    AppServices.CurrentProject.Id,
+                    session);
+            }
+
+            BumpReview();
+            if (session.IsComplete)
+            {
+                return;
+            }
+
+            SyncReviewGallery();
+        }
+        finally
+        {
+            _reviewApply.End();
+            BumpReview();
+        }
+    }
+
+    /// <summary>
+    /// Disk/catalog side of a Review Reject. Runs on the serialized queue so
+    /// overlay advance is not blocked. UI updates hop through <see cref="UiDispatch"/>
+    /// even after Review has ended.
+    /// </summary>
+    private async Task<ReviewRejectQueue.MoveOutcome> ExecuteReviewRejectMoveAsync(ReviewRejectQueue.Job job)
+    {
+        var projectId = string.IsNullOrWhiteSpace(job.ProjectId)
+            ? AppServices.CurrentProject.Id
+            : job.ProjectId;
+        var moved = await ReviewRejectMove.ExecuteAsync(
+            _fileOps,
+            _catalog,
+            job.AssetId,
+            job.DestDir,
+            job.ParentDir,
+            projectId);
+
+        if (moved.Moves.Count > 0)
+        {
+            await ApplyMovesToUiAsync(moved.Moves, moved.DestinationDir);
+            await UiDispatch.RunAsync(() => OverlayGallery?.ApplyPathMoves(moved.Moves));
+        }
+        else if (moved.CreatedFolder)
+        {
+            await UiDispatch.RunAsync(() => RebuildFolderTreeAsync());
+        }
+
+        await RefreshUndoStateAsync();
+
+        await UiDispatch.RunAsync(() =>
+        {
+            if (moved.Ok)
+            {
+                job.Session?.TryAssignRejectBatch(job.AssetId, moved.BatchId);
+            }
+            else
+            {
+                ReconcileFailedReviewReject(job);
+            }
+
+            if (!string.IsNullOrWhiteSpace(moved.Message))
+            {
+                StatusText = moved.Message;
+            }
+
+            if (!moved.Ok)
+            {
+                Notify(
+                    string.IsNullOrWhiteSpace(moved.Message) ? "Couldn't reject this file." : moved.Message,
+                    Microsoft.UI.Xaml.Controls.InfoBarSeverity.Warning);
+            }
+
+            BumpReview();
         });
+
+        return new ReviewRejectQueue.MoveOutcome(moved.Ok, moved.BatchId, moved.Message);
+    }
+
+    private void ReconcileFailedReviewReject(ReviewRejectQueue.Job job)
+    {
+        var session = job.Session;
+        if (session is null || !session.TryDropFailedReject(job.AssetId))
+        {
+            return;
+        }
+
+        if (ReferenceEquals(_review, session) && IsReviewMode)
+        {
+            SyncReviewGallery();
+        }
+    }
 
     private AssetItem? FindReviewItem(string assetId) =>
         _reviewItems.FirstOrDefault(i => string.Equals(i.Id, assetId, StringComparison.Ordinal));
@@ -472,6 +578,9 @@ public partial class LibraryViewModel
         OverlayGallery.TryShowAsset(id);
         HydrateAfterLibraryOpen(OverlayGallery.Current);
     }
+
+    /// <summary>Finish queued Review Reject disk moves (used on window close).</summary>
+    public Task DrainPendingReviewRejectsAsync() => _reviewRejectQueue.DrainAsync();
 
     private void BumpReview()
     {

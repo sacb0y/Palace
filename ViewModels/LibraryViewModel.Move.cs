@@ -283,7 +283,10 @@ public partial class LibraryViewModel
     /// Keep <see cref="_allAssets"/>, the folder tree and the visible mosaic in step after files moved,
     /// without <see cref="RefreshQuietAsync"/> or a source scan.
     /// </summary>
-    private async Task ApplyMovesToUiAsync(IReadOnlyList<FileOpMove> moves, string? destinationDir)
+    private Task ApplyMovesToUiAsync(IReadOnlyList<FileOpMove> moves, string? destinationDir) =>
+        UiDispatch.RunAsync(() => ApplyMovesToUiCoreAsync(moves, destinationDir));
+
+    private async Task ApplyMovesToUiCoreAsync(IReadOnlyList<FileOpMove> moves, string? destinationDir)
     {
         var byId = moves.ToDictionary(m => m.AssetId, StringComparer.Ordinal);
         foreach (var asset in _allAssets)

@@ -86,6 +86,25 @@ public sealed partial class MainWindow : Window
             }
 
             GalleryWindow.CloseAll();
+            // Finish queued Review Reject moves so a close right after Reject
+            // cannot drop files that have not reached _rejected yet.
+            try
+            {
+                if (Services.AppServices.Library is not null)
+                {
+                    await Services.AppServices.Library.DrainPendingReviewRejectsAsync()
+                        .WaitAsync(TimeSpan.FromSeconds(2))
+                        .ConfigureAwait(true);
+                }
+            }
+            catch (TimeoutException)
+            {
+                // Window is closing; leftover work is abandoned.
+            }
+            catch (OperationCanceledException)
+            {
+            }
+
             // D10: await cancel/drain with a short bound — never fire-and-forget.
             try
             {

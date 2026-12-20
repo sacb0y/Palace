@@ -46,9 +46,9 @@ Review mode is a dedicated triage pass in the Library gallery overlay. You work 
 
 <img src="docs/screenshots/03-review-idle.jpg" width="100%" alt="Full Palace window: Review mode idle with Reject, Skip, Keep, Undo, and progress 5 of 15" />
 
-- **Keep:** swipe right or `K`
-- **Reject:** swipe left or `X`; the image moves to `_rejected` and can be undone
-- **Skip:** swipe up or `S`
+- **Keep:** swipe right or `C`
+- **Reject:** swipe left or `Z`; the image moves to `_rejected` and can be undone
+- **Skip:** swipe up or `X`
 - **Undo:** `Ctrl+Z`
 
 <img src="docs/screenshots/03-review-b.jpg" width="100%" alt="Full Palace window: Review in progress with Keep path and skipped count" />

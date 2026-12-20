@@ -105,6 +105,7 @@ public partial class LibraryViewModel : ObservableObject
         _thumbs = thumbs;
         _watchers = watchers;
         _fileOps = fileOps;
+        _reviewRejectQueue.EnsurePump(ExecuteReviewRejectMoveAsync);
     }
 
     public Func<Task<OrganizeChoice?>>? RequestOrganizeChoice { get; set; }

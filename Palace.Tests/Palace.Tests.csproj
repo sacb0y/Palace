@@ -113,6 +113,8 @@
     <Compile Include="..\Helpers\BatchRejectFlow.cs" Link="BatchRejectFlow.cs" />
     <Compile Include="..\Helpers\ReviewSession.cs" Link="ReviewSession.cs" />
     <Compile Include="..\Helpers\ReviewApplyGate.cs" Link="ReviewApplyGate.cs" />
+    <Compile Include="..\Helpers\ReviewRejectQueue.cs" Link="ReviewRejectQueue.cs" />
+    <Compile Include="..\Helpers\ReviewRejectMove.cs" Link="ReviewRejectMove.cs" />
     <Compile Include="..\Helpers\ReviewUndoFlow.cs" Link="ReviewUndoFlow.cs" />
     <Compile Include="..\Helpers\NetworkPaths.cs" Link="NetworkPaths.cs" />
     <Compile Include="..\Helpers\DeleteRejected.cs" Link="DeleteRejected.cs" />

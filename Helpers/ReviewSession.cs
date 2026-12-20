@@ -20,6 +20,7 @@ public readonly record struct ReviewHistoryEntry(
 
 public sealed class ReviewSession
 {
+    private readonly object _gate = new();
     private readonly List<string> _queue;
     private readonly List<ReviewHistoryEntry> _history = [];
     private readonly List<string> _skipped = [];
@@ -36,41 +37,188 @@ public sealed class ReviewSession
 
     public IReadOnlyList<string> Queue => _queue;
 
-    public IReadOnlyList<string> Skipped => _skipped;
+    public IReadOnlyList<string> Skipped
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _skipped.ToList();
+            }
+        }
+    }
 
     public int Count => _queue.Count;
 
-    public int Index => _index;
+    public int Index
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _index;
+            }
+        }
+    }
 
-    public int DecidedCount => _history.Count;
+    public int DecidedCount
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _history.Count;
+            }
+        }
+    }
 
-    public int RejectedCount => _history.Count(e => e.Decision == ReviewDecision.Reject);
+    public int RejectedCount
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return RejectedCountUnlocked();
+            }
+        }
+    }
 
-    public int KeepCount => _history.Count(e => e.Decision == ReviewDecision.Keep);
+    /// <summary>
+    /// Drop a Reject whose disk move failed so end-card counts match files
+    /// that actually landed in <c>_rejected</c>. If that reject is still the
+    /// latest decision, rewind the queue so the user can retry.
+    /// </summary>
+    public bool TryDropFailedReject(string assetId)
+    {
+        if (string.IsNullOrWhiteSpace(assetId))
+        {
+            return false;
+        }
 
-    public int SkipCount => _skipped.Count;
+        lock (_gate)
+        {
+            var at = -1;
+            for (var i = _history.Count - 1; i >= 0; i--)
+            {
+                var entry = _history[i];
+                if (entry.Decision == ReviewDecision.Reject
+                    && string.Equals(entry.AssetId, assetId, StringComparison.Ordinal))
+                {
+                    at = i;
+                    break;
+                }
+            }
+
+            if (at < 0)
+            {
+                return false;
+            }
+
+            var wasLast = at == _history.Count - 1;
+            _history.RemoveAt(at);
+            if (wasLast)
+            {
+                _index = Math.Max(0, _index - 1);
+            }
+
+            return true;
+        }
+    }
+
+    public int KeepCount
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _history.Count(e => e.Decision == ReviewDecision.Keep);
+            }
+        }
+    }
+
+    public int SkipCount
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _skipped.Count;
+            }
+        }
+    }
 
     public bool IsActive => Count > 0 && !IsComplete;
 
-    public bool IsComplete => Count == 0 || _index >= Count;
+    public bool IsComplete
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return IsCompleteUnlocked();
+            }
+        }
+    }
 
     /// <summary>End-of-queue title, e.g. <c>All 48 reviewed</c>.</summary>
-    public string EndTitle =>
-        IsComplete && Count > 0 ? $"All {DecidedCount} reviewed" : "";
+    public string EndTitle
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return IsCompleteUnlocked() && Count > 0 ? $"All {_history.Count} reviewed" : "";
+            }
+        }
+    }
 
     /// <summary>End-of-queue stats: <c>31 kept · 6 rejected · 11 skipped</c>.</summary>
-    public string EndStats =>
-        IsComplete
-            ? $"{KeepCount} kept · {RejectedCount} rejected · {SkipCount} skipped"
-            : "";
+    public string EndStats
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return IsCompleteUnlocked()
+                    ? $"{_history.Count(e => e.Decision == ReviewDecision.Keep)} kept · {RejectedCountUnlocked()} rejected · {_skipped.Count} skipped"
+                    : "";
+            }
+        }
+    }
 
-    public string DeleteRejectedLabel =>
-        IsComplete && RejectedCount > 0 ? $"Delete rejected ({RejectedCount})…" : "";
+    public string DeleteRejectedLabel
+    {
+        get
+        {
+            lock (_gate)
+            {
+                var rejected = RejectedCountUnlocked();
+                return IsCompleteUnlocked() && rejected > 0 ? $"Delete rejected ({rejected})…" : "";
+            }
+        }
+    }
 
-    public bool CanDeleteRejected => IsComplete && RejectedCount > 0;
+    public bool CanDeleteRejected
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return IsCompleteUnlocked() && RejectedCountUnlocked() > 0;
+            }
+        }
+    }
 
-    public string? CurrentId =>
-        IsComplete || Count == 0 ? null : _queue[_index];
+    public string? CurrentId
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return CurrentIdUnlocked();
+            }
+        }
+    }
 
     /// <summary>
     /// Progress line. Counts skips and, when done, reviewed total:
@@ -80,34 +228,72 @@ public sealed class ReviewSession
     {
         get
         {
-            if (Count == 0)
+            lock (_gate)
             {
-                return "No items to review";
-            }
+                if (Count == 0)
+                {
+                    return "No items to review";
+                }
 
-            if (IsComplete)
-            {
-                return SkipCount == 0
-                    ? $"Done · {DecidedCount} reviewed"
-                    : $"Done · {DecidedCount} reviewed · {SkipCount} skipped";
-            }
+                if (IsCompleteUnlocked())
+                {
+                    return _skipped.Count == 0
+                        ? $"Done · {_history.Count} reviewed"
+                        : $"Done · {_history.Count} reviewed · {_skipped.Count} skipped";
+                }
 
-            var position = _index + 1;
-            return SkipCount == 0
-                ? $"{position} of {Count}"
-                : $"{position} of {Count} · {SkipCount} skipped";
+                var position = _index + 1;
+                return _skipped.Count == 0
+                    ? $"{position} of {Count}"
+                    : $"{position} of {Count} · {_skipped.Count} skipped";
+            }
         }
     }
 
     /// <summary>End-of-queue CTA label. Empty when there are no skips to re-review.</summary>
-    public string ReviewSkippedLabel =>
-        IsComplete && SkipCount > 0 ? $"Review {SkipCount} skipped" : "";
+    public string ReviewSkippedLabel
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return IsCompleteUnlocked() && _skipped.Count > 0 ? $"Review {_skipped.Count} skipped" : "";
+            }
+        }
+    }
 
-    public bool CanReviewSkipped => IsComplete && SkipCount > 0;
+    public bool CanReviewSkipped
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return IsCompleteUnlocked() && _skipped.Count > 0;
+            }
+        }
+    }
 
-    public bool CanUndo => _history.Count > 0;
+    public bool CanUndo
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _history.Count > 0;
+            }
+        }
+    }
 
-    public bool CanDecide => IsActive && CurrentId is not null;
+    public bool CanDecide
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return Count > 0 && !IsCompleteUnlocked() && CurrentIdUnlocked() is not null;
+            }
+        }
+    }
 
     /// <summary>
     /// Record a decision and advance. For Reject, pass the move journal
@@ -115,23 +301,25 @@ public sealed class ReviewSession
     /// </summary>
     public bool TryDecide(ReviewDecision decision, string? moveBatchId = null)
     {
-        if (!CanDecide || CurrentId is null)
+        lock (_gate)
         {
-            return false;
-        }
+            if (Count == 0 || IsCompleteUnlocked() || CurrentIdUnlocked() is not { } id)
+            {
+                return false;
+            }
 
-        var id = CurrentId;
-        _history.Add(new ReviewHistoryEntry(
-            decision,
-            id,
-            decision == ReviewDecision.Reject ? moveBatchId : null));
-        if (decision == ReviewDecision.Skip)
-        {
-            _skipped.Add(id);
-        }
+            _history.Add(new ReviewHistoryEntry(
+                decision,
+                id,
+                decision == ReviewDecision.Reject ? moveBatchId : null));
+            if (decision == ReviewDecision.Skip)
+            {
+                _skipped.Add(id);
+            }
 
-        _index++;
-        return true;
+            _index++;
+            return true;
+        }
     }
 
     /// <summary>
@@ -140,14 +328,17 @@ public sealed class ReviewSession
     /// </summary>
     public bool TryPeekUndo(out ReviewHistoryEntry entry)
     {
-        entry = default;
-        if (!CanUndo)
+        lock (_gate)
         {
-            return false;
-        }
+            entry = default;
+            if (_history.Count == 0)
+            {
+                return false;
+            }
 
-        entry = _history[^1];
-        return true;
+            entry = _history[^1];
+            return true;
+        }
     }
 
     /// <summary>
@@ -156,24 +347,27 @@ public sealed class ReviewSession
     /// </summary>
     public bool TryCommitUndo()
     {
-        if (!CanUndo)
+        lock (_gate)
         {
-            return false;
-        }
-
-        var entry = _history[^1];
-        _history.RemoveAt(_history.Count - 1);
-        _index = Math.Max(0, _index - 1);
-        if (entry.Decision == ReviewDecision.Skip)
-        {
-            var skipAt = _skipped.LastIndexOf(entry.AssetId);
-            if (skipAt >= 0)
+            if (_history.Count == 0)
             {
-                _skipped.RemoveAt(skipAt);
+                return false;
             }
-        }
 
-        return true;
+            var entry = _history[^1];
+            _history.RemoveAt(_history.Count - 1);
+            _index = Math.Max(0, _index - 1);
+            if (entry.Decision == ReviewDecision.Skip)
+            {
+                var skipAt = _skipped.LastIndexOf(entry.AssetId);
+                if (skipAt >= 0)
+                {
+                    _skipped.RemoveAt(skipAt);
+                }
+            }
+
+            return true;
+        }
     }
 
     /// <summary>
@@ -181,13 +375,54 @@ public sealed class ReviewSession
     /// </summary>
     public ReviewSession? StartSkippedPass()
     {
-        if (_skipped.Count == 0)
+        lock (_gate)
         {
-            return null;
+            if (_skipped.Count == 0)
+            {
+                return null;
+            }
+
+            return new ReviewSession(_skipped.ToList());
+        }
+    }
+
+    /// <summary>
+    /// Record the move journal id on the matching Reject after the background
+    /// move finishes. No-op when that reject is no longer in history.
+    /// </summary>
+    public bool TryAssignRejectBatch(string assetId, string? moveBatchId)
+    {
+        if (string.IsNullOrWhiteSpace(assetId))
+        {
+            return false;
         }
 
-        return new ReviewSession(_skipped.ToList());
+        lock (_gate)
+        {
+            for (var i = _history.Count - 1; i >= 0; i--)
+            {
+                var entry = _history[i];
+                if (entry.Decision != ReviewDecision.Reject
+                    || !string.Equals(entry.AssetId, assetId, StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                _history[i] = entry with { MoveBatchId = moveBatchId };
+                return true;
+            }
+        }
+
+        return false;
     }
+
+    private bool IsCompleteUnlocked() => Count == 0 || _index >= Count;
+
+    private string? CurrentIdUnlocked() =>
+        IsCompleteUnlocked() || Count == 0 ? null : _queue[_index];
+
+    private int RejectedCountUnlocked() =>
+        _history.Count(e => e.Decision == ReviewDecision.Reject);
 
     public static bool TryToDecision(TouchGestures.SwipeAction action, out ReviewDecision decision)
     {

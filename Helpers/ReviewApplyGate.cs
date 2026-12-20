@@ -1,7 +1,7 @@
 namespace Palace.Helpers;
 
 /// <summary>
-/// Serializes Review Keep / Reject / Skip so rapid X then K cannot misattribute,
+/// Serializes Review Keep / Reject / Skip so rapid Z then C cannot misattribute,
 /// and captures the session asset id at start so a late complete only records
 /// when the session is still on that id. WinUI-free for Palace.Tests.
 /// </summary>

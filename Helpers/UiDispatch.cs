@@ -35,6 +35,17 @@ internal static class UiDispatch
     }
 
     /// <summary>
+    /// Start <paramref name="work"/> on the UI dispatcher and await it.
+    /// Used when a background reject-queue job must mutate bound mosaic state.
+    /// </summary>
+    public static Task RunAsync(Func<Task> work) =>
+        RunTaskAsync(async () =>
+        {
+            await work();
+            return true;
+        });
+
+    /// <summary>
     /// Run a WinRT await on the UI dispatcher. Packaged
     /// <c>GetSoftwareBitmapAsync</c> can throw
     /// <c>RPC_E_WRONG_THREAD</c> on an MTA pool thread.
