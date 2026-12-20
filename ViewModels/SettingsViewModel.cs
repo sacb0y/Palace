@@ -285,6 +285,9 @@ public partial class SettingsViewModel : ObservableObject
 
     public string PreviewQualityCaption { get; } = PerformanceSettings.PreviewQualityCaption;
 
+    public string GpuMosaicGridDescription =>
+        GpuMosaicHostState.SessionDescription(PerformanceSettings.GpuMosaicGridDescription);
+
     public string UpdateChannelCaption { get; } = PerformanceSettings.UpdateChannelCaption;
 
     public string UpdateChannelLabel { get; } = PerformanceSettings.UpdateChannelLabel;
@@ -294,6 +297,9 @@ public partial class SettingsViewModel : ObservableObject
 
     [ObservableProperty]
     public partial string SelectedPreviewQuality { get; set; } = PerformanceSettings.DefaultPreviewQuality;
+
+    [ObservableProperty]
+    public partial bool GpuMosaicGridEnabled { get; set; } = PerformanceSettings.DefaultGpuMosaicGrid;
 
     public async Task LoadAsync()
     {
@@ -556,6 +562,8 @@ public partial class SettingsViewModel : ObservableObject
         AppServices.LoadPerformanceSettings();
         SelectedThumbConcurrency = PerformanceSettings.ThumbConcurrency;
         SelectedPreviewQuality = PerformanceSettings.PreviewQuality;
+        GpuMosaicGridEnabled = PerformanceSettings.GpuMosaicGrid;
+        OnPropertyChanged(nameof(GpuMosaicGridDescription));
     }
 
     private void PersistPerformanceChrome()
@@ -565,7 +573,8 @@ public partial class SettingsViewModel : ObservableObject
         var values = ApplicationData.Current.LocalSettings.Values;
         values[PerformanceSettings.ThumbConcurrencyKey] = concurrency;
         values[PerformanceSettings.PreviewQualityKey] = quality;
-        PerformanceSettings.Apply(concurrency, quality);
+        values[PerformanceSettings.GpuMosaicGridKey] = GpuMosaicGridEnabled;
+        PerformanceSettings.Apply(concurrency, quality, GpuMosaicGridEnabled);
         SelectedThumbConcurrency = concurrency;
         SelectedPreviewQuality = quality;
     }
@@ -590,6 +599,19 @@ public partial class SettingsViewModel : ObservableObject
 
         PersistPerformanceChrome();
         StatusText = "Preview quality: " + PerformanceSettings.NormalizePreviewQuality(value) + ".";
+    }
+
+    partial void OnGpuMosaicGridEnabledChanged(bool value)
+    {
+        if (_load.IsLoading)
+        {
+            return;
+        }
+
+        PersistPerformanceChrome();
+        StatusText = value
+            ? "GPU-accelerated Library grid on."
+            : "GPU-accelerated Library grid off.";
     }
 
     partial void OnSelectedDensityChanged(string value)

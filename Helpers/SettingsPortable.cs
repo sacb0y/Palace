@@ -45,6 +45,7 @@ public static class SettingsPortable
         MediaCache.MaxMbKey,
         PerformanceSettings.ThumbConcurrencyKey,
         PerformanceSettings.PreviewQualityKey,
+        PerformanceSettings.GpuMosaicGridKey,
         SettingsNav.LastSectionKey,
         ShellBackground.PresetKey,
         ShellBackground.WallpaperPathKey,

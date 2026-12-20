@@ -2164,6 +2164,11 @@
                     </DataTemplate>
                     </ItemsView.ItemTemplate>
                 </ItemsView>
+                <controls:GpuMosaicPanel
+                    x:Name="GpuMosaic"
+                    AutomationProperties.AutomationId="GpuMosaic"
+                    AutomationProperties.Name="Library grid"
+                    Visibility="Collapsed" />
                 <Border
                     x:Name="BrdStickyFolderHeader"
                     Height="34"

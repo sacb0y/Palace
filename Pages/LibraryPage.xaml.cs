@@ -276,6 +276,8 @@ public sealed partial class LibraryPage : Page
                 HookOverlayStillGestures();
                 PerformanceSettings.Changed -= PerformanceSettings_Changed;
                 PerformanceSettings.Changed += PerformanceSettings_Changed;
+                HookGpuMosaic();
+                ApplyGpuMosaicHost();
                 ViewModel.MosaicReset = OnMosaicReset;
                 ViewModel.MosaicChunkAppended = OnMosaicChunkAppended;
                 ViewModel.SectionToggleStarting = OnSectionToggleStarting;
@@ -329,6 +331,8 @@ public sealed partial class LibraryPage : Page
 
             UpdatePreview();
             InvalidateMosaicLayout();
+            HookGpuMosaic();
+            ApplyGpuMosaicHost();
             HookOverlayGallery();
             HookLibraryMeshCard();
             RefreshRealizedTiles();
@@ -348,6 +352,7 @@ public sealed partial class LibraryPage : Page
         Unloaded += (_, _) =>
         {
             PerformanceSettings.Changed -= PerformanceSettings_Changed;
+            UnhookGpuMosaic();
             UnhookLibraryLayoutTracking();
             UnhookShellNavPaneTracking();
             UnhookPreviewPaneSettings();
@@ -508,6 +513,7 @@ public sealed partial class LibraryPage : Page
     {
         _thumbQueue.SetCap(ThumbScheduler.EffectiveConcurrencyCap(Environment.ProcessorCount));
         ScheduleThumbPlan("perf-settings");
+        ApplyGpuMosaicHost();
     }
 
     public static IRelayCommand<AssignedTagItem> GetRemoveTagCommand() => AppServices.Library.RemoveAssignedTagCommand;
@@ -742,7 +748,11 @@ public sealed partial class LibraryPage : Page
         DispatcherQueue.TryEnqueue(() => AsbAssignTag.Focus(FocusState.Programmatic));
     }
 
-    private void InvalidateMosaicLayout() => MosaicLayout.Relayout();
+    private void InvalidateMosaicLayout()
+    {
+        MosaicLayout.Relayout();
+        RefreshGpuMosaic();
+    }
 
     /// <summary>
     /// Grid SizeChanged is a backup only — available width must come from the shell
@@ -2578,7 +2588,7 @@ public sealed partial class LibraryPage : Page
     /// <summary>Justified slots for Up/Down row stride (same math as thumb plan).</summary>
     private IReadOnlyList<MosaicSlot>? TryBuildMosaicSlots()
     {
-        var width = GrdAssets.ActualWidth;
+        var width = GpuMosaicActive ? GpuMosaic.ViewportWidth : GrdAssets.ActualWidth;
         if (width < 1 || ViewModel.Assets.Count == 0)
         {
             return null;
@@ -4074,7 +4084,7 @@ public sealed partial class LibraryPage : Page
         }
 
         TryHookMosaicScroll();
-        var width = GrdAssets.ActualWidth;
+        var width = GpuMosaicActive ? GpuMosaic.ViewportWidth : GrdAssets.ActualWidth;
         if (width < 1 || ViewModel.Assets.Count == 0)
         {
             return;
@@ -4432,6 +4442,15 @@ public sealed partial class LibraryPage : Page
 
     private ThumbRect CurrentThumbViewport()
     {
+        if (GpuMosaicActive)
+        {
+            return new ThumbRect(
+                0,
+                GpuMosaic.VerticalOffset,
+                GpuMosaic.ViewportWidth,
+                GpuMosaic.ViewportHeight);
+        }
+
         if (_mosaicScrollViewer is not null)
         {
             return new ThumbRect(
@@ -4546,9 +4565,11 @@ public sealed partial class LibraryPage : Page
     }
 
     private double CurrentMosaicVerticalOffset() =>
-        _mosaicScrollViewer?.VerticalOffset
-        ?? _mosaicScrollView?.VerticalOffset
-        ?? 0;
+        GpuMosaicActive
+            ? GpuMosaic.VerticalOffset
+            : _mosaicScrollViewer?.VerticalOffset
+                ?? _mosaicScrollView?.VerticalOffset
+                ?? 0;
 
     private int OnSectionToggleStarting()
     {

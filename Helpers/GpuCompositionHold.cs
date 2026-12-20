@@ -1,8 +1,10 @@
 namespace Palace.Helpers;
 
 /// <summary>
-/// Holds one shared-runtime ref for a composition surface. Every path after a
-/// successful ensure releases that ref, including a device-lost early return.
+/// Holds one shared-runtime ref for a composition surface. Each surface owns
+/// its own hold so disposing one surface cannot release another's runtime ref.
+/// Every path after a successful ensure releases that ref, including a
+/// device-lost early return.
 /// </summary>
 public sealed class GpuCompositionHold
 {

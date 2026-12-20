@@ -9,7 +9,8 @@ public sealed class PerformanceSettingsTests
     public PerformanceSettingsTests() =>
         PerformanceSettings.Apply(
             PerformanceSettings.DefaultConcurrency,
-            PerformanceSettings.DefaultPreviewQuality);
+            PerformanceSettings.DefaultPreviewQuality,
+            PerformanceSettings.DefaultGpuMosaicGrid);
 
     [Fact]
     public void Normalize_FallsBackToDefaults()

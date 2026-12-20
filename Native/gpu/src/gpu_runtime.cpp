@@ -560,3 +560,30 @@ PSG_API int psg_d3d11_device(void** out_device)
 }
 
 }
+
+bool GpuComposition11(ID3D11Device** device, ID3D11DeviceContext** context)
+{
+    if (device) {
+        *device = nullptr;
+    }
+    if (context) {
+        *context = nullptr;
+    }
+    std::lock_guard<std::recursive_mutex> lock(g_lock);
+    if (!g_current || g_current->lost || RuntimeRemoved(g_current)) {
+        return false;
+    }
+    char error[128]{};
+    if (!EnsureComposition11(g_current, error, sizeof(error))
+        || !g_current->composition11
+        || !g_current->composition11Context) {
+        return false;
+    }
+    if (device) {
+        *device = g_current->composition11.Get();
+    }
+    if (context) {
+        *context = g_current->composition11Context.Get();
+    }
+    return true;
+}
