@@ -122,6 +122,20 @@
     </Page.Resources>
 
     <Grid PreviewKeyDown="LibraryRoot_PreviewKeyDown">
+        <Canvas
+            Grid.Row="0"
+            Grid.Column="0"
+            IsHitTestVisible="False">
+            <Canvas
+                x:Name="CvsAssetDragGhostHost"
+                Width="1"
+                Height="1"
+                IsHitTestVisible="False">
+                <Canvas.RenderTransform>
+                    <TranslateTransform X="-8000" Y="-8000" />
+                </Canvas.RenderTransform>
+            </Canvas>
+        </Canvas>
     <Grid
         x:Name="GrdLibraryColumns"
         Padding="12,8,12,8"

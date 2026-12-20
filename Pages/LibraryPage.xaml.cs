@@ -56,6 +56,8 @@ public sealed partial class LibraryPage : Page
     private AssetItem? _stickySection;
     private double _restoreScrollOffset;
     private bool _restoreScrollPending;
+    private GpuMosaicAnchor _sectionToggleGpuAnchor;
+    private bool _sectionToggleGpuAnchorValid;
     private readonly ThumbLoadQueue _thumbQueue = new(
         ThumbScheduler.EffectiveConcurrencyCap(Environment.ProcessorCount));
     private readonly ThumbMemoryCache<ImageSource> _thumbMemory = new(256);
@@ -200,7 +202,7 @@ public sealed partial class LibraryPage : Page
                 SyncViewerOverlayAutoHide();
                 if (ViewModel.IsGalleryOverlayOpen)
                 {
-                    GrdGalleryOverlay.Focus(FocusState.Programmatic);
+                    RequestGalleryOverlayFocus();
                 }
             }
 
@@ -3411,6 +3413,11 @@ public sealed partial class LibraryPage : Page
                     item.IsFolderHeader,
                     ViewModel.IsGalleryOverlayOpen);
             GpuMosaic.CanDrag = arm;
+            if (arm)
+            {
+                PrefetchAssetDragGhost(item);
+            }
+
             if (_canDragArmed is not null)
             {
                 _canDragArmed.CanDrag = false;
@@ -3443,6 +3450,7 @@ public sealed partial class LibraryPage : Page
         DisarmCanDrag();
         container.CanDrag = true;
         _canDragArmed = container;
+        PrefetchAssetDragGhost(gridItem);
     }
 
     private void DisarmCanDrag()
@@ -3817,30 +3825,9 @@ public sealed partial class LibraryPage : Page
                 e.Handled = true;
                 break;
             case VirtualKey.Left:
-                if (ViewModel.IsReviewMode)
-                {
-                    // Review advances via Keep / Reject / Skip only — not arrows.
-                    e.Handled = true;
-                    break;
-                }
-
-                if (ViewerFocusCycle.AllowsArrowNavigate(_viewerFocusZone))
-                {
-                    ViewModel.OverlayGallery.GoPreviousCommand.Execute(null);
-                    e.Handled = true;
-                }
-
-                break;
             case VirtualKey.Right:
-                if (ViewModel.IsReviewMode)
+                if (TryExecuteGalleryOverlayHorizontalNav((int)e.Key, e.OriginalSource))
                 {
-                    e.Handled = true;
-                    break;
-                }
-
-                if (ViewerFocusCycle.AllowsArrowNavigate(_viewerFocusZone))
-                {
-                    ViewModel.OverlayGallery.GoNextCommand.Execute(null);
                     e.Handled = true;
                 }
 
@@ -3877,6 +3864,64 @@ public sealed partial class LibraryPage : Page
                 }
 
                 break;
+        }
+    }
+
+    private bool TryExecuteGalleryOverlayHorizontalNav(int virtualKey, object? focusSource)
+    {
+        if (ViewModel.OverlayGallery is null)
+        {
+            return false;
+        }
+
+        var action = GalleryOverlayArrowKeys.ClassifyHorizontalNav(
+            virtualKey,
+            ViewModel.IsReviewMode,
+            _viewerFocusZone,
+            FocusIsTextInput(focusSource),
+            FocusIsGifSlider(focusSource),
+            VolOverlay.OwnsFocus(focusSource));
+        return ExecuteGalleryOverlayHorizontalNav(action);
+    }
+
+    private bool TryExecuteGalleryOverlayHorizontalNavFromRoot(KeyRoutedEventArgs e)
+    {
+        if (!GalleryOverlayArrowKeys.ShouldRouteFromLibraryRoot(ViewModel.IsGalleryOverlayOpen)
+            || ViewModel.OverlayGallery is null)
+        {
+            return false;
+        }
+
+        var action = GalleryOverlayArrowKeys.ClassifyHorizontalNav(
+            (int)e.Key,
+            ViewModel.IsReviewMode,
+            _viewerFocusZone,
+            FocusIsTextInput(e.OriginalSource),
+            FocusIsGifSlider(e.OriginalSource),
+            VolOverlay.OwnsFocus(e.OriginalSource));
+        if (!ExecuteGalleryOverlayHorizontalNav(action))
+        {
+            return false;
+        }
+
+        _viewerOverlayAutoHide?.Show(resetIdle: true);
+        return true;
+    }
+
+    private bool ExecuteGalleryOverlayHorizontalNav(GalleryOverlayArrowKeys.HorizontalNavAction action)
+    {
+        switch (action)
+        {
+            case GalleryOverlayArrowKeys.HorizontalNavAction.BlockInReview:
+                return true;
+            case GalleryOverlayArrowKeys.HorizontalNavAction.GoPrevious:
+                ViewModel.OverlayGallery!.GoPreviousCommand.Execute(null);
+                return true;
+            case GalleryOverlayArrowKeys.HorizontalNavAction.GoNext:
+                ViewModel.OverlayGallery!.GoNextCommand.Execute(null);
+                return true;
+            default:
+                return false;
         }
     }
 
@@ -4065,7 +4110,17 @@ public sealed partial class LibraryPage : Page
 
         _thumbJobs.Clear();
         _realizedTiles.Clear();
-        InvalidateMosaicLayout();
+        MosaicLayout.Relayout();
+        if (_restoreScrollPending && _sectionToggleGpuAnchorValid && GpuMosaicActive)
+        {
+            GpuMosaic.RestoreAnchor(_sectionToggleGpuAnchor);
+        }
+
+        if (!_restoreScrollPending)
+        {
+            RefreshGpuMosaic();
+        }
+
         UpdateStickyFolderHeader();
     }
 
@@ -4735,6 +4790,16 @@ public sealed partial class LibraryPage : Page
         // finally blocks cannot clear the guard while Assets rebuild.
         _restoreScrollOffset = CurrentMosaicVerticalOffset();
         _restoreScrollPending = true;
+        if (GpuMosaicActive)
+        {
+            _sectionToggleGpuAnchor = GpuMosaic.CaptureAnchor();
+            _sectionToggleGpuAnchorValid = true;
+        }
+        else
+        {
+            _sectionToggleGpuAnchorValid = false;
+        }
+
         return _sectionToggleGuard.Start();
     }
 
@@ -4786,13 +4851,21 @@ public sealed partial class LibraryPage : Page
             if (restoreScroll)
             {
                 offset = ClampMosaicVerticalOffset(offset);
-                _mosaicScrollViewer?.ChangeView(null, offset, null, disableAnimation: true);
-                _mosaicScrollView?.ScrollTo(
-                    0,
-                    offset,
-                    new ScrollingScrollOptions(ScrollingAnimationMode.Disabled));
+                if (GpuMosaicActive)
+                {
+                    GpuMosaic.ScrollTo(offset);
+                }
+                else
+                {
+                    _mosaicScrollViewer?.ChangeView(null, offset, null, disableAnimation: true);
+                    _mosaicScrollView?.ScrollTo(
+                        0,
+                        offset,
+                        new ScrollingScrollOptions(ScrollingAnimationMode.Disabled));
+                }
             }
 
+            _sectionToggleGpuAnchorValid = false;
             UpdateStickyFolderHeader();
         });
     }
@@ -4817,6 +4890,7 @@ public sealed partial class LibraryPage : Page
         // (tiles are displayed again so MergeVisibleWithHiddenSelected cannot
         // preserve them). Matches 87e299d EndSectionToggleSelectionGuard order.
         _restoreScrollPending = false;
+        _sectionToggleGpuAnchorValid = false;
         ViewModel.PendingSectionFocusPath = null;
         _suppressMosaicSelection = true;
         try
@@ -4851,6 +4925,7 @@ public sealed partial class LibraryPage : Page
     {
         _sectionToggleGuard.OnLoaded();
         _restoreScrollPending = false;
+        _sectionToggleGpuAnchorValid = false;
         _sectionToggleRestoreEpoch = 0;
         _sectionToggleFocusPath = null;
         ViewModel.PendingSectionFocusPath = null;
@@ -4867,19 +4942,33 @@ public sealed partial class LibraryPage : Page
 
     private double ClampMosaicVerticalOffset(double offset)
     {
+        if (GpuMosaicActive)
+        {
+            return MosaicSectionScrollRestore.ClampAfterExtentChange(
+                offset,
+                GpuMosaic.Slots,
+                GpuMosaic.ViewportHeight);
+        }
+
         var viewport = _mosaicScrollViewer?.ViewportHeight
             ?? _mosaicScrollView?.ViewportHeight
             ?? 0;
         var extent = _mosaicScrollViewer?.ExtentHeight
             ?? _mosaicScrollView?.ExtentHeight
             ?? 0;
-        if (viewport <= 0 || extent <= 0)
-        {
-            return Math.Max(0, offset);
-        }
+        return MosaicSectionScrollRestore.ClampVerticalOffset(offset, viewport, extent);
+    }
 
-        var max = Math.Max(0, extent - viewport);
-        return Math.Clamp(offset, 0, max);
+    private void RequestGalleryOverlayFocus()
+    {
+        GrdGalleryOverlay.Focus(FocusState.Programmatic);
+        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+        {
+            if (ViewModel.IsGalleryOverlayOpen)
+            {
+                GrdGalleryOverlay.Focus(FocusState.Programmatic);
+            }
+        });
     }
 
     private void FocusFolderHeader(string sectionPath)

@@ -344,6 +344,7 @@ public sealed partial class LibraryPage
         args.Data.RequestedOperation = DataPackageOperation.Move;
         args.Data.Properties[AssetDrag.DataKey] = AssetDrag.Serialize(ids);
         args.Data.Properties.Title = ids.Count == 1 ? item.FileName : $"{ids.Count} files";
+        ApplyAssetDragGhost(item, args, ids.Count);
     }
 
     private static FolderNode? NodeOf(object? element) =>

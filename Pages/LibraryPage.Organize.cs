@@ -38,6 +38,12 @@ public sealed partial class LibraryPage
             return;
         }
 
+        if (TryExecuteGalleryOverlayHorizontalNavFromRoot(e))
+        {
+            e.Handled = true;
+            return;
+        }
+
         if (TryHandleAddTagsKey(e))
         {
             e.Handled = true;

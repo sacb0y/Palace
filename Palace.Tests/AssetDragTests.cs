@@ -66,4 +66,39 @@ public sealed class AssetDragTests
         Assert.True(AssetDrag.MosaicItemAllowsParentTouchScroll("System"));
         Assert.False(AssetDrag.MosaicItemAllowsParentTouchScroll("None"));
     }
+
+    [Fact]
+    public void Drag_ghost_cache_key_includes_thumb_version()
+    {
+        var a = AssetDrag.GhostCacheKey("id", 3, "hash-a");
+        var b = AssetDrag.GhostCacheKey("id", 3, "hash-b");
+        Assert.NotEqual(a, b);
+        Assert.True(AssetDrag.TryGetCachedGhostKey(a, "id", 3, "hash-a"));
+        Assert.False(AssetDrag.TryGetCachedGhostKey(a, "id", 2, "hash-a"));
+    }
+
+    [Theory]
+    [InlineData(1, "")]
+    [InlineData(2, "2 files")]
+    [InlineData(5, "5 files")]
+    public void MultiBadge_single_vs_multi(int count, string expected) =>
+        Assert.Equal(expected, AssetDrag.MultiBadge(count));
+
+    [Fact]
+    public void Premultiplied_alpha_scales_bgra_channels()
+    {
+        Assert.Equal(128, AssetDrag.PremultipliedChannel(255, 0.5));
+        Span<byte> px = [100, 50, 200, 200];
+        AssetDrag.ScalePremultipliedBgraAlpha(px, 0.5);
+        Assert.Equal(50, px[0]);
+        Assert.Equal(25, px[1]);
+        Assert.Equal(100, px[2]);
+        Assert.Equal(100, px[3]);
+    }
+
+    [Fact]
+    public void Drag_preview_opacity_in_target_range()
+    {
+        Assert.InRange(AssetDrag.DragPreviewOpacity, 0.55, 0.60);
+    }
 }

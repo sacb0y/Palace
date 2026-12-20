@@ -154,6 +154,7 @@ public sealed partial class LibraryPage
         args.Data.RequestedOperation = Windows.ApplicationModel.DataTransfer.DataPackageOperation.Move;
         args.Data.Properties[AssetDrag.DataKey] = AssetDrag.Serialize(ids);
         args.Data.Properties.Title = ids.Count == 1 ? item.FileName : $"{ids.Count} files";
+        ApplyAssetDragGhost(item, args, ids.Count);
     }
 
     private void GpuMosaic_Tapped(object sender, TappedRoutedEventArgs e)
