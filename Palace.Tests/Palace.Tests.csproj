@@ -154,6 +154,7 @@
     <Compile Include="..\Helpers\MeshBackground.cs" Link="MeshBackground.cs" />
     <Compile Include="..\Helpers\LibraryMeshCard.cs" Link="LibraryMeshCard.cs" />
     <Compile Include="..\Helpers\GpuCompositionPolicy.cs" Link="GpuCompositionPolicy.cs" />
+    <Compile Include="..\Helpers\GpuCompositionHold.cs" Link="GpuCompositionHold.cs" />
     <Compile Include="..\Helpers\MeshViewerSession.cs" Link="MeshViewerSession.cs" />
     <Compile Include="..\Helpers\MeshGpuSlot.cs" Link="MeshGpuSlot.cs" />
     <Compile Include="..\Helpers\MeshSlotClient.cs" Link="MeshSlotClient.cs" />

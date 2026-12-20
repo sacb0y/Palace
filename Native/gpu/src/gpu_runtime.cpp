@@ -7,6 +7,7 @@
 #include <cstdio>
 #include <cstring>
 #include <mutex>
+#include <vector>
 
 #if defined(PALACE_GPU_WITH_DILIGENT)
 #  include "EngineFactoryD3D11.h"
@@ -18,26 +19,30 @@ using namespace Diligent;
 
 using Microsoft::WRL::ComPtr;
 
+struct GpuRuntime {
+    int refs = 0;
+    bool lost = false;
+    int backend = PSG_BACKEND_AUTO;
+    ComPtr<ID3D12Device> d3d12;
+    ComPtr<ID3D12CommandQueue> queue;
+    ComPtr<ID3D11Device> d3d11;
+    ComPtr<ID3D11DeviceContext> d3d11Context;
+    ComPtr<ID3D11On12Device> d3d11On12;
+    ComPtr<ID3D11Device> composition11;
+    ComPtr<ID3D11DeviceContext> composition11Context;
+#if defined(PALACE_GPU_WITH_DILIGENT)
+    RefCntAutoPtr<IRenderDevice> diligent;
+    RefCntAutoPtr<IDeviceContext> context;
+    RefCntAutoPtr<ICommandQueue> diligentQueue;
+#endif
+};
+
 namespace {
 
 std::recursive_mutex g_lock;
-int g_refs = 0;
-bool g_lost = false;
-int g_backend = PSG_BACKEND_AUTO;
-
-ComPtr<ID3D12Device> g_d3d12;
-ComPtr<ID3D12CommandQueue> g_queue;
-ComPtr<ID3D11Device> g_d3d11;
-ComPtr<ID3D11DeviceContext> g_d3d11Context;
-ComPtr<ID3D11On12Device> g_d3d11On12;
-ComPtr<ID3D11Device> g_composition11;
-ComPtr<ID3D11DeviceContext> g_composition11Context;
-
-#if defined(PALACE_GPU_WITH_DILIGENT)
-RefCntAutoPtr<IRenderDevice> g_diligent;
-RefCntAutoPtr<IDeviceContext> g_context;
-RefCntAutoPtr<ICommandQueue> g_diligentQueue;
-#endif
+GpuRuntime* g_current = nullptr;
+std::vector<GpuRuntime*> g_retired;
+std::vector<GpuRuntime*> g_ensureHolds;
 
 void SetErr(char* error, int errorBytes, const char* msg)
 {
@@ -47,57 +52,95 @@ void SetErr(char* error, int errorBytes, const char* msg)
     std::snprintf(error, static_cast<size_t>(errorBytes), "%s", msg ? msg : "");
 }
 
-bool DeviceRemoved()
+bool RuntimeRemoved(GpuRuntime* runtime)
 {
-    if (g_d3d12) {
-        return g_d3d12->GetDeviceRemovedReason() != S_OK;
+    if (!runtime) {
+        return false;
     }
-    if (g_d3d11) {
-        return g_d3d11->GetDeviceRemovedReason() != S_OK;
+    if (runtime->d3d12) {
+        return runtime->d3d12->GetDeviceRemovedReason() != S_OK;
     }
-    return g_lost;
+    if (runtime->d3d11) {
+        return runtime->d3d11->GetDeviceRemovedReason() != S_OK;
+    }
+    return runtime->lost;
 }
 
-void DestroyRuntime()
+void DestroyRuntime(GpuRuntime* runtime)
 {
-#if defined(PALACE_GPU_WITH_DILIGENT)
-    if (g_context && !DeviceRemoved()) {
-        g_context->Flush();
-        g_context->FinishFrame();
+    if (!runtime) {
+        return;
     }
-    g_context.Release();
-    g_diligentQueue.Release();
-    g_diligent.Release();
+#if defined(PALACE_GPU_WITH_DILIGENT)
+    if (runtime->context && !RuntimeRemoved(runtime)) {
+        runtime->context->Flush();
+        runtime->context->FinishFrame();
+    }
+    runtime->context.Release();
+    runtime->diligentQueue.Release();
+    runtime->diligent.Release();
 #endif
-    g_composition11Context.Reset();
-    g_composition11.Reset();
-    g_d3d11On12.Reset();
-    g_d3d11Context.Reset();
-    g_d3d11.Reset();
-    g_queue.Reset();
-    g_d3d12.Reset();
-    g_backend = PSG_BACKEND_AUTO;
-    g_lost = false;
+    runtime->composition11Context.Reset();
+    runtime->composition11.Reset();
+    runtime->d3d11On12.Reset();
+    runtime->d3d11Context.Reset();
+    runtime->d3d11.Reset();
+    runtime->queue.Reset();
+    runtime->d3d12.Reset();
+    delete runtime;
+}
+
+void RetireCurrent()
+{
+    if (!g_current) {
+        return;
+    }
+    g_current->lost = true;
+    g_retired.push_back(g_current);
+    g_current = nullptr;
+}
+
+void ReleaseRuntime(GpuRuntime* runtime)
+{
+    if (!runtime) {
+        return;
+    }
+    if (runtime->refs > 0) {
+        runtime->refs--;
+    }
+    if (runtime->refs > 0) {
+        return;
+    }
+    if (g_current == runtime) {
+        g_current = nullptr;
+    }
+    for (auto it = g_retired.begin(); it != g_retired.end(); ++it) {
+        if (*it == runtime) {
+            g_retired.erase(it);
+            break;
+        }
+    }
+    DestroyRuntime(runtime);
 }
 
 #if defined(PALACE_GPU_WITH_DILIGENT)
 
-bool CreateD3D12(char* error, int errorBytes)
+bool CreateD3D12(GpuRuntime* runtime, char* error, int errorBytes)
 {
-    HRESULT hr = D3D12CreateDevice(nullptr, D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(&g_d3d12));
-    if (FAILED(hr) || !g_d3d12) {
+    HRESULT hr = D3D12CreateDevice(nullptr, D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(&runtime->d3d12));
+    if (FAILED(hr) || !runtime->d3d12) {
         SetErr(error, errorBytes, "D3D12CreateDevice failed");
         return false;
     }
-    if (g_d3d12->GetDeviceRemovedReason() != S_OK) {
+    if (runtime->d3d12->GetDeviceRemovedReason() != S_OK) {
         SetErr(error, errorBytes, "device still removed");
-        g_d3d12.Reset();
+        runtime->d3d12.Reset();
         return false;
     }
     D3D12_COMMAND_QUEUE_DESC qd{};
     qd.Type = D3D12_COMMAND_LIST_TYPE_DIRECT;
-    hr = g_d3d12->CreateCommandQueue(&qd, IID_PPV_ARGS(&g_queue));
-    if (FAILED(hr) || !g_queue) {
+    hr = runtime->d3d12->CreateCommandQueue(&qd, IID_PPV_ARGS(&runtime->queue));
+    if (FAILED(hr) || !runtime->queue) {
         SetErr(error, errorBytes, "CreateCommandQueue failed");
         return false;
     }
@@ -108,7 +151,7 @@ bool CreateD3D12(char* error, int errorBytes)
     }
     factory->LoadD3D12();
     RefCntAutoPtr<ICommandQueueD3D12> cmdQueue;
-    factory->CreateCommandQueueD3D12(g_d3d12.Get(), g_queue.Get(), nullptr, &cmdQueue);
+    factory->CreateCommandQueueD3D12(runtime->d3d12.Get(), runtime->queue.Get(), nullptr, &cmdQueue);
     if (!cmdQueue) {
         SetErr(error, errorBytes, "CreateCommandQueueD3D12 failed");
         return false;
@@ -119,18 +162,18 @@ bool CreateD3D12(char* error, int errorBytes)
 #endif
     ICommandQueueD3D12* queues[] = {cmdQueue};
     IDeviceContext* contexts[1] = {};
-    factory->AttachToD3D12Device(g_d3d12.Get(), 1, queues, ci, &g_diligent, contexts);
-    if (!g_diligent || !contexts[0]) {
+    factory->AttachToD3D12Device(runtime->d3d12.Get(), 1, queues, ci, &runtime->diligent, contexts);
+    if (!runtime->diligent || !contexts[0]) {
         SetErr(error, errorBytes, "AttachToD3D12Device failed");
         return false;
     }
-    g_context.Attach(contexts[0]);
-    g_diligentQueue = cmdQueue;
-    g_backend = PSG_BACKEND_D3D12;
+    runtime->context.Attach(contexts[0]);
+    runtime->diligentQueue = cmdQueue;
+    runtime->backend = PSG_BACKEND_D3D12;
     return true;
 }
 
-bool CreateD3D11(char* error, int errorBytes)
+bool CreateD3D11(GpuRuntime* runtime, char* error, int errorBytes)
 {
     auto* factory = GetEngineFactoryD3D11();
     if (!factory) {
@@ -142,93 +185,104 @@ bool CreateD3D11(char* error, int errorBytes)
     ci.EnableValidation = true;
 #endif
     IDeviceContext* contexts[1] = {};
-    factory->CreateDeviceAndContextsD3D11(ci, &g_diligent, contexts);
-    if (!g_diligent || !contexts[0]) {
+    factory->CreateDeviceAndContextsD3D11(ci, &runtime->diligent, contexts);
+    if (!runtime->diligent || !contexts[0]) {
         SetErr(error, errorBytes, "CreateDeviceAndContextsD3D11 failed");
         return false;
     }
-    g_context.Attach(contexts[0]);
-    RefCntAutoPtr<IRenderDeviceD3D11> device11(g_diligent, IID_RenderDeviceD3D11);
+    runtime->context.Attach(contexts[0]);
+    RefCntAutoPtr<IRenderDeviceD3D11> device11(runtime->diligent, IID_RenderDeviceD3D11);
     if (!device11) {
         SetErr(error, errorBytes, "QI IRenderDeviceD3D11 failed");
         return false;
     }
-    g_d3d11 = device11->GetD3D11Device();
-    if (!g_d3d11) {
+    runtime->d3d11 = device11->GetD3D11Device();
+    if (!runtime->d3d11) {
         SetErr(error, errorBytes, "GetD3D11Device null");
         return false;
     }
-    g_d3d11->GetImmediateContext(&g_d3d11Context);
-    g_backend = PSG_BACKEND_D3D11;
+    runtime->d3d11->GetImmediateContext(&runtime->d3d11Context);
+    runtime->backend = PSG_BACKEND_D3D11;
     return true;
 }
 
-bool CreateRuntime(int prefer, char* error, int errorBytes)
+GpuRuntime* CreateRuntime(int prefer, char* error, int errorBytes)
 {
-    DestroyRuntime();
+    auto* runtime = new GpuRuntime();
+    bool ok = false;
     if (prefer == PSG_BACKEND_D3D11) {
-        return CreateD3D11(error, errorBytes);
+        ok = CreateD3D11(runtime, error, errorBytes);
+    } else if (prefer == PSG_BACKEND_D3D12) {
+        ok = CreateD3D12(runtime, error, errorBytes);
+    } else if (CreateD3D12(runtime, error, errorBytes)) {
+        ok = true;
+    } else {
+        DestroyRuntime(runtime);
+        runtime = new GpuRuntime();
+        ok = CreateD3D11(runtime, error, errorBytes);
     }
-    if (prefer == PSG_BACKEND_D3D12) {
-        return CreateD3D12(error, errorBytes);
+    if (!ok) {
+        DestroyRuntime(runtime);
+        return nullptr;
     }
-    if (CreateD3D12(error, errorBytes)) {
-        return true;
-    }
-    DestroyRuntime();
-    return CreateD3D11(error, errorBytes);
+    return runtime;
 }
 
 #endif
 
-void FillView(GpuDeviceView* out)
+void FillView(GpuRuntime* runtime, GpuDeviceView* out)
 {
-    out->backend = g_backend;
-    out->d3d12 = g_d3d12.Get();
-    out->queue = g_queue.Get();
-    out->d3d11 = g_d3d11.Get();
-    out->d3d11Context = g_d3d11Context.Get();
+    out->backend = runtime->backend;
+    out->d3d12 = runtime->d3d12.Get();
+    out->queue = runtime->queue.Get();
+    out->d3d11 = runtime->d3d11.Get();
+    out->d3d11Context = runtime->d3d11Context.Get();
+    out->runtime = runtime;
 #if defined(PALACE_GPU_WITH_DILIGENT)
-    out->diligent = g_diligent;
-    out->context = g_context;
+    out->diligent = runtime->diligent;
+    out->context = runtime->context;
 #endif
 }
 
-bool EnsureComposition11(char* error, int errorBytes)
+bool EnsureComposition11(GpuRuntime* runtime, char* error, int errorBytes)
 {
-    if (g_composition11) {
-        return true;
-    }
-    if (g_backend == PSG_BACKEND_D3D11 && g_d3d11) {
-        g_composition11 = g_d3d11;
-        g_composition11Context = g_d3d11Context;
-        return true;
-    }
-    if (g_backend != PSG_BACKEND_D3D12 || !g_d3d12 || !g_queue) {
+    if (!runtime) {
         SetErr(error, errorBytes, "no device for composition");
         return false;
     }
-    IUnknown* queues[] = {g_queue.Get()};
+    if (runtime->composition11) {
+        return true;
+    }
+    if (runtime->backend == PSG_BACKEND_D3D11 && runtime->d3d11) {
+        runtime->composition11 = runtime->d3d11;
+        runtime->composition11Context = runtime->d3d11Context;
+        return true;
+    }
+    if (runtime->backend != PSG_BACKEND_D3D12 || !runtime->d3d12 || !runtime->queue) {
+        SetErr(error, errorBytes, "no device for composition");
+        return false;
+    }
+    IUnknown* queues[] = {runtime->queue.Get()};
     HRESULT hr = D3D11On12CreateDevice(
-        g_d3d12.Get(),
+        runtime->d3d12.Get(),
         D3D11_CREATE_DEVICE_BGRA_SUPPORT,
         nullptr,
         0,
         queues,
         1,
         0,
-        &g_composition11,
-        &g_composition11Context,
+        &runtime->composition11,
+        &runtime->composition11Context,
         nullptr);
-    if (FAILED(hr) || !g_composition11) {
+    if (FAILED(hr) || !runtime->composition11) {
         SetErr(error, errorBytes, "D3D11On12CreateDevice failed");
         return false;
     }
-    hr = g_composition11.As(&g_d3d11On12);
+    hr = runtime->composition11.As(&runtime->d3d11On12);
     if (FAILED(hr)) {
         SetErr(error, errorBytes, "QI ID3D11On12Device failed");
-        g_composition11.Reset();
-        g_composition11Context.Reset();
+        runtime->composition11.Reset();
+        runtime->composition11Context.Reset();
         return false;
     }
     return true;
@@ -247,44 +301,67 @@ bool GpuAttach(int prefer, GpuDeviceView* out, char* error, int errorBytes)
     SetErr(error, errorBytes, "palace_gpu built without Diligent");
     return false;
 #else
-    if (g_refs > 0 && DeviceRemoved()) {
-        g_lost = true;
-        SetErr(error, errorBytes, "device still removed");
-        return false;
+    if (g_current && (g_current->lost || RuntimeRemoved(g_current))) {
+        RetireCurrent();
     }
-    if (g_refs == 0) {
-        if (!CreateRuntime(prefer, error, errorBytes)) {
-            DestroyRuntime();
+    if (!g_current) {
+        g_current = CreateRuntime(prefer, error, errorBytes);
+        if (!g_current) {
             return false;
         }
     }
-    g_refs++;
-    FillView(out);
+    g_current->refs++;
+    FillView(g_current, out);
     return true;
 #endif
 }
 
-void GpuDetach()
+void GpuDetach(GpuRuntime* runtime)
 {
     std::lock_guard<std::recursive_mutex> lock(g_lock);
-    if (g_refs > 0) {
-        g_refs--;
+    ReleaseRuntime(runtime);
+}
+
+bool GpuRuntimeLost(GpuRuntime* runtime)
+{
+    std::lock_guard<std::recursive_mutex> lock(g_lock);
+    if (!runtime) {
+        return false;
     }
-    if (g_refs == 0) {
-        DestroyRuntime();
+    if (RuntimeRemoved(runtime)) {
+        runtime->lost = true;
+        if (g_current == runtime) {
+            RetireCurrent();
+        }
     }
+    return runtime->lost;
 }
 
 bool GpuRuntimeLost()
 {
     std::lock_guard<std::recursive_mutex> lock(g_lock);
-    if (g_refs == 0) {
+    if (!g_current) {
         return false;
     }
-    if (DeviceRemoved()) {
-        g_lost = true;
+    return GpuRuntimeLost(g_current);
+}
+
+void GpuMarkLost()
+{
+    std::lock_guard<std::recursive_mutex> lock(g_lock);
+    if (g_current) {
+        RetireCurrent();
     }
-    return g_lost;
+}
+
+int GpuRefCount()
+{
+    std::lock_guard<std::recursive_mutex> lock(g_lock);
+    int refs = g_current ? g_current->refs : 0;
+    for (GpuRuntime* runtime : g_retired) {
+        refs += runtime->refs;
+    }
+    return refs;
 }
 
 void GpuLock()
@@ -300,11 +377,14 @@ void GpuUnlock()
 unsigned long long GpuDeviceCookie()
 {
     std::lock_guard<std::recursive_mutex> lock(g_lock);
-    if (g_d3d12) {
-        return reinterpret_cast<unsigned long long>(g_d3d12.Get());
+    if (!g_current) {
+        return 0;
     }
-    if (g_d3d11) {
-        return reinterpret_cast<unsigned long long>(g_d3d11.Get());
+    if (g_current->d3d12) {
+        return reinterpret_cast<unsigned long long>(g_current->d3d12.Get());
+    }
+    if (g_current->d3d11) {
+        return reinterpret_cast<unsigned long long>(g_current->d3d11.Get());
     }
     return 0;
 }
@@ -316,25 +396,50 @@ PSG_API int psg_ensure(int backend)
     GpuDeviceView view{};
     char error[128]{};
     if (!GpuAttach(backend, &view, error, sizeof(error))) {
-        return GpuRuntimeLost() ? PSG_DEVICE_LOST : PSG_FAILED;
+        return PSG_FAILED;
     }
+    std::lock_guard<std::recursive_mutex> lock(g_lock);
+    g_ensureHolds.push_back(view.runtime);
     return PSG_OK;
 }
 
 PSG_API void psg_release(void)
 {
-    GpuDetach();
+    GpuRuntime* runtime = nullptr;
+    {
+        std::lock_guard<std::recursive_mutex> lock(g_lock);
+        if (g_ensureHolds.empty()) {
+            return;
+        }
+        runtime = g_ensureHolds.back();
+        g_ensureHolds.pop_back();
+    }
+    GpuDetach(runtime);
 }
 
 PSG_API int psg_backend(void)
 {
     std::lock_guard<std::recursive_mutex> lock(g_lock);
-    return g_backend;
+    return g_current ? g_current->backend : PSG_BACKEND_AUTO;
 }
 
 PSG_API int psg_device_lost(void)
 {
-    return GpuRuntimeLost() ? 1 : 0;
+    std::lock_guard<std::recursive_mutex> lock(g_lock);
+    if (g_current) {
+        return (g_current->lost || RuntimeRemoved(g_current)) ? 1 : 0;
+    }
+    return g_retired.empty() ? 0 : 1;
+}
+
+PSG_API int psg_ref_count(void)
+{
+    return GpuRefCount();
+}
+
+PSG_API void psg_mark_lost(void)
+{
+    GpuMarkLost();
 }
 
 PSG_API unsigned long long psg_device_cookie(void)
@@ -349,15 +454,15 @@ PSG_API int psg_d3d11_device(void** out_device)
     }
     *out_device = nullptr;
     std::lock_guard<std::recursive_mutex> lock(g_lock);
-    if (g_refs == 0 || DeviceRemoved()) {
+    if (!g_current || g_current->lost || RuntimeRemoved(g_current)) {
         return PSG_DEVICE_LOST;
     }
     char error[128]{};
-    if (!EnsureComposition11(error, sizeof(error)) || !g_composition11) {
+    if (!EnsureComposition11(g_current, error, sizeof(error)) || !g_current->composition11) {
         return PSG_FAILED;
     }
-    g_composition11->AddRef();
-    *out_device = g_composition11.Get();
+    g_current->composition11->AddRef();
+    *out_device = g_current->composition11.Get();
     return PSG_OK;
 }
 

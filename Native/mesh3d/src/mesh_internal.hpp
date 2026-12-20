@@ -1,6 +1,7 @@
 #pragma once
 
 #include "palace_mesh3d.h"
+#include "gpu_runtime.hpp"
 
 #include <windows.h>
 #include <d3d11.h>
@@ -110,6 +111,7 @@ struct MeshHost {
     bool ready = false;
 #endif
     bool gpuAttached = false;
+    GpuRuntime* gpuRuntime = nullptr;
 };
 
 void MeshSetError(MeshHost* host, const char* msg);

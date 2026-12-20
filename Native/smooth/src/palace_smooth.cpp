@@ -327,6 +327,7 @@ bool AttachSharedDevice(Host* host, int prefer)
         return false;
     }
     host->gpuAttached = true;
+    host->gpuRuntime = view.runtime;
     host->backend = view.backend;
     host->d3d12Device = view.d3d12;
     host->d3d12Queue = view.queue;
@@ -378,7 +379,8 @@ bool InitDiligent(Host* host, int prefer)
         host->d3d12Queue.Reset();
         host->d3d12Device.Reset();
         host->gpuAttached = false;
-        GpuDetach();
+        GpuDetach(host->gpuRuntime);
+        host->gpuRuntime = nullptr;
     }
     return false;
 }
@@ -687,7 +689,9 @@ PSV_API void psv_destroy(void* host_ptr)
     host->d3d11Device.Reset();
     host->d3d12Queue.Reset();
     const bool attached = host->gpuAttached;
+    GpuRuntime* runtime = host->gpuRuntime;
     host->gpuAttached = false;
+    host->gpuRuntime = nullptr;
 
 #if defined(PSV_TEST_HOOKS)
     if (host->d3d12Device) {
@@ -707,7 +711,7 @@ PSV_API void psv_destroy(void* host_ptr)
 #endif
     host->d3d12Device.Reset();
     if (attached) {
-        GpuDetach();
+        GpuDetach(runtime);
     }
     delete host;
     GpuUnlock();
@@ -715,6 +719,10 @@ PSV_API void psv_destroy(void* host_ptr)
 
 PSV_API int psv_create_composition_swapchain(void* host_ptr, unsigned width, unsigned height, void** out_dxgi_swapchain)
 {
+    GpuLock();
+    struct Unlock {
+        ~Unlock() { GpuUnlock(); }
+    } unlock;
     if (!host_ptr || !out_dxgi_swapchain) {
         return PSV_BAD_ARGUMENT;
     }
@@ -747,6 +755,10 @@ PSV_API int psv_create_composition_swapchain(void* host_ptr, unsigned width, uns
 
 PSV_API int psv_resize(void* host_ptr, unsigned width, unsigned height)
 {
+    GpuLock();
+    struct Unlock {
+        ~Unlock() { GpuUnlock(); }
+    } unlock;
     if (!host_ptr) {
         return PSV_BAD_ARGUMENT;
     }
@@ -946,6 +958,7 @@ PSV_API int psv_debug_remove_device(void* host_ptr)
         return PSV_FAILED;
     }
     d5->RemoveDevice();
+    GpuMarkLost();
     const HRESULT reason = host->d3d12Device->GetDeviceRemovedReason();
     PsvMarkDeviceLost(host, "removeDevice", reason != S_OK ? reason : DXGI_ERROR_DEVICE_REMOVED);
     SetError(host, "psv_debug_remove_device: RemoveDevice invoked");

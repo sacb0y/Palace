@@ -24,11 +24,17 @@ enum psg_backend {
 };
 
 /* Creates the process-wide Diligent/D3D runtime on first success. Later calls
- * reuse that runtime and ignore a conflicting backend preference. */
+ * reuse that runtime and ignore a conflicting backend preference. A lost
+ * runtime is detached so the next ensure creates a fresh generation while
+ * stale holders release the old one on their own schedule. */
 PSG_API int psg_ensure(int backend);
 PSG_API void psg_release(void);
 PSG_API int psg_backend(void);
 PSG_API int psg_device_lost(void);
+PSG_API int psg_ref_count(void);
+/* Marks the current runtime lost and detaches it. Release CI stubs
+ * psv_debug_remove_device, so recovery tests use this when RemoveDevice is unavailable. */
+PSG_API void psg_mark_lost(void);
 /* Stable identity of the live D3D device, or 0 when none is live. */
 PSG_API unsigned long long psg_device_cookie(void);
 /* AddRef'd ID3D11Device for CompositionGraphicsDevice. D3D12 runtimes return

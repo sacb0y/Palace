@@ -2,6 +2,7 @@
 
 #include "palace_smooth.h"
 #include "smooth_image_cb.h"
+#include "gpu_runtime.hpp"
 
 #include <windows.h>
 #include <d3d11.h>
@@ -63,6 +64,7 @@ struct Host {
     bool diligentReady = false;
 #endif
     bool gpuAttached = false;
+    GpuRuntime* gpuRuntime = nullptr;
 #if defined(PALACE_SMOOTH_WITH_DILIGENT)
 
     /* V1 tile pool (RGBA16F Working, SMOOTH_SRGB8=0). */

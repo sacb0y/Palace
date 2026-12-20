@@ -159,6 +159,107 @@ public sealed class MeshViewerTests
         Assert.Equal(0, MeshGpuSlot.LiveCount);
     }
 
+    [Theory]
+    [InlineData(true, "next.fbx", true, true)]
+    [InlineData(true, "next.glb", true, false)]
+    [InlineData(false, "next.fbx", true, false)]
+    [InlineData(true, "", true, false)]
+    [InlineData(true, "next.fbx", false, false)]
+    [InlineData(true, "NEXT.FBX", true, true)]
+    public void Live_device_stays_only_for_a_healthy_fbx_with_the_dll_present(
+        bool deviceLive,
+        string nextPath,
+        bool dllAvailable,
+        bool keeps)
+    {
+        Assert.Equal(keeps, MeshDeviceReuse.KeepsLiveDevice(deviceLive, nextPath, dllAvailable));
+    }
+
+    [Fact]
+    public void Attach_device_lost_maps_to_recovery_and_other_failures_do_not()
+    {
+        Assert.True(MeshAttachResult.NeedsDeviceRecovery(5));
+        Assert.False(MeshAttachResult.NeedsDeviceRecovery(0));
+        Assert.False(MeshAttachResult.NeedsDeviceRecovery(7));
+        Assert.False(MeshAttachResult.NeedsDeviceRecovery(6));
+    }
+
+    [Fact]
+    public void Theme_gradient_follows_the_app_theme()
+    {
+        var light = MeshBackground.ThemeGradient(appThemeIsLight: true);
+        Assert.Equal("#5A6270", light.TopHex);
+        Assert.Equal("#23272F", light.BottomHex);
+        var dark = MeshBackground.ThemeGradient(appThemeIsLight: false);
+        Assert.Equal("#2C3550", dark.TopHex);
+        Assert.Equal("#0B0E16", dark.BottomHex);
+    }
+
+    [Fact]
+    public void Unhealthy_device_keeps_the_slot_token_through_prepare()
+    {
+        var client = new MeshSlotClient();
+        Assert.True(client.ClaimForLoad());
+        var token = client.Token;
+        Assert.NotEqual(0, token);
+        try
+        {
+            Assert.True(client.PrepareLoad(nativeExists: true, deviceLive: false, "model.fbx", dllAvailable: true, out var keep));
+            Assert.False(keep);
+            Assert.Equal(token, client.Token);
+            Assert.Equal(1, MeshGpuSlot.LiveCount);
+            var still = MeshGpuSlot.TryClaim(MeshGpuSlot.Still);
+            Assert.NotEqual(0, still);
+            MeshGpuSlot.Release(MeshGpuSlot.Still, still);
+        }
+        finally
+        {
+            client.ReleaseSlot();
+        }
+
+        Assert.Equal(0, MeshGpuSlot.LiveCount);
+    }
+
+    [Theory]
+    [InlineData("next.fbx", true, false, true)]
+    [InlineData("next.png", true, true, false)]
+    [InlineData("next.fbx", false, true, false)]
+    public void Live_device_prepare_keeps_fbx_and_drops_png_or_a_missing_dll(
+        string nextPath,
+        bool dllAvailable,
+        bool dropsNative,
+        bool keepDevice)
+    {
+        var client = new MeshSlotClient();
+        Assert.True(client.ClaimForLoad());
+        try
+        {
+            var drop = client.PrepareLoad(
+                nativeExists: true,
+                deviceLive: true,
+                nextPath,
+                dllAvailable,
+                out var keep);
+            Assert.Equal(dropsNative, drop);
+            Assert.Equal(keepDevice, keep);
+            Assert.NotEqual(0, client.Token);
+            Assert.Equal(1, MeshGpuSlot.LiveCount);
+        }
+        finally
+        {
+            client.ReleaseSlot();
+        }
+    }
+
+    [Fact]
+    public void Empty_model_details_hide_the_model_section()
+    {
+        Assert.False(MeshDetailsPolicy.ShowsSection(true, ""));
+        Assert.False(MeshDetailsPolicy.ShowsSection(true, null));
+        Assert.False(MeshDetailsPolicy.ShowsSection(false, "12 triangles"));
+        Assert.True(MeshDetailsPolicy.ShowsSection(true, "12 triangles"));
+    }
+
     [Fact]
     public void Loaded_model_details_stay_visible()
     {

@@ -71,7 +71,8 @@ target_compile_definitions(palace_gpu PRIVATE
   WIN32_LEAN_AND_MEAN
   $<$<CONFIG:Debug>:PSV_TEST_HOOKS=1>
 )
-target_link_libraries(palace_gpu PRIVATE d3d12 d3d11 d3d11on12 dxgi d3dcompiler windowscodecs ole32)
+# D3D11On12CreateDevice is exported by d3d11.lib. There is no d3d11on12.lib in the Windows SDK.
+target_link_libraries(palace_gpu PRIVATE d3d12 d3d11 d2d1 dxgi d3dcompiler windowscodecs ole32)
 
 palace_diligent_fetch()
 palace_diligent_link(palace_gpu)

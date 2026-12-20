@@ -171,6 +171,7 @@ bool MeshInitDevice(MeshHost* host, int prefer)
         return false;
     }
     host->gpuAttached = true;
+    host->gpuRuntime = view.runtime;
     host->backend = view.backend;
     host->d3d12Device = view.d3d12;
     host->d3d12Queue = view.queue;
@@ -701,7 +702,8 @@ PM3_API void pm3_destroy(void* raw)
     host->d3d12Device.Reset();
     if (host->gpuAttached) {
         host->gpuAttached = false;
-        GpuDetach();
+        GpuDetach(host->gpuRuntime);
+        host->gpuRuntime = nullptr;
     }
     delete host;
     GpuUnlock();
@@ -709,6 +711,10 @@ PM3_API void pm3_destroy(void* raw)
 
 PM3_API int pm3_create_composition_swapchain(void* raw, unsigned width, unsigned height, void** outSwap)
 {
+    GpuLock();
+    struct Unlock {
+        ~Unlock() { GpuUnlock(); }
+    } unlock;
     auto* host = static_cast<MeshHost*>(raw);
     if (!host || !outSwap) return PM3_BAD_ARGUMENT;
     *outSwap = nullptr;
@@ -770,6 +776,10 @@ PM3_API int pm3_create_composition_swapchain(void* raw, unsigned width, unsigned
 
 PM3_API int pm3_resize(void* raw, unsigned width, unsigned height)
 {
+    GpuLock();
+    struct Unlock {
+        ~Unlock() { GpuUnlock(); }
+    } unlock;
     auto* host = static_cast<MeshHost*>(raw);
     if (!host || !host->swapChain) return PM3_NOT_ATTACHED;
     width = width < 2 ? 2 : width;
