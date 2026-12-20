@@ -120,4 +120,17 @@ public sealed class ReviewSessionTests
         Assert.False(ReviewSession.TryToDecision(TouchGestures.SwipeAction.SpringBack, out _));
         Assert.False(ReviewSession.TryToDecision(TouchGestures.SwipeAction.None, out _));
     }
+
+    [Fact]
+    public void TryAssignRejectBatch_FillsPendingReject()
+    {
+        var session = new ReviewSession(["a", "b"]);
+        Assert.True(session.TryDecide(ReviewDecision.Reject));
+        Assert.True(session.TryPeekUndo(out var pending));
+        Assert.Null(pending.MoveBatchId);
+        Assert.True(session.TryAssignRejectBatch("a", "batch-a"));
+        Assert.True(session.TryPeekUndo(out var assigned));
+        Assert.Equal("batch-a", assigned.MoveBatchId);
+        Assert.False(session.TryAssignRejectBatch("missing", "batch-x"));
+    }
 }

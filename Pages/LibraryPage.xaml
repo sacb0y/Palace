@@ -3801,12 +3801,12 @@
                                     x:Name="BtnReviewReject"
                                     Padding="10,6"
                                     AutomationProperties.AutomationId="BtnReviewReject"
-                                    AutomationProperties.Name="Reject — move to _rejected (X)"
+                                    AutomationProperties.Name="Reject — move to _rejected (Z)"
                                     Command="{x:Bind ViewModel.ReviewRejectCommand}"
                                     IsEnabled="{x:Bind ViewModel.CanReviewDecide, Mode=OneWay}"
-                                    ToolTipService.ToolTip="Reject (X) — move to _rejected">
+                                    ToolTipService.ToolTip="Reject (Z) — move to _rejected">
                                     <Button.KeyboardAccelerators>
-                                        <KeyboardAccelerator Key="X" />
+                                        <KeyboardAccelerator Key="Z" />
                                     </Button.KeyboardAccelerators>
                                     <StackPanel Orientation="Horizontal" Spacing="6">
                                         <ic:FluentIcon Icon="Dismiss" IconSize="Size16" IconVariant="Regular" />
@@ -3817,12 +3817,12 @@
                                     x:Name="BtnReviewSkip"
                                     Padding="10,6"
                                     AutomationProperties.AutomationId="BtnReviewSkip"
-                                    AutomationProperties.Name="Skip — leave undecided (S)"
+                                    AutomationProperties.Name="Skip — leave undecided (X)"
                                     Command="{x:Bind ViewModel.ReviewSkipCommand}"
                                     IsEnabled="{x:Bind ViewModel.CanReviewDecide, Mode=OneWay}"
-                                    ToolTipService.ToolTip="Skip (S) — leave undecided">
+                                    ToolTipService.ToolTip="Skip (X) — leave undecided">
                                     <Button.KeyboardAccelerators>
-                                        <KeyboardAccelerator Key="S" />
+                                        <KeyboardAccelerator Key="X" />
                                     </Button.KeyboardAccelerators>
                                     <StackPanel Orientation="Horizontal" Spacing="6">
                                         <ic:FluentIcon Icon="ArrowUp" IconSize="Size16" IconVariant="Regular" />
@@ -3833,12 +3833,12 @@
                                     x:Name="BtnReviewKeep"
                                     Padding="10,6"
                                     AutomationProperties.AutomationId="BtnReviewKeep"
-                                    AutomationProperties.Name="Keep (K)"
+                                    AutomationProperties.Name="Keep (C)"
                                     Command="{x:Bind ViewModel.ReviewKeepCommand}"
                                     IsEnabled="{x:Bind ViewModel.CanReviewDecide, Mode=OneWay}"
-                                    ToolTipService.ToolTip="Keep (K)">
+                                    ToolTipService.ToolTip="Keep (C)">
                                     <Button.KeyboardAccelerators>
-                                        <KeyboardAccelerator Key="K" />
+                                        <KeyboardAccelerator Key="C" />
                                     </Button.KeyboardAccelerators>
                                     <StackPanel Orientation="Horizontal" Spacing="6">
                                         <ic:FluentIcon Icon="Checkmark" IconSize="Size16" IconVariant="Regular" />

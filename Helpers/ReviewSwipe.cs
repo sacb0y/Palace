@@ -2,13 +2,13 @@ namespace Palace.Helpers;
 
 /// <summary>
 /// Review hotkeys only. Touch swipe classify lives in <see cref="TouchGestures"/>.
-/// X = reject, K = keep, S = skip.
+/// Z = reject, X = skip, C = keep (left-to-right Reject / Skip / Keep).
+/// Ctrl+Z remains Undo; plain Z never undoes.
 /// </summary>
 public static class ReviewHotkeys
 {
+    public const int KeyLetterC = 67;
     public const int KeyLetterX = 88;
-    public const int KeyLetterK = 75;
-    public const int KeyLetterS = 83;
     public const int KeyLetterZ = 90;
 
     public static TouchGestures.SwipeAction FromKey(int virtualKey, bool controlDown = false)
@@ -20,9 +20,9 @@ public static class ReviewHotkeys
 
         return virtualKey switch
         {
-            KeyLetterX => TouchGestures.SwipeAction.Reject,
-            KeyLetterK => TouchGestures.SwipeAction.Keep,
-            KeyLetterS => TouchGestures.SwipeAction.Skip,
+            KeyLetterZ => TouchGestures.SwipeAction.Reject,
+            KeyLetterX => TouchGestures.SwipeAction.Skip,
+            KeyLetterC => TouchGestures.SwipeAction.Keep,
             _ => TouchGestures.SwipeAction.None
         };
     }

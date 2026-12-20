@@ -189,6 +189,33 @@ public sealed class ReviewSession
         return new ReviewSession(_skipped.ToList());
     }
 
+    /// <summary>
+    /// Record the move journal id on the matching Reject after the background
+    /// move finishes. No-op when that reject is no longer in history.
+    /// </summary>
+    public bool TryAssignRejectBatch(string assetId, string? moveBatchId)
+    {
+        if (string.IsNullOrWhiteSpace(assetId))
+        {
+            return false;
+        }
+
+        for (var i = _history.Count - 1; i >= 0; i--)
+        {
+            var entry = _history[i];
+            if (entry.Decision != ReviewDecision.Reject
+                || !string.Equals(entry.AssetId, assetId, StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            _history[i] = entry with { MoveBatchId = moveBatchId };
+            return true;
+        }
+
+        return false;
+    }
+
     public static bool TryToDecision(TouchGestures.SwipeAction action, out ReviewDecision decision)
     {
         switch (action)
