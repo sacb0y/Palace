@@ -1,16 +1,19 @@
-# palace_mesh3d
+# palace_mesh3d (sources in palace_gpu.dll)
 
-Diligent mesh presenter for the GalleryWindow 3D viewer. Draws into the shared Smooth `SwapChainPanel` host.
+Diligent mesh presenter for the GalleryWindow 3D viewer and inline Library mesh card. Draws into the shared Smooth `SwapChainPanel` host via **MeshGpuSlot** on the same `palace_gpu.dll` runtime as still Smooth and GPU mosaic.
 
 - D3D12 preferred, D3D11 fallback
 - FBX via vendored ufbx 0.21.3 (MIT)
-- DiligentCore v2.5.6 (Apache-2.0), same pin as `palace_smooth`
+- DiligentCore v2.5.6 (Apache-2.0), shared pin in `Native/cmake/PalaceDiligent.cmake`
+
+Sources under `Native/mesh3d/` compile into **`palace_gpu.dll`** from `Native/gpu` — there is no separate `palace_mesh3d.dll` in CI or MSIX.
 
 ## Build (Windows x64)
 
 ```powershell
-cmake -S Native/mesh3d -B Native/mesh3d/build -A x64 -DCMAKE_BUILD_TYPE=Release
-cmake --build Native/mesh3d/build --config Release --target palace_mesh3d
+cmake -S Native/gpu -B Native/gpu/build -A x64
+cmake --build Native/gpu/build --config Release --target palace_gpu
+Copy-Item Native\gpu\build\Release\palace_gpu.dll Native\gpu\win-x64\ -Force
 ```
 
-Linux cannot build this DLL. CI builds it on Windows.
+Linux cannot build this DLL. CI builds it on Windows before package.
