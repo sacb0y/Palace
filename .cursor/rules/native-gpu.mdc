@@ -1,0 +1,45 @@
+---
+description: "Native/gpu shared Diligent runtime: palace_gpu.dll, cmake, MSIX packaging, CI invariants"
+globs: Native/**
+alwaysApply: false
+---
+
+## Native/gpu — one Diligent runtime
+
+`palace_gpu.dll` is the **only** native GPU DLL Palace ships. It links Smooth still presenter, **MeshGpuSlot** (gallery 3D + inline Library viewer card), and the GPU mosaic grid into one `GpuRuntime` / Diligent device stack.
+
+| Piece | Location |
+|---|---|
+| CMake + target | `Native/gpu/CMakeLists.txt` → `palace_gpu` |
+| C ABI | `Native/gpu/include/palace_gpu.h` |
+| Runtime + mosaic | `Native/gpu/src/gpu_runtime.cpp`, `mosaic_renderer.cpp` |
+| Diligent FetchContent pin | `Native/cmake/PalaceDiligent.cmake` |
+| Smooth sources | `Native/smooth/src/*` (compiled into the DLL, not `palace_smooth.dll`) |
+| Mesh sources | `Native/mesh3d/src/*` (compiled into the DLL, not `palace_mesh3d.dll`) |
+
+WinUI loads via `DllImport("palace_gpu.dll")` (`SmoothPresenterNative`, `MeshPresenterNative`, `GpuMosaicNative`, etc.).
+
+## Local build (Windows x64)
+
+```powershell
+cmake -S Native/gpu -B Native/gpu/build -A x64
+cmake --build Native/gpu/build --config Release --target palace_gpu
+Copy-Item Native\gpu\build\Release\palace_gpu.dll Native\gpu\win-x64\ -Force
+```
+
+`Native/gpu/build` is gitignored. Linux agents cannot build the DLL.
+
+## Palace.csproj packaging
+
+`Palace.csproj` copies **`Native\gpu\win-x64\palace_gpu.dll`** only when `Exists(...)` — skipping cmake is a **silent** no-DLL locally (smooth / 3D / GPU mosaic features degrade; no build failure).
+
+No separate `palace_smooth.dll` or `palace_mesh3d.dll` Content entries.
+
+## CI invariants (Windows `build-test`)
+
+- `palace_gpu.dll` at the **MSIX package root** (alongside `palace_exr.dll`).
+- **No** `palace_smooth.dll`, **no** `palace_mesh3d.dll` in the layout.
+- **No** external `dxcompiler.dll` / `dxil.dll` / loose Diligent backend DLLs — static link + runtime `D3DCompile` / FXC only.
+- **Release** builds must **not** define `PSV_TEST_HOOKS` (Debug cmake may set it for smooth test hooks).
+
+MeshGpuSlot reserves GPU slots so still Smooth, 3D, and GPU mosaic can coexist without separate native runtimes.

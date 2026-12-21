@@ -10,7 +10,7 @@
 - **Worktrees (HARD):** one Palace checkout by default (switch branches there). Extra worktrees only for truly concurrent jobs; **≤8** extras; remove yours when the PR merges/closes or the job ends. Cap hygiene: `scripts/wt-list-prune-safe.ps1 -Repo palace` (default repo is momoirosoft — always pass `-Repo palace`).
 - Cleanup: remove named **test** identities only. If the target PC is unreachable, skip and report — never substitute another PC. Before test input: confirm the user is idle; never maximize the test window; screenshot only the test window. Shared machines: BelowNormal `-m:1`.
 
-Packaged WinUI 3 / Windows App SDK digital asset manager (images, GIF, video; more later). Metaphor: **Library** (catalog) and **Room** (moodboard / mindmap). Files stay on disk; SQLite + FTS5 is the index.
+Packaged WinUI 3 / Windows App SDK digital asset manager (images, GIF, video, **3D models** e.g. FBX; audio and more later). Metaphor: **Library** (catalog) and **Room** (moodboard / mindmap). Files stay on disk; SQLite + FTS5 is the index.
 
 Human overview: `README.md`. Bug reports: Settings → About (`TxtAppVersion`).
 
@@ -34,6 +34,7 @@ This file is the always-loaded core. Topic rules live in `.cursor/rules/*.mdc` a
 | `scripts-helpers.mdc` | Existing scripts table; no redundant helpers; new-script justification |
 | `lifetime-hooks.mdc` | Loaded/Unloaded re-hook; OwnedDelegate; no ReferenceEquals+cast |
 | `worktrees.mdc` | FENRIR-STUDIO one checkout; ≤8; prune via `wt-list-prune-safe.ps1` |
+| `native-gpu.mdc` | `Native/gpu` palace_gpu.dll, cmake, MSIX + CI invariants |
 
 ## Versioning and changelog
 
@@ -49,7 +50,7 @@ This file is the always-loaded core. Topic rules live in `.cursor/rules/*.mdc` a
 - **Worktrees (FENRIR-STUDIO):** one Palace checkout by default — switch branches there. Extra worktrees only for truly concurrent jobs; **≤8** extras; reuse one per branch; remove yours when the PR merges/closes or the job ends. Cap hygiene: `scripts/wt-list-prune-safe.ps1 -Repo palace` (see `worktrees.mdc`).
 - UI / user-visible PRs need screenshot OK from **both Wimbly and Doktor** before merge.
 - New UI-heavy features need Gooey mockups that Isiac approves **before** build. Other UI changes still get design input first. No release pressure.
-- Library-first: mosaic, overlay/gallery, tags, watch folders, FTS, solid image/video (incl. HDR present). Do not invent Rooms canvas, gamedev viewers, or AI features until that minor is opened. Existing Rooms / Organization are infancy — polish only if the task names them.
+- Library-first: mosaic, overlay/gallery, tags, watch folders, FTS, solid image/video (incl. HDR present) and **3D models** in the catalog. Do not invent Rooms canvas, gamedev viewers, or AI features until that minor is opened. Existing Rooms / Organization are infancy — polish only if the task names them.
 - Cloud (Dropbox / OneDrive OAuth, On-Demand) may land inside the current identity; not a numbered slice; never download originals.
 - Icons: FluentIcons.WinUI (`ic:FluentIcon`). Confirm the size variant exists (e.g. `ratio_one_to_one` / `scale_fill` start at Size20).
 - Viewer overlays: same look in Light and Dark (dark translucent plates; no acrylic over HDR). High contrast uses system colors. Reusable styles: `ViewerOverlayButtonStyle`, `ViewerDetailsCard`, `VolumeControl`, `TagChip`. Card surface `#E01C1C1C` (`#1C1C1CE0` in CSS), border `#1AFFFFFF`, radius 8.
@@ -80,9 +81,10 @@ This file is the always-loaded core. Topic rules live in `.cursor/rules/*.mdc` a
 - Thumbnails: ~2–4 concurrent decodes, lazy in viewport order, short prefetch, cancel on scroll-away, full decodes off the UI thread.
 - Accent: Follow Windows or Palace pink (`#ED9FBC` Dark, `#A14165` Light). Retint in `OnLaunched`; do not touch `Application.Resources` in the App constructor.
 - Backgrounds: 13 presets plus Default, Mica, Mica Alt, Neutral, Custom. Recent custom images kept as copies; blur / darkness per entry.
+- **GPU native (`palace_gpu.dll`):** one `Native/gpu` Diligent runtime for still Smooth presenter, **MeshGpuSlot** (gallery 3D + inline card), and opt-in GPU mosaic; `GpuCompositionSurface` bridges **CompositionDrawingSurface** over Mica for the mosaic host. Gallery **3D viewer** landed **0.3.135**; **next:** inline Library 3D polish + Blender-style touchpad orbit controls.
 - **Library mosaic (0.3.137–0.3.139):** shared `Native/gpu` runtime; opt-in **GPU mosaic grid** (`PerfGpuMosaicGrid`, default off) with selection / DnD / context menu on the GPU host, premultiplied drag ghost + thumb-path fallback, folder-section scroll restore, gallery arrow focus patterns. Justified CPU mosaic remains default.
 - **Folder tree (0.3.140):** pending **New folder** click-away cancels when the name is unchanged (`FolderTreeEditGate` rebuild gate + dirty baseline); Enter / dirty blur still commits via `FileOpService`.
-- Roadmap: Settings **0.3.0** done; Library / tags / HDR present polish continue on **0.3.x**. **Next:** Smooth GPU viewer **V0–V4** (Diligent presenter → input/HUD), then **3D**, then audio / Rooms moodboard.
+- Roadmap: Settings **0.3.0** done; Smooth **V0–V4** and gallery **3D v1** shipped on **0.3.x**. Continue Library / tags / HDR / GPU mosaic polish; then audio / Rooms moodboard when opened.
 
 ## PR descriptions
 

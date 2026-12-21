@@ -29,7 +29,7 @@
     <Content Include="Native\openexr\win-x64\palace_exr.dll" Link="palace_exr.dll" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Native\openexr\win-x64\LICENSE.txt" Link="openexr\LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Native\openexr\win-x64\SOURCE.txt" Link="openexr\SOURCE.txt" CopyToOutputDirectory="PreserveNewest" />
-    <!-- Smooth Viewer V0 Diligent presenter (CI / FENRIR-STUDIO cmake Native/smooth). -->
+    <!-- Shared Diligent runtime (CI / FENRIR-STUDIO cmake Native/gpu → palace_gpu.dll). -->
     <Content Include="Native\gpu\win-x64\palace_gpu.dll" Link="palace_gpu.dll" CopyToOutputDirectory="PreserveNewest" Condition="Exists('Native\gpu\win-x64\palace_gpu.dll')" />
     <Content Include="Native\mesh3d\third_party\ufbx\LICENSE" Link="ThirdParty\ufbx\LICENSE" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Native\mesh3d\THIRD_PARTY.md" Link="mesh3d\THIRD_PARTY.md" CopyToOutputDirectory="PreserveNewest" />

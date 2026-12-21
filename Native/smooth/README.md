@@ -27,14 +27,12 @@ Native Diligent presenter for WinUI `SwapChainPanel`:
 
 ## Build (Windows x64)
 
+Smooth sources link into the shared **`palace_gpu.dll`** from `Native/gpu` (not a separate `palace_smooth.dll`):
+
 ```powershell
-cmake -S Native/smooth -B Native/smooth/build -A x64 -DCMAKE_BUILD_TYPE=Release
-cmake --build Native/smooth/build --config Release --target palace_smooth
-Copy-Item Native\smooth\build\Release\palace_smooth.dll Native\smooth\win-x64\ -Force
+cmake -S Native/gpu -B Native/gpu/build -A x64
+cmake --build Native/gpu/build --config Release --target palace_gpu
+Copy-Item Native\gpu\build\Release\palace_gpu.dll Native\gpu\win-x64\ -Force
 ```
 
-Runtime HLSL: Diligent + `D3DCompile` / FXC `*_5_0`. Static `/MT` CRT. Diligent backends trimmed as in V0.
-
-## Product setting
-
-Settings → Viewer → **Smooth GPU presenter (experimental)** — default **off**.
+Runtime HLSL: Diligent + `D3DCompile` / FXC `*_5_0`. Static `/MT` CRT. Diligent backends static-linked into `palace_gpu.dll`.

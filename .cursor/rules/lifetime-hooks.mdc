@@ -14,7 +14,7 @@ Write UI code as if the page or control can be torn down and rebuilt at any time
 2. After any `await` in Loaded, gate with `if (!IsLoaded) return;` before mutating the visual tree or arming handlers.
 3. Clear owned mosaic / request delegates with `OwnedDelegate.ClearIfOurs` — **never** `ReferenceEquals(…, (Action)…)` / `ReferenceEquals(…, (Func…)…)` (fresh cast never matches the assigned slot).
 4. Cached pages (`NavigationCacheMode`) must **re-hook everything Unloaded unhooks** on the next Loaded.
-5. Surfaces that present media (`GalleryStillSurface`, `ViewerDetailsCard`, future 3D): re-subscribe input / gallery / DPI on Loaded after Unloaded cleared them.
+5. Surfaces that present media (`GalleryStillSurface`, `SmoothStillSurface`, `SmoothMeshSurface`, `ViewerDetailsCard`, `GpuMosaicPanel`): re-subscribe input / gallery / DPI on Loaded after Unloaded cleared them.
 
 ### Optional helper
 
