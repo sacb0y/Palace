@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="Palace.Controls.ImageChannelDropdown"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:helpers="using:Palace.Helpers"
+    xmlns:ic="using:FluentIcons.WinUI">
+    <UserControl.Resources>
+        <SolidColorBrush x:Key="ChannelAccentBrush" Color="#FF4CC2FF" />
+        <SolidColorBrush x:Key="ChannelRedDotBrush" Color="#FFFF5A5A" />
+        <SolidColorBrush x:Key="ChannelGreenDotBrush" Color="#FF4CD964" />
+        <SolidColorBrush x:Key="ChannelBlueDotBrush" Color="#FF4CC2FF" />
+    </UserControl.Resources>
+    <DropDownButton
+        x:Name="BtnChannels"
+        MinHeight="40"
+        Padding="8,4"
+        AutomationProperties.Name="Channels"
+        Background="{x:Bind helpers:BindHelpers.ChannelDropdownBackground(Gallery.ChannelToolbarUsesAccent), Mode=OneWay}"
+        BorderBrush="{x:Bind helpers:BindHelpers.ChannelDropdownBorderBrush(Gallery.ChannelToolbarUsesAccent), Mode=OneWay}"
+        ToolTipService.ToolTip="Image channels (C)"
+        Visibility="{x:Bind helpers:BindHelpers.BoolToVisibility(Gallery.CanShowImageChannels), Mode=OneWay}">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+            <ic:FluentIcon Icon="Color" IconSize="Size16" IconVariant="Regular" />
+            <TextBlock VerticalAlignment="Center" Text="{x:Bind Gallery.ChannelToolbarLabel, Mode=OneWay}" />
+        </StackPanel>
+        <DropDownButton.Flyout>
+            <Flyout Placement="Bottom">
+                <StackPanel MinWidth="180" Spacing="0">
+                    <Button
+                        MinHeight="40"
+                        Padding="12,0"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Left"
+                        AutomationProperties.Name="RGB channel"
+                        Command="{x:Bind Gallery.SetImageChannelRgbCommand, Mode=OneWay}"
+                        Style="{StaticResource SubtleButtonStyle}">
+                        <Grid Width="140">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="16" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="20" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="1" Text="RGB" />
+                            <ic:FluentIcon
+                                Grid.Column="2"
+                                Icon="Checkmark"
+                                IconSize="Size16"
+                                IconVariant="Regular"
+                                Visibility="{x:Bind helpers:BindHelpers.BoolToVisibility(Gallery.ChannelRowCheckRgb), Mode=OneWay}" />
+                        </Grid>
+                    </Button>
+                    <Button
+                        MinHeight="40"
+                        Padding="12,0"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Left"
+                        AutomationProperties.Name="Red channel"
+                        Command="{x:Bind Gallery.SetImageChannelRedCommand, Mode=OneWay}"
+                        Style="{StaticResource SubtleButtonStyle}">
+                        <Grid Width="140">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="16" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="20" />
+                            </Grid.ColumnDefinitions>
+                            <Ellipse
+                                Grid.Column="0"
+                                Width="8"
+                                Height="8"
+                                VerticalAlignment="Center"
+                                Fill="{StaticResource ChannelRedDotBrush}" />
+                            <TextBlock Grid.Column="1" Margin="8,0,0,0" Text="Red" />
+                            <ic:FluentIcon
+                                Grid.Column="2"
+                                Icon="Checkmark"
+                                IconSize="Size16"
+                                IconVariant="Regular"
+                                Visibility="{x:Bind helpers:BindHelpers.BoolToVisibility(Gallery.ChannelRowCheckRed), Mode=OneWay}" />
+                        </Grid>
+                    </Button>
+                    <Button
+                        MinHeight="40"
+                        Padding="12,0"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Left"
+                        AutomationProperties.Name="Green channel"
+                        Command="{x:Bind Gallery.SetImageChannelGreenCommand, Mode=OneWay}"
+                        Style="{StaticResource SubtleButtonStyle}">
+                        <Grid Width="140">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="16" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="20" />
+                            </Grid.ColumnDefinitions>
+                            <Ellipse
+                                Grid.Column="0"
+                                Width="8"
+                                Height="8"
+                                VerticalAlignment="Center"
+                                Fill="{StaticResource ChannelGreenDotBrush}" />
+                            <TextBlock Grid.Column="1" Margin="8,0,0,0" Text="Green" />
+                            <ic:FluentIcon
+                                Grid.Column="2"
+                                Icon="Checkmark"
+                                IconSize="Size16"
+                                IconVariant="Regular"
+                                Visibility="{x:Bind helpers:BindHelpers.BoolToVisibility(Gallery.ChannelRowCheckGreen), Mode=OneWay}" />
+                        </Grid>
+                    </Button>
+                    <Button
+                        MinHeight="40"
+                        Padding="12,0"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Left"
+                        AutomationProperties.Name="Blue channel"
+                        Command="{x:Bind Gallery.SetImageChannelBlueCommand, Mode=OneWay}"
+                        Style="{StaticResource SubtleButtonStyle}">
+                        <Grid Width="140">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="16" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="20" />
+                            </Grid.ColumnDefinitions>
+                            <Ellipse
+                                Grid.Column="0"
+                                Width="8"
+                                Height="8"
+                                VerticalAlignment="Center"
+                                Fill="{StaticResource ChannelBlueDotBrush}" />
+                            <TextBlock Grid.Column="1" Margin="8,0,0,0" Text="Blue" />
+                            <ic:FluentIcon
+                                Grid.Column="2"
+                                Icon="Checkmark"
+                                IconSize="Size16"
+                                IconVariant="Regular"
+                                Visibility="{x:Bind helpers:BindHelpers.BoolToVisibility(Gallery.ChannelRowCheckBlue), Mode=OneWay}" />
+                        </Grid>
+                    </Button>
+                    <Button
+                        MinHeight="40"
+                        Padding="12,0"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Left"
+                        AutomationProperties.Name="Alpha channel"
+                        Command="{x:Bind Gallery.SetImageChannelAlphaCommand, Mode=OneWay}"
+                        IsEnabled="{x:Bind Gallery.ImageChannelAlphaRowEnabled, Mode=OneWay}"
+                        Style="{StaticResource SubtleButtonStyle}"
+                        ToolTipService.ToolTip="No alpha channel">
+                        <Grid Width="140">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="16" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="20" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="1" Text="Alpha" />
+                            <ic:FluentIcon
+                                Grid.Column="2"
+                                Icon="Checkmark"
+                                IconSize="Size16"
+                                IconVariant="Regular"
+                                Visibility="{x:Bind helpers:BindHelpers.BoolToVisibility(Gallery.ChannelRowCheckAlpha), Mode=OneWay}" />
+                        </Grid>
+                    </Button>
+                </StackPanel>
+            </Flyout>
+        </DropDownButton.Flyout>
+    </DropDownButton>
+</UserControl>

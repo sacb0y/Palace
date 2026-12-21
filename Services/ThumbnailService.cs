@@ -343,7 +343,12 @@ public sealed class ThumbnailService
     /// Decode <paramref name="path"/> to BGRA already fitted inside the box.
     /// Runs off the UI thread. Does not point a <c>BitmapImage</c> at the file.
     /// </summary>
-    public async Task<CappedBgra?> DecodeCappedBgraAsync(string? path, int boxWidth, int boxHeight, CancellationToken cancellationToken)
+    public async Task<CappedBgra?> DecodeCappedBgraAsync(
+        string? path,
+        int boxWidth,
+        int boxHeight,
+        CancellationToken cancellationToken,
+        bool forImageChannelView = false)
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (string.IsNullOrEmpty(path) || GalleryMedia.IsRemoteUri(path))
@@ -376,10 +381,12 @@ public sealed class ThumbnailService
         };
         var pixels = await decoder.GetPixelDataAsync(
             BitmapPixelFormat.Bgra8,
-            BitmapAlphaMode.Premultiplied,
+            forImageChannelView ? BitmapAlphaMode.Straight : BitmapAlphaMode.Premultiplied,
             transform,
             ExifOrientationMode.RespectExifOrientation,
-            ColorManagementMode.ColorManageToSRgb).AsTask(cancellationToken).ConfigureAwait(false);
+            forImageChannelView ? ColorManagementMode.DoNotColorManage : ColorManagementMode.ColorManageToSRgb)
+            .AsTask(cancellationToken)
+            .ConfigureAwait(false);
         cancellationToken.ThrowIfCancellationRequested();
         var bgra = pixels.DetachPixelData();
         if (bgra.Length < width * height * 4)

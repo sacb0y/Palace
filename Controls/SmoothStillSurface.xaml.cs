@@ -399,6 +399,13 @@ public sealed partial class SmoothStillSurface : UserControl
 
     private void Gallery_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName is nameof(GalleryViewModel.ImageChannelPresentMode))
+        {
+            _presenter?.SetImageChannelMode(_gallery?.ImageChannelPresentMode ?? ImageChannelMode.Rgb);
+            _ = _presenter?.Tick();
+            return;
+        }
+
         // StillRevision covers paging; skip CurrentKind (fires with it → double decode).
         if (e.PropertyName is nameof(GalleryViewModel.StillRevision)
             or nameof(GalleryViewModel.CurrentPath)
@@ -551,6 +558,7 @@ public sealed partial class SmoothStillSurface : UserControl
         var dataDir = CatalogStore.DataDir();
         _workingDecode = new SmoothWorkingDecode();
         _presenter = new SmoothDiligentPresenter(HostSmooth, dataDir);
+        _presenter.SetImageChannelMode(_gallery?.ImageChannelPresentMode ?? ImageChannelMode.Rgb);
         TryStartWhenPanelSized();
 
         _timer = DispatcherQueue.CreateTimer();

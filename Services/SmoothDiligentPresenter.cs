@@ -525,6 +525,11 @@ internal sealed class SmoothDiligentPresenter : IDisposable
 
     public bool PixelGridArmed => _gridOpacity > 0.5f;
 
+    private float _channelModeId;
+
+    public void SetImageChannelMode(ImageChannelMode mode) =>
+        _channelModeId = ImageChannelView.ChannelShaderId(mode);
+
     /// <summary>EXIF 1–8 matrix + translation (storage→upright); call before arm.</summary>
     public void SetOrientation(in SmoothViewport.ExifOrient orient) => _orient = orient;
 
@@ -640,7 +645,14 @@ internal sealed class SmoothDiligentPresenter : IDisposable
         dtMs = Math.Clamp(dtMs, 1f, 100f);
 
         var imgToDev = SmoothViewport.Affine2x3.FromZoomPan(_zoom, _tx, _ty, in _orient);
-        SmoothViewport.PackViewCb(_viewPack, imgToDev, w, h, _zoom, gridOpacity: _gridOpacity);
+        SmoothViewport.PackViewCb(
+            _viewPack,
+            imgToDev,
+            w,
+            h,
+            _zoom,
+            gridOpacity: _gridOpacity,
+            channelModeId: _channelModeId);
         _ = SmoothPresenterNative.ViewportSetView(
             _host,
             SmoothPresenterNative.ViewCb.FromPacked(_viewPack));

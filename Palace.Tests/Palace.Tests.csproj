@@ -92,6 +92,9 @@
     <Compile Include="..\Helpers\HdrPresentCoalescer.cs" Link="HdrPresentCoalescer.cs" />
     <Compile Include="..\Helpers\HdrRasterize.cs" Link="HdrRasterize.cs" />
     <Compile Include="..\Helpers\ImageDimensions.cs" Link="ImageDimensions.cs" />
+    <Compile Include="..\Helpers\ImageChannelAlpha.cs" Link="ImageChannelAlpha.cs" />
+    <Compile Include="..\Helpers\ImageChannelMode.cs" Link="ImageChannelMode.cs" />
+    <Compile Include="..\Helpers\ImageChannelView.cs" Link="ImageChannelView.cs" />
     <Compile Include="..\Services\HashService.cs" Link="HashService.cs" />
     <Compile Include="..\Helpers\RecentTags.cs" Link="RecentTags.cs" />
     <Compile Include="..\Helpers\DismissedPromptTokens.cs" Link="DismissedPromptTokens.cs" />

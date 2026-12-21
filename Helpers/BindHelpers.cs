@@ -55,6 +55,22 @@ public static class BindHelpers
             ? style as Style
             : null;
 
+    public static Brush ChannelDropdownBackground(bool accent) =>
+        accent
+            ? new SolidColorBrush(Windows.UI.Color.FromArgb(0x33, 0x4C, 0xC2, 0xFF))
+            : (Application.Current?.Resources.TryGetValue("ControlFillColorDefaultBrush", out var fill) == true
+                ? fill as Brush
+                : null)
+              ?? new SolidColorBrush(Windows.UI.Color.FromArgb(0x00, 0, 0, 0));
+
+    public static Brush ChannelDropdownBorderBrush(bool accent) =>
+        accent
+            ? new SolidColorBrush(Windows.UI.Color.FromArgb(0xFF, 0x4C, 0xC2, 0xFF))
+            : (Application.Current?.Resources.TryGetValue("ControlStrokeColorDefaultBrush", out var stroke) == true
+                ? stroke as Brush
+                : null)
+              ?? new SolidColorBrush(Windows.UI.Color.FromArgb(0x33, 0xFF, 0xFF, 0xFF));
+
     public static string OrDash(string? value) =>
         string.IsNullOrWhiteSpace(value) ? "—" : value;
 
