@@ -67,21 +67,6 @@
                     Style="{StaticResource BodyTextBlockStyle}"
                     Text="Missing"
                     Visibility="{x:Bind helpers:BindHelpers.BoolToVisibility(Gallery.IsMissing), Mode=OneWay}" />
-                <Button
-                    x:Name="BtnGalleryWindowChannelPill"
-                    MinHeight="40"
-                    Margin="16,16,0,0"
-                    Padding="12,6"
-                    HorizontalAlignment="Left"
-                    VerticalAlignment="Top"
-                    AutomationProperties.AutomationId="BtnGalleryWindowChannelPill"
-                    AutomationProperties.Name="Channel view"
-                    Command="{x:Bind Gallery.ResetImageChannelToRgbCommand}"
-                    Style="{StaticResource AccentButtonStyle}"
-                    Visibility="{x:Bind helpers:BindHelpers.BoolToVisibility(Gallery.ShowChannelStatePill), Mode=OneWay}">
-                    <TextBlock Text="{x:Bind Gallery.ChannelStatePillText, Mode=OneWay}" />
-                </Button>
-
                 <!-- Toolbar + Details in one column: card is Grid row 1 (stable reopen dock). -->
                 <Grid
                     x:Name="GrdViewerLeftChrome"
@@ -93,6 +78,7 @@
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
                     <!-- Transparent host swallows taps/holds in toolbar bounds (gaps
                          must not toggle chrome or open the asset menu). Plate is
@@ -100,6 +86,7 @@
                          the toolbar pages; closed Details card is not hit-testable. -->
                     <Grid
                         x:Name="GrdViewerToolbar"
+                        Grid.Row="0"
                         Background="Transparent"
                         Holding="ViewerToolbar_Holding"
                         IsHoldingEnabled="True">
@@ -298,9 +285,23 @@
                         </Border>
                     </StackPanel>
                     </Grid>
+                    <Button
+                        x:Name="BtnGalleryWindowChannelPill"
+                        Grid.Row="1"
+                        Canvas.ZIndex="2"
+                        MinHeight="40"
+                        Padding="12,6"
+                        HorizontalAlignment="Left"
+                        AutomationProperties.AutomationId="BtnGalleryWindowChannelPill"
+                        AutomationProperties.Name="Channel view"
+                        Command="{x:Bind Gallery.ResetImageChannelToRgbCommand}"
+                        Style="{StaticResource AccentButtonStyle}"
+                        Visibility="{x:Bind helpers:BindHelpers.BoolToVisibility(Gallery.ShowChannelStatePill), Mode=OneWay}">
+                        <TextBlock Text="{x:Bind Gallery.ChannelStatePillText, Mode=OneWay}" />
+                    </Button>
                     <controls:ViewerDetailsCard
                         x:Name="CardViewerDetails"
-                        Grid.Row="1"
+                        Grid.Row="2"
                         Gallery="{x:Bind Gallery, Mode=OneWay}"
                         IsOpen="{x:Bind Gallery.ShowDetails, Mode=OneWay, FallbackValue=False}" />
                 </Grid>

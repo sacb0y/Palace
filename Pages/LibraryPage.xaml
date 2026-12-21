@@ -3478,20 +3478,6 @@
                         MediaAutomationId="MpeGalleryOverlay"
                         MeshAutomationId="BrdLibraryOverlayMesh"
                         Surface="{x:Bind ViewModel.OverlayGallery.Surface, Mode=OneWay}" />
-                    <Button
-                        x:Name="BtnGalleryChannelPill"
-                        MinHeight="40"
-                        Margin="16,16,0,0"
-                        Padding="12,6"
-                        HorizontalAlignment="Left"
-                        VerticalAlignment="Top"
-                        AutomationProperties.AutomationId="BtnGalleryChannelPill"
-                        AutomationProperties.Name="Channel view"
-                        Command="{x:Bind ViewModel.OverlayGallery.ResetImageChannelToRgbCommand, Mode=OneWay}"
-                        Style="{StaticResource AccentButtonStyle}"
-                        Visibility="{x:Bind helpers:BindHelpers.BoolToVisibility(ViewModel.OverlayGallery.ShowChannelStatePill), Mode=OneWay}">
-                        <TextBlock Text="{x:Bind ViewModel.OverlayGallery.ChannelStatePillText, Mode=OneWay}" />
-                    </Button>
                     <Grid
                         x:Name="GrdLibraryMeshStage"
                         AutomationProperties.AutomationId="GrdLibraryMeshStage"
@@ -3615,6 +3601,7 @@
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
                         <!-- Transparent host swallows taps/holds in toolbar bounds (gaps
                              must not toggle chrome or open the asset menu). Plate is
@@ -3622,6 +3609,7 @@
                              the toolbar pages; closed Details card is not hit-testable. -->
                         <Grid
                             x:Name="GrdViewerToolbar"
+                            Grid.Row="0"
                             Background="Transparent"
                             Holding="ViewerToolbar_Holding"
                             IsHoldingEnabled="True">
@@ -3753,9 +3741,23 @@
                             </Border>
                         </StackPanel>
                         </Grid>
+                        <Button
+                            x:Name="BtnGalleryChannelPill"
+                            Grid.Row="1"
+                            Canvas.ZIndex="2"
+                            MinHeight="40"
+                            Padding="12,6"
+                            HorizontalAlignment="Left"
+                            AutomationProperties.AutomationId="BtnGalleryChannelPill"
+                            AutomationProperties.Name="Channel view"
+                            Command="{x:Bind ViewModel.OverlayGallery.ResetImageChannelToRgbCommand, Mode=OneWay}"
+                            Style="{StaticResource AccentButtonStyle}"
+                            Visibility="{x:Bind helpers:BindHelpers.BoolToVisibility(ViewModel.OverlayGallery.ShowChannelStatePill), Mode=OneWay}">
+                            <TextBlock Text="{x:Bind ViewModel.OverlayGallery.ChannelStatePillText, Mode=OneWay}" />
+                        </Button>
                         <controls:ViewerDetailsCard
                             x:Name="CardViewerDetails"
-                            Grid.Row="1"
+                            Grid.Row="2"
                             Gallery="{x:Bind ViewModel.OverlayGallery, Mode=OneWay}"
                             IsOpen="{x:Bind ViewModel.OverlayGallery.ShowDetails, Mode=OneWay, FallbackValue=False}" />
                     </Grid>
