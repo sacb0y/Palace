@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using FluentIcons.Common;
 using FluentIcons.WinUI;
+using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
@@ -303,8 +304,7 @@ public sealed partial class GpuMosaicPanel : UserControl, IDisposable
             return;
         }
 
-        if (GpuMosaicScroll.IsTouchpadWheelDelta(delta)
-            || e.Pointer.PointerDeviceType == PointerDeviceType.Touch)
+        if (GpuMosaicScroll.IsTouchpadWheelDelta(delta))
         {
             CancelWheelAnimation();
             ApplyScrollOffset(_scrollY - delta);
