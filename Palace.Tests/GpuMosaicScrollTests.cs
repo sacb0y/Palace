@@ -71,6 +71,16 @@ public sealed class GpuMosaicScrollTests
     }
 
     [Fact]
+    public void Overlay_scroll_rail_matches_viewport_gutter_width()
+    {
+        const double width = 800;
+        const double rail = MosaicLayoutWidth.ViewportGutterDip;
+        Assert.False(GpuMosaicOverlayScrollBarIndicator.IsPointerInOverlayScrollRail(width - rail - 1, width));
+        Assert.True(GpuMosaicOverlayScrollBarIndicator.IsPointerInOverlayScrollRail(width - rail, width));
+        Assert.True(GpuMosaicOverlayScrollBarIndicator.IsPointerInOverlayScrollRail(width - 1, width));
+    }
+
+    [Fact]
     public void ScrGpuMosaic_starts_with_none_indicator_for_overlay_fade()
     {
         var xaml = File.ReadAllText(Path.Combine(RepoRoot(), "Pages", "LibraryPage.xaml"));

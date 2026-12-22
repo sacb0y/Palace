@@ -54,6 +54,7 @@ public sealed partial class GpuMosaicPanel : UserControl, IDisposable
     private bool _wheelAnimating;
     private DispatcherTimer? _scrollBarIndicatorHideTimer;
     private bool _scrollBarPointerOver;
+    private bool _scrollBarRailPointer;
 
     private const int SpiGetWheelScrollLines = 0x0068;
 
@@ -65,6 +66,7 @@ public sealed partial class GpuMosaicPanel : UserControl, IDisposable
         Unloaded += GpuMosaicPanel_Unloaded;
         SizeChanged += GpuMosaicPanel_SizeChanged;
         PointerWheelChanged += GpuMosaicPanel_PointerWheelChanged;
+        PointerEntered += GpuMosaicPanel_PointerEntered;
         PointerMoved += GpuMosaicPanel_PointerMoved;
         PointerExited += GpuMosaicPanel_PointerExited;
     }
@@ -227,6 +229,7 @@ public sealed partial class GpuMosaicPanel : UserControl, IDisposable
             StopScrollBarIndicatorHideTimer();
             _scrollBar.IndicatorMode = ScrollingIndicatorMode.None;
             _scrollBarPointerOver = false;
+            _scrollBarRailPointer = false;
             _scrollBarHooked = false;
         }
 
@@ -384,21 +387,35 @@ public sealed partial class GpuMosaicPanel : UserControl, IDisposable
         _ => GpuMosaicWheelDevice.Other,
     };
 
+    private void GpuMosaicPanel_PointerEntered(object sender, PointerRoutedEventArgs e)
+    {
+        UpdateOverlayScrollBarRailHover(e.GetCurrentPoint(this).Position);
+    }
+
     private void GpuMosaicPanel_PointerMoved(object sender, PointerRoutedEventArgs e)
     {
         var pt = e.GetCurrentPoint(this).Position;
-        var hit = GpuMosaicLayout.HitTest(_slots, pt.X, pt.Y + _scrollY);
-        if (hit == _hoverIndex)
-        {
-            return;
-        }
+        UpdateOverlayScrollBarRailHover(pt);
 
-        _hoverIndex = hit;
-        RequestDraw();
+        var hit = GpuMosaicLayout.HitTest(_slots, pt.X, pt.Y + _scrollY);
+        if (hit != _hoverIndex)
+        {
+            _hoverIndex = hit;
+            RequestDraw();
+        }
     }
 
     private void GpuMosaicPanel_PointerExited(object sender, PointerRoutedEventArgs e)
     {
+        if (_scrollBarRailPointer)
+        {
+            _scrollBarRailPointer = false;
+            if (!_scrollBarPointerOver)
+            {
+                ScheduleOverlayScrollBarHide();
+            }
+        }
+
         if (_hoverIndex < 0)
         {
             return;
@@ -406,6 +423,34 @@ public sealed partial class GpuMosaicPanel : UserControl, IDisposable
 
         _hoverIndex = -1;
         RequestDraw();
+    }
+
+    private void UpdateOverlayScrollBarRailHover(Windows.Foundation.Point pt)
+    {
+        if (_scrollBar is null || _scrollBar.Visibility != Visibility.Visible)
+        {
+            _scrollBarRailPointer = false;
+            return;
+        }
+
+        var inRail = GpuMosaicOverlayScrollBarIndicator.IsPointerInOverlayScrollRail(pt.X, ActualWidth);
+        if (inRail)
+        {
+            _scrollBarRailPointer = true;
+            RevealOverlayScrollBar();
+            return;
+        }
+
+        if (!_scrollBarRailPointer)
+        {
+            return;
+        }
+
+        _scrollBarRailPointer = false;
+        if (!_scrollBarPointerOver)
+        {
+            ScheduleOverlayScrollBarHide();
+        }
     }
 
     private void ScrMosaic_Scroll(object sender, ScrollEventArgs e)
@@ -417,13 +462,7 @@ public sealed partial class GpuMosaicPanel : UserControl, IDisposable
     private void ScrMosaic_PointerEntered(object sender, PointerRoutedEventArgs e)
     {
         _scrollBarPointerOver = true;
-        if (_scrollBar is null)
-        {
-            return;
-        }
-
-        _scrollBar.IndicatorMode = ScrollingIndicatorMode.MouseIndicator;
-        StopScrollBarIndicatorHideTimer();
+        RevealOverlayScrollBar();
     }
 
     private void ScrMosaic_PointerExited(object sender, PointerRoutedEventArgs e)
@@ -439,13 +478,27 @@ public sealed partial class GpuMosaicPanel : UserControl, IDisposable
             return;
         }
 
-        _scrollBar.IndicatorMode = ScrollingIndicatorMode.MouseIndicator;
+        RevealOverlayScrollBar();
         ScheduleOverlayScrollBarHide();
+    }
+
+    private void RevealOverlayScrollBar()
+    {
+        if (_scrollBar is null || _scrollBar.Visibility != Visibility.Visible)
+        {
+            return;
+        }
+
+        _scrollBar.IndicatorMode = ScrollingIndicatorMode.MouseIndicator;
+        StopScrollBarIndicatorHideTimer();
     }
 
     private void ScheduleOverlayScrollBarHide()
     {
-        if (_scrollBar is null || _scrollBar.Visibility != Visibility.Visible || _scrollBarPointerOver)
+        if (_scrollBar is null
+            || _scrollBar.Visibility != Visibility.Visible
+            || _scrollBarPointerOver
+            || _scrollBarRailPointer)
         {
             return;
         }
