@@ -163,6 +163,7 @@
     <Compile Include="..\Helpers\GpuMosaicLayout.cs" Link="GpuMosaicLayout.cs" />
     <Compile Include="..\Helpers\GpuMosaicScrollAnchor.cs" Link="GpuMosaicScrollAnchor.cs" />
     <Compile Include="..\Helpers\GpuMosaicScroll.cs" Link="GpuMosaicScroll.cs" />
+    <Compile Include="..\Helpers\GpuMosaicWheelDevice.cs" Link="GpuMosaicWheelDevice.cs" />
     <Compile Include="..\Helpers\GpuMosaicPlaceholder.cs" Link="GpuMosaicPlaceholder.cs" />
     <Compile Include="..\Helpers\GpuMosaicAtlasLru.cs" Link="GpuMosaicAtlasLru.cs" />
     <Compile Include="..\Helpers\GpuMosaicEnsurePolicy.cs" Link="GpuMosaicEnsurePolicy.cs" />

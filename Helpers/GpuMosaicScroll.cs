@@ -35,6 +35,24 @@ public static class GpuMosaicScroll
     public static bool IsTouchpadWheelDelta(int mouseWheelDelta) =>
         mouseWheelDelta != 0 && mouseWheelDelta % WheelDeltaUnit != 0;
 
+    /// <summary>WinUI-free touchpad path: Touchpad type, or non-120 mouse deltas as fallback (never Touch).</summary>
+    public static bool IsTouchpadScroll(GpuMosaicWheelDevice device, int mouseWheelDelta)
+    {
+        if (device == GpuMosaicWheelDevice.Touchpad)
+        {
+            return true;
+        }
+
+        if (device == GpuMosaicWheelDevice.Touch)
+        {
+            return false;
+        }
+
+        return device == GpuMosaicWheelDevice.Mouse && IsTouchpadWheelDelta(mouseWheelDelta);
+    }
+
+    public static int NormalizeWheelScrollLines(int rawLines) => rawLines == 0 ? 3 : rawLines;
+
     public static int MouseWheelNotches(int mouseWheelDelta)
     {
         if (mouseWheelDelta == 0)

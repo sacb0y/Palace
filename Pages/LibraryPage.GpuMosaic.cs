@@ -63,6 +63,7 @@ public sealed partial class LibraryPage
             GrdAssets.Visibility = Visibility.Collapsed;
             GpuMosaic.UpdateLayout();
             GpuMosaic.SetItems(ViewModel.Assets, ViewModel.MosaicRowHeight);
+            GpuMosaic.AttachScrollBar(ScrGpuMosaic);
             if (!GpuMosaic.TryStart())
             {
                 _gpuHost.NotifyGpuFailed();
@@ -178,6 +179,8 @@ public sealed partial class LibraryPage
         var anchor = CaptureMosaicAnchor();
         _gpuHost.NotifyGpuFailed();
         GpuMosaic.Visibility = Visibility.Collapsed;
+        ScrGpuMosaic.Visibility = Visibility.Collapsed;
+        GpuMosaic.DetachScrollBar();
         GrdAssets.Visibility = ViewModel.ShowRejectedEmpty
             ? Visibility.Collapsed
             : Visibility.Visible;

@@ -11,6 +11,19 @@ public sealed class GpuMosaicScrollTests
         Assert.Equal(48, GpuMosaicScroll.MouseNotchStepDip(wheelScrollLines: 3, viewportHeight: 600));
         Assert.Equal(16, GpuMosaicScroll.MouseNotchStepDip(wheelScrollLines: 1, viewportHeight: 600));
         Assert.Equal(400, GpuMosaicScroll.MouseNotchStepDip(wheelScrollLines: -1, viewportHeight: 400));
+        Assert.Equal(48, GpuMosaicScroll.MouseNotchStepDip(
+            GpuMosaicScroll.NormalizeWheelScrollLines(0),
+            viewportHeight: 600));
+    }
+
+    [Fact]
+    public void Touchpad_scroll_uses_touchpad_device_not_touch()
+    {
+        Assert.True(GpuMosaicScroll.IsTouchpadScroll(GpuMosaicWheelDevice.Touchpad, mouseWheelDelta: 120));
+        Assert.False(GpuMosaicScroll.IsTouchpadScroll(GpuMosaicWheelDevice.Touch, mouseWheelDelta: 53));
+        Assert.True(GpuMosaicScroll.IsTouchpadScroll(GpuMosaicWheelDevice.Mouse, mouseWheelDelta: 53));
+        Assert.False(GpuMosaicScroll.IsTouchpadScroll(GpuMosaicWheelDevice.Mouse, mouseWheelDelta: 120));
+        Assert.Equal(3, GpuMosaicScroll.NormalizeWheelScrollLines(0));
     }
 
     [Fact]
@@ -24,14 +37,17 @@ public sealed class GpuMosaicScrollTests
     }
 
     [Fact]
-    public void Wheel_animation_ease_out_and_instant_when_disabled()
+    public void Wheel_animation_matches_ease_out_cubic_at_50_and_100_ms()
     {
         const double from = 100;
         const double to = 148;
-        var mid = GpuMosaicScroll.AnimatedOffset(from, to, elapsedMs: 100, animationsEnabled: true);
-        Assert.True(mid > from && mid < to);
-        Assert.True(mid - from > (to - from) * 0.4);
+        var span = to - from;
 
+        var expected50 = from + span * GpuMosaicPlaceholder.EaseOutCubic(50 / (double)GpuMosaicScroll.WheelAnimationMs);
+        var expected100 = from + span * GpuMosaicPlaceholder.EaseOutCubic(100 / (double)GpuMosaicScroll.WheelAnimationMs);
+
+        Assert.Equal(expected50, GpuMosaicScroll.AnimatedOffset(from, to, elapsedMs: 50, animationsEnabled: true), 6);
+        Assert.Equal(expected100, GpuMosaicScroll.AnimatedOffset(from, to, elapsedMs: 100, animationsEnabled: true), 6);
         Assert.Equal(to, GpuMosaicScroll.AnimatedOffset(from, to, elapsedMs: 199, animationsEnabled: true), 3);
         Assert.Equal(to, GpuMosaicScroll.AnimatedOffset(from, to, elapsedMs: 50, animationsEnabled: false));
     }
