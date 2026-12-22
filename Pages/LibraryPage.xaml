@@ -2366,7 +2366,7 @@
                     HorizontalAlignment="Right"
                     VerticalAlignment="Stretch"
                     AutomationProperties.AutomationId="ScrGpuMosaic"
-                    IndicatorMode="MouseIndicator"
+                    IndicatorMode="None"
                     Orientation="Vertical"
                     Visibility="Collapsed" />
             </Grid>

@@ -65,10 +65,38 @@ public sealed class GpuMosaicScrollTests
     }
 
     [Fact]
+    public void Overlay_scrollbar_mouse_hide_delay_matches_items_view_host()
+    {
+        Assert.Equal(900, GpuMosaicOverlayScrollBarIndicator.MouseHideDelayMs);
+    }
+
+    [Fact]
+    public void ScrGpuMosaic_starts_with_none_indicator_for_overlay_fade()
+    {
+        var xaml = File.ReadAllText(Path.Combine(RepoRoot(), "Pages", "LibraryPage.xaml"));
+        var idx = xaml.IndexOf("x:Name=\"ScrGpuMosaic\"", StringComparison.Ordinal);
+        Assert.True(idx >= 0);
+        var slice = xaml.AsSpan(idx, Math.Min(400, xaml.Length - idx)).ToString();
+        Assert.Contains("IndicatorMode=\"None\"", slice, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Scroll_bar_value_clamps_to_range()
     {
         Assert.Equal(5, GpuMosaicScroll.ScrollBarValue(5, minimum: 0, maximum: 200));
         Assert.Equal(200, GpuMosaicScroll.ScrollBarValue(500, minimum: 0, maximum: 200));
         Assert.Equal(0, GpuMosaicScroll.ScrollBarValue(-3, minimum: 0, maximum: 200));
+    }
+
+    private static string RepoRoot()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "Palace.csproj")))
+        {
+            dir = dir.Parent;
+        }
+
+        return dir?.FullName
+            ?? throw new DirectoryNotFoundException("Palace.csproj not found above the test output");
     }
 }

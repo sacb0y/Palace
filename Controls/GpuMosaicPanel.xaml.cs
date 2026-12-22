@@ -52,6 +52,8 @@ public sealed partial class GpuMosaicPanel : UserControl, IDisposable
     private double _wheelAnimStartOffset;
     private double _wheelTargetOffset;
     private bool _wheelAnimating;
+    private DispatcherTimer? _scrollBarIndicatorHideTimer;
+    private bool _scrollBarPointerOver;
 
     private const int SpiGetWheelScrollLines = 0x0068;
 
@@ -202,6 +204,9 @@ public sealed partial class GpuMosaicPanel : UserControl, IDisposable
         _scrollBar.Scroll += ScrMosaic_Scroll;
         _scrollBarWheelHandler = ScrMosaic_PointerWheelChanged;
         _scrollBar.AddHandler(UIElement.PointerWheelChangedEvent, _scrollBarWheelHandler, handledEventsToo: true);
+        _scrollBar.PointerEntered += ScrMosaic_PointerEntered;
+        _scrollBar.PointerExited += ScrMosaic_PointerExited;
+        _scrollBar.IndicatorMode = ScrollingIndicatorMode.None;
         _scrollBarHooked = true;
         SyncScrollBar();
     }
@@ -217,6 +222,11 @@ public sealed partial class GpuMosaicPanel : UserControl, IDisposable
                 _scrollBarWheelHandler = null;
             }
 
+            _scrollBar.PointerEntered -= ScrMosaic_PointerEntered;
+            _scrollBar.PointerExited -= ScrMosaic_PointerExited;
+            StopScrollBarIndicatorHideTimer();
+            _scrollBar.IndicatorMode = ScrollingIndicatorMode.None;
+            _scrollBarPointerOver = false;
             _scrollBarHooked = false;
         }
 
@@ -233,6 +243,7 @@ public sealed partial class GpuMosaicPanel : UserControl, IDisposable
     {
         _scrollY = ClampScroll(offset);
         SyncScrollBar();
+        NotifyOverlayScrollBarActivity();
         RequestDraw();
         ViewportChanged?.Invoke(this, EventArgs.Empty);
     }
@@ -401,6 +412,74 @@ public sealed partial class GpuMosaicPanel : UserControl, IDisposable
     {
         CancelWheelAnimation();
         ApplyScrollOffset(e.NewValue);
+    }
+
+    private void ScrMosaic_PointerEntered(object sender, PointerRoutedEventArgs e)
+    {
+        _scrollBarPointerOver = true;
+        if (_scrollBar is null)
+        {
+            return;
+        }
+
+        _scrollBar.IndicatorMode = ScrollingIndicatorMode.MouseIndicator;
+        StopScrollBarIndicatorHideTimer();
+    }
+
+    private void ScrMosaic_PointerExited(object sender, PointerRoutedEventArgs e)
+    {
+        _scrollBarPointerOver = false;
+        ScheduleOverlayScrollBarHide();
+    }
+
+    private void NotifyOverlayScrollBarActivity()
+    {
+        if (_scrollBar is null || _scrollBar.Visibility != Visibility.Visible)
+        {
+            return;
+        }
+
+        _scrollBar.IndicatorMode = ScrollingIndicatorMode.MouseIndicator;
+        ScheduleOverlayScrollBarHide();
+    }
+
+    private void ScheduleOverlayScrollBarHide()
+    {
+        if (_scrollBar is null || _scrollBar.Visibility != Visibility.Visible || _scrollBarPointerOver)
+        {
+            return;
+        }
+
+        _scrollBarIndicatorHideTimer ??= new DispatcherTimer
+        {
+            Interval = TimeSpan.FromMilliseconds(GpuMosaicOverlayScrollBarIndicator.MouseHideDelayMs),
+        };
+        _scrollBarIndicatorHideTimer.Tick -= ScrollBarIndicatorHideTimer_Tick;
+        _scrollBarIndicatorHideTimer.Tick += ScrollBarIndicatorHideTimer_Tick;
+        _scrollBarIndicatorHideTimer.Stop();
+        _scrollBarIndicatorHideTimer.Start();
+    }
+
+    private void StopScrollBarIndicatorHideTimer()
+    {
+        if (_scrollBarIndicatorHideTimer is null)
+        {
+            return;
+        }
+
+        _scrollBarIndicatorHideTimer.Tick -= ScrollBarIndicatorHideTimer_Tick;
+        _scrollBarIndicatorHideTimer.Stop();
+    }
+
+    private void ScrollBarIndicatorHideTimer_Tick(object? sender, object e)
+    {
+        StopScrollBarIndicatorHideTimer();
+        if (_scrollBar is null || _scrollBar.Visibility != Visibility.Visible || _scrollBarPointerOver)
+        {
+            return;
+        }
+
+        _scrollBar.IndicatorMode = ScrollingIndicatorMode.None;
     }
 
     private void FadeTimer_Tick(object? sender, object e) => RequestDraw();
@@ -619,7 +698,13 @@ public sealed partial class GpuMosaicPanel : UserControl, IDisposable
                 SystemAnimationsEnabled())
             : _scrollY;
         _scrollBar.Value = GpuMosaicScroll.ScrollBarValue(display, 0, maximum);
-        _scrollBar.Visibility = _extent > ViewportHeight + 1 ? Visibility.Visible : Visibility.Collapsed;
+        var showBar = _extent > ViewportHeight + 1;
+        _scrollBar.Visibility = showBar ? Visibility.Visible : Visibility.Collapsed;
+        if (!showBar)
+        {
+            StopScrollBarIndicatorHideTimer();
+            _scrollBar.IndicatorMode = ScrollingIndicatorMode.None;
+        }
     }
 
     private double ClampScroll(double offset)
@@ -1167,6 +1252,7 @@ public sealed partial class GpuMosaicPanel : UserControl, IDisposable
         _wheelTargetOffset = ClampScroll(_wheelTargetOffset + jump);
         _wheelAnimStartMs = now;
         SyncScrollBar();
+        NotifyOverlayScrollBarActivity();
         _dirty = true;
         HookRendering();
     }
@@ -1193,6 +1279,7 @@ public sealed partial class GpuMosaicPanel : UserControl, IDisposable
             animationsEnabled: true);
         _scrollY = next;
         SyncScrollBar();
+        NotifyOverlayScrollBarActivity();
         _dirty = true;
         ViewportChanged?.Invoke(this, EventArgs.Empty);
 
