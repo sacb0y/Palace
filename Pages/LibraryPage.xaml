@@ -2362,7 +2362,6 @@
                 </Border>
                 <ScrollBar
                     x:Name="ScrGpuMosaic"
-                    Panel.ZIndex="2"
                     Width="16"
                     HorizontalAlignment="Right"
                     VerticalAlignment="Stretch"
