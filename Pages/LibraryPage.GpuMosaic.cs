@@ -19,6 +19,7 @@ public sealed partial class LibraryPage
             return;
         }
 
+        GpuMosaic.AttachScrollBar(ScrGpuMosaic);
         GpuMosaic.HeaderInvoked += GpuMosaic_HeaderInvoked;
         GpuMosaic.HeaderCollapseToggled += GpuMosaic_HeaderCollapseToggled;
         GpuMosaic.ViewportChanged += GpuMosaic_ViewportChanged;
@@ -33,6 +34,7 @@ public sealed partial class LibraryPage
             return;
         }
 
+        GpuMosaic.DetachScrollBar();
         GpuMosaic.HeaderInvoked -= GpuMosaic_HeaderInvoked;
         GpuMosaic.HeaderCollapseToggled -= GpuMosaic_HeaderCollapseToggled;
         GpuMosaic.ViewportChanged -= GpuMosaic_ViewportChanged;
@@ -74,6 +76,7 @@ public sealed partial class LibraryPage
         if (!_gpuHost.UseGpuHost)
         {
             GpuMosaic.Visibility = Visibility.Collapsed;
+            ScrGpuMosaic.Visibility = Visibility.Collapsed;
             GrdAssets.Visibility = ViewModel.ShowRejectedEmpty
                 ? Visibility.Collapsed
                 : Visibility.Visible;

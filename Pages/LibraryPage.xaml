@@ -2360,6 +2360,16 @@
                         </ToggleButton>
                     </Grid>
                 </Border>
+                <ScrollBar
+                    x:Name="ScrGpuMosaic"
+                    Panel.ZIndex="2"
+                    Width="16"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Stretch"
+                    AutomationProperties.AutomationId="ScrGpuMosaic"
+                    IndicatorMode="MouseIndicator"
+                    Orientation="Vertical"
+                    Visibility="Collapsed" />
             </Grid>
         </Grid>
 

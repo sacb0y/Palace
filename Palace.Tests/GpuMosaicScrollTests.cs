@@ -1,0 +1,59 @@
+using Palace.Helpers;
+using Xunit;
+
+namespace Palace.Tests;
+
+public sealed class GpuMosaicScrollTests
+{
+    [Fact]
+    public void Mouse_notch_step_matches_lines_times_line_height()
+    {
+        Assert.Equal(48, GpuMosaicScroll.MouseNotchStepDip(wheelScrollLines: 3, viewportHeight: 600));
+        Assert.Equal(16, GpuMosaicScroll.MouseNotchStepDip(wheelScrollLines: 1, viewportHeight: 600));
+        Assert.Equal(400, GpuMosaicScroll.MouseNotchStepDip(wheelScrollLines: -1, viewportHeight: 400));
+    }
+
+    [Fact]
+    public void Touchpad_delta_detects_non_wheel_units()
+    {
+        Assert.False(GpuMosaicScroll.IsTouchpadWheelDelta(0));
+        Assert.False(GpuMosaicScroll.IsTouchpadWheelDelta(120));
+        Assert.False(GpuMosaicScroll.IsTouchpadWheelDelta(-240));
+        Assert.True(GpuMosaicScroll.IsTouchpadWheelDelta(53));
+        Assert.True(GpuMosaicScroll.IsTouchpadWheelDelta(-37));
+    }
+
+    [Fact]
+    public void Wheel_animation_ease_out_and_instant_when_disabled()
+    {
+        const double from = 100;
+        const double to = 148;
+        var mid = GpuMosaicScroll.AnimatedOffset(from, to, elapsedMs: 100, animationsEnabled: true);
+        Assert.True(mid > from && mid < to);
+        Assert.True(mid - from > (to - from) * 0.4);
+
+        Assert.Equal(to, GpuMosaicScroll.AnimatedOffset(from, to, elapsedMs: 199, animationsEnabled: true), 3);
+        Assert.Equal(to, GpuMosaicScroll.AnimatedOffset(from, to, elapsedMs: 50, animationsEnabled: false));
+    }
+
+    [Fact]
+    public void Chained_notch_target_clamps_to_extent()
+    {
+        var step = GpuMosaicScroll.MouseNotchOffsetDelta(120, wheelScrollLines: 3, viewportHeight: 300);
+        Assert.Equal(-48, step, 3);
+
+        var offset = GpuMosaicScroll.ClampOffset(20 + step, viewportHeight: 300, extentHeight: 500);
+        Assert.Equal(0, offset);
+
+        var max = GpuMosaicScroll.ClampOffset(900, viewportHeight: 300, extentHeight: 500);
+        Assert.Equal(200, max, 3);
+    }
+
+    [Fact]
+    public void Scroll_bar_value_clamps_to_range()
+    {
+        Assert.Equal(5, GpuMosaicScroll.ScrollBarValue(5, minimum: 0, maximum: 200));
+        Assert.Equal(200, GpuMosaicScroll.ScrollBarValue(500, minimum: 0, maximum: 200));
+        Assert.Equal(0, GpuMosaicScroll.ScrollBarValue(-3, minimum: 0, maximum: 200));
+    }
+}
