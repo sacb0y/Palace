@@ -11,9 +11,9 @@ public sealed class GpuMosaicScrollTests
         Assert.Equal(48, GpuMosaicScroll.MouseNotchStepDip(wheelScrollLines: 3, viewportHeight: 600));
         Assert.Equal(16, GpuMosaicScroll.MouseNotchStepDip(wheelScrollLines: 1, viewportHeight: 600));
         Assert.Equal(400, GpuMosaicScroll.MouseNotchStepDip(wheelScrollLines: -1, viewportHeight: 400));
-        Assert.Equal(48, GpuMosaicScroll.MouseNotchStepDip(
-            GpuMosaicScroll.NormalizeWheelScrollLines(0),
-            viewportHeight: 600));
+        Assert.Equal(0, GpuMosaicScroll.MouseNotchStepDip(wheelScrollLines: 0, viewportHeight: 600));
+        Assert.Equal(0, GpuMosaicScroll.MouseNotchOffsetDelta(120, wheelScrollLines: 0, viewportHeight: 600));
+        Assert.Equal(3, GpuMosaicScroll.WheelScrollLinesWhenSpiUnavailable);
     }
 
     [Fact]
@@ -23,7 +23,6 @@ public sealed class GpuMosaicScrollTests
         Assert.False(GpuMosaicScroll.IsTouchpadScroll(GpuMosaicWheelDevice.Touch, mouseWheelDelta: 53));
         Assert.True(GpuMosaicScroll.IsTouchpadScroll(GpuMosaicWheelDevice.Mouse, mouseWheelDelta: 53));
         Assert.False(GpuMosaicScroll.IsTouchpadScroll(GpuMosaicWheelDevice.Mouse, mouseWheelDelta: 120));
-        Assert.Equal(3, GpuMosaicScroll.NormalizeWheelScrollLines(0));
     }
 
     [Fact]

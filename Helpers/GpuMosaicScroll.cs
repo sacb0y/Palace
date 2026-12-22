@@ -11,8 +11,15 @@ public static class GpuMosaicScroll
     public const int WheelLineHeightDip = 16;
 
     /// <summary>Negative <paramref name="wheelScrollLines"/> means one viewport per notch (Windows SPI).</summary>
+    public const int WheelScrollLinesWhenSpiUnavailable = 3;
+
     public static double MouseNotchStepDip(int wheelScrollLines, double viewportHeight)
     {
+        if (wheelScrollLines == 0)
+        {
+            return 0;
+        }
+
         if (wheelScrollLines < 0)
         {
             return Math.Max(1, viewportHeight);
@@ -24,6 +31,11 @@ public static class GpuMosaicScroll
 
     public static double SmallChangeDip(int wheelScrollLines)
     {
+        if (wheelScrollLines == 0)
+        {
+            return 0;
+        }
+
         if (wheelScrollLines < 0)
         {
             return WheelLineHeightDip;
@@ -50,8 +62,6 @@ public static class GpuMosaicScroll
 
         return device == GpuMosaicWheelDevice.Mouse && IsTouchpadWheelDelta(mouseWheelDelta);
     }
-
-    public static int NormalizeWheelScrollLines(int rawLines) => rawLines == 0 ? 3 : rawLines;
 
     public static int MouseWheelNotches(int mouseWheelDelta)
     {

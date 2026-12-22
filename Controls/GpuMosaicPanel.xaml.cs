@@ -1099,20 +1099,8 @@ public sealed partial class GpuMosaicPanel : UserControl, IDisposable
         _animationsEnabled = null;
     }
 
-    private void UiSettings_AnimationsEnabledChanged(UISettings sender, object args)
-    {
+    private void UiSettings_AnimationsEnabledChanged(UISettings sender, object args) =>
         _animationsEnabled = sender.AnimationsEnabled;
-        if (sender.AnimationsEnabled || !_wheelAnimating)
-        {
-            return;
-        }
-
-        _scrollY = _wheelTargetOffset;
-        _wheelAnimating = false;
-        SyncScrollBar();
-        RequestDraw();
-        ViewportChanged?.Invoke(this, EventArgs.Empty);
-    }
 
     private bool SystemAnimationsEnabled()
     {
@@ -1139,14 +1127,14 @@ public sealed partial class GpuMosaicPanel : UserControl, IDisposable
             if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows)
                 && SystemParametersInfo(SpiGetWheelScrollLines, 0, ref lines, 0))
             {
-                return GpuMosaicScroll.NormalizeWheelScrollLines(lines);
+                return lines;
             }
         }
         catch
         {
         }
 
-        return GpuMosaicScroll.NormalizeWheelScrollLines(0);
+        return GpuMosaicScroll.WheelScrollLinesWhenSpiUnavailable;
     }
 
     private void ContinueWheelAnimation(int delta)
@@ -1185,7 +1173,19 @@ public sealed partial class GpuMosaicPanel : UserControl, IDisposable
 
     private void TickWheelAnimation()
     {
+        var animationsEnabled = SystemAnimationsEnabled();
         var elapsed = NowMs() - _wheelAnimStartMs;
+
+        if (!animationsEnabled)
+        {
+            _scrollY = _wheelTargetOffset;
+            _wheelAnimating = false;
+            SyncScrollBar();
+            _dirty = true;
+            ViewportChanged?.Invoke(this, EventArgs.Empty);
+            return;
+        }
+
         var next = GpuMosaicScroll.AnimatedOffset(
             _wheelAnimStartOffset,
             _wheelTargetOffset,
@@ -1222,7 +1222,7 @@ public sealed partial class GpuMosaicPanel : UserControl, IDisposable
             _wheelAnimStartOffset,
             _wheelTargetOffset,
             elapsed,
-            SystemAnimationsEnabled());
+            animationsEnabled: true);
         _wheelAnimating = false;
         _wheelTargetOffset = _scrollY;
     }
