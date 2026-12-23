@@ -108,7 +108,9 @@ public sealed class MeshNavigationTests
 
         var applied = new MeshCamera();
         applied.Frame(-1, 0, -1, 1, 2, 1, resetOrientation: false);
-        applied.ApplySnapshot(state.PendingHandoff!, resetOrientation: false);
+        var pending = state.PendingHandoff;
+        Assert.NotNull(pending);
+        applied.ApplySnapshot(pending, resetOrientation: false);
         Assert.Equal(snap.YawDeg, applied.YawDeg, 2);
         Assert.Equal(snap.PitchDeg, applied.PitchDeg, 2);
     }
