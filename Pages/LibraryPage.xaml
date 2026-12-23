@@ -3549,7 +3549,7 @@
                             BorderThickness="1"
                             CornerRadius="{StaticResource OverlayCornerRadius}"
                             IsHitTestVisible="False" />
-                        <StackPanel Padding="6,4" Orientation="Horizontal" Spacing="8">
+                        <controls:WrapStackPanel Padding="6,4" Spacing="8">
                             <ToggleButton
                                 x:Name="BtnGalleryImageInfo"
                                 Padding="8,4"
@@ -3802,7 +3802,7 @@
                                         Text="HDR" />
                                 </StackPanel>
                             </Border>
-                        </StackPanel>
+                        </controls:WrapStackPanel>
                         </Grid>
                         <Button
                             x:Name="BtnGalleryChannelPill"
@@ -3824,8 +3824,16 @@
                             Gallery="{x:Bind ViewModel.OverlayGallery, Mode=OneWay}"
                             IsOpen="{x:Bind ViewModel.OverlayGallery.ShowDetails, Mode=OneWay, FallbackValue=False}" />
                     </Grid>
+                    <controls:MeshMaterialsPanel
+                        x:Name="PnlOverlayMeshMaterials"
+                        Canvas.ZIndex="2"
+                        Margin="0,64,16,40"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Stretch"
+                        Visibility="Collapsed" />
                     <Grid
                         x:Name="GrdViewerOverlayNav"
+                        Canvas.ZIndex="3"
                         AutomationProperties.AutomationId="GrdViewerOverlayNav">
                         <Button
                             x:Name="BtnGalleryPrev"
@@ -3855,13 +3863,6 @@
                             Visibility="{x:Bind helpers:BindHelpers.InvertBoolToVisibility(ViewModel.IsReviewMode), Mode=OneWay}">
                             <ic:FluentIcon Icon="ChevronRight" IconSize="Size16" IconVariant="Regular" />
                         </Button>
-                        <controls:MeshMaterialsPanel
-                            x:Name="PnlOverlayMeshMaterials"
-                            Canvas.ZIndex="2"
-                            Margin="0,64,16,40"
-                            HorizontalAlignment="Right"
-                            VerticalAlignment="Stretch"
-                            Visibility="Collapsed" />
                         <StackPanel
                             Margin="0,16,16,0"
                             HorizontalAlignment="Right"

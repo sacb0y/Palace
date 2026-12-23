@@ -31,6 +31,8 @@ public sealed partial class LibraryPage
         PnlOverlayMeshMaterials.CloseRequested += CloseOverlayMeshMaterials;
         PnlOverlayMeshMaterials.Notify += OnOverlayMeshMaterialsNotify;
         MeshNavigationSettings.Changed += OnMeshNavigationSettingsChanged;
+        GrdGalleryOverlay.SizeChanged += OverlayGallery_SizeChanged;
+        SyncOverlayToolbarMaxWidth();
         if (App.Window is { } window)
         {
             PnlOverlayMeshMaterials.OwnerHwnd = WindowNative.GetWindowHandle(window);
@@ -55,7 +57,22 @@ public sealed partial class LibraryPage
         PnlOverlayMeshMaterials.CloseRequested -= CloseOverlayMeshMaterials;
         PnlOverlayMeshMaterials.Notify -= OnOverlayMeshMaterialsNotify;
         MeshNavigationSettings.Changed -= OnMeshNavigationSettingsChanged;
+        GrdGalleryOverlay.SizeChanged -= OverlayGallery_SizeChanged;
         _meshOverlayHooked = false;
+    }
+
+    private void OverlayGallery_SizeChanged(object sender, SizeChangedEventArgs e) =>
+        SyncOverlayToolbarMaxWidth();
+
+    private void SyncOverlayToolbarMaxWidth()
+    {
+        var width = GrdGalleryOverlay.ActualWidth;
+        if (width <= 0)
+        {
+            return;
+        }
+
+        GrdViewerLeftChrome.MaxWidth = ViewerOverlayChrome.LeftChromeMaxWidth(width);
     }
 
     private void OnMeshNavigationSettingsChanged(object? sender, EventArgs e) =>
@@ -73,6 +90,7 @@ public sealed partial class LibraryPage
         }
 
         GalleryWindow.CloseAllMeshWindows();
+        SyncOverlayToolbarMaxWidth();
         var epoch = Interlocked.Increment(ref _overlayMeshEpoch);
         SrfViewer.Mesh.Visibility = Visibility.Visible;
         SrfViewer.Mesh.ShowModel(gallery!.CurrentPath, gallery.Current?.ThumbPath, gallery.Current?.Id);

@@ -18,6 +18,19 @@ public static class ViewerOverlayChrome
     public const double EdgeInsetDip = 16;
     public const double GlyphDip = 16;
 
+    /// <summary>
+    /// Overlay toolbar must stop before More + Close on the top-right.
+    /// Right stack margin 16 + More plate 40 + gap 8 + Close plate 36 + gap 8.
+    /// </summary>
+    public const double RightChromeReserveDip = EdgeInsetDip + NavPlateDip + 8 + ClosePlateDip + 8;
+
+    /// <summary>
+    /// Max width for the left overlay chrome so the toolbar cannot run under
+    /// More / Close or past the overlay edge.
+    /// </summary>
+    public static double LeftChromeMaxWidth(double overlayWidth, double leftMarginDip = EdgeInsetDip) =>
+        Math.Max(160, overlayWidth - leftMarginDip - RightChromeReserveDip);
+
     /// <summary>Rest plate fill alpha (#000).</summary>
     public const double PlateRestOpacity = 0.50;
 

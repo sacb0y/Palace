@@ -30,6 +30,23 @@ public sealed class ChipWrapTests
     }
 
     [Fact]
+    public void Overlay_mesh_toolbar_wraps_materials_when_the_row_exceeds_chrome_width()
+    {
+        // Info + Frame/Reset/Shading/Wireframe/Lighting/Background/Turntable + divider + Materials.
+        var sizes = new (double Width, double Height)[]
+        {
+            (72, 32), (80, 32), (80, 32), (96, 32), (108, 32),
+            (96, 32), (118, 32), (108, 32), (1, 20), (112, 32),
+        };
+        var available = ViewerOverlayChrome.LeftChromeMaxWidth(800);
+        Assert.True(ChipWrap.NaturalContentWidth(sizes, 8) > available);
+        var slots = ChipWrap.Layout(sizes, available, horizontalSpacing: 8, verticalSpacing: 8);
+        Assert.Equal(sizes.Length, slots.Count);
+        Assert.True(slots[^1].Y > 0, "Materials must wrap onto a fully visible row");
+        Assert.True(slots[^1].X + slots[^1].Width <= available);
+    }
+
+    [Fact]
     public void Layout_SevenChipsAt1000_IsOneRow()
     {
         // Wimbly wrap FAIL: 7 content-sized chips (~90×32) must pack on one row @ 1000 DIP.
