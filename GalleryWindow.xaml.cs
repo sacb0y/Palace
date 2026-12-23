@@ -63,6 +63,7 @@ public sealed partial class GalleryWindow : Window
         AppWindow.SetIcon("Assets/AppIcon.ico");
 
         var hwnd = Win32Interop.GetWindowFromWindowId(AppWindow.Id);
+        PnlMeshMaterials.OwnerHwnd = hwnd;
         var scale = GetDpiForWindow(hwnd) / 96.0;
         var desiredW = (int)(1280 * scale);
         var desiredH = (int)(840 * scale);
@@ -300,8 +301,10 @@ public sealed partial class GalleryWindow : Window
 
     private void OnMeshMaterialsChipRequested() => OpenMeshMaterials(focusMissing: true);
 
-    private void OnMeshMaterialsNotify(string message) =>
+    private void OnMeshMaterialsNotify(string message)
+    {
         Helpers.ErrorReporter.LogOnly("mesh-materials", new InvalidOperationException(message));
+    }
 
     private void ToggleMeshMaterials()
     {

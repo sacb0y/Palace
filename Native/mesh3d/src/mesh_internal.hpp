@@ -54,6 +54,7 @@ struct MeshDraw {
     int textureIndex = -1;
     int originalTextureIndex = -1;
     int materialIndex = -1;
+    float originalBaseColor[4] = {0.72f, 0.74f, 0.78f, 1.f};
 };
 
 struct MeshSlotCpu {
@@ -66,12 +67,16 @@ struct MeshSlotCpu {
     int height = 0;
     int textureIndex = -1;
     int originalTextureIndex = -1;
+    int originalResolved = 0;
+    int originalWidth = 0;
+    int originalHeight = 0;
     float baseColor[3] = {0.72f, 0.74f, 0.78f};
     std::string materialName;
     std::string meshNames;
     std::string slotKey;
     std::string originalPath;
     std::string resolvedPath;
+    std::string originalResolvedPath;
     std::string packing;
 };
 
@@ -145,6 +150,8 @@ bool MeshSlotGet(const MeshCpu& cpu, int index, pm3_material_slot* out);
 int MeshSlotThumb(const MeshCpu& cpu, int index, unsigned char* rgba, int rgbaBytes, int* width, int* height);
 bool MeshSetSlotTexture(MeshHost* host, int materialIndex, int channel, const char* utf8Path);
 bool MeshClearSlotTexture(MeshHost* host, int materialIndex, int channel);
+bool MeshSetParsedSlotTexture(MeshParsed* parsed, int materialIndex, int channel, const char* utf8Path);
+bool MeshClearParsedSlotTexture(MeshParsed* parsed, int materialIndex, int channel);
 bool MeshDeviceRemoved(MeshHost* host);
 void MeshUnbindAndIdle(MeshHost* host);
 bool MeshInitDevice(MeshHost* host, int prefer);

@@ -187,6 +187,12 @@ public static class MeshPresenterNative
     public static int ClearSlotTexture(nint host, int materialIndex, int channel) =>
         pm3_clear_slot_texture(host, materialIndex, channel);
 
+    public static int SetParsedSlotTexture(nint parsed, int materialIndex, int channel, string path) =>
+        pm3_parsed_set_slot_texture(parsed, materialIndex, channel, path);
+
+    public static int ClearParsedSlotTexture(nint parsed, int materialIndex, int channel) =>
+        pm3_parsed_clear_slot_texture(parsed, materialIndex, channel);
+
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Ansi)]
     public struct MeshInfo
     {
@@ -378,4 +384,10 @@ public static class MeshPresenterNative
 
     [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
     private static extern int pm3_clear_slot_texture(nint host, int materialIndex, int channel);
+
+    [DllImport(Lib, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
+    private static extern int pm3_parsed_set_slot_texture(nint parsed, int materialIndex, int channel, [MarshalAs(UnmanagedType.LPUTF8Str)] string path);
+
+    [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+    private static extern int pm3_parsed_clear_slot_texture(nint parsed, int materialIndex, int channel);
 }

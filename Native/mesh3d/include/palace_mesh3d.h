@@ -152,6 +152,9 @@ PM3_API int pm3_host_slot_thumb(void* host, int index, unsigned char* rgba, int 
  * store the assignment on the CPU mesh for later. */
 PM3_API int pm3_set_slot_texture(void* host, int material_index, int channel, const char* utf8_path);
 PM3_API int pm3_clear_slot_texture(void* host, int material_index, int channel);
+/* Same CPU swap on a parsed mesh, for tests that have no GPU host. */
+PM3_API int pm3_parsed_set_slot_texture(void* parsed, int material_index, int channel, const char* utf8_path);
+PM3_API int pm3_parsed_clear_slot_texture(void* parsed, int material_index, int channel);
 
 #ifdef __cplusplus
 }

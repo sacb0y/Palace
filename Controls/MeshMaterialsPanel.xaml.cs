@@ -28,6 +28,7 @@ public sealed partial class MeshMaterialsPanel : UserControl
 
     public event Action? CloseRequested;
     public event Action<string>? Notify;
+    public nint OwnerHwnd { get; set; }
 
     public async Task BindAsync(SmoothMeshSurface mesh, string? assetId, string? modelPath)
     {
@@ -48,19 +49,9 @@ public sealed partial class MeshMaterialsPanel : UserControl
 
         var epoch = _mesh.LoadEpoch;
         var assetId = _assetId;
-        if (!string.IsNullOrWhiteSpace(assetId))
+        if (!_mesh.SlotsReady)
         {
-            await _mesh.ApplyDefaultOverridesAsync();
-            if (!MeshMaterialCatalog.ApplyStillCurrent(
-                    epoch,
-                    _mesh.LoadEpoch,
-                    assetId,
-                    _mesh.AssetId,
-                    _mesh.NativeHost != 0)
-                || !string.Equals(assetId, _assetId, StringComparison.Ordinal))
-            {
-                return;
-            }
+            return;
         }
 
         var native = _mesh.ListMaterialSlots();
@@ -69,13 +60,7 @@ public sealed partial class MeshMaterialsPanel : UserControl
         if (!string.IsNullOrWhiteSpace(assetId))
         {
             overrides = await AppServices.Catalog.GetMeshMaterialOverridesAsync(assetId);
-            if (!MeshMaterialCatalog.ApplyStillCurrent(
-                    epoch,
-                    _mesh.LoadEpoch,
-                    assetId,
-                    _mesh.AssetId,
-                    _mesh.NativeHost != 0)
-                || !string.Equals(assetId, _assetId, StringComparison.Ordinal))
+            if (!StillCurrent(epoch, assetId))
             {
                 return;
             }
@@ -363,69 +348,63 @@ public sealed partial class MeshMaterialsPanel : UserControl
 
     private async void Browse_Click(object sender, RoutedEventArgs e)
     {
-        var slot = SlotFrom(sender);
-        if (slot is null)
-        {
-            return;
-        }
-
-        var picker = new FileOpenPicker { SuggestedStartLocation = PickerLocationId.ComputerFolder };
-        foreach (var ext in MeshMaterialCatalog.ImageExtensions)
-        {
-            picker.FileTypeFilter.Add(ext);
-        }
-
-        var hwnd = App.WindowHandle;
-        if (XamlRoot is not null)
-        {
-            hwnd = InitializeHandle();
-        }
-
-        InitializeWithWindow.Initialize(picker, hwnd);
-        var file = await picker.PickSingleFileAsync();
-        if (file is not null)
-        {
-            await AssignAsync(slot, file.Path);
-        }
-    }
-
-    private nint InitializeHandle()
-    {
         try
         {
-            var window = WindowFromXaml();
-            return window != 0 ? window : App.WindowHandle;
-        }
-        catch (Exception)
-        {
-            return App.WindowHandle;
-        }
-    }
+            var slot = SlotFrom(sender);
+            if (slot is null || !TryCapture(out var epoch, out var assetId))
+            {
+                return;
+            }
 
-    private nint WindowFromXaml()
-    {
-        if (XamlRoot?.ContentIslandEnvironment is null)
-        {
-            return App.WindowHandle;
-        }
+            var picker = new FileOpenPicker { SuggestedStartLocation = PickerLocationId.ComputerFolder };
+            foreach (var ext in MeshMaterialCatalog.ImageExtensions)
+            {
+                picker.FileTypeFilter.Add(ext);
+            }
 
-        return App.WindowHandle;
+            InitializeWithWindow.Initialize(picker, OwnerHwnd != 0 ? OwnerHwnd : App.WindowHandle);
+            var file = await picker.PickSingleFileAsync();
+            if (file is null || !StillCurrent(epoch, assetId))
+            {
+                return;
+            }
+
+            await AssignAsync(slot, file.Path, epoch, assetId);
+        }
+        catch (Exception ex)
+        {
+            ShowNotice("Couldn't browse for a texture");
+            Helpers.ErrorReporter.LogOnly("mesh-materials", ex);
+        }
     }
 
     private async void ClearOverride_Click(object sender, RoutedEventArgs e)
     {
-        var slot = SlotFrom(sender);
-        if (slot is null || string.IsNullOrWhiteSpace(_assetId))
+        try
         {
-            return;
-        }
+            var slot = SlotFrom(sender);
+            if (slot is null || !TryCapture(out var epoch, out var assetId))
+            {
+                return;
+            }
 
-        await AppServices.Catalog.ClearMeshMaterialOverrideAsync(
-            _assetId,
-            slot.Slot.SlotKey,
-            MeshMaterialCatalog.ChannelKey(slot.Slot.Channel));
-        _mesh?.ApplyMaterialTexture(slot.Slot.MaterialIndex, (int)slot.Slot.Channel, null);
-        await ReloadAsync();
+            await AppServices.Catalog.ClearMeshMaterialOverrideAsync(
+                assetId,
+                slot.Slot.SlotKey,
+                MeshMaterialCatalog.ChannelKey(slot.Slot.Channel));
+            if (!StillCurrent(epoch, assetId))
+            {
+                return;
+            }
+
+            _mesh?.ApplyMaterialTexture(slot.Slot.MaterialIndex, (int)slot.Slot.Channel, null);
+            await ReloadAsync();
+        }
+        catch (Exception ex)
+        {
+            ShowNotice("Couldn't clear that override");
+            Helpers.ErrorReporter.LogOnly("mesh-materials", ex);
+        }
     }
 
     private void ShowInExplorer_Click(object sender, RoutedEventArgs e)
@@ -447,40 +426,50 @@ public sealed partial class MeshMaterialsPanel : UserControl
 
     private async void BtnMaterialsReset_Click(object sender, RoutedEventArgs e)
     {
-        if (string.IsNullOrWhiteSpace(_assetId))
+        try
         {
-            return;
-        }
+            if (!TryCapture(out var epoch, out var assetId))
+            {
+                return;
+            }
 
-        var count = await AppServices.Catalog.CountMeshMaterialOverridesAsync(_assetId);
-        if (count == 0)
-        {
-            return;
-        }
+            var count = await AppServices.Catalog.CountMeshMaterialOverridesAsync(assetId);
+            if (count == 0 || !StillCurrent(epoch, assetId))
+            {
+                return;
+            }
 
-        var dialog = new ContentDialog
-        {
-            Title = "Reset to file",
-            Content = $"Reset “Default” to the file's textures?\nRemoves {count} overrides in this set. The model file isn't changed.",
-            PrimaryButtonText = "Reset",
-            CloseButtonText = "Cancel",
-            XamlRoot = XamlRoot
-        };
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary)
-        {
-            return;
-        }
+            var dialog = new ContentDialog
+            {
+                Title = "Reset to file",
+                Content = $"Reset “Default” to the file's textures?\nRemoves {count} overrides in this set. The model file isn't changed.",
+                PrimaryButtonText = "Reset",
+                CloseButtonText = "Cancel",
+                XamlRoot = XamlRoot
+            };
+            if (await dialog.ShowAsync() != ContentDialogResult.Primary || !StillCurrent(epoch, assetId))
+            {
+                return;
+            }
 
-        await AppServices.Catalog.ClearAllMeshMaterialOverridesAsync(_assetId);
-        if (_mesh is not null)
-        {
+            await AppServices.Catalog.ClearAllMeshMaterialOverridesAsync(assetId);
+            if (!StillCurrent(epoch, assetId) || _mesh is null)
+            {
+                return;
+            }
+
             foreach (var slot in _mesh.ListMaterialSlots())
             {
                 _mesh.ApplyMaterialTexture(slot.MaterialIndex, (int)slot.Channel, null);
             }
-        }
 
-        await ReloadAsync();
+            await ReloadAsync();
+        }
+        catch (Exception ex)
+        {
+            ShowNotice("Couldn't reset to the file textures");
+            Helpers.ErrorReporter.LogOnly("mesh-materials", ex);
+        }
     }
 
     private void BtnMaterialsClose_Click(object sender, RoutedEventArgs e) => CloseRequested?.Invoke();
@@ -496,55 +485,98 @@ public sealed partial class MeshMaterialsPanel : UserControl
 
     private async void Row_Drop(object sender, DragEventArgs e)
     {
-        var slot = (sender as FrameworkElement)?.Tag as MeshMaterialSlotView;
-        if (slot is null || !e.DataView.Contains(StandardDataFormats.StorageItems))
+        try
         {
-            return;
-        }
+            var slot = (sender as FrameworkElement)?.Tag as MeshMaterialSlotView;
+            if (slot is null || !e.DataView.Contains(StandardDataFormats.StorageItems) || !TryCapture(out var epoch, out var assetId))
+            {
+                return;
+            }
 
-        var items = await e.DataView.GetStorageItemsAsync();
-        var paths = items.OfType<StorageFile>().Select(file => file.Path).ToList();
-        var reject = MeshMaterialCatalog.DropRejectReason(paths);
-        if (reject is not null)
+            var items = await e.DataView.GetStorageItemsAsync();
+            if (!StillCurrent(epoch, assetId))
+            {
+                return;
+            }
+
+            var paths = items.OfType<StorageFile>().Select(file => file.Path).ToList();
+            var reject = MeshMaterialCatalog.DropRejectReason(paths);
+            if (reject is not null)
+            {
+                ShowNotice(reject);
+                return;
+            }
+
+            await AssignAsync(slot, paths[0], epoch, assetId);
+        }
+        catch (Exception ex)
         {
-            Notify?.Invoke(reject);
-            return;
+            ShowNotice("Couldn't use that drop");
+            Helpers.ErrorReporter.LogOnly("mesh-materials", ex);
         }
-
-        await AssignAsync(slot, paths[0]);
     }
 
-    private async Task AssignAsync(MeshMaterialSlotView slot, string path)
+    private async Task AssignAsync(MeshMaterialSlotView slot, string path, int epoch, string assetId)
     {
+        if (!StillCurrent(epoch, assetId))
+        {
+            return;
+        }
+
         if (CloudFile.IsOnlineOnly(path))
         {
-            Notify?.Invoke("Download to use · online-only");
+            ShowNotice("Download to use · online-only");
             return;
         }
 
         if (!MeshMaterialCatalog.IsImagePath(path) || !File.Exists(path))
         {
-            Notify?.Invoke("Only image files can be used as textures");
-            return;
-        }
-
-        if (string.IsNullOrWhiteSpace(_assetId) || _mesh is null)
-        {
+            ShowNotice("Only image files can be used as textures");
             return;
         }
 
         await AppServices.Catalog.SetMeshMaterialOverrideAsync(
-            _assetId,
+            assetId,
             slot.Slot.SlotKey,
             MeshMaterialCatalog.ChannelKey(slot.Slot.Channel),
             path);
+        if (!StillCurrent(epoch, assetId) || _mesh is null)
+        {
+            return;
+        }
+
         if (!_mesh.ApplyMaterialTexture(slot.Slot.MaterialIndex, (int)slot.Slot.Channel, path)
             && slot.Slot.Channel == MeshMaterialChannel.BaseColor)
         {
-            Notify?.Invoke("Couldn't read that texture");
+            ShowNotice("Couldn't read that texture");
         }
 
         await ReloadAsync();
+    }
+
+    private bool TryCapture(out int epoch, out string assetId)
+    {
+        epoch = _mesh?.LoadEpoch ?? 0;
+        assetId = _assetId ?? "";
+        return _mesh is not null && StillCurrent(epoch, assetId);
+    }
+
+    private bool StillCurrent(int epoch, string? assetId) =>
+        _mesh is not null
+        && MeshMaterialCatalog.ApplyStillCurrent(
+            epoch,
+            _mesh.LoadEpoch,
+            assetId,
+            _mesh.AssetId,
+            _mesh.NativeHost != 0,
+            _mesh.AttachedEpoch)
+        && string.Equals(assetId, _assetId, StringComparison.Ordinal);
+
+    private void ShowNotice(string message)
+    {
+        TxtMaterialsNotice.Text = message;
+        TxtMaterialsNotice.Visibility = Visibility.Visible;
+        Notify?.Invoke(message);
     }
 
     private static MeshMaterialSlotView? SlotFrom(object sender) =>

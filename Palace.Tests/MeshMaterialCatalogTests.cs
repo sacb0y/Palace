@@ -28,11 +28,22 @@ public sealed class MeshMaterialCatalogTests
     [Fact]
     public void Apply_still_current_rejects_a_later_page_or_missing_host()
     {
-        Assert.True(MeshMaterialCatalog.ApplyStillCurrent(3, 3, "asset-a", "asset-a", nativeHostAlive: true));
-        Assert.False(MeshMaterialCatalog.ApplyStillCurrent(3, 4, "asset-a", "asset-a", nativeHostAlive: true));
-        Assert.False(MeshMaterialCatalog.ApplyStillCurrent(3, 3, "asset-a", "asset-b", nativeHostAlive: true));
-        Assert.False(MeshMaterialCatalog.ApplyStillCurrent(3, 3, "asset-a", "asset-a", nativeHostAlive: false));
-        Assert.False(MeshMaterialCatalog.ApplyStillCurrent(3, 3, "", "asset-a", nativeHostAlive: true));
+        Assert.True(MeshMaterialCatalog.ApplyStillCurrent(3, 3, "asset-a", "asset-a", nativeHostAlive: true, attachedEpoch: 3));
+        Assert.False(MeshMaterialCatalog.ApplyStillCurrent(3, 4, "asset-a", "asset-a", nativeHostAlive: true, attachedEpoch: 4));
+        Assert.False(MeshMaterialCatalog.ApplyStillCurrent(3, 3, "asset-a", "asset-b", nativeHostAlive: true, attachedEpoch: 3));
+        Assert.False(MeshMaterialCatalog.ApplyStillCurrent(3, 3, "asset-a", "asset-a", nativeHostAlive: false, attachedEpoch: 3));
+        Assert.False(MeshMaterialCatalog.ApplyStillCurrent(3, 3, "", "asset-a", nativeHostAlive: true, attachedEpoch: 3));
+        Assert.False(MeshMaterialCatalog.ApplyStillCurrent(3, 3, "asset-a", "asset-a", nativeHostAlive: true, attachedEpoch: 0));
+        Assert.False(MeshMaterialCatalog.ApplyStillCurrent(4, 4, "asset-b", "asset-b", nativeHostAlive: true, attachedEpoch: 3));
+    }
+
+    [Fact]
+    public void Slots_ready_only_after_attach_for_the_current_load()
+    {
+        Assert.False(MeshMaterialCatalog.SlotsReady(2, 0, nativeHostAlive: true));
+        Assert.False(MeshMaterialCatalog.SlotsReady(2, 1, nativeHostAlive: true));
+        Assert.True(MeshMaterialCatalog.SlotsReady(2, 2, nativeHostAlive: true));
+        Assert.False(MeshMaterialCatalog.SlotsReady(2, 2, nativeHostAlive: false));
     }
 
     [Fact]
@@ -215,6 +226,79 @@ public sealed class MeshMaterialCatalogTests
     }
 
     [WindowsMeshFact]
+    public void Shipping_loader_set_and_clear_restores_resolved_path_and_keeps_packed_channels()
+    {
+        Assert.True(MeshPresenterNative.IsAvailable, "palace_gpu.dll must load on Windows CI.");
+        var dir = Path.Combine(Path.GetTempPath(), "palace-mesh-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            var fbx = Path.Combine(dir, "textured-box.fbx");
+            File.Copy(Fixture("textured-box.fbx"), fbx);
+            File.WriteAllBytes(Path.Combine(dir, "albedo.png"), OnePixelPng());
+            var overridePath = Path.Combine(dir, "gold.png");
+            File.WriteAllBytes(overridePath, OnePixelPng());
+            var parsed = MeshPresenterNative.ParseFbx(fbx, out _, out var error);
+            Assert.True(parsed != 0, error);
+            try
+            {
+                Assert.True(MeshPresenterNative.TryParsedSlot(parsed, 0, out var before));
+                Assert.Equal(0, before.Channel);
+                Assert.False(string.IsNullOrWhiteSpace(before.ResolvedPath));
+                var original = before.ResolvedPath;
+                Assert.Equal(0, MeshPresenterNative.SetParsedSlotTexture(parsed, before.MaterialIndex, before.Channel, overridePath));
+                Assert.True(MeshPresenterNative.TryParsedSlot(parsed, 0, out var overridden));
+                Assert.Equal(overridePath, overridden.ResolvedPath);
+                Assert.Equal(0, MeshPresenterNative.ClearParsedSlotTexture(parsed, before.MaterialIndex, before.Channel));
+                Assert.True(MeshPresenterNative.TryParsedSlot(parsed, 0, out var restored));
+                Assert.Equal(original, restored.ResolvedPath);
+                Assert.Equal(before.Width, restored.Width);
+                Assert.Equal(before.Height, restored.Height);
+                Assert.Equal(before.Resolved, restored.Resolved);
+            }
+            finally
+            {
+                MeshPresenterNative.FreeParsed(parsed);
+            }
+
+            var packedFbx = WritePackedChannels(dir);
+            File.WriteAllBytes(Path.Combine(dir, "mat_orm.png"), OnePixelPng());
+            var packed = MeshPresenterNative.ParseFbx(packedFbx, out _, out var packedError);
+            Assert.True(packed != 0, packedError);
+            try
+            {
+                var slots = ReadSlots(packed);
+                var roughness = slots.Single(slot => slot.Channel == 2);
+                var metallic = slots.Single(slot => slot.Channel == 3);
+                var occlusion = slots.Single(slot => slot.Channel == 4);
+                Assert.Contains("orm", roughness.OriginalPath, StringComparison.OrdinalIgnoreCase);
+                Assert.False(string.IsNullOrWhiteSpace(roughness.Packing));
+                Assert.Equal(roughness.Packing, metallic.Packing);
+                Assert.NotEqual(roughness.SlotKey, metallic.SlotKey);
+                var roughOverride = Path.Combine(dir, "rough.png");
+                File.WriteAllBytes(roughOverride, OnePixelPng());
+                Assert.Equal(0, MeshPresenterNative.SetParsedSlotTexture(packed, roughness.MaterialIndex, 2, roughOverride));
+                Assert.True(TrySlot(packed, roughness.SlotKey, out var roughAfter));
+                Assert.Equal(roughOverride, roughAfter.ResolvedPath);
+                Assert.True(TrySlot(packed, metallic.SlotKey, out var metalAfter));
+                Assert.Equal(metallic.ResolvedPath, metalAfter.ResolvedPath);
+                Assert.Equal(0, MeshPresenterNative.ClearParsedSlotTexture(packed, roughness.MaterialIndex, 2));
+                Assert.True(TrySlot(packed, roughness.SlotKey, out var roughRestored));
+                Assert.Equal(roughness.ResolvedPath, roughRestored.ResolvedPath);
+                Assert.Equal(2, roughRestored.Channel);
+            }
+            finally
+            {
+                MeshPresenterNative.FreeParsed(packed);
+            }
+        }
+        finally
+        {
+            Directory.Delete(dir, true);
+        }
+    }
+
+    [WindowsMeshFact]
     public void Shipping_loader_lists_slots_on_the_default_included_character()
     {
         Assert.True(MeshPresenterNative.IsAvailable, "palace_gpu.dll must load on Windows CI.");
@@ -229,6 +313,61 @@ public sealed class MeshMaterialCatalogTests
             MeshPresenterNative.FreeParsed(parsed);
         }
     }
+
+    private static List<MeshPresenterNative.MaterialSlot> ReadSlots(nint parsed)
+    {
+        var slots = new List<MeshPresenterNative.MaterialSlot>();
+        var count = MeshPresenterNative.ParsedSlotCount(parsed);
+        for (var i = 0; i < count; i++)
+        {
+            Assert.True(MeshPresenterNative.TryParsedSlot(parsed, i, out var slot));
+            slots.Add(slot);
+        }
+
+        return slots;
+    }
+
+    private static bool TrySlot(nint parsed, string key, out MeshPresenterNative.MaterialSlot slot)
+    {
+        foreach (var candidate in ReadSlots(parsed))
+        {
+            if (string.Equals(candidate.SlotKey, key, StringComparison.Ordinal))
+            {
+                slot = candidate;
+                return true;
+            }
+        }
+
+        slot = default;
+        return false;
+    }
+
+    private static string WritePackedChannels(string dir)
+    {
+        var text = File.ReadAllText(Fixture("textured-box.fbx"))
+            .Replace("albedo.png", "mat_orm.png", StringComparison.Ordinal)
+            .Replace(
+                "C: \"OP\",3000002,3000001, \"DiffuseColor\"",
+                """
+                C: "OP",3000002,3000001, "DiffuseColor"
+                	C: "OP",3000002,3000001, "Roughness"
+                	C: "OP",3000002,3000001, "Metalness"
+                	C: "OP",3000002,3000001, "AmbientOcclusion"
+                """,
+                StringComparison.Ordinal);
+        var path = Path.Combine(dir, "packed-box.fbx");
+        File.WriteAllText(path, text);
+        return path;
+    }
+
+    private static byte[] OnePixelPng() =>
+    [
+        0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52,
+        0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x02, 0x00, 0x00, 0x00, 0x90, 0x77, 0x53,
+        0xDE, 0x00, 0x00, 0x00, 0x0C, 0x49, 0x44, 0x41, 0x54, 0x08, 0xD7, 0x63, 0xF8, 0xCF, 0xC0, 0x00,
+        0x00, 0x00, 0x03, 0x00, 0x01, 0x18, 0xDD, 0x8D, 0xB4, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4E,
+        0x44, 0xAE, 0x42, 0x60, 0x82
+    ];
 
     private static MeshMaterialSlotRecord Slot(
         MeshMaterialSource source,

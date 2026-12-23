@@ -136,13 +136,15 @@ public static class MeshMaterialCatalog
 
     public static string SlotTitle(MeshMaterialChannel channel, string? packing)
     {
-        if (channel == MeshMaterialChannel.Packed || !string.IsNullOrWhiteSpace(packing))
+        if (channel == MeshMaterialChannel.Packed)
         {
             if (!string.IsNullOrWhiteSpace(packing) && packing.Contains("metallic", StringComparison.OrdinalIgnoreCase)
                 && packing.Contains("roughness", StringComparison.OrdinalIgnoreCase))
             {
                 return packing.Contains("R metallic", StringComparison.Ordinal) ? "Packed MRAO" : "Packed ORM";
             }
+
+            return "Packed map";
         }
 
         return channel switch
@@ -270,11 +272,19 @@ public static class MeshMaterialCatalog
         int currentEpoch,
         string? capturedAssetId,
         string? currentAssetId,
-        bool nativeHostAlive) =>
-        nativeHostAlive
+        bool nativeHostAlive,
+        int attachedEpoch) =>
+        SlotsReady(currentEpoch, attachedEpoch, nativeHostAlive)
         && capturedEpoch == currentEpoch
         && !string.IsNullOrWhiteSpace(capturedAssetId)
         && string.Equals(capturedAssetId, currentAssetId, StringComparison.Ordinal);
+
+    /// <summary>
+    /// True only after AttachMesh succeeded for this load. Listing or
+    /// syncing slots before that would read the previous model's mesh.
+    /// </summary>
+    public static bool SlotsReady(int loadEpoch, int attachedEpoch, bool nativeHostAlive) =>
+        nativeHostAlive && attachedEpoch != 0 && attachedEpoch == loadEpoch;
 
     public static MeshMaterialStatus StatusOf(MeshMaterialSlotRecord slot, MeshMaterialOverrideRecord? overlay)
     {

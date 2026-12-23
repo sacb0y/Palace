@@ -1052,4 +1052,18 @@ PM3_API int pm3_clear_slot_texture(void* raw, int materialIndex, int channel)
     return ok ? PM3_OK : PM3_FAILED;
 }
 
+PM3_API int pm3_parsed_set_slot_texture(void* parsed, int materialIndex, int channel, const char* utf8Path)
+{
+    auto* mesh = static_cast<MeshParsed*>(parsed);
+    if (!mesh) return PM3_BAD_ARGUMENT;
+    return MeshSetParsedSlotTexture(mesh, materialIndex, channel, utf8Path) ? PM3_OK : PM3_FAILED;
+}
+
+PM3_API int pm3_parsed_clear_slot_texture(void* parsed, int materialIndex, int channel)
+{
+    auto* mesh = static_cast<MeshParsed*>(parsed);
+    if (!mesh) return PM3_BAD_ARGUMENT;
+    return MeshClearParsedSlotTexture(mesh, materialIndex, channel) ? PM3_OK : PM3_FAILED;
+}
+
 }

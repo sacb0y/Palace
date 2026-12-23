@@ -1088,16 +1088,12 @@ void MeshCollectSlots(const ufbx_scene* scene, const char* fbxPath, MeshCpu& cpu
                         }
                     }
                     slot.packing = PackingOf(slot.originalPath.c_str());
-                    if (LooksPacked(slot.originalPath.c_str()) && channel == PM3_CHANNEL_BASE_COLOR) {
-                        // Packed maps stay on their authored channel; packing is informational.
-                    }
-                    if (LooksPacked(slot.originalPath.c_str())
-                        && (channel == PM3_CHANNEL_ROUGHNESS || channel == PM3_CHANNEL_METALLIC
-                            || channel == PM3_CHANNEL_OCCLUSION)) {
-                        slot.channel = PM3_CHANNEL_PACKED;
-                    }
                 }
                 slot.originalTextureIndex = slot.textureIndex;
+                slot.originalResolved = slot.resolved;
+                slot.originalWidth = slot.width;
+                slot.originalHeight = slot.height;
+                slot.originalResolvedPath = slot.resolvedPath;
             } else {
                 slot.source = PM3_SOURCE_NONE;
             }
@@ -1225,6 +1221,115 @@ int MeshSlotThumb(const MeshCpu& cpu, int index, unsigned char* rgba, int rgbaBy
     return need;
 }
 
+bool SlotIsOriginal(const MeshSlotCpu& slot)
+{
+    return slot.textureIndex == slot.originalTextureIndex
+        && slot.resolved == slot.originalResolved
+        && slot.width == slot.originalWidth
+        && slot.height == slot.originalHeight
+        && slot.resolvedPath == slot.originalResolvedPath;
+}
+
+bool DrawIsOriginal(const MeshDraw& draw)
+{
+    return draw.textureIndex == draw.originalTextureIndex
+        && draw.baseColor[0] == draw.originalBaseColor[0]
+        && draw.baseColor[1] == draw.originalBaseColor[1]
+        && draw.baseColor[2] == draw.originalBaseColor[2]
+        && draw.baseColor[3] == draw.originalBaseColor[3];
+}
+
+bool MeshSetCpuSlotTexture(MeshCpu& cpu, int materialIndex, int channel, const char* utf8Path, bool* drawChanged)
+{
+    if (drawChanged) {
+        *drawChanged = false;
+    }
+    if (materialIndex < 0 || !utf8Path || !utf8Path[0]) {
+        return false;
+    }
+    MeshTextureCpu decoded;
+    if (!DecodeTextureFile(utf8Path, decoded)) {
+        return false;
+    }
+    const std::string key = utf8Path;
+    int textureIndex = FindLoadedTexture(cpu, key);
+    if (textureIndex < 0) {
+        textureIndex = static_cast<int>(cpu.textures.size());
+        cpu.textureKeys.push_back(key);
+        cpu.textures.push_back(std::move(decoded));
+    }
+    bool found = false;
+    for (MeshSlotCpu& slot : cpu.slots) {
+        if (slot.materialIndex == materialIndex && slot.channel == channel) {
+            slot.textureIndex = textureIndex;
+            slot.resolved = 1;
+            slot.resolvedPath = utf8Path;
+            slot.width = static_cast<int>(cpu.textures[static_cast<size_t>(textureIndex)].width);
+            slot.height = static_cast<int>(cpu.textures[static_cast<size_t>(textureIndex)].height);
+            found = true;
+        }
+    }
+    if (!found) {
+        return false;
+    }
+    if (channel == PM3_CHANNEL_BASE_COLOR) {
+        for (MeshDraw& draw : cpu.draws) {
+            if (draw.materialIndex == materialIndex) {
+                draw.textureIndex = textureIndex;
+                draw.baseColor[0] = 1.f;
+                draw.baseColor[1] = 1.f;
+                draw.baseColor[2] = 1.f;
+                if (drawChanged) {
+                    *drawChanged = true;
+                }
+            }
+        }
+    }
+    return true;
+}
+
+bool MeshClearCpuSlotTexture(MeshCpu& cpu, int materialIndex, int channel, bool* drawChanged)
+{
+    if (drawChanged) {
+        *drawChanged = false;
+    }
+    if (materialIndex < 0) {
+        return false;
+    }
+    bool found = false;
+    for (MeshSlotCpu& slot : cpu.slots) {
+        if (slot.materialIndex == materialIndex && slot.channel == channel) {
+            found = true;
+            if (SlotIsOriginal(slot)) {
+                continue;
+            }
+            slot.textureIndex = slot.originalTextureIndex;
+            slot.resolved = slot.originalResolved;
+            slot.width = slot.originalWidth;
+            slot.height = slot.originalHeight;
+            slot.resolvedPath = slot.originalResolvedPath;
+        }
+    }
+    if (!found) {
+        return false;
+    }
+    if (channel == PM3_CHANNEL_BASE_COLOR) {
+        for (MeshDraw& draw : cpu.draws) {
+            if (draw.materialIndex == materialIndex && !DrawIsOriginal(draw)) {
+                draw.textureIndex = draw.originalTextureIndex;
+                draw.baseColor[0] = draw.originalBaseColor[0];
+                draw.baseColor[1] = draw.originalBaseColor[1];
+                draw.baseColor[2] = draw.originalBaseColor[2];
+                draw.baseColor[3] = draw.originalBaseColor[3];
+                if (drawChanged) {
+                    *drawChanged = true;
+                }
+            }
+        }
+    }
+    return true;
+}
+
 bool MeshSetSlotTexture(MeshHost* host, int materialIndex, int channel, const char* utf8Path)
 {
     if (!host || materialIndex < 0) {
@@ -1233,36 +1338,12 @@ bool MeshSetSlotTexture(MeshHost* host, int materialIndex, int channel, const ch
     if (!utf8Path || !utf8Path[0]) {
         return MeshClearSlotTexture(host, materialIndex, channel);
     }
-    MeshTextureCpu decoded;
-    if (!DecodeTextureFile(utf8Path, decoded)) {
+    bool drawChanged = false;
+    if (!MeshSetCpuSlotTexture(host->cpu, materialIndex, channel, utf8Path, &drawChanged)) {
         MeshSetError(host, "Couldn't read that texture");
         return false;
     }
-    const std::string key = utf8Path;
-    int textureIndex = FindLoadedTexture(host->cpu, key);
-    if (textureIndex < 0) {
-        textureIndex = static_cast<int>(host->cpu.textures.size());
-        host->cpu.textureKeys.push_back(key);
-        host->cpu.textures.push_back(std::move(decoded));
-    }
-    for (MeshSlotCpu& slot : host->cpu.slots) {
-        if (slot.materialIndex == materialIndex && slot.channel == channel) {
-            slot.textureIndex = textureIndex;
-            slot.resolved = 1;
-            slot.resolvedPath = utf8Path;
-            slot.width = static_cast<int>(host->cpu.textures[static_cast<size_t>(textureIndex)].width);
-            slot.height = static_cast<int>(host->cpu.textures[static_cast<size_t>(textureIndex)].height);
-        }
-    }
-    if (channel == PM3_CHANNEL_BASE_COLOR || channel == PM3_CHANNEL_PACKED) {
-        for (MeshDraw& draw : host->cpu.draws) {
-            if (draw.materialIndex == materialIndex) {
-                draw.textureIndex = textureIndex;
-                draw.baseColor[0] = 1.f;
-                draw.baseColor[1] = 1.f;
-                draw.baseColor[2] = 1.f;
-            }
-        }
+    if (drawChanged) {
         host->gpuDirty = true;
     }
     MeshSetError(host, "");
@@ -1274,34 +1355,31 @@ bool MeshClearSlotTexture(MeshHost* host, int materialIndex, int channel)
     if (!host || materialIndex < 0) {
         return false;
     }
-    int restore = -1;
-    for (MeshSlotCpu& slot : host->cpu.slots) {
-        if (slot.materialIndex == materialIndex && (slot.channel == channel
-            || (channel == PM3_CHANNEL_BASE_COLOR && slot.channel == PM3_CHANNEL_PACKED))) {
-            slot.textureIndex = slot.originalTextureIndex;
-            slot.resolvedPath.clear();
-            if (slot.originalTextureIndex >= 0
-                && static_cast<size_t>(slot.originalTextureIndex) < host->cpu.textures.size()) {
-                slot.resolved = 1;
-                slot.width = static_cast<int>(host->cpu.textures[static_cast<size_t>(slot.originalTextureIndex)].width);
-                slot.height = static_cast<int>(host->cpu.textures[static_cast<size_t>(slot.originalTextureIndex)].height);
-            } else {
-                slot.resolved = slot.source == PM3_SOURCE_NONE ? 0 : 0;
-            }
-            restore = slot.originalTextureIndex;
-        }
+    bool drawChanged = false;
+    if (!MeshClearCpuSlotTexture(host->cpu, materialIndex, channel, &drawChanged)) {
+        return false;
     }
-    if (channel == PM3_CHANNEL_BASE_COLOR || channel == PM3_CHANNEL_PACKED) {
-        for (MeshDraw& draw : host->cpu.draws) {
-            if (draw.materialIndex == materialIndex) {
-                draw.textureIndex = draw.originalTextureIndex;
-            }
-        }
+    if (drawChanged) {
         host->gpuDirty = true;
     }
-    (void)restore;
     MeshSetError(host, "");
     return true;
+}
+
+bool MeshSetParsedSlotTexture(MeshParsed* parsed, int materialIndex, int channel, const char* utf8Path)
+{
+    if (!parsed) {
+        return false;
+    }
+    if (!utf8Path || !utf8Path[0]) {
+        return MeshClearParsedSlotTexture(parsed, materialIndex, channel);
+    }
+    return MeshSetCpuSlotTexture(parsed->cpu, materialIndex, channel, utf8Path, nullptr);
+}
+
+bool MeshClearParsedSlotTexture(MeshParsed* parsed, int materialIndex, int channel)
+{
+    return parsed && MeshClearCpuSlotTexture(parsed->cpu, materialIndex, channel, nullptr);
 }
 
 bool MeshParseFbx(const char* utf8Path, MeshParsed& out)
@@ -1437,6 +1515,10 @@ bool MeshParseFbx(const char* utf8Path, MeshParsed& out)
             std::vector<MeshVertex> corners;
             MeshDraw material;
             ConvertMaterial(mat, material, scene.get(), cpu, utf8Path, materialIndexOf(mat));
+            material.originalBaseColor[0] = material.baseColor[0];
+            material.originalBaseColor[1] = material.baseColor[1];
+            material.originalBaseColor[2] = material.baseColor[2];
+            material.originalBaseColor[3] = material.baseColor[3];
             if (part) {
                 for (size_t fi = 0; fi < part->face_indices.count; ++fi) {
                     const uint32_t faceIndex = part->face_indices.data[fi];

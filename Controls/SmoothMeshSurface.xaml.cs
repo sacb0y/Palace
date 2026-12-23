@@ -47,13 +47,17 @@ public sealed partial class SmoothMeshSurface : UserControl
 
     public int LoadEpoch => _loadEpoch;
 
+    public int AttachedEpoch => _attachedEpoch;
+
     public string? AssetId => _assetId;
+
+    public bool SlotsReady => MeshMaterialCatalog.SlotsReady(_loadEpoch, _attachedEpoch, _native != 0);
 
     public event Action? MaterialsChipRequested;
 
     public IReadOnlyList<MeshMaterialSlotRecord> ListMaterialSlots()
     {
-        if (_native == 0)
+        if (!SlotsReady)
         {
             return [];
         }
@@ -73,7 +77,7 @@ public sealed partial class SmoothMeshSurface : UserControl
 
     public bool ApplyMaterialTexture(int materialIndex, int channel, string? path)
     {
-        if (_native == 0)
+        if (!SlotsReady)
         {
             return false;
         }
@@ -90,8 +94,12 @@ public sealed partial class SmoothMeshSurface : UserControl
         return false;
     }
 
-    public byte[]? MaterialSlotThumb(int index, out int width, out int height) =>
-        MeshPresenterNative.HostSlotThumb(_native, index, out width, out height);
+    public byte[]? MaterialSlotThumb(int index, out int width, out int height)
+    {
+        width = 0;
+        height = 0;
+        return SlotsReady ? MeshPresenterNative.HostSlotThumb(_native, index, out width, out height) : null;
+    }
 
     public void ShowModel(string? path, string? thumbPath = null, string? assetId = null)
     {
@@ -110,7 +118,7 @@ public sealed partial class SmoothMeshSurface : UserControl
     {
         var epoch = _loadEpoch;
         var assetId = _assetId;
-        if (_native == 0 || string.IsNullOrWhiteSpace(assetId))
+        if (!SlotsReady || string.IsNullOrWhiteSpace(assetId))
         {
             return;
         }
@@ -148,7 +156,7 @@ public sealed partial class SmoothMeshSurface : UserControl
     }
 
     private bool ApplyStillCurrent(int epoch, string? assetId) =>
-        MeshMaterialCatalog.ApplyStillCurrent(epoch, _loadEpoch, assetId, _assetId, _native != 0);
+        MeshMaterialCatalog.ApplyStillCurrent(epoch, _loadEpoch, assetId, _assetId, _native != 0, _attachedEpoch);
 
     public void ReleaseDevice()
     {
@@ -178,6 +186,7 @@ public sealed partial class SmoothMeshSurface : UserControl
         }
 
         _attached = false;
+        _attachedEpoch = 0;
     }
 
     private void AbandonLoad(string message)
@@ -207,6 +216,7 @@ public sealed partial class SmoothMeshSurface : UserControl
     private string? _assetId;
     private bool _deviceLostRetried;
     private int _loadEpoch;
+    private int _attachedEpoch;
     private uint _drawW;
     private uint _drawH;
     private bool _drawDirty;
@@ -502,6 +512,7 @@ public sealed partial class SmoothMeshSurface : UserControl
     private async void LoadCurrent()
     {
         var epoch = ++_loadEpoch;
+        _attachedEpoch = 0;
         var dllAvailable = false;
         var live = false;
         try
@@ -614,7 +625,16 @@ public sealed partial class SmoothMeshSurface : UserControl
                 return;
             }
 
-            await ApplyDefaultOverridesAsync();
+            _attachedEpoch = epoch;
+            try
+            {
+                await ApplyDefaultOverridesAsync();
+            }
+            catch (Exception ex)
+            {
+                Helpers.ErrorReporter.LogOnly("mesh-materials", ex);
+            }
+
             if (epoch != _loadEpoch || !IsLoaded || _native == 0)
             {
                 return;

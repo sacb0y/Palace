@@ -64,12 +64,19 @@
                     </StackPanel>
                 </Border>
             </StackPanel>
-            <TextBlock
-                x:Name="TxtMaterialsSummary"
-                Grid.Row="2"
-                AutomationProperties.AutomationId="TxtMeshMaterialsSummary"
-                Foreground="#CCFFFFFF"
-                TextWrapping="Wrap" />
+            <StackPanel Grid.Row="2" Spacing="4">
+                <TextBlock
+                    x:Name="TxtMaterialsSummary"
+                    AutomationProperties.AutomationId="TxtMeshMaterialsSummary"
+                    Foreground="#CCFFFFFF"
+                    TextWrapping="Wrap" />
+                <TextBlock
+                    x:Name="TxtMaterialsNotice"
+                    AutomationProperties.AutomationId="TxtMeshMaterialsNotice"
+                    Foreground="#FFFFD166"
+                    TextWrapping="Wrap"
+                    Visibility="Collapsed" />
+            </StackPanel>
             <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto">
                 <StackPanel x:Name="PnlMaterialsList" AutomationProperties.AutomationId="PnlMeshMaterialsList" Spacing="6" />
             </ScrollViewer>
