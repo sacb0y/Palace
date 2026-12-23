@@ -26,24 +26,11 @@ public sealed class MeshNavigationTests
     }
 
     [Fact]
-    public void Wheel_classifier_treats_multiples_of_120_as_mouse_wheel()
+    public void Wheel_classifier_mouse_uses_zoom_unless_touchpad_or_ctrl()
     {
-        Assert.False(MeshWheelInput.IsTouchpadScroll(120, pointerIsTouchPad: false, hasHorizontalComponent: false, controlDown: false));
-        Assert.False(MeshWheelInput.IsTouchpadScroll(-240, pointerIsTouchPad: false, hasHorizontalComponent: false, controlDown: false));
-    }
-
-    [Fact]
-    public void Wheel_classifier_uses_touchpad_device_not_small_mouse_deltas()
-    {
-        Assert.False(MeshWheelInput.IsTouchpadScroll(30, pointerIsTouchPad: false, hasHorizontalComponent: false, controlDown: false));
-        Assert.True(MeshWheelInput.IsTouchpadScroll(30, pointerIsTouchPad: true, hasHorizontalComponent: false, controlDown: false));
-        Assert.True(MeshWheelInput.IsTouchpadScroll(120, pointerIsTouchPad: true, hasHorizontalComponent: false, controlDown: false));
-    }
-
-    [Fact]
-    public void Wheel_classifier_mouse_tilt_is_not_touchpad_scroll()
-    {
-        Assert.False(MeshWheelInput.IsTouchpadScroll(120, pointerIsTouchPad: false, hasHorizontalComponent: true, controlDown: false));
+        Assert.False(MeshWheelInput.IsTouchpadScroll(pointerIsTouchPad: false, controlDown: false));
+        Assert.True(MeshWheelInput.IsTouchpadScroll(pointerIsTouchPad: true, controlDown: false));
+        Assert.True(MeshWheelInput.IsTouchpadScroll(pointerIsTouchPad: false, controlDown: true));
     }
 
     [Fact]
@@ -89,11 +76,11 @@ public sealed class MeshNavigationTests
 
         var state = new MeshModelViewState();
         const string path = @"C:\models\hero.fbx";
-        Assert.False(state.ShowModel(path, snap, deviceLive: false, loadInFlight: false));
+        Assert.False(state.ShowModel(path, snap, deviceLive: false, loadInFlight: false, surfaceLoaded: true));
         Assert.False(state.ShouldResetOrientationOnFrame);
         state.OnHandoffAppliedAfterFrame();
 
-        Assert.True(state.ShowModel(path, cameraHandoff: null, deviceLive: true, loadInFlight: false));
+        Assert.True(state.ShowModel(path, cameraHandoff: null, deviceLive: true, loadInFlight: false, surfaceLoaded: true));
         Assert.False(state.ShouldResetOrientationOnFrame);
 
         var afterReload = new MeshCamera();
@@ -105,40 +92,62 @@ public sealed class MeshNavigationTests
     }
 
     [Fact]
+    public void Hand_off_before_surface_loaded_survives_same_path_still_revision()
+    {
+        var cam = new MeshCamera();
+        cam.Frame(-1, 0, -1, 1, 2, 1, resetOrientation: true);
+        cam.Orbit(12f, -8f, 400f, 300f);
+        var snap = MeshCameraSnapshot.From(cam);
+
+        var state = new MeshModelViewState();
+        const string path = @"C:\models\hero.fbx";
+        Assert.False(state.ShowModel(path, snap, deviceLive: false, loadInFlight: false, surfaceLoaded: false));
+        Assert.True(state.ShowModel(path, null, deviceLive: false, loadInFlight: false, surfaceLoaded: false));
+        Assert.NotNull(state.PendingHandoff);
+        Assert.False(state.ShouldResetOrientationOnFrame);
+
+        var applied = new MeshCamera();
+        applied.Frame(-1, 0, -1, 1, 2, 1, resetOrientation: false);
+        applied.ApplySnapshot(state.PendingHandoff!, resetOrientation: false);
+        Assert.Equal(snap.YawDeg, applied.YawDeg, 2);
+        Assert.Equal(snap.PitchDeg, applied.PitchDeg, 2);
+    }
+
+    [Fact]
     public void Stale_pending_handoff_after_release_allows_same_path_retry()
     {
         var state = new MeshModelViewState();
         const string path = @"C:\models\hero.fbx";
-        Assert.False(state.ShowModel(path, MeshCameraSnapshot.From(new MeshCamera()), deviceLive: false, loadInFlight: false));
+        Assert.False(state.ShowModel(path, MeshCameraSnapshot.From(new MeshCamera()), deviceLive: false, loadInFlight: false, surfaceLoaded: true));
         Assert.NotNull(state.PendingHandoff);
 
         state.ResetHandoffState();
         Assert.Null(state.PendingHandoff);
-        Assert.False(state.ShowModel(path, cameraHandoff: null, deviceLive: false, loadInFlight: false));
+        Assert.False(state.ShowModel(path, cameraHandoff: null, deviceLive: false, loadInFlight: false, surfaceLoaded: true));
     }
 
     [Fact]
-    public void Nested_mesh_loads_stay_in_flight_until_the_last_completes()
+    public void Mesh_load_refcount_stays_in_flight_until_last_completes()
     {
-        var active = 0;
-        active++;
-        active++;
-        Assert.True(active > 0);
-        active = Math.Max(0, active - 1);
-        Assert.True(active > 0);
-        active = Math.Max(0, active - 1);
-        Assert.Equal(0, active);
+        var loads = new MeshLoadRefCount();
+        loads.Enter();
+        loads.Enter();
+        Assert.True(loads.InFlight);
+        loads.Exit();
+        Assert.True(loads.InFlight);
+        loads.Exit();
+        Assert.False(loads.InFlight);
     }
 
     [Fact]
-    public void Pending_handoff_skips_reload_only_while_load_in_flight()
+    public void Pending_handoff_skips_reload_while_load_in_flight_or_before_surface_loaded()
     {
         var state = new MeshModelViewState();
         const string path = @"C:\models\hero.fbx";
         var snap = MeshCameraSnapshot.From(new MeshCamera());
-        Assert.False(state.ShowModel(path, snap, deviceLive: false, loadInFlight: false));
-        Assert.True(state.ShowModel(path, null, deviceLive: false, loadInFlight: true));
-        Assert.False(state.ShowModel(path, null, deviceLive: false, loadInFlight: false));
+        Assert.False(state.ShowModel(path, snap, deviceLive: false, loadInFlight: false, surfaceLoaded: true));
+        Assert.True(state.ShowModel(path, null, deviceLive: false, loadInFlight: true, surfaceLoaded: true));
+        Assert.False(state.ShowModel(path, null, deviceLive: false, loadInFlight: false, surfaceLoaded: true));
     }
 
     [Fact]
@@ -146,7 +155,7 @@ public sealed class MeshNavigationTests
     {
         var state = new MeshModelViewState();
         state.OnHandoffAppliedAfterFrame();
-        Assert.False(state.ShowModel(@"C:\other.fbx", cameraHandoff: null, deviceLive: true, loadInFlight: false));
+        Assert.False(state.ShowModel(@"C:\other.fbx", cameraHandoff: null, deviceLive: true, loadInFlight: false, surfaceLoaded: true));
         Assert.True(state.ShouldResetOrientationOnFrame);
         Assert.False(state.PreserveCameraOnSamePathReload);
     }
@@ -168,7 +177,7 @@ public sealed class MeshNavigationTests
     [Fact]
     public void Ctrl_wheel_is_pinch_zoom_on_touchpad()
     {
-        Assert.True(MeshWheelInput.IsTouchpadScroll(120, pointerIsTouchPad: false, hasHorizontalComponent: false, controlDown: true));
+        Assert.True(MeshWheelInput.IsTouchpadScroll(pointerIsTouchPad: false, controlDown: true));
     }
 
     [Fact]

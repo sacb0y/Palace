@@ -27,7 +27,8 @@ public sealed class MeshModelViewState
         string? path,
         MeshCameraSnapshot? cameraHandoff,
         bool deviceLive,
-        bool loadInFlight)
+        bool loadInFlight,
+        bool surfaceLoaded)
     {
         var samePath = PathEquals(LoadedPath, path);
         LoadedPath = path;
@@ -55,7 +56,7 @@ public sealed class MeshModelViewState
             return false;
         }
 
-        if (PendingHandoff is not null && loadInFlight)
+        if (PendingHandoff is not null && (loadInFlight || !surfaceLoaded))
         {
             ShouldResetOrientationOnFrame = false;
             return true;

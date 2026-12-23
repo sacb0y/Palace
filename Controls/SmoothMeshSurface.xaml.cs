@@ -34,7 +34,7 @@ public sealed partial class SmoothMeshSurface : UserControl
     private bool _attached;
     private readonly MeshSlotClient _slot = new();
     private readonly MeshModelViewState _viewState = new();
-    private int _meshLoadsActive;
+    private readonly MeshLoadRefCount _meshLoads = new();
 
     public SmoothMeshSurface()
     {
@@ -79,7 +79,12 @@ public sealed partial class SmoothMeshSurface : UserControl
         _path = path;
         _thumbPath = thumbPath;
         var deviceLive = MeshDeviceLive();
-        var skipReload = _viewState.ShowModel(path, cameraHandoff, deviceLive, _meshLoadsActive > 0);
+        var skipReload = _viewState.ShowModel(
+            path,
+            cameraHandoff,
+            deviceLive,
+            _meshLoads.InFlight,
+            IsLoaded);
         if (skipReload && cameraHandoff is { } liveHandoff && deviceLive)
         {
             ApplyCameraSnapshot(liveHandoff);
@@ -464,7 +469,7 @@ public sealed partial class SmoothMeshSurface : UserControl
 
     private async void LoadCurrent()
     {
-        _meshLoadsActive++;
+        _meshLoads.Enter();
         var epoch = ++_loadEpoch;
         try
         {
@@ -472,7 +477,7 @@ public sealed partial class SmoothMeshSurface : UserControl
         }
         finally
         {
-            _meshLoadsActive = Math.Max(0, _meshLoadsActive - 1);
+            _meshLoads.Exit();
         }
     }
 
@@ -915,9 +920,7 @@ public sealed partial class SmoothMeshSurface : UserControl
         var shift = InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Shift)
             .HasFlag(CoreVirtualKeyStates.Down);
         var isTouchpad = MeshWheelInput.IsTouchpadScroll(
-            delta,
             e.Pointer.PointerDeviceType == PointerDeviceType.Touchpad,
-            props.IsHorizontalMouseWheel,
             control);
 
         PauseTurntable();

@@ -13,13 +13,7 @@ public static class MeshWheelInput
     public static bool IsCtrlPinch(int delta, bool controlDown) => controlDown;
 
     /// <param name="pointerIsTouchPad"><see cref="Microsoft.UI.Input.PointerDeviceType.Touchpad"/> when the OS reports it.</param>
-    /// <param name="hasHorizontalComponent">Unused; kept for call-site stability.</param>
-    /// <param name="delta">Unused; kept for call-site stability.</param>
-    public static bool IsTouchpadScroll(
-        int delta,
-        bool pointerIsTouchPad,
-        bool hasHorizontalComponent,
-        bool controlDown) =>
+    public static bool IsTouchpadScroll(bool pointerIsTouchPad, bool controlDown) =>
         controlDown || pointerIsTouchPad;
 
     public static float WheelNotches(int delta) => delta / 120f;
