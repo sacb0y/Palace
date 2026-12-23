@@ -170,8 +170,8 @@ public sealed class MeshNavigationTests
     public void Overlay_start_item_prefers_overlay_over_stale_selected()
     {
         Assert.Equal(
-            OverlayGalleryStartItem.StartPick.Overlay,
-            OverlayGalleryStartItem.ClassifyPick(
+            OverlayGalleryStartItemPolicy.StartPick.Overlay,
+            OverlayGalleryStartItemPolicy.ClassifyPick(
                 hasCommandParameter: false,
                 commandIsFolderHeader: false,
                 overlayOpen: true,

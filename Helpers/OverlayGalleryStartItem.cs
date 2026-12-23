@@ -8,49 +8,6 @@ namespace Palace.Helpers;
 /// </summary>
 public static class OverlayGalleryStartItem
 {
-    public enum StartPick
-    {
-        None,
-        CommandParameter,
-        Overlay,
-        SelectedAsset,
-        SelectionLast
-    }
-
-    public static StartPick ClassifyPick(
-        bool hasCommandParameter,
-        bool commandIsFolderHeader,
-        bool overlayOpen,
-        bool hasOverlayItem,
-        bool overlayIsFolderHeader,
-        bool hasSelectedAsset,
-        bool selectedIsFolderHeader,
-        bool hasSelectionLast,
-        bool selectionLastIsFolderHeader)
-    {
-        if (hasCommandParameter && !commandIsFolderHeader)
-        {
-            return StartPick.CommandParameter;
-        }
-
-        if (overlayOpen && hasOverlayItem && !overlayIsFolderHeader)
-        {
-            return StartPick.Overlay;
-        }
-
-        if (hasSelectedAsset && !selectedIsFolderHeader)
-        {
-            return StartPick.SelectedAsset;
-        }
-
-        if (hasSelectionLast && !selectionLastIsFolderHeader)
-        {
-            return StartPick.SelectionLast;
-        }
-
-        return StartPick.None;
-    }
-
     public static AssetItem? Resolve(
         AssetItem? commandParameter,
         bool overlayOpen,
@@ -60,7 +17,7 @@ public static class OverlayGalleryStartItem
         AssetItem? selectionLastNonHeader)
     {
         var overlayItem = overlayCurrent ?? overlayIndexedItem;
-        return ClassifyPick(
+        return OverlayGalleryStartItemPolicy.ClassifyPick(
                 commandParameter is not null,
                 commandParameter?.IsFolderHeader == true,
                 overlayOpen,
@@ -72,10 +29,10 @@ public static class OverlayGalleryStartItem
                 selectionLastNonHeader?.IsFolderHeader == true)
             switch
             {
-                StartPick.CommandParameter => commandParameter,
-                StartPick.Overlay => overlayItem,
-                StartPick.SelectedAsset => selectedAsset,
-                StartPick.SelectionLast => selectionLastNonHeader,
+                OverlayGalleryStartItemPolicy.StartPick.CommandParameter => commandParameter,
+                OverlayGalleryStartItemPolicy.StartPick.Overlay => overlayItem,
+                OverlayGalleryStartItemPolicy.StartPick.SelectedAsset => selectedAsset,
+                OverlayGalleryStartItemPolicy.StartPick.SelectionLast => selectionLastNonHeader,
                 _ => null
             };
     }
