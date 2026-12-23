@@ -78,6 +78,7 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
                 <!-- Title + copy name + close (filename once) -->
@@ -523,9 +524,19 @@
                     </StackPanel>
                 </ScrollViewer>
 
+                <TextBlock
+                    x:Name="TxtMeshTouchpadCaption"
+                    Grid.Row="2"
+                    Padding="8,4,8,0"
+                    AutomationProperties.AutomationId="TxtMeshTouchpadCaption"
+                    FontSize="11"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    TextWrapping="WrapWholeWords"
+                    Visibility="Collapsed" />
+
                 <!-- Footer ~28px: icon + short labels -->
                 <Grid
-                    Grid.Row="2"
+                    Grid.Row="3"
                     Height="28"
                     Padding="4,0"
                     ColumnSpacing="2"

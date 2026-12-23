@@ -155,7 +155,14 @@
     <Compile Include="..\Helpers\MeshTurntableChrome.cs" Link="MeshTurntableChrome.cs" />
     <Compile Include="..\Helpers\MeshPaging.cs" Link="MeshPaging.cs" />
     <Compile Include="..\Helpers\MeshBackground.cs" Link="MeshBackground.cs" />
-    <Compile Include="..\Helpers\LibraryMeshCard.cs" Link="LibraryMeshCard.cs" />
+    <Compile Include="..\Helpers\MeshNavigationSettings.cs" Link="MeshNavigationSettings.cs" />
+    <Compile Include="..\Helpers\MeshWheelInput.cs" Link="MeshWheelInput.cs" />
+    <Compile Include="..\Helpers\MeshCameraSnapshot.cs" Link="MeshCameraSnapshot.cs" />
+    <Compile Include="..\Helpers\MeshModelViewState.cs" Link="MeshModelViewState.cs" />
+    <Compile Include="..\Helpers\MeshLoadRefCount.cs" Link="MeshLoadRefCount.cs" />
+    <Compile Include="..\Helpers\OverlayGalleryStartItemPolicy.cs" Link="OverlayGalleryStartItemPolicy.cs" />
+    <Compile Include="..\Helpers\MeshTouchpadCaption.cs" Link="MeshTouchpadCaption.cs" />
+    <Compile Include="..\Helpers\Mesh3dSlotPolicy.cs" Link="Mesh3dSlotPolicy.cs" />
     <Compile Include="..\Helpers\GpuCompositionPolicy.cs" Link="GpuCompositionPolicy.cs" />
     <Compile Include="..\Helpers\GpuCompositionHold.cs" Link="GpuCompositionHold.cs" />
     <Compile Include="..\Helpers\GpuCompositionInterop.cs" Link="GpuCompositionInterop.cs" />

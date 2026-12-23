@@ -129,6 +129,28 @@ public partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     public partial bool KeepZoomBetweenImages { get; set; } = ViewerSettings.DefaultKeepZoomBetweenImages;
 
+    public IReadOnlyList<string> MeshNavigationStyleOptions { get; } = MeshNavigationSettings.StyleOptions;
+
+    public string MeshNavigationStyleDescription { get; } =
+        "How a precision touchpad orbits and zooms in the 3D viewer. Shift + two-finger drag always pans.";
+
+    public string MeshDoubleTapPanDescription { get; } =
+        "Tap with two fingers, then tap again and drag to pan. Shift + two-finger drag always pans. Right-click on the model opens slightly later while this is on.";
+
+    public string MeshInvertOrbitDescription { get; } = "Reverses two-finger orbit on the touchpad.";
+
+    public bool ShowMeshDoubleTapPanSetting => MeshNavigationSettings.RawTouchpadContactsAvailable;
+
+    [ObservableProperty]
+    public partial string SelectedMeshNavigationStyle { get; set; } =
+        MeshNavigationSettings.StyleLabel(MeshNavigationSettings.DefaultStyle);
+
+    [ObservableProperty]
+    public partial bool MeshDoubleTapPanEnabled { get; set; } = MeshNavigationSettings.DefaultDoubleTapPan;
+
+    [ObservableProperty]
+    public partial bool MeshInvertTouchpadOrbit { get; set; } = MeshNavigationSettings.DefaultInvertOrbit;
+
     [ObservableProperty]
     public partial SourceFolderItem? SelectedSource { get; set; }
 
@@ -543,6 +565,10 @@ public partial class SettingsViewModel : ObservableObject
         var values = ApplicationData.Current.LocalSettings.Values;
         ShowDetailsByDefault = GalleryChrome.ParseShowDetails(values[GalleryChrome.ShowDetailsKey]);
         LoopVideo = GalleryChrome.ParseLoopVideo(values[GalleryChrome.LoopVideoKey]);
+        SelectedMeshNavigationStyle = MeshNavigationSettings.StyleLabel(MeshNavigationSettings.Style);
+        MeshDoubleTapPanEnabled = MeshNavigationSettings.DoubleTapPanEnabled;
+        MeshInvertTouchpadOrbit = MeshNavigationSettings.InvertOrbit;
+        OnPropertyChanged(nameof(ShowMeshDoubleTapPanSetting));
     }
 
     private void PersistViewerChrome()
@@ -555,6 +581,11 @@ public partial class SettingsViewModel : ObservableObject
         values[GalleryChrome.ShowDetailsKey] = ShowDetailsByDefault;
         values[GalleryChrome.LoopVideoKey] = LoopVideo;
         ViewerSettings.Apply(zoom, TouchGesturesEnabled, KeepZoomBetweenImages);
+        var meshStyle = MeshNavigationSettings.ParseStyle(SelectedMeshNavigationStyle);
+        values[MeshNavigationSettings.StyleKey] = (int)meshStyle;
+        values[MeshNavigationSettings.DoubleTapPanKey] = MeshDoubleTapPanEnabled;
+        values[MeshNavigationSettings.InvertOrbitKey] = MeshInvertTouchpadOrbit;
+        MeshNavigationSettings.Apply(meshStyle, MeshDoubleTapPanEnabled, MeshInvertTouchpadOrbit);
     }
 
     private void LoadPerformanceChrome()
@@ -774,6 +805,39 @@ public partial class SettingsViewModel : ObservableObject
         StatusText = value
             ? "Keep zoom between images on."
             : "Keep zoom off — each image opens at Default zoom.";
+    }
+
+    partial void OnSelectedMeshNavigationStyleChanged(string value)
+    {
+        if (_load.IsLoading)
+        {
+            return;
+        }
+
+        PersistViewerChrome();
+        StatusText = "3D touchpad navigation updated.";
+    }
+
+    partial void OnMeshDoubleTapPanEnabledChanged(bool value)
+    {
+        if (_load.IsLoading)
+        {
+            return;
+        }
+
+        PersistViewerChrome();
+        StatusText = value ? "Two-finger double-tap pan on." : "Two-finger double-tap pan off.";
+    }
+
+    partial void OnMeshInvertTouchpadOrbitChanged(bool value)
+    {
+        if (_load.IsLoading)
+        {
+            return;
+        }
+
+        PersistViewerChrome();
+        StatusText = value ? "Touchpad orbit inverted." : "Touchpad orbit normal.";
     }
 
     partial void OnSelectedSourceChanged(SourceFolderItem? value) => SyncSourceSelection();

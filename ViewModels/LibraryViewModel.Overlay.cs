@@ -28,9 +28,15 @@ public partial class LibraryViewModel
             return;
         }
 
+        if (gallery.IsMesh)
+        {
+            BeforeMeshInlineOpen?.Invoke();
+        }
+
         OverlayGallery = gallery;
         IsGalleryOverlayOpen = true;
-        HydrateAfterLibraryOpen(item is { IsFolderHeader: true } ? gallery.Current : item ?? gallery.Current);
+        HydrateAfterLibraryOpen(
+            item is { IsFolderHeader: true } ? gallery.ItemAt(gallery.CurrentIndex) : item ?? gallery.ItemAt(gallery.CurrentIndex));
     }
 
     [RelayCommand]
@@ -56,18 +62,29 @@ public partial class LibraryViewModel
         }
 
         RequestOpenGalleryWindow(gallery);
-        HydrateAfterLibraryOpen(item is { IsFolderHeader: true } ? gallery.Current : item ?? gallery.Current);
+        HydrateAfterLibraryOpen(
+            item is { IsFolderHeader: true } ? gallery.ItemAt(gallery.CurrentIndex) : item ?? gallery.ItemAt(gallery.CurrentIndex));
     }
 
     internal bool TryCreateGalleryForWindow(AssetItem? item, out GalleryViewModel gallery) =>
         TryCreateGallery(item, out gallery);
 
+    /// <summary>Library page closes a popped-out mesh window before inline open.</summary>
+    public Action? BeforeMeshInlineOpen { get; set; }
+
+    private AssetItem? ResolveGalleryStartItem(AssetItem? item) =>
+        OverlayGalleryStartItem.Resolve(
+            item,
+            IsGalleryOverlayOpen,
+            OverlayGallery?.Current,
+            OverlayGallery?.ItemAt(OverlayGallery.CurrentIndex),
+            SelectedAsset,
+            _selection.LastOrDefault(asset => !asset.IsFolderHeader));
+
     private bool TryCreateGallery(AssetItem? item, out GalleryViewModel gallery)
     {
         gallery = null!;
-        var start = item is { IsFolderHeader: false } ? item
-            : SelectedAsset is { IsFolderHeader: false } ? SelectedAsset
-            : _selection.LastOrDefault(asset => !asset.IsFolderHeader);
+        var start = ResolveGalleryStartItem(item);
         var snapshot = Assets.Where(asset => !asset.IsFolderHeader).ToList();
         if (!GalleryMedia.CanOpen(snapshot.Count, start is not null))
         {
