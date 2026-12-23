@@ -172,6 +172,7 @@
     <Compile Include="..\Helpers\MeshSlotClient.cs" Link="MeshSlotClient.cs" />
     <Compile Include="..\Helpers\MeshDeviceReuse.cs" Link="MeshDeviceReuse.cs" />
     <Compile Include="..\Helpers\MeshPresenterNative.cs" Link="MeshPresenterNative.cs" />
+    <Compile Include="..\Helpers\MeshMaterialCatalog.cs" Link="MeshMaterialCatalog.cs" />
     <Compile Include="..\Helpers\SmoothStillLifecycle.cs" Link="SmoothStillLifecycle.cs" />
     <Compile Include="..\Helpers\SmoothStillLoadGate.cs" Link="SmoothStillLoadGate.cs" />
     <Compile Include="..\Helpers\SmoothStillLoadSequencer.cs" Link="SmoothStillLoadSequencer.cs" />
@@ -270,6 +271,7 @@
     <Compile Include="..\Services\CatalogService.Search.cs" Link="CatalogService.Search.cs" />
     <Compile Include="..\Helpers\OrganizeNames.cs" Link="OrganizeNames.cs" />
     <Compile Include="..\Services\CatalogService.FileOps.cs" Link="CatalogService.FileOps.cs" />
+    <Compile Include="..\Services\CatalogService.MeshMaterials.cs" Link="CatalogService.MeshMaterials.cs" />
     <Compile Include="..\Services\CatalogService.TagUndo.cs" Link="CatalogService.TagUndo.cs" />
     <Compile Include="..\Services\CatalogService.TagAssignments.cs" Link="CatalogService.TagAssignments.cs" />
     <Compile Include="..\Services\CatalogService.BulkTagOps.cs" Link="CatalogService.BulkTagOps.cs" />

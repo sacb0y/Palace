@@ -42,6 +42,52 @@ public sealed partial class SmoothMeshSurface : UserControl
 
     public string? LoadedPath => _path;
 
+    public nint NativeHost => _native;
+
+    public event Action? MaterialsChipRequested;
+
+    public IReadOnlyList<MeshMaterialSlotRecord> ListMaterialSlots()
+    {
+        if (_native == 0)
+        {
+            return [];
+        }
+
+        var count = MeshPresenterNative.HostSlotCount(_native);
+        var slots = new List<MeshMaterialSlotRecord>(count);
+        for (var i = 0; i < count; i++)
+        {
+            if (MeshPresenterNative.TryHostSlot(_native, i, out var slot))
+            {
+                slots.Add(MeshMaterialCatalog.FromNative(slot));
+            }
+        }
+
+        return slots;
+    }
+
+    public bool ApplyMaterialTexture(int materialIndex, int channel, string? path)
+    {
+        if (_native == 0)
+        {
+            return false;
+        }
+
+        var status = string.IsNullOrWhiteSpace(path)
+            ? MeshPresenterNative.ClearSlotTexture(_native, materialIndex, channel)
+            : MeshPresenterNative.SetSlotTexture(_native, materialIndex, channel, path);
+        if (status == 0)
+        {
+            RequestDraw();
+            return true;
+        }
+
+        return false;
+    }
+
+    public byte[]? MaterialSlotThumb(int index, out int width, out int height) =>
+        MeshPresenterNative.HostSlotThumb(_native, index, out width, out height);
+
     public void ShowModel(string? path, string? thumbPath = null)
     {
         _path = path;
@@ -588,7 +634,21 @@ public sealed partial class SmoothMeshSurface : UserControl
     {
         TxtMeshWarning.Text = text;
         BrdMeshWarning.Visibility = Visibility.Visible;
+        BtnMeshWarningMaterials.Visibility = text.Contains("missing", StringComparison.OrdinalIgnoreCase)
+            ? Visibility.Visible
+            : Visibility.Collapsed;
     }
+
+    private void MeshWarning_Tapped(object sender, TappedRoutedEventArgs e)
+    {
+        if (BtnMeshWarningMaterials.Visibility == Visibility.Visible)
+        {
+            MaterialsChipRequested?.Invoke();
+        }
+    }
+
+    private void MeshWarningMaterials_Click(object sender, RoutedEventArgs e) =>
+        MaterialsChipRequested?.Invoke();
 
     private void ShowPlaceholder(string message)
     {

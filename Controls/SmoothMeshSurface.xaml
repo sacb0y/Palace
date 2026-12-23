@@ -60,12 +60,23 @@
             BorderBrush="#33FFFFFF"
             BorderThickness="1"
             CornerRadius="8"
-            Visibility="Collapsed">
-            <TextBlock
-                x:Name="TxtMeshWarning"
-                AutomationProperties.AutomationId="TxtMeshWarning"
-                Foreground="#FFFFFFFF"
-                Text="" />
+            Visibility="Collapsed"
+            Tapped="MeshWarning_Tapped">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+                <TextBlock
+                    x:Name="TxtMeshWarning"
+                    AutomationProperties.AutomationId="TxtMeshWarning"
+                    Foreground="#FFFFFFFF"
+                    Text=""
+                    VerticalAlignment="Center" />
+                <Button
+                    x:Name="BtnMeshWarningMaterials"
+                    AutomationProperties.AutomationId="BtnMeshWarningMaterials"
+                    AutomationProperties.Name="Materials"
+                    Padding="8,2"
+                    Click="MeshWarningMaterials_Click"
+                    Content="Materials" />
+            </StackPanel>
         </Border>
     </Grid>
 </UserControl>

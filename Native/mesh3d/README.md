@@ -17,3 +17,17 @@ Copy-Item Native\gpu\build\Release\palace_gpu.dll Native\gpu\win-x64\ -Force
 ```
 
 Linux cannot build this DLL. CI builds it on Windows before package.
+
+## Material slots (PR 1)
+
+The C ABI stays small. Parsed meshes and attached hosts can list slots; a host can swap one channel without reparsing.
+
+| Call | Role |
+|---|---|
+| `pm3_parsed_slot_count` / `pm3_parsed_slot_get` | List slots on a parsed FBX (no GPU) |
+| `pm3_host_slot_count` / `pm3_host_slot_get` | Same list after attach |
+| `pm3_parsed_slot_thumb` / `pm3_host_slot_thumb` | 40 px RGBA thumb; embedded bytes stay in memory |
+| `pm3_set_slot_texture` | Point a material channel at an image file |
+| `pm3_clear_slot_texture` | Restore the file or embedded texture |
+
+Only base colour is drawn. Other channels are listed and stored. Assignments live in the Palace catalog, never in sidecar files, and model files are not rewritten.
