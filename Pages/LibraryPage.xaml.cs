@@ -2443,6 +2443,14 @@ public sealed partial class LibraryPage : Page
             return;
         }
 
+        if (GalleryScale.ClosesOverlay(ViewModel.IsGalleryOverlayOpen, (int)e.Key)
+            && OverlayMeshMaterialsOpen)
+        {
+            CloseOverlayMeshMaterials();
+            e.Handled = true;
+            return;
+        }
+
         if (GalleryScale.ClosesOverlay(ViewModel.IsGalleryOverlayOpen, (int)e.Key))
         {
             ViewModel.CloseOverlayCommand.Execute(null);
@@ -3827,6 +3835,13 @@ public sealed partial class LibraryPage : Page
         switch (e.Key)
         {
             case VirtualKey.Escape:
+                if (OverlayMeshMaterialsOpen)
+                {
+                    CloseOverlayMeshMaterials();
+                    e.Handled = true;
+                    break;
+                }
+
                 if (ViewModel.OverlayGallery.TryCloseDetailsFirst())
                 {
                     BtnGalleryImageInfo.Focus(FocusState.Programmatic);

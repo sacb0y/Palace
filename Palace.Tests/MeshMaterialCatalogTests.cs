@@ -19,6 +19,21 @@ public sealed class MeshMaterialCatalogTests
     }
 
     [Fact]
+    public void Library_overlay_and_gallery_window_share_the_materials_panel()
+    {
+        var overlay = File.ReadAllText(Path.Combine(RepoRoot(), "Pages", "LibraryPage.xaml"));
+        var overlayCode = File.ReadAllText(Path.Combine(RepoRoot(), "Pages", "LibraryPage.MeshOverlay.cs"));
+        var gallery = File.ReadAllText(Path.Combine(RepoRoot(), "GalleryWindow.xaml"));
+        Assert.Contains("BtnGalleryMeshMaterials", overlay, StringComparison.Ordinal);
+        Assert.Contains("PnlOverlayMeshMaterials", overlay, StringComparison.Ordinal);
+        Assert.Contains("controls:MeshMaterialsPanel", overlay, StringComparison.Ordinal);
+        Assert.Contains("ShowModel(gallery!.CurrentPath, gallery.Current?.ThumbPath, gallery.Current?.Id)", overlayCode, StringComparison.Ordinal);
+        Assert.Contains("PnlOverlayMeshMaterials.BindAsync", overlayCode, StringComparison.Ordinal);
+        Assert.Contains("BtnGalleryWindowMeshMaterials", gallery, StringComparison.Ordinal);
+        Assert.Contains("PnlMeshMaterials", gallery, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Packing_reads_orm_and_mrao_from_the_file_name()
     {
         Assert.Equal("R occlusion · G roughness · B metallic", MeshMaterialCatalog.PackingFromFileName("knot_ceramic_orm_polished.png"));

@@ -3672,6 +3672,26 @@
                                     <TextBlock VerticalAlignment="Center" Text="Turntable" />
                                 </StackPanel>
                             </ToggleButton>
+                            <Border
+                                x:Name="BrdGalleryMeshMaterialsDivider"
+                                Width="1"
+                                Height="20"
+                                VerticalAlignment="Center"
+                                Background="{ThemeResource CardStrokeColorDefaultBrush}"
+                                Visibility="{x:Bind helpers:BindHelpers.BoolToVisibility(ViewModel.OverlayGallery.IsMesh), Mode=OneWay, FallbackValue=Collapsed}" />
+                            <ToggleButton
+                                x:Name="BtnGalleryMeshMaterials"
+                                Padding="8,4"
+                                AutomationProperties.AutomationId="BtnGalleryMeshMaterials"
+                                AutomationProperties.Name="Materials"
+                                Click="BtnGalleryMeshMaterials_Click"
+                                ToolTipService.ToolTip="Materials (M)"
+                                Visibility="{x:Bind helpers:BindHelpers.BoolToVisibility(ViewModel.OverlayGallery.IsMesh), Mode=OneWay, FallbackValue=Collapsed}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <ic:FluentIcon Icon="Color" IconSize="Size16" IconVariant="Regular" />
+                                    <TextBlock VerticalAlignment="Center" Text="Materials" />
+                                </StackPanel>
+                            </ToggleButton>
                             <ToggleButton
                                 x:Name="BtnGalleryHeatmap"
                                 Padding="8,4"
@@ -3835,6 +3855,13 @@
                             Visibility="{x:Bind helpers:BindHelpers.InvertBoolToVisibility(ViewModel.IsReviewMode), Mode=OneWay}">
                             <ic:FluentIcon Icon="ChevronRight" IconSize="Size16" IconVariant="Regular" />
                         </Button>
+                        <controls:MeshMaterialsPanel
+                            x:Name="PnlOverlayMeshMaterials"
+                            Canvas.ZIndex="2"
+                            Margin="0,64,16,40"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Stretch"
+                            Visibility="Collapsed" />
                         <StackPanel
                             Margin="0,16,16,0"
                             HorizontalAlignment="Right"

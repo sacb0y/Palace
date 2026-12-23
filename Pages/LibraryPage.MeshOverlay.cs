@@ -6,6 +6,7 @@ using Palace.Helpers;
 using Palace.Models;
 using Palace.ViewModels;
 using Windows.System;
+using WinRT.Interop;
 
 namespace Palace.Pages;
 
@@ -26,7 +27,15 @@ public sealed partial class LibraryPage
         SrfViewer.Mesh.MeshSectionsReady += OnOverlayMeshSectionsReady;
         SrfViewer.Mesh.MeshDetailsCleared += OnOverlayMeshDetailsCleared;
         SrfViewer.Mesh.MeshDetailsFailed += OnOverlayMeshDetailsFailed;
+        SrfViewer.Mesh.MaterialsChipRequested += OnOverlayMeshMaterialsChipRequested;
+        PnlOverlayMeshMaterials.CloseRequested += CloseOverlayMeshMaterials;
+        PnlOverlayMeshMaterials.Notify += OnOverlayMeshMaterialsNotify;
         MeshNavigationSettings.Changed += OnMeshNavigationSettingsChanged;
+        if (App.Window is { } window)
+        {
+            PnlOverlayMeshMaterials.OwnerHwnd = WindowNative.GetWindowHandle(window);
+        }
+
         _meshOverlayHooked = true;
     }
 
@@ -42,6 +51,9 @@ public sealed partial class LibraryPage
         SrfViewer.Mesh.MeshSectionsReady -= OnOverlayMeshSectionsReady;
         SrfViewer.Mesh.MeshDetailsCleared -= OnOverlayMeshDetailsCleared;
         SrfViewer.Mesh.MeshDetailsFailed -= OnOverlayMeshDetailsFailed;
+        SrfViewer.Mesh.MaterialsChipRequested -= OnOverlayMeshMaterialsChipRequested;
+        PnlOverlayMeshMaterials.CloseRequested -= CloseOverlayMeshMaterials;
+        PnlOverlayMeshMaterials.Notify -= OnOverlayMeshMaterialsNotify;
         MeshNavigationSettings.Changed -= OnMeshNavigationSettingsChanged;
         _meshOverlayHooked = false;
     }
@@ -55,6 +67,7 @@ public sealed partial class LibraryPage
         var showMesh = ViewModel.IsGalleryOverlayOpen && gallery is { IsMesh: true };
         if (!showMesh)
         {
+            CloseOverlayMeshMaterials();
             SrfViewer.Mesh.ReleaseDevice();
             return;
         }
@@ -62,7 +75,16 @@ public sealed partial class LibraryPage
         GalleryWindow.CloseAllMeshWindows();
         var epoch = Interlocked.Increment(ref _overlayMeshEpoch);
         SrfViewer.Mesh.Visibility = Visibility.Visible;
-        SrfViewer.Mesh.ShowModel(gallery!.CurrentPath, gallery.Current?.ThumbPath);
+        SrfViewer.Mesh.ShowModel(gallery!.CurrentPath, gallery.Current?.ThumbPath, gallery.Current?.Id);
+        if (MeshViewerSession.MaterialsOpen)
+        {
+            OpenOverlayMeshMaterials();
+        }
+        else if (PnlOverlayMeshMaterials.Visibility == Visibility.Visible)
+        {
+            CloseOverlayMeshMaterials();
+        }
+
         BtnGalleryPrev.MinWidth = MeshPaging.ModelNavHitDip;
         BtnGalleryPrev.MinHeight = MeshPaging.ModelNavHitDip;
         BtnGalleryNext.MinWidth = MeshPaging.ModelNavHitDip;
@@ -90,6 +112,7 @@ public sealed partial class LibraryPage
         ToolTipService.SetToolTip(
             BtnGalleryMeshTurntable,
             MeshTurntableChrome.Tooltip(turn, motion));
+        BtnGalleryMeshMaterials.IsChecked = PnlOverlayMeshMaterials.Visibility == Visibility.Visible;
     }
 
     private void ApplyOverlayTurntableLook(MeshTurntableState state)
@@ -101,8 +124,17 @@ public sealed partial class LibraryPage
     private void OnOverlayMeshDetailsReady(string text) =>
         ViewModel.OverlayGallery!.DetailsText = text;
 
-    private void OnOverlayMeshSectionsReady(string geometry, string materials, string textures, string animation) =>
+    private void OnOverlayMeshSectionsReady(string geometry, string materials, string textures, string animation)
+    {
         ViewModel.OverlayGallery!.ApplyMeshDetails(geometry, materials, textures, animation);
+        if (PnlOverlayMeshMaterials.Visibility == Visibility.Visible)
+        {
+            _ = PnlOverlayMeshMaterials.BindAsync(
+                SrfViewer.Mesh,
+                ViewModel.OverlayGallery.Current?.Id,
+                ViewModel.OverlayGallery.CurrentPath);
+        }
+    }
 
     private void OnOverlayMeshDetailsCleared() =>
         ViewModel.OverlayGallery?.ClearMeshDetailsForRefusal();
@@ -117,6 +149,73 @@ public sealed partial class LibraryPage
     private void BtnGalleryMeshWireframe_Click(object sender, RoutedEventArgs e) => SrfViewer.Mesh.ToggleWireframe();
 
     private void BtnGalleryMeshTurntable_Click(object sender, RoutedEventArgs e) => SrfViewer.Mesh.ToggleTurntable();
+
+    private void BtnGalleryMeshMaterials_Click(object sender, RoutedEventArgs e) =>
+        ToggleOverlayMeshMaterials();
+
+    private void OnOverlayMeshMaterialsChipRequested() => OpenOverlayMeshMaterials(focusMissing: true);
+
+    private void OnOverlayMeshMaterialsNotify(string message)
+    {
+        Helpers.ErrorReporter.LogOnly("mesh-materials", new InvalidOperationException(message));
+    }
+
+    private void ToggleOverlayMeshMaterials()
+    {
+        if (PnlOverlayMeshMaterials.Visibility == Visibility.Visible)
+        {
+            CloseOverlayMeshMaterials();
+        }
+        else
+        {
+            OpenOverlayMeshMaterials();
+        }
+    }
+
+    private async void OpenOverlayMeshMaterials(bool focusMissing = false)
+    {
+        if (ViewModel.OverlayGallery is not { IsMesh: true } gallery)
+        {
+            return;
+        }
+
+        MeshViewerSession.MaterialsOpen = true;
+        PnlOverlayMeshMaterials.Visibility = Visibility.Visible;
+        BtnGalleryMeshMaterials.IsChecked = true;
+        BtnGalleryNext.Visibility = Visibility.Collapsed;
+        SrfViewer.Margin = new Thickness(0, 0, 376, 0);
+        await PnlOverlayMeshMaterials.BindAsync(SrfViewer.Mesh, gallery.Current?.Id, gallery.CurrentPath);
+        if (!IsLoaded || ViewModel.OverlayGallery is not { IsMesh: true })
+        {
+            return;
+        }
+
+        if (focusMissing)
+        {
+            PnlOverlayMeshMaterials.FocusFirstMissing();
+        }
+        else
+        {
+            BtnGalleryMeshMaterials.Focus(FocusState.Programmatic);
+        }
+    }
+
+    private void CloseOverlayMeshMaterials()
+    {
+        var wasOpen = PnlOverlayMeshMaterials.Visibility == Visibility.Visible;
+        MeshViewerSession.MaterialsOpen = false;
+        PnlOverlayMeshMaterials.Visibility = Visibility.Collapsed;
+        BtnGalleryMeshMaterials.IsChecked = false;
+        BtnGalleryNext.ClearValue(UIElement.VisibilityProperty);
+        SrfViewer.Margin = new Thickness(0);
+        if (wasOpen && ViewModel.OverlayGallery is { IsMesh: true })
+        {
+            BtnGalleryMeshMaterials.Focus(FocusState.Programmatic);
+        }
+    }
+
+    private bool OverlayMeshMaterialsOpen =>
+        PnlOverlayMeshMaterials.Visibility == Visibility.Visible;
 
     private void OverlayMeshShadingLit_Click(object sender, RoutedEventArgs e) =>
         SrfViewer.Mesh.SetShading(MeshShadingMode.Lit);
@@ -152,6 +251,12 @@ public sealed partial class LibraryPage
         if (FocusIsTextInput(e.OriginalSource))
         {
             return false;
+        }
+
+        if (e.Key == VirtualKey.M && !shift && !control)
+        {
+            ToggleOverlayMeshMaterials();
+            return true;
         }
 
         if (SrfViewer.Mesh.HandleKey(e.Key, shift, control))
