@@ -240,7 +240,7 @@ bool MeshCreatePipelines(MeshHost* host)
         };
         ImmutableSamplerDesc samp{};
         samp.ShaderStages = SHADER_TYPE_PIXEL;
-        samp.SamplerOrTextureName = "g_Albedo";
+        samp.SamplerOrTextureName = "g_Albedo_sampler";
         samp.Desc.MinFilter = FILTER_TYPE_LINEAR;
         samp.Desc.MagFilter = FILTER_TYPE_LINEAR;
         samp.Desc.MipFilter = FILTER_TYPE_LINEAR;

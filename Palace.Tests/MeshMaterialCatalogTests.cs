@@ -15,6 +15,7 @@ public sealed class MeshMaterialCatalogTests
         Assert.Contains("{SHADER_TYPE_PIXEL, \"g_Albedo\", SHADER_RESOURCE_VARIABLE_TYPE_DYNAMIC}", cpp, StringComparison.Ordinal);
         Assert.DoesNotContain("{SHADER_TYPE_PIXEL, \"g_Albedo\", SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE}", cpp, StringComparison.Ordinal);
         Assert.Contains("var->Set(view)", cpp, StringComparison.Ordinal);
+        Assert.Contains("samp.SamplerOrTextureName = \"g_Albedo_sampler\"", cpp, StringComparison.Ordinal);
     }
 
     [Fact]
