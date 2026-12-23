@@ -133,7 +133,9 @@ public sealed partial class GalleryWindow : Window
         UpdateMedia();
     }
 
-    public static void Show(GalleryViewModel gallery, MeshCameraSnapshot? cameraHandoff = null)
+    public static void Show(GalleryViewModel gallery) => Show(gallery, null);
+
+    public static void Show(GalleryViewModel gallery, MeshCameraSnapshot? cameraHandoff)
     {
         var window = new GalleryWindow(gallery, cameraHandoff);
         window.Activate();
