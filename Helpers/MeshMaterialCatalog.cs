@@ -57,6 +57,21 @@ public sealed class MeshMaterialOverrideRecord
     public string VariantSetId { get; init; } = "";
 }
 
+public enum MeshMaterialApplyKind
+{
+    Clear,
+    Apply,
+    Skip
+}
+
+public sealed class MeshMaterialApplyDecision
+{
+    public int MaterialIndex { get; init; }
+    public MeshMaterialChannel Channel { get; init; }
+    public MeshMaterialApplyKind Kind { get; init; }
+    public string? Path { get; init; }
+}
+
 public sealed class MeshMaterialSlotView
 {
     public required MeshMaterialSlotRecord Slot { get; init; }
@@ -190,6 +205,60 @@ public static class MeshMaterialCatalog
 
         return IsImagePath(paths[0]) ? null : "Only image files can be used as textures";
     }
+
+    public static MeshMaterialOverrideRecord? DefaultOverride(
+        MeshMaterialSlotRecord slot,
+        IReadOnlyList<MeshMaterialOverrideRecord> overrides) =>
+        overrides.LastOrDefault(item =>
+            string.Equals(item.SlotKey, slot.SlotKey, StringComparison.Ordinal)
+            && string.IsNullOrEmpty(item.VariantSetId));
+
+    /// <summary>
+    /// Decide how a stored Default-level override should hit a native slot.
+    /// Named-set rows are ignored. Online-only files are skipped so Palace
+    /// does not hydrate them.
+    /// </summary>
+    public static MeshMaterialApplyDecision DecideApply(
+        MeshMaterialSlotRecord slot,
+        IReadOnlyList<MeshMaterialOverrideRecord> overrides,
+        Func<string, bool> isOnlineOnly)
+    {
+        var overlay = DefaultOverride(slot, overrides);
+        if (overlay is null || string.IsNullOrWhiteSpace(overlay.Path))
+        {
+            return new MeshMaterialApplyDecision
+            {
+                MaterialIndex = slot.MaterialIndex,
+                Channel = slot.Channel,
+                Kind = MeshMaterialApplyKind.Clear
+            };
+        }
+
+        if (isOnlineOnly(overlay.Path))
+        {
+            return new MeshMaterialApplyDecision
+            {
+                MaterialIndex = slot.MaterialIndex,
+                Channel = slot.Channel,
+                Kind = MeshMaterialApplyKind.Skip,
+                Path = overlay.Path
+            };
+        }
+
+        return new MeshMaterialApplyDecision
+        {
+            MaterialIndex = slot.MaterialIndex,
+            Channel = slot.Channel,
+            Kind = MeshMaterialApplyKind.Apply,
+            Path = overlay.Path
+        };
+    }
+
+    public static IReadOnlyList<MeshMaterialApplyDecision> PlanDefaultApplies(
+        IReadOnlyList<MeshMaterialSlotRecord> slots,
+        IReadOnlyList<MeshMaterialOverrideRecord> overrides,
+        Func<string, bool> isOnlineOnly) =>
+        slots.Select(slot => DecideApply(slot, overrides, isOnlineOnly)).ToList();
 
     public static MeshMaterialStatus StatusOf(MeshMaterialSlotRecord slot, MeshMaterialOverrideRecord? overlay)
     {

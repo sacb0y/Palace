@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Palace.Helpers;
+using Palace.Services;
 using Windows.Storage;
 using Windows.System;
 using Windows.UI.Core;
@@ -88,16 +89,41 @@ public sealed partial class SmoothMeshSurface : UserControl
     public byte[]? MaterialSlotThumb(int index, out int width, out int height) =>
         MeshPresenterNative.HostSlotThumb(_native, index, out width, out height);
 
-    public void ShowModel(string? path, string? thumbPath = null)
+    public void ShowModel(string? path, string? thumbPath = null, string? assetId = null)
     {
         _path = path;
         _thumbPath = thumbPath;
+        _assetId = assetId;
         if (!IsLoaded)
         {
             return;
         }
 
         LoadCurrent();
+    }
+
+    public async Task ApplyDefaultOverridesAsync()
+    {
+        if (_native == 0 || string.IsNullOrWhiteSpace(_assetId))
+        {
+            return;
+        }
+
+        var native = ListMaterialSlots();
+        await AppServices.Catalog.SyncMeshMaterialSlotsAsync(_assetId, native);
+        var overrides = await AppServices.Catalog.GetMeshMaterialOverridesAsync(_assetId);
+        foreach (var decision in MeshMaterialCatalog.PlanDefaultApplies(native, overrides, CloudFile.IsOnlineOnly))
+        {
+            if (decision.Kind == MeshMaterialApplyKind.Skip)
+            {
+                continue;
+            }
+
+            ApplyMaterialTexture(
+                decision.MaterialIndex,
+                (int)decision.Channel,
+                decision.Kind == MeshMaterialApplyKind.Apply ? decision.Path : null);
+        }
     }
 
     public void ReleaseDevice()
@@ -154,6 +180,7 @@ public sealed partial class SmoothMeshSurface : UserControl
     }
 
     private string? _thumbPath;
+    private string? _assetId;
     private bool _deviceLostRetried;
     private int _loadEpoch;
     private uint _drawW;
@@ -560,6 +587,12 @@ public sealed partial class SmoothMeshSurface : UserControl
                     "mesh-load",
                     new InvalidOperationException(MeshPresenterNative.LastError(_native)));
                 AbandonLoad(attach == MeshAttachResult.TooLarge ? "Model too large to preview" : "Couldn't open this model");
+                return;
+            }
+
+            await ApplyDefaultOverridesAsync();
+            if (epoch != _loadEpoch || !IsLoaded || _native == 0)
+            {
                 return;
             }
 

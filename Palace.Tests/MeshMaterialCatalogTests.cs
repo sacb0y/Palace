@@ -26,6 +26,41 @@ public sealed class MeshMaterialCatalogTests
     }
 
     [Fact]
+    public void Default_apply_uses_empty_variant_and_skips_online_only()
+    {
+        var slot = Slot(MeshMaterialSource.File, resolved: false);
+        var named = new MeshMaterialOverrideRecord
+        {
+            SlotKey = slot.SlotKey,
+            Path = @"C:\tex\named.png",
+            VariantSetId = "set-1"
+        };
+        var stored = new MeshMaterialOverrideRecord
+        {
+            SlotKey = slot.SlotKey,
+            Path = @"C:\tex\gold.png",
+            VariantSetId = ""
+        };
+        var online = new MeshMaterialOverrideRecord
+        {
+            SlotKey = slot.SlotKey,
+            Path = @"C:\cloud\online.png",
+            VariantSetId = ""
+        };
+
+        var apply = MeshMaterialCatalog.DecideApply(slot, [named, stored], _ => false);
+        Assert.Equal(MeshMaterialApplyKind.Apply, apply.Kind);
+        Assert.Equal(@"C:\tex\gold.png", apply.Path);
+
+        var skip = MeshMaterialCatalog.DecideApply(slot, [online], path => path.Contains("online", StringComparison.Ordinal));
+        Assert.Equal(MeshMaterialApplyKind.Skip, skip.Kind);
+
+        var clear = MeshMaterialCatalog.DecideApply(slot, [named], _ => false);
+        Assert.Equal(MeshMaterialApplyKind.Clear, clear.Kind);
+        Assert.Null(MeshMaterialCatalog.DefaultOverride(slot, [named]));
+    }
+
+    [Fact]
     public void Override_wins_over_embedded_and_missing()
     {
         var embedded = Slot(MeshMaterialSource.Embedded, resolved: true);

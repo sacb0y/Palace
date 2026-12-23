@@ -46,14 +46,17 @@ public sealed partial class MeshMaterialsPanel : UserControl
             return;
         }
 
+        if (!string.IsNullOrWhiteSpace(_assetId))
+        {
+            await _mesh.ApplyDefaultOverridesAsync();
+        }
+
         var native = _mesh.ListMaterialSlots();
         var folder = Path.GetDirectoryName(_modelPath ?? "") ?? "";
         IReadOnlyList<MeshMaterialOverrideRecord> overrides = [];
         if (!string.IsNullOrWhiteSpace(_assetId))
         {
-            await AppServices.Catalog.SyncMeshMaterialSlotsAsync(_assetId, native);
             overrides = await AppServices.Catalog.GetMeshMaterialOverridesAsync(_assetId);
-            await ApplyStoredOverridesAsync(native, overrides);
         }
 
         var groups = MeshMaterialCatalog.Group(native, overrides, folder);
@@ -73,38 +76,26 @@ public sealed partial class MeshMaterialsPanel : UserControl
 
     public void FocusFirstMissing()
     {
-        // Rows are rebuilt; the summary already names missing slots.
+        foreach (var row in Rows())
+        {
+            if (row.Tag is MeshMaterialSlotView slot && slot.Status == MeshMaterialStatus.Missing)
+            {
+                row.StartBringIntoView();
+                row.Focus(FocusState.Programmatic);
+                return;
+            }
+        }
     }
 
-    private async Task ApplyStoredOverridesAsync(
-        IReadOnlyList<MeshMaterialSlotRecord> native,
-        IReadOnlyList<MeshMaterialOverrideRecord> overrides)
+    private IEnumerable<Border> Rows()
     {
-        if (_mesh is null)
+        foreach (var group in PnlMaterialsList.Children.OfType<StackPanel>())
         {
-            return;
-        }
-
-        foreach (var slot in native)
-        {
-            var overlay = overrides.FirstOrDefault(item =>
-                string.Equals(item.SlotKey, slot.SlotKey, StringComparison.Ordinal)
-                && string.IsNullOrEmpty(item.VariantSetId));
-            if (overlay is null || string.IsNullOrWhiteSpace(overlay.Path))
+            foreach (var row in group.Children.OfType<Border>())
             {
-                _mesh.ApplyMaterialTexture(slot.MaterialIndex, (int)slot.Channel, null);
-                continue;
+                yield return row;
             }
-
-            if (CloudFile.IsOnlineOnly(overlay.Path))
-            {
-                continue;
-            }
-
-            _mesh.ApplyMaterialTexture(slot.MaterialIndex, (int)slot.Channel, overlay.Path);
         }
-
-        await Task.CompletedTask;
     }
 
     private FrameworkElement BuildGroup(MeshMaterialGroupView group)
@@ -171,6 +162,7 @@ public sealed partial class MeshMaterialsPanel : UserControl
             Padding = new Thickness(6),
             CornerRadius = new CornerRadius(6),
             AllowDrop = true,
+            IsTabStop = true,
             Tag = slot
         };
         row.DragOver += Row_DragOver;

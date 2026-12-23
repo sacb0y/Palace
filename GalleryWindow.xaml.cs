@@ -298,7 +298,7 @@ public sealed partial class GalleryWindow : Window
     private void BtnGalleryWindowMeshMaterials_Click(object sender, RoutedEventArgs e) =>
         ToggleMeshMaterials();
 
-    private void OnMeshMaterialsChipRequested() => OpenMeshMaterials();
+    private void OnMeshMaterialsChipRequested() => OpenMeshMaterials(focusMissing: true);
 
     private void OnMeshMaterialsNotify(string message) =>
         Helpers.ErrorReporter.LogOnly("mesh-materials", new InvalidOperationException(message));
@@ -315,7 +315,7 @@ public sealed partial class GalleryWindow : Window
         }
     }
 
-    private async void OpenMeshMaterials()
+    private async void OpenMeshMaterials(bool focusMissing = false)
     {
         if (!Gallery.IsMesh)
         {
@@ -328,7 +328,14 @@ public sealed partial class GalleryWindow : Window
         BtnGalleryWindowNext.Visibility = Visibility.Collapsed;
         SrfViewer.Margin = new Thickness(0, 0, 376, 0);
         await PnlMeshMaterials.BindAsync(SrfViewer.Mesh, Gallery.Current?.Id, Gallery.CurrentPath);
-        BtnGalleryWindowMeshMaterials.Focus(FocusState.Programmatic);
+        if (focusMissing)
+        {
+            PnlMeshMaterials.FocusFirstMissing();
+        }
+        else
+        {
+            BtnGalleryWindowMeshMaterials.Focus(FocusState.Programmatic);
+        }
     }
 
     private void CloseMeshMaterials()
@@ -706,7 +713,7 @@ public sealed partial class GalleryWindow : Window
 
         if (Gallery.IsMesh)
         {
-            SrfViewer.Mesh.ShowModel(Gallery.CurrentPath, Gallery.Current?.ThumbPath);
+            SrfViewer.Mesh.ShowModel(Gallery.CurrentPath, Gallery.Current?.ThumbPath, Gallery.Current?.Id);
             if (MeshViewerSession.MaterialsOpen)
             {
                 OpenMeshMaterials();
