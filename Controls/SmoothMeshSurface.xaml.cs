@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Palace.Helpers;
 using Windows.Storage;
@@ -57,9 +58,9 @@ public sealed partial class SmoothMeshSurface : UserControl
             && string.Equals(_path, path, StringComparison.OrdinalIgnoreCase);
         _path = path;
         _thumbPath = thumbPath;
-        if (samePath && cameraHandoff is not null && _native != 0 && _attached)
+        if (samePath && cameraHandoff is { } liveHandoff && _native != 0 && _attached)
         {
-            ApplyCameraSnapshot(cameraHandoff);
+            ApplyCameraSnapshot(liveHandoff);
             _pendingHandoff = null;
             return;
         }
