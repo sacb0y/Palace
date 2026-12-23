@@ -188,11 +188,10 @@ public sealed partial class LibraryPage
         var existing = GalleryWindow.FindOpenWindow();
         if (existing is not null)
         {
-            var current = gallery.Current;
-            if (current is not null
+            if (target is not null
                 && existing.ShowFromLibrary(
-                    current.Id,
-                    () => ViewModel.TryCreateGalleryForWindow(current, out var next) ? next : null,
+                    target.Id,
+                    () => ViewModel.TryCreateGalleryForWindow(target, out var next) ? next : null,
                     snapshot))
             {
                 existing.BringForward();

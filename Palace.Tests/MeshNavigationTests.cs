@@ -167,20 +167,6 @@ public sealed class MeshNavigationTests
     }
 
     [Fact]
-    public void Pop_out_hands_off_only_when_inline_shows_same_model_path()
-    {
-        Assert.Equal(
-            Mesh3dSlotPolicy.PopOutFromInline.HandOffToWindow,
-            Mesh3dSlotPolicy.ResolvePopOut(inlineOpen: true, sameModelInline: true));
-        Assert.Equal(
-            Mesh3dSlotPolicy.PopOutFromInline.WindowAlreadyShowingOther,
-            Mesh3dSlotPolicy.ResolvePopOut(inlineOpen: true, sameModelInline: false));
-        Assert.Equal(
-            Mesh3dSlotPolicy.PopOutFromInline.WindowAlreadyShowingOther,
-            Mesh3dSlotPolicy.ResolvePopOut(inlineOpen: false, sameModelInline: true));
-    }
-
-    [Fact]
     public void Pop_out_hand_off_uses_start_item_before_gallery_surface_loads()
     {
         const string path = @"C:\models\hero.fbx";

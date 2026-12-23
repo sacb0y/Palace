@@ -35,7 +35,8 @@ public partial class LibraryViewModel
 
         OverlayGallery = gallery;
         IsGalleryOverlayOpen = true;
-        HydrateAfterLibraryOpen(item is { IsFolderHeader: true } ? gallery.Current : item ?? gallery.Current);
+        HydrateAfterLibraryOpen(
+            item is { IsFolderHeader: true } ? gallery.ItemAt(gallery.CurrentIndex) : item ?? gallery.ItemAt(gallery.CurrentIndex));
     }
 
     [RelayCommand]
@@ -61,7 +62,8 @@ public partial class LibraryViewModel
         }
 
         RequestOpenGalleryWindow(gallery);
-        HydrateAfterLibraryOpen(item is { IsFolderHeader: true } ? gallery.Current : item ?? gallery.Current);
+        HydrateAfterLibraryOpen(
+            item is { IsFolderHeader: true } ? gallery.ItemAt(gallery.CurrentIndex) : item ?? gallery.ItemAt(gallery.CurrentIndex));
     }
 
     internal bool TryCreateGalleryForWindow(AssetItem? item, out GalleryViewModel gallery) =>
