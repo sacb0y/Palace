@@ -34,7 +34,7 @@ public sealed partial class SmoothMeshSurface : UserControl
     private bool _attached;
     private readonly MeshSlotClient _slot = new();
     private readonly MeshModelViewState _viewState = new();
-    private bool _meshLoadInFlight;
+    private int _meshLoadsActive;
 
     public SmoothMeshSurface()
     {
@@ -79,7 +79,7 @@ public sealed partial class SmoothMeshSurface : UserControl
         _path = path;
         _thumbPath = thumbPath;
         var deviceLive = MeshDeviceLive();
-        var skipReload = _viewState.ShowModel(path, cameraHandoff, deviceLive, _meshLoadInFlight);
+        var skipReload = _viewState.ShowModel(path, cameraHandoff, deviceLive, _meshLoadsActive > 0);
         if (skipReload && cameraHandoff is { } liveHandoff && deviceLive)
         {
             ApplyCameraSnapshot(liveHandoff);
@@ -464,7 +464,7 @@ public sealed partial class SmoothMeshSurface : UserControl
 
     private async void LoadCurrent()
     {
-        _meshLoadInFlight = true;
+        _meshLoadsActive++;
         var epoch = ++_loadEpoch;
         try
         {
@@ -472,7 +472,7 @@ public sealed partial class SmoothMeshSurface : UserControl
         }
         finally
         {
-            _meshLoadInFlight = false;
+            _meshLoadsActive = Math.Max(0, _meshLoadsActive - 1);
         }
     }
 

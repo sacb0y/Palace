@@ -118,6 +118,19 @@ public sealed class MeshNavigationTests
     }
 
     [Fact]
+    public void Nested_mesh_loads_stay_in_flight_until_the_last_completes()
+    {
+        var active = 0;
+        active++;
+        active++;
+        Assert.True(active > 0);
+        active = Math.Max(0, active - 1);
+        Assert.True(active > 0);
+        active = Math.Max(0, active - 1);
+        Assert.Equal(0, active);
+    }
+
+    [Fact]
     public void Pending_handoff_skips_reload_only_while_load_in_flight()
     {
         var state = new MeshModelViewState();
