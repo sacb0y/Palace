@@ -1,6 +1,6 @@
 # palace_mesh3d (sources in palace_gpu.dll)
 
-Diligent mesh presenter for the GalleryWindow 3D viewer and inline Library mesh card. Draws into the shared Smooth `SwapChainPanel` host via **MeshGpuSlot** on the same `palace_gpu.dll` runtime as still Smooth and GPU mosaic.
+Diligent mesh presenter for the GalleryWindow 3D viewer and inline Library viewer overlay. Draws into the shared Smooth `SwapChainPanel` host via **MeshGpuSlot** on the same `palace_gpu.dll` runtime as still Smooth and GPU mosaic.
 
 - D3D12 preferred, D3D11 fallback
 - FBX via vendored ufbx 0.21.3 (MIT)

@@ -15,8 +15,19 @@ public sealed class MeshModelViewState
 
     public bool ShouldResetOrientationOnFrame { get; private set; } = true;
 
+    public void ResetHandoffState()
+    {
+        PendingHandoff = null;
+        PreserveCameraOnSamePathReload = false;
+        ShouldResetOrientationOnFrame = true;
+    }
+
     /// <returns>When true, the surface should skip starting <c>LoadCurrent</c>.</returns>
-    public bool ShowModel(string? path, MeshCameraSnapshot? cameraHandoff, bool deviceLive)
+    public bool ShowModel(
+        string? path,
+        MeshCameraSnapshot? cameraHandoff,
+        bool deviceLive,
+        bool loadInFlight)
     {
         var samePath = PathEquals(LoadedPath, path);
         LoadedPath = path;
@@ -44,7 +55,7 @@ public sealed class MeshModelViewState
             return false;
         }
 
-        if (PendingHandoff is not null)
+        if (PendingHandoff is not null && loadInFlight)
         {
             ShouldResetOrientationOnFrame = false;
             return true;

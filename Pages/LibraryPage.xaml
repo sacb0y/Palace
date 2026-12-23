@@ -3853,7 +3853,7 @@
                                             <ic:FluentIcon Icon="Checkmark" IconSize="Size16" IconVariant="Regular" />
                                         </MenuFlyoutItem.Icon>
                                     </MenuFlyoutItem>
-                                    <MenuFlyoutSeparator />
+                                    <MenuFlyoutSeparator x:Name="SepOverlayBeforePopOut" />
                                     <MenuFlyoutItem
                                         x:Name="MnuOverlayOpenInNewWindow"
                                         AutomationProperties.AutomationId="MnuOverlayOpenInNewWindow"
@@ -3863,7 +3863,6 @@
                                             <ic:FluentIcon Icon="WindowNew" IconSize="Size16" IconVariant="Regular" />
                                         </MenuFlyoutItem.Icon>
                                     </MenuFlyoutItem>
-                                    <MenuFlyoutSeparator />
                                     <MenuFlyoutItem
                                         AutomationProperties.AutomationId="MnuOverlayShowInExplorer"
                                         Command="{x:Bind pages:LibraryPage.GetShowInExplorerCommand()}"

@@ -34,6 +34,7 @@ public sealed partial class SmoothMeshSurface : UserControl
     private bool _attached;
     private readonly MeshSlotClient _slot = new();
     private readonly MeshModelViewState _viewState = new();
+    private bool _meshLoadInFlight;
 
     public SmoothMeshSurface()
     {
@@ -78,7 +79,7 @@ public sealed partial class SmoothMeshSurface : UserControl
         _path = path;
         _thumbPath = thumbPath;
         var deviceLive = MeshDeviceLive();
-        var skipReload = _viewState.ShowModel(path, cameraHandoff, deviceLive);
+        var skipReload = _viewState.ShowModel(path, cameraHandoff, deviceLive, _meshLoadInFlight);
         if (skipReload && cameraHandoff is { } liveHandoff && deviceLive)
         {
             ApplyCameraSnapshot(liveHandoff);
@@ -111,6 +112,7 @@ public sealed partial class SmoothMeshSurface : UserControl
         _drawDirty = false;
         _timer?.Stop();
         BrdMeshWarning.Visibility = Visibility.Collapsed;
+        _viewState.ResetHandoffState();
     }
 
     private void ReleaseNativeOnly()
@@ -462,7 +464,20 @@ public sealed partial class SmoothMeshSurface : UserControl
 
     private async void LoadCurrent()
     {
+        _meshLoadInFlight = true;
         var epoch = ++_loadEpoch;
+        try
+        {
+            await LoadCurrentCore(epoch);
+        }
+        finally
+        {
+            _meshLoadInFlight = false;
+        }
+    }
+
+    private async Task LoadCurrentCore(int epoch)
+    {
         var dllAvailable = false;
         var live = false;
         try
@@ -590,6 +605,10 @@ public sealed partial class SmoothMeshSurface : UserControl
                     _camera.Frame(min[0], min[1], min[2], max[0], max[1], max[2], resetOrientation: reset);
                     _viewState.OnFramedWithoutHandoff();
                 }
+            }
+            else
+            {
+                _viewState.ResetHandoffState();
             }
 
             if (MeshPresenterNative.TryInfo(_native, out var loaded))
@@ -828,11 +847,7 @@ public sealed partial class SmoothMeshSurface : UserControl
         _last = pt.Position;
         _dragging = true;
         _moved = false;
-        var shift = InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Shift)
-            .HasFlag(CoreVirtualKeyStates.Down);
-        _panning = pt.Properties.IsMiddleButtonPressed
-            || pt.Properties.IsRightButtonPressed
-            || (shift && pt.Properties.IsMiddleButtonPressed);
+        _panning = pt.Properties.IsMiddleButtonPressed || pt.Properties.IsRightButtonPressed;
         CapturePointer(e.Pointer);
         e.Handled = true;
     }

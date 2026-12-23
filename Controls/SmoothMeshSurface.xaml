@@ -20,7 +20,7 @@
         PointerCaptureLost="Mesh_PointerCaptureLost"
         PointerWheelChanged="Mesh_PointerWheelChanged"
         DoubleTapped="Mesh_DoubleTapped"
-        ManipulationMode="Scale, TranslateX, TranslateY, TranslateInertia"
+        ManipulationMode="Scale"
         ManipulationDelta="Mesh_ManipulationDelta"
         SizeChanged="Mesh_SizeChanged">
         <controls:SmoothSwapChainHost x:Name="HostSmooth" />

@@ -6,7 +6,7 @@ alwaysApply: false
 
 ## Native/gpu — one Diligent runtime
 
-`palace_gpu.dll` is the **only** native GPU DLL Palace ships. It links Smooth still presenter, **MeshGpuSlot** (gallery 3D + inline Library viewer card), and the GPU mosaic grid into one `GpuRuntime` / Diligent device stack.
+`palace_gpu.dll` is the **only** native GPU DLL Palace ships. It links Smooth still presenter, **MeshGpuSlot** (gallery 3D + inline Library viewer overlay), and the GPU mosaic grid into one `GpuRuntime` / Diligent device stack.
 
 | Piece | Location |
 |---|---|

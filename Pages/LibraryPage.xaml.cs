@@ -3684,9 +3684,9 @@ public sealed partial class LibraryPage : Page
 
         // Commands act on Library selection — keep overlay current selected.
         EnsureSelectedForContext(current);
-        MnuOverlayOpenInNewWindow.Visibility = ViewModel.OverlayGallery is { IsMesh: true }
-            ? Visibility.Visible
-            : Visibility.Collapsed;
+        var isMesh = ViewModel.OverlayGallery is { IsMesh: true };
+        MnuOverlayOpenInNewWindow.Visibility = isMesh ? Visibility.Visible : Visibility.Collapsed;
+        SepOverlayBeforePopOut.Visibility = isMesh ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private bool ShowOverlayAssetContextFlyout(FrameworkElement anchor)

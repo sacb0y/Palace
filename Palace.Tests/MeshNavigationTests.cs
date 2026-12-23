@@ -89,11 +89,11 @@ public sealed class MeshNavigationTests
 
         var state = new MeshModelViewState();
         const string path = @"C:\models\hero.fbx";
-        Assert.False(state.ShowModel(path, snap, deviceLive: false));
+        Assert.False(state.ShowModel(path, snap, deviceLive: false, loadInFlight: false));
         Assert.False(state.ShouldResetOrientationOnFrame);
         state.OnHandoffAppliedAfterFrame();
 
-        Assert.True(state.ShowModel(path, cameraHandoff: null, deviceLive: true));
+        Assert.True(state.ShowModel(path, cameraHandoff: null, deviceLive: true, loadInFlight: false));
         Assert.False(state.ShouldResetOrientationOnFrame);
 
         var afterReload = new MeshCamera();
@@ -105,11 +105,35 @@ public sealed class MeshNavigationTests
     }
 
     [Fact]
+    public void Stale_pending_handoff_after_release_allows_same_path_retry()
+    {
+        var state = new MeshModelViewState();
+        const string path = @"C:\models\hero.fbx";
+        Assert.False(state.ShowModel(path, MeshCameraSnapshot.From(new MeshCamera()), deviceLive: false, loadInFlight: false));
+        Assert.NotNull(state.PendingHandoff);
+
+        state.ResetHandoffState();
+        Assert.Null(state.PendingHandoff);
+        Assert.False(state.ShowModel(path, cameraHandoff: null, deviceLive: false, loadInFlight: false));
+    }
+
+    [Fact]
+    public void Pending_handoff_skips_reload_only_while_load_in_flight()
+    {
+        var state = new MeshModelViewState();
+        const string path = @"C:\models\hero.fbx";
+        var snap = MeshCameraSnapshot.From(new MeshCamera());
+        Assert.False(state.ShowModel(path, snap, deviceLive: false, loadInFlight: false));
+        Assert.True(state.ShowModel(path, null, deviceLive: false, loadInFlight: true));
+        Assert.False(state.ShowModel(path, null, deviceLive: false, loadInFlight: false));
+    }
+
+    [Fact]
     public void Different_model_path_resets_view()
     {
         var state = new MeshModelViewState();
         state.OnHandoffAppliedAfterFrame();
-        Assert.False(state.ShowModel(@"C:\other.fbx", cameraHandoff: null, deviceLive: true));
+        Assert.False(state.ShowModel(@"C:\other.fbx", cameraHandoff: null, deviceLive: true, loadInFlight: false));
         Assert.True(state.ShouldResetOrientationOnFrame);
         Assert.False(state.PreserveCameraOnSamePathReload);
     }
