@@ -3855,6 +3855,16 @@
                                     </MenuFlyoutItem>
                                     <MenuFlyoutSeparator />
                                     <MenuFlyoutItem
+                                        x:Name="MnuOverlayOpenInNewWindow"
+                                        AutomationProperties.AutomationId="MnuOverlayOpenInNewWindow"
+                                        Command="{x:Bind pages:LibraryPage.GetOpenInNewWindowCommand()}"
+                                        Text="Open in new window">
+                                        <MenuFlyoutItem.Icon>
+                                            <ic:FluentIcon Icon="WindowNew" IconSize="Size16" IconVariant="Regular" />
+                                        </MenuFlyoutItem.Icon>
+                                    </MenuFlyoutItem>
+                                    <MenuFlyoutSeparator />
+                                    <MenuFlyoutItem
                                         AutomationProperties.AutomationId="MnuOverlayShowInExplorer"
                                         Command="{x:Bind pages:LibraryPage.GetShowInExplorerCommand()}"
                                         Text="Show in File Explorer">

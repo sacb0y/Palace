@@ -33,7 +33,6 @@ public sealed partial class SmoothMeshSurface : UserControl
     private bool _attached;
     private readonly MeshSlotClient _slot = new();
     private MeshCameraSnapshot? _pendingHandoff;
-    private bool _environmentYawDrag;
 
     public SmoothMeshSurface()
     {
@@ -54,8 +53,17 @@ public sealed partial class SmoothMeshSurface : UserControl
 
     public void ShowModel(string? path, string? thumbPath = null, MeshCameraSnapshot? cameraHandoff = null)
     {
+        var samePath = !string.IsNullOrEmpty(path)
+            && string.Equals(_path, path, StringComparison.OrdinalIgnoreCase);
         _path = path;
         _thumbPath = thumbPath;
+        if (samePath && cameraHandoff is not null && _native != 0 && _attached)
+        {
+            ApplyCameraSnapshot(cameraHandoff);
+            _pendingHandoff = null;
+            return;
+        }
+
         _pendingHandoff = cameraHandoff;
         if (!IsLoaded)
         {
@@ -105,6 +113,7 @@ public sealed partial class SmoothMeshSurface : UserControl
     public void Detach()
     {
         MeshGpuSlot.Released -= OnGpuSlotReleased;
+        MeshNavigationSettings.Changed -= OnMeshNavigationSettingsChanged;
         if (_timer is not null)
         {
             _timer.Stop();
@@ -318,6 +327,7 @@ public sealed partial class SmoothMeshSurface : UserControl
         MeshGpuSlot.Released += OnGpuSlotReleased;
         MeshNavigationSettings.Changed -= OnMeshNavigationSettingsChanged;
         MeshNavigationSettings.Changed += OnMeshNavigationSettingsChanged;
+        RefreshMeshNarratorHelp();
         _timer = DispatcherQueue.CreateTimer();
         _timer.Interval = TimeSpan.FromMilliseconds(16);
         _timer.Tick += MeshTimer_Tick;
@@ -374,7 +384,14 @@ public sealed partial class SmoothMeshSurface : UserControl
         }
     }
 
-    private void OnMeshNavigationSettingsChanged(object? sender, EventArgs e) => RequestDraw();
+    private void OnMeshNavigationSettingsChanged(object? sender, EventArgs e)
+    {
+        RefreshMeshNarratorHelp();
+        RequestDraw();
+    }
+
+    private void RefreshMeshNarratorHelp() =>
+        AutomationProperties.SetHelpText(GrdMeshRoot, MeshTouchpadCaption.NarratorHelp());
 
     private void MeshTimer_Tick(DispatcherQueueTimer sender, object args)
     {
@@ -774,7 +791,6 @@ public sealed partial class SmoothMeshSurface : UserControl
     {
         _dragging = false;
         _pointerId = 0;
-        _environmentYawDrag = false;
     }
 
     private void Mesh_PointerPressed(object sender, PointerRoutedEventArgs e)
@@ -791,7 +807,6 @@ public sealed partial class SmoothMeshSurface : UserControl
         _moved = false;
         var shift = InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Shift)
             .HasFlag(CoreVirtualKeyStates.Down);
-        _environmentYawDrag = shift && pt.Properties.IsLeftButtonPressed;
         _panning = pt.Properties.IsMiddleButtonPressed
             || pt.Properties.IsRightButtonPressed
             || (shift && pt.Properties.IsMiddleButtonPressed);
@@ -821,10 +836,6 @@ public sealed partial class SmoothMeshSurface : UserControl
         if (_panning)
         {
             _camera.Pan(dx, dy, (float)Math.Max(1, ActualHeight));
-        }
-        else if (_environmentYawDrag)
-        {
-            _camera.AddYaw(dx / Math.Max(1f, (float)ActualWidth) * 120f);
         }
         else
         {
@@ -875,36 +886,32 @@ public sealed partial class SmoothMeshSurface : UserControl
 
         if (control || MeshWheelInput.IsCtrlPinch(delta, control))
         {
-            _camera.ZoomNotches(-MeshWheelInput.WheelNotches(delta));
+            _camera.ZoomNotches(MeshWheelInput.WheelNotches(delta));
         }
         else if (isTouchpad)
         {
-            var scrollDip = (float)Math.Abs(delta) / 120f * 12f;
-            if (props.IsHorizontalMouseWheel)
-            {
-                scrollDip = (float)delta / 120f * 12f;
-            }
+            var scrollDip = (float)delta / 120f * 12f;
 
             if (shift)
             {
                 var panDx = props.IsHorizontalMouseWheel ? scrollDip : 0f;
-                var panDy = props.IsHorizontalMouseWheel ? 0f : -scrollDip;
+                var panDy = props.IsHorizontalMouseWheel ? 0f : scrollDip;
                 _camera.Pan(panDx, panDy, (float)Math.Max(1, ActualHeight));
             }
             else if (MeshNavigationSettings.Style == TouchpadNavigationStyle.Blender)
             {
                 var h = props.IsHorizontalMouseWheel ? scrollDip : 0f;
-                var v = props.IsHorizontalMouseWheel ? 0f : -scrollDip;
+                var v = props.IsHorizontalMouseWheel ? 0f : scrollDip;
                 _camera.OrbitTouchpadScroll(h, v, MeshNavigationSettings.InvertOrbit);
             }
             else
             {
-                _camera.ZoomNotches(-MeshWheelInput.WheelNotches(delta));
+                _camera.ZoomNotches(MeshWheelInput.WheelNotches(delta));
             }
         }
         else
         {
-            _camera.ZoomNotches(-MeshWheelInput.WheelNotches(delta));
+            _camera.ZoomNotches(MeshWheelInput.WheelNotches(delta));
         }
 
         RequestDraw();
@@ -919,38 +926,13 @@ public sealed partial class SmoothMeshSurface : UserControl
         }
 
         var scale = e.Delta.Scale;
-        if (Math.Abs(scale - 1.0) > 0.001)
-        {
-            PauseTurntable();
-            _camera.ZoomByFactor((float)scale);
-            RequestDraw();
-            e.Handled = true;
-            return;
-        }
-
-        var shift = InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Shift)
-            .HasFlag(CoreVirtualKeyStates.Down);
-        var tx = e.Delta.Translation.X;
-        var ty = e.Delta.Translation.Y;
-        if (Math.Abs(tx) < 0.5 && Math.Abs(ty) < 0.5)
+        if (Math.Abs(scale - 1.0) <= 0.001)
         {
             return;
         }
 
         PauseTurntable();
-        if (shift)
-        {
-            _camera.Pan((float)tx, (float)ty, (float)Math.Max(1, ActualHeight));
-        }
-        else if (MeshNavigationSettings.Style == TouchpadNavigationStyle.Blender)
-        {
-            _camera.OrbitTouchpadScroll((float)tx, (float)ty, MeshNavigationSettings.InvertOrbit);
-        }
-        else
-        {
-            _camera.Orbit((float)tx, (float)ty, (float)Math.Max(1, ActualWidth), (float)Math.Max(1, ActualHeight));
-        }
-
+        _camera.ZoomByFactor((float)scale);
         RequestDraw();
         e.Handled = true;
     }

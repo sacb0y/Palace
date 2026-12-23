@@ -199,7 +199,6 @@ public sealed partial class LibraryPage : Page
             {
                 HookOverlayGallery();
                 UpdateOverlayMedia();
-                SyncOverlayMesh();
                 SyncViewerOverlayAutoHide();
                 if (ViewModel.IsGalleryOverlayOpen)
                 {
@@ -3685,6 +3684,9 @@ public sealed partial class LibraryPage : Page
 
         // Commands act on Library selection — keep overlay current selected.
         EnsureSelectedForContext(current);
+        MnuOverlayOpenInNewWindow.Visibility = ViewModel.OverlayGallery is { IsMesh: true }
+            ? Visibility.Visible
+            : Visibility.Collapsed;
     }
 
     private bool ShowOverlayAssetContextFlyout(FrameworkElement anchor)

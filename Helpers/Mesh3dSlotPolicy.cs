@@ -20,5 +20,7 @@ public static class Mesh3dSlotPolicy
         meshWindowOpen ? OpenInlineWhileWindow.CloseWindowOpenInlineResetView : OpenInlineWhileWindow.WindowStays;
 
     public static PopOutFromInline ResolvePopOut(bool inlineOpen, bool sameModelInline) =>
-        inlineOpen ? PopOutFromInline.HandOffToWindow : PopOutFromInline.WindowAlreadyShowingOther;
+        inlineOpen && sameModelInline
+            ? PopOutFromInline.HandOffToWindow
+            : PopOutFromInline.WindowAlreadyShowingOther;
 }

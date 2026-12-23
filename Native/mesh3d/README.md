@@ -17,3 +17,9 @@ Copy-Item Native\gpu\build\Release\palace_gpu.dll Native\gpu\win-x64\ -Force
 ```
 
 Linux cannot build this DLL. CI builds it on Windows before package.
+
+## WinUI surfaces (0.3.143+)
+
+- **Gallery window** — full 3D viewer (`GalleryWindow` + `SmoothMeshSurface`).
+- **Library overlay** — same `SmoothMeshSurface` inline in the main viewer overlay; one 3D slot (inline or window, not both). Pop-out uses camera hand-off when the same model path was open inline.
+- **Navigation** — Settings → Viewer → 3D viewer → Navigation (Blender vs Classic touchpad); pointer orbit/pan on mouse, touch, and pen; precision touchpad via wheel deltas. See `Helpers/MeshNavigationSettings.cs` and WWAS-20 spec.

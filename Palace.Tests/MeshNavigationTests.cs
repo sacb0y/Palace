@@ -33,9 +33,55 @@ public sealed class MeshNavigationTests
     }
 
     [Fact]
-    public void Wheel_classifier_treats_small_deltas_as_touchpad()
+    public void Wheel_classifier_uses_touchpad_device_not_small_mouse_deltas()
     {
-        Assert.True(MeshWheelInput.IsTouchpadScroll(30, pointerIsTouchPad: false, hasHorizontalComponent: false, controlDown: false));
+        Assert.False(MeshWheelInput.IsTouchpadScroll(30, pointerIsTouchPad: false, hasHorizontalComponent: false, controlDown: false));
+        Assert.True(MeshWheelInput.IsTouchpadScroll(30, pointerIsTouchPad: true, hasHorizontalComponent: false, controlDown: false));
+        Assert.True(MeshWheelInput.IsTouchpadScroll(120, pointerIsTouchPad: true, hasHorizontalComponent: false, controlDown: false));
+    }
+
+    [Fact]
+    public void Wheel_classifier_mouse_tilt_is_not_touchpad_scroll()
+    {
+        Assert.False(MeshWheelInput.IsTouchpadScroll(120, pointerIsTouchPad: false, hasHorizontalComponent: true, controlDown: false));
+    }
+
+    [Fact]
+    public void Wheel_zoom_positive_notch_zooms_in()
+    {
+        var cam = new MeshCamera();
+        cam.Frame(-1, 0, -1, 1, 2, 1, resetOrientation: true);
+        var d0 = cam.Distance;
+        cam.ZoomNotches(1f);
+        Assert.True(cam.Distance < d0);
+        cam.ZoomNotches(-1f);
+        Assert.Equal(d0, cam.Distance, 3);
+    }
+
+    [Fact]
+    public void Touchpad_vertical_scroll_keeps_signed_pitch()
+    {
+        var cam = new MeshCamera();
+        cam.Frame(-1, 0, -1, 1, 2, 1, resetOrientation: true);
+        var pitch0 = cam.PitchDeg;
+        cam.OrbitTouchpadScroll(0f, 12f, invertDirection: false);
+        Assert.True(cam.PitchDeg > pitch0);
+        cam.OrbitTouchpadScroll(0f, -12f, invertDirection: false);
+        Assert.Equal(pitch0, cam.PitchDeg, 2);
+    }
+
+    [Fact]
+    public void Pop_out_hands_off_only_when_inline_shows_same_model_path()
+    {
+        Assert.Equal(
+            Mesh3dSlotPolicy.PopOutFromInline.HandOffToWindow,
+            Mesh3dSlotPolicy.ResolvePopOut(inlineOpen: true, sameModelInline: true));
+        Assert.Equal(
+            Mesh3dSlotPolicy.PopOutFromInline.WindowAlreadyShowingOther,
+            Mesh3dSlotPolicy.ResolvePopOut(inlineOpen: true, sameModelInline: false));
+        Assert.Equal(
+            Mesh3dSlotPolicy.PopOutFromInline.WindowAlreadyShowingOther,
+            Mesh3dSlotPolicy.ResolvePopOut(inlineOpen: false, sameModelInline: true));
     }
 
     [Fact]

@@ -203,8 +203,9 @@ public sealed partial class GalleryWindow : Window
     /// window's list, retarget the live view model so title, position, and paging
     /// stay bound. Otherwise rebuild, refresh bindings, and release the old model.
     /// </summary>
-    public bool ShowFromLibrary(string assetId, Func<GalleryViewModel?> rebuild)
+    public bool ShowFromLibrary(string assetId, Func<GalleryViewModel?> rebuild, MeshCameraSnapshot? cameraHandoff = null)
     {
+        _meshCameraHandoff = cameraHandoff;
         if (Gallery.ContainsAsset(assetId)
             && Gallery.TryShowAsset(assetId))
         {

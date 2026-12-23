@@ -58,6 +58,7 @@ public sealed partial class LibraryPage
             return;
         }
 
+        GalleryWindow.CloseAllMeshWindows();
         var epoch = Interlocked.Increment(ref _overlayMeshEpoch);
         SrfViewer.Mesh.Visibility = Visibility.Visible;
         SrfViewer.Mesh.ShowModel(gallery!.CurrentPath, gallery.Current?.ThumbPath);
@@ -164,14 +165,19 @@ public sealed partial class LibraryPage
     private void OpenGalleryWindowFromLibrary(GalleryViewModel gallery)
     {
         MeshCameraSnapshot? snapshot = null;
-        if (ViewModel.IsGalleryOverlayOpen
-            && ReferenceEquals(ViewModel.OverlayGallery, gallery)
-            && gallery.IsMesh)
+        var inlineMeshOpen = ViewModel.IsGalleryOverlayOpen && ViewModel.OverlayGallery is { IsMesh: true };
+        var overlayPath = ViewModel.OverlayGallery?.CurrentPath;
+        var samePath = inlineMeshOpen
+            && gallery.IsMesh
+            && !string.IsNullOrEmpty(gallery.CurrentPath)
+            && string.Equals(overlayPath, gallery.CurrentPath, StringComparison.OrdinalIgnoreCase);
+
+        if (Mesh3dSlotPolicy.ResolvePopOut(inlineMeshOpen, samePath) == Mesh3dSlotPolicy.PopOutFromInline.HandOffToWindow)
         {
             snapshot = SrfViewer.Mesh.ExportSnapshot();
             ViewModel.CloseOverlayCommand.Execute(null);
         }
-        else if (ViewModel.IsGalleryOverlayOpen && ViewModel.OverlayGallery is { IsMesh: true })
+        else if (inlineMeshOpen)
         {
             ViewModel.CloseOverlayCommand.Execute(null);
         }
@@ -181,14 +187,11 @@ public sealed partial class LibraryPage
         {
             var current = gallery.Current;
             if (current is not null
-                && existing.ShowFromLibrary(current.Id, () =>
-                    ViewModel.TryCreateGalleryForWindow(current, out var next) ? next : null))
+                && existing.ShowFromLibrary(
+                    current.Id,
+                    () => ViewModel.TryCreateGalleryForWindow(current, out var next) ? next : null,
+                    snapshot))
             {
-                if (snapshot is { } snap)
-                {
-                    existing.ApplyMeshCameraHandoff(snap);
-                }
-
                 existing.BringForward();
                 return;
             }

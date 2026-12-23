@@ -24,7 +24,7 @@ public static class MeshWheelInput
             return true;
         }
 
-        if (hasHorizontalComponent)
+        if (hasHorizontalComponent && pointerIsTouchPad)
         {
             return true;
         }
@@ -32,11 +32,6 @@ public static class MeshWheelInput
         if (delta != 0 && delta % 120 == 0)
         {
             return false;
-        }
-
-        if (delta != 0 && Math.Abs(delta) < 120)
-        {
-            return true;
         }
 
         return false;
