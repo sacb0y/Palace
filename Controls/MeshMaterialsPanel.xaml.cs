@@ -39,26 +39,50 @@ public sealed partial class MeshMaterialsPanel : UserControl
 
     public async Task ReloadAsync()
     {
-        PnlMaterialsList.Children.Clear();
-        _slots.Clear();
         if (_mesh is null)
         {
+            PnlMaterialsList.Children.Clear();
+            _slots.Clear();
             return;
         }
 
-        if (!string.IsNullOrWhiteSpace(_assetId))
+        var epoch = _mesh.LoadEpoch;
+        var assetId = _assetId;
+        if (!string.IsNullOrWhiteSpace(assetId))
         {
             await _mesh.ApplyDefaultOverridesAsync();
+            if (!MeshMaterialCatalog.ApplyStillCurrent(
+                    epoch,
+                    _mesh.LoadEpoch,
+                    assetId,
+                    _mesh.AssetId,
+                    _mesh.NativeHost != 0)
+                || !string.Equals(assetId, _assetId, StringComparison.Ordinal))
+            {
+                return;
+            }
         }
 
         var native = _mesh.ListMaterialSlots();
         var folder = Path.GetDirectoryName(_modelPath ?? "") ?? "";
         IReadOnlyList<MeshMaterialOverrideRecord> overrides = [];
-        if (!string.IsNullOrWhiteSpace(_assetId))
+        if (!string.IsNullOrWhiteSpace(assetId))
         {
-            overrides = await AppServices.Catalog.GetMeshMaterialOverridesAsync(_assetId);
+            overrides = await AppServices.Catalog.GetMeshMaterialOverridesAsync(assetId);
+            if (!MeshMaterialCatalog.ApplyStillCurrent(
+                    epoch,
+                    _mesh.LoadEpoch,
+                    assetId,
+                    _mesh.AssetId,
+                    _mesh.NativeHost != 0)
+                || !string.Equals(assetId, _assetId, StringComparison.Ordinal))
+            {
+                return;
+            }
         }
 
+        PnlMaterialsList.Children.Clear();
+        _slots.Clear();
         var groups = MeshMaterialCatalog.Group(native, overrides, folder);
         foreach (var group in groups)
         {

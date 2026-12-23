@@ -45,6 +45,10 @@ public sealed partial class SmoothMeshSurface : UserControl
 
     public nint NativeHost => _native;
 
+    public int LoadEpoch => _loadEpoch;
+
+    public string? AssetId => _assetId;
+
     public event Action? MaterialsChipRequested;
 
     public IReadOnlyList<MeshMaterialSlotRecord> ListMaterialSlots()
@@ -104,16 +108,33 @@ public sealed partial class SmoothMeshSurface : UserControl
 
     public async Task ApplyDefaultOverridesAsync()
     {
-        if (_native == 0 || string.IsNullOrWhiteSpace(_assetId))
+        var epoch = _loadEpoch;
+        var assetId = _assetId;
+        if (_native == 0 || string.IsNullOrWhiteSpace(assetId))
         {
             return;
         }
 
         var native = ListMaterialSlots();
-        await AppServices.Catalog.SyncMeshMaterialSlotsAsync(_assetId, native);
-        var overrides = await AppServices.Catalog.GetMeshMaterialOverridesAsync(_assetId);
+        await AppServices.Catalog.SyncMeshMaterialSlotsAsync(assetId, native);
+        if (!ApplyStillCurrent(epoch, assetId))
+        {
+            return;
+        }
+
+        var overrides = await AppServices.Catalog.GetMeshMaterialOverridesAsync(assetId);
+        if (!ApplyStillCurrent(epoch, assetId))
+        {
+            return;
+        }
+
         foreach (var decision in MeshMaterialCatalog.PlanDefaultApplies(native, overrides, CloudFile.IsOnlineOnly))
         {
+            if (!ApplyStillCurrent(epoch, assetId))
+            {
+                return;
+            }
+
             if (decision.Kind == MeshMaterialApplyKind.Skip)
             {
                 continue;
@@ -125,6 +146,9 @@ public sealed partial class SmoothMeshSurface : UserControl
                 decision.Kind == MeshMaterialApplyKind.Apply ? decision.Path : null);
         }
     }
+
+    private bool ApplyStillCurrent(int epoch, string? assetId) =>
+        MeshMaterialCatalog.ApplyStillCurrent(epoch, _loadEpoch, assetId, _assetId, _native != 0);
 
     public void ReleaseDevice()
     {

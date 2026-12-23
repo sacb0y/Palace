@@ -26,6 +26,16 @@ public sealed class MeshMaterialCatalogTests
     }
 
     [Fact]
+    public void Apply_still_current_rejects_a_later_page_or_missing_host()
+    {
+        Assert.True(MeshMaterialCatalog.ApplyStillCurrent(3, 3, "asset-a", "asset-a", nativeHostAlive: true));
+        Assert.False(MeshMaterialCatalog.ApplyStillCurrent(3, 4, "asset-a", "asset-a", nativeHostAlive: true));
+        Assert.False(MeshMaterialCatalog.ApplyStillCurrent(3, 3, "asset-a", "asset-b", nativeHostAlive: true));
+        Assert.False(MeshMaterialCatalog.ApplyStillCurrent(3, 3, "asset-a", "asset-a", nativeHostAlive: false));
+        Assert.False(MeshMaterialCatalog.ApplyStillCurrent(3, 3, "", "asset-a", nativeHostAlive: true));
+    }
+
+    [Fact]
     public void Default_apply_uses_empty_variant_and_skips_online_only()
     {
         var slot = Slot(MeshMaterialSource.File, resolved: false);

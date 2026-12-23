@@ -260,6 +260,22 @@ public static class MeshMaterialCatalog
         Func<string, bool> isOnlineOnly) =>
         slots.Select(slot => DecideApply(slot, overrides, isOnlineOnly)).ToList();
 
+    /// <summary>
+    /// True when a pending override apply still belongs to the mesh that
+    /// started it. A later page, asset change, or torn-down host must not
+    /// write textures onto the newly attached model.
+    /// </summary>
+    public static bool ApplyStillCurrent(
+        int capturedEpoch,
+        int currentEpoch,
+        string? capturedAssetId,
+        string? currentAssetId,
+        bool nativeHostAlive) =>
+        nativeHostAlive
+        && capturedEpoch == currentEpoch
+        && !string.IsNullOrWhiteSpace(capturedAssetId)
+        && string.Equals(capturedAssetId, currentAssetId, StringComparison.Ordinal);
+
     public static MeshMaterialStatus StatusOf(MeshMaterialSlotRecord slot, MeshMaterialOverrideRecord? overlay)
     {
         if (overlay is not null && !string.IsNullOrWhiteSpace(overlay.Path))
