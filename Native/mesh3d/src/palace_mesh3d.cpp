@@ -234,7 +234,9 @@ bool MeshCreatePipelines(MeshHost* host)
         pso.GraphicsPipeline.InputLayout.NumElements = 3;
         pso.PSODesc.ResourceLayout.DefaultVariableType = SHADER_RESOURCE_VARIABLE_TYPE_STATIC;
         ShaderResourceVariableDesc vars[] = {
-            {SHADER_TYPE_PIXEL, "g_Albedo", SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE},
+            // DYNAMIC: MeshRender rebinds g_Albedo for every draw and after a
+            // live slot override. MUTABLE may be set only once on the SRB.
+            {SHADER_TYPE_PIXEL, "g_Albedo", SHADER_RESOURCE_VARIABLE_TYPE_DYNAMIC},
         };
         ImmutableSamplerDesc samp{};
         samp.ShaderStages = SHADER_TYPE_PIXEL;

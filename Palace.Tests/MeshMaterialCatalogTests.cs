@@ -9,6 +9,15 @@ namespace Palace.Tests;
 public sealed class MeshMaterialCatalogTests
 {
     [Fact]
+    public void Mesh_albedo_binding_is_dynamic_so_live_overrides_can_rebind()
+    {
+        var cpp = File.ReadAllText(Path.Combine(RepoRoot(), "Native", "mesh3d", "src", "palace_mesh3d.cpp"));
+        Assert.Contains("{SHADER_TYPE_PIXEL, \"g_Albedo\", SHADER_RESOURCE_VARIABLE_TYPE_DYNAMIC}", cpp, StringComparison.Ordinal);
+        Assert.DoesNotContain("{SHADER_TYPE_PIXEL, \"g_Albedo\", SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE}", cpp, StringComparison.Ordinal);
+        Assert.Contains("var->Set(view)", cpp, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Packing_reads_orm_and_mrao_from_the_file_name()
     {
         Assert.Equal("R occlusion · G roughness · B metallic", MeshMaterialCatalog.PackingFromFileName("knot_ceramic_orm_polished.png"));
