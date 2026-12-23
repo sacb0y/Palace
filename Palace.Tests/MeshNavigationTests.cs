@@ -108,9 +108,12 @@ public sealed class MeshNavigationTests
 
         var applied = new MeshCamera();
         applied.Frame(-1, 0, -1, 1, 2, 1, resetOrientation: false);
-        var pending = state.PendingHandoff;
-        Assert.NotNull(pending);
-        applied.ApplySnapshot(pending, resetOrientation: false);
+        if (state.PendingHandoff is not { } pendingHandoff)
+        {
+            throw new InvalidOperationException("expected pending hand-off");
+        }
+
+        applied.ApplySnapshot(pendingHandoff, resetOrientation: false);
         Assert.Equal(snap.YawDeg, applied.YawDeg, 2);
         Assert.Equal(snap.PitchDeg, applied.PitchDeg, 2);
     }
