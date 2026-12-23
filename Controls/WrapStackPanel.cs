@@ -112,9 +112,7 @@ public sealed class WrapStackPanel : Panel
             desired.Width,
             desired.Height,
             content.DesiredSize.Width,
-            content.DesiredSize.Height,
-            content.Margin.Left + content.Margin.Right,
-            content.Margin.Top + content.Margin.Bottom);
+            content.DesiredSize.Height);
     }
 
     private List<UIElement> VisibleChildren()

@@ -28,6 +28,12 @@ public sealed partial class LibraryPage : Page
     private GalleryStillSurface SrfOverlayStill => SrfViewer.Still;
     private MediaPlayerElement MpeOverlay => SrfViewer.Player;
 
+    /// <summary>
+    /// True when Details is open and the card is not collapsed beside Materials.
+    /// Previous margin and Details focus use this, not ShowDetails alone.
+    /// </summary>
+    public bool OverlayDetailsChromeVisible { get; private set; }
+
     private GalleryViewModel? _hookedOverlay;
     private int _mosaicGeneration;
     private bool _thumbsMayUpgrade;
@@ -3785,7 +3791,7 @@ public sealed partial class LibraryPage : Page
         {
             if (GalleryScale.TogglesDetails(control, alt, (int)e.Key))
             {
-                if (ViewModel.OverlayGallery.ShowDetails)
+                if (OverlayDetailsChromeVisible)
                 {
                     CardViewerDetails.FocusCard();
                     _viewerFocusZone = ViewerFocusZone.Details;
@@ -3959,7 +3965,7 @@ public sealed partial class LibraryPage : Page
     {
         _viewerFocusZone = ViewerFocusCycle.Next(
             _viewerFocusZone,
-            ViewModel.OverlayGallery?.ShowDetails == true);
+            OverlayDetailsChromeVisible);
         switch (_viewerFocusZone)
         {
             case ViewerFocusZone.Controls:

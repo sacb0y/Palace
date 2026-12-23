@@ -66,17 +66,34 @@ public sealed partial class LibraryPage
 
     private void SyncOverlayToolbarMaxWidth(double overlayWidth = 0)
     {
+        var materialsOpen = PnlOverlayMeshMaterials.Visibility == Visibility.Visible;
+        if (!materialsOpen)
+        {
+            RestoreOverlayDetailsBesideMaterials();
+        }
+
         var width = overlayWidth > 0 ? overlayWidth : GrdGalleryOverlay.ActualWidth;
         if (width <= 0)
         {
             return;
         }
 
-        var materialsOpen = PnlOverlayMeshMaterials.Visibility == Visibility.Visible;
         GrdViewerLeftChrome.MaxWidth = ViewerOverlayChrome.LeftChromeMaxWidth(
             width,
             materialsPanelOpen: materialsOpen);
-        SyncOverlayDetailsBesideMaterials(width, materialsOpen);
+        if (materialsOpen)
+        {
+            SyncOverlayDetailsBesideMaterials(width, materialsOpen);
+        }
+    }
+
+    private void RestoreOverlayDetailsBesideMaterials()
+    {
+        CardViewerDetails.Visibility = Visibility.Visible;
+        SetOverlayDetailsChromeVisible(
+            ViewerOverlayChrome.DetailsChromeVisible(
+                ViewModel.OverlayGallery?.ShowDetails == true,
+                detailsCardCollapsed: false));
     }
 
     private void SyncOverlayDetailsBesideMaterials(double overlayWidth, bool materialsOpen)
@@ -86,8 +103,21 @@ public sealed partial class LibraryPage
             overlayWidth,
             materialsOpen,
             detailsOpen,
-            ViewerDetailsLayout.PanelMinWidth);
+            ViewerDetailsLayout.PanelWidth);
         CardViewerDetails.Visibility = hide ? Visibility.Collapsed : Visibility.Visible;
+        SetOverlayDetailsChromeVisible(
+            ViewerOverlayChrome.DetailsChromeVisible(detailsOpen, hide));
+    }
+
+    private void SetOverlayDetailsChromeVisible(bool visible)
+    {
+        if (OverlayDetailsChromeVisible == visible)
+        {
+            return;
+        }
+
+        OverlayDetailsChromeVisible = visible;
+        Bindings.Update();
     }
 
     private void OnMeshNavigationSettingsChanged(object? sender, EventArgs e) =>

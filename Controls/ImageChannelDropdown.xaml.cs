@@ -57,9 +57,7 @@ public sealed partial class ImageChannelDropdown : UserControl
         if (Content is FrameworkElement content)
         {
             content.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-            return new Size(
-                content.DesiredSize.Width + content.Margin.Left + content.Margin.Right,
-                content.DesiredSize.Height + content.Margin.Top + content.Margin.Bottom);
+            return content.DesiredSize;
         }
 
         return new Size(0, 0);

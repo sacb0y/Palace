@@ -53,14 +53,14 @@ public static class ViewerOverlayChrome
 
     /// <summary>
     /// Hide the Details card while Materials is open when the remaining space
-    /// cannot fit Details at MinWidth 240 plus a small gap. Does not change
-    /// ShowDetails.
+    /// cannot fit the drawn card at PanelWidth 270 plus a small gap. Does not
+    /// change ShowDetails.
     /// </summary>
     public static bool HideDetailsBesideMaterials(
         double overlayWidth,
         bool materialsOpen,
         bool detailsOpen,
-        double detailsMinWidth = 240,
+        double detailsWidth = 270,
         double gapDip = DetailsBesideMaterialsGapDip)
     {
         if (!materialsOpen || !detailsOpen || overlayWidth <= 0)
@@ -68,8 +68,15 @@ public static class ViewerOverlayChrome
             return false;
         }
 
-        return SpaceLeftOfMaterialsPanel(overlayWidth) < detailsMinWidth + gapDip;
+        return SpaceLeftOfMaterialsPanel(overlayWidth) < detailsWidth + gapDip;
     }
+
+    /// <summary>
+    /// Previous-button chrome follows the card that is actually on screen.
+    /// ShowDetails can stay true while the card is collapsed beside Materials.
+    /// </summary>
+    public static bool DetailsChromeVisible(bool showDetails, bool detailsCardCollapsed) =>
+        showDetails && !detailsCardCollapsed;
 
     /// <summary>
     /// Wrap width for a toolbar child. Only UserControl children should pass

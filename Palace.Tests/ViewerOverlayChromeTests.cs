@@ -17,9 +17,22 @@ public sealed class ViewerOverlayChromeTests
         Assert.Equal(218, ViewerOverlayChrome.SpaceLeftOfMaterialsPanel(610));
         Assert.Equal(548, ViewerOverlayChrome.SpaceLeftOfMaterialsPanel(940));
         Assert.True(ViewerOverlayChrome.HideDetailsBesideMaterials(610, materialsOpen: true, detailsOpen: true));
+        Assert.True(ViewerOverlayChrome.HideDetailsBesideMaterials(640, materialsOpen: true, detailsOpen: true));
+        Assert.True(ViewerOverlayChrome.HideDetailsBesideMaterials(669, materialsOpen: true, detailsOpen: true));
+        Assert.False(ViewerOverlayChrome.HideDetailsBesideMaterials(670, materialsOpen: true, detailsOpen: true));
         Assert.False(ViewerOverlayChrome.HideDetailsBesideMaterials(940, materialsOpen: true, detailsOpen: true));
         Assert.False(ViewerOverlayChrome.HideDetailsBesideMaterials(610, materialsOpen: false, detailsOpen: true));
         Assert.False(ViewerOverlayChrome.HideDetailsBesideMaterials(610, materialsOpen: true, detailsOpen: false));
+        Assert.False(ViewerOverlayChrome.DetailsChromeVisible(showDetails: true, detailsCardCollapsed: true));
+        Assert.True(ViewerOverlayChrome.DetailsChromeVisible(showDetails: true, detailsCardCollapsed: false));
+        Assert.Equal(16, ViewerDetailsLayout.PrevMargin(false, false, 270).Left);
+        Assert.Equal(302, ViewerDetailsLayout.PrevMargin(true, false, 270).Left);
+        Assert.Equal(
+            16,
+            ViewerDetailsLayout.PrevMargin(
+                ViewerOverlayChrome.DetailsChromeVisible(true, detailsCardCollapsed: true),
+                false,
+                270).Left);
         var content = ViewerOverlayChrome.ToolbarChildWrapSize(1676, 40, 91, 40);
         Assert.Equal(91, content.Width);
         Assert.Equal(40, content.Height);

@@ -3838,7 +3838,7 @@
                         AutomationProperties.AutomationId="GrdViewerOverlayNav">
                         <Button
                             x:Name="BtnGalleryPrev"
-                            Margin="{x:Bind helpers:BindHelpers.GalleryPrevMargin(ViewModel.OverlayGallery.ShowDetails, ViewModel.OverlayGallery.DetailsUsesBottomSheet, ViewModel.OverlayGallery.DetailsPanelWidth), Mode=OneWay, FallbackValue='16,0,0,0'}"
+                            Margin="{x:Bind helpers:BindHelpers.GalleryPrevMargin(OverlayDetailsChromeVisible, ViewModel.OverlayGallery.DetailsUsesBottomSheet, ViewModel.OverlayGallery.DetailsPanelWidth), Mode=OneWay, FallbackValue='16,0,0,0'}"
                             HorizontalAlignment="Left"
                             VerticalAlignment="Center"
                             AutomationProperties.AutomationId="BtnGalleryPrev"
