@@ -17,13 +17,5 @@
             x:Name="HeaderLayer"
             Background="Transparent"
             IsHitTestVisible="True" />
-        <ScrollBar
-            x:Name="ScrMosaic"
-            Width="16"
-            HorizontalAlignment="Right"
-            VerticalAlignment="Stretch"
-            AutomationProperties.AutomationId="ScrGpuMosaic"
-            Orientation="Vertical"
-            Scroll="ScrMosaic_Scroll" />
     </Grid>
 </UserControl>
