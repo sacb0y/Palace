@@ -33,7 +33,7 @@ public sealed partial class SmoothMeshSurface : UserControl
     private DateTime _lastTick = DateTime.UtcNow;
     private bool _attached;
     private readonly MeshSlotClient _slot = new();
-    private MeshCameraSnapshot? _pendingHandoff;
+    private readonly MeshModelViewState _viewState = new();
 
     public SmoothMeshSurface()
     {
@@ -52,20 +52,44 @@ public sealed partial class SmoothMeshSurface : UserControl
         RequestDraw();
     }
 
+    private bool MeshDeviceLive()
+    {
+        if (_native == 0 || !_attached)
+        {
+            return false;
+        }
+
+        try
+        {
+            return MeshPresenterNative.IsHealthy(_native);
+        }
+        catch (DllNotFoundException)
+        {
+            return false;
+        }
+        catch (EntryPointNotFoundException)
+        {
+            return false;
+        }
+    }
+
     public void ShowModel(string? path, string? thumbPath = null, MeshCameraSnapshot? cameraHandoff = null)
     {
-        var samePath = !string.IsNullOrEmpty(path)
-            && string.Equals(_path, path, StringComparison.OrdinalIgnoreCase);
         _path = path;
         _thumbPath = thumbPath;
-        if (samePath && cameraHandoff is { } liveHandoff && _native != 0 && _attached)
+        var deviceLive = MeshDeviceLive();
+        var skipReload = _viewState.ShowModel(path, cameraHandoff, deviceLive);
+        if (skipReload && cameraHandoff is { } liveHandoff && deviceLive)
         {
             ApplyCameraSnapshot(liveHandoff);
-            _pendingHandoff = null;
             return;
         }
 
-        _pendingHandoff = cameraHandoff;
+        if (skipReload)
+        {
+            return;
+        }
+
         if (!IsLoaded)
         {
             return;
@@ -554,20 +578,18 @@ public sealed partial class SmoothMeshSurface : UserControl
             if (MeshPresenterNative.TryBounds(_native, out var min, out var max))
             {
                 _camera.Aspect = (float)(Math.Max(1, ActualWidth) / Math.Max(1, ActualHeight));
-                if (_pendingHandoff is { } handoff)
+                if (_viewState.PendingHandoff is { } handoff)
                 {
                     _camera.Frame(min[0], min[1], min[2], max[0], max[1], max[2], resetOrientation: false);
                     _camera.ApplySnapshot(handoff, resetOrientation: false);
-                    _pendingHandoff = null;
+                    _viewState.OnHandoffAppliedAfterFrame();
                 }
                 else
                 {
-                    _camera.Frame(min[0], min[1], min[2], max[0], max[1], max[2], resetOrientation: true);
+                    var reset = _viewState.ShouldResetOrientationOnFrame;
+                    _camera.Frame(min[0], min[1], min[2], max[0], max[1], max[2], resetOrientation: reset);
+                    _viewState.OnFramedWithoutHandoff();
                 }
-            }
-            else
-            {
-                _pendingHandoff = null;
             }
 
             if (MeshPresenterNative.TryInfo(_native, out var loaded))
@@ -896,13 +918,13 @@ public sealed partial class SmoothMeshSurface : UserControl
             if (shift)
             {
                 var panDx = props.IsHorizontalMouseWheel ? scrollDip : 0f;
-                var panDy = props.IsHorizontalMouseWheel ? 0f : scrollDip;
+                var panDy = props.IsHorizontalMouseWheel ? 0f : -scrollDip;
                 _camera.Pan(panDx, panDy, (float)Math.Max(1, ActualHeight));
             }
             else if (MeshNavigationSettings.Style == TouchpadNavigationStyle.Blender)
             {
                 var h = props.IsHorizontalMouseWheel ? scrollDip : 0f;
-                var v = props.IsHorizontalMouseWheel ? 0f : scrollDip;
+                var v = props.IsHorizontalMouseWheel ? 0f : -scrollDip;
                 _camera.OrbitTouchpadScroll(h, v, MeshNavigationSettings.InvertOrbit);
             }
             else

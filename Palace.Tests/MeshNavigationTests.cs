@@ -64,10 +64,54 @@ public sealed class MeshNavigationTests
         var cam = new MeshCamera();
         cam.Frame(-1, 0, -1, 1, 2, 1, resetOrientation: true);
         var pitch0 = cam.PitchDeg;
-        cam.OrbitTouchpadScroll(0f, 12f, invertDirection: false);
-        Assert.True(cam.PitchDeg > pitch0);
-        cam.OrbitTouchpadScroll(0f, -12f, invertDirection: false);
+        const float scrollDip = 12f;
+        var v = -scrollDip;
+        cam.OrbitTouchpadScroll(0f, v, invertDirection: false);
+        var camDrag = new MeshCamera();
+        camDrag.Frame(-1, 0, -1, 1, 2, 1, resetOrientation: true);
+        var pitchDrag0 = camDrag.PitchDeg;
+        camDrag.Orbit(0f, -40f, 400f, 300f);
+        var dragDelta = camDrag.PitchDeg - pitchDrag0;
+        var scrollDelta = cam.PitchDeg - pitch0;
+        Assert.True(scrollDelta != 0);
+        Assert.True(Math.Sign(scrollDelta) == Math.Sign(dragDelta));
+        cam.OrbitTouchpadScroll(0f, -v, invertDirection: false);
         Assert.Equal(pitch0, cam.PitchDeg, 2);
+    }
+
+    [Fact]
+    public void Same_path_reload_after_handoff_preserves_camera()
+    {
+        var cam = new MeshCamera();
+        cam.Frame(-1, 0, -1, 1, 2, 1, resetOrientation: true);
+        cam.Orbit(50f, -30f, 400f, 300f);
+        var snap = MeshCameraSnapshot.From(cam);
+
+        var state = new MeshModelViewState();
+        const string path = @"C:\models\hero.fbx";
+        Assert.False(state.ShowModel(path, snap, deviceLive: false));
+        Assert.False(state.ShouldResetOrientationOnFrame);
+        state.OnHandoffAppliedAfterFrame();
+
+        Assert.True(state.ShowModel(path, cameraHandoff: null, deviceLive: true));
+        Assert.False(state.ShouldResetOrientationOnFrame);
+
+        var afterReload = new MeshCamera();
+        afterReload.Frame(-1, 0, -1, 1, 2, 1, resetOrientation: state.ShouldResetOrientationOnFrame);
+        afterReload.ApplySnapshot(snap, resetOrientation: false);
+        Assert.Equal(snap.YawDeg, afterReload.YawDeg, 2);
+        Assert.Equal(snap.PitchDeg, afterReload.PitchDeg, 2);
+        Assert.Equal(snap.Distance, afterReload.Distance, 3);
+    }
+
+    [Fact]
+    public void Different_model_path_resets_view()
+    {
+        var state = new MeshModelViewState();
+        state.OnHandoffAppliedAfterFrame();
+        Assert.False(state.ShowModel(@"C:\other.fbx", cameraHandoff: null, deviceLive: true));
+        Assert.True(state.ShouldResetOrientationOnFrame);
+        Assert.False(state.PreserveCameraOnSamePathReload);
     }
 
     [Fact]
