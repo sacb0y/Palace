@@ -167,6 +167,23 @@ public sealed class MeshNavigationTests
     }
 
     [Fact]
+    public void Overlay_start_item_prefers_overlay_over_stale_selected()
+    {
+        Assert.Equal(
+            OverlayGalleryStartItem.StartPick.Overlay,
+            OverlayGalleryStartItem.ClassifyPick(
+                hasCommandParameter: false,
+                commandIsFolderHeader: false,
+                overlayOpen: true,
+                hasOverlayItem: true,
+                overlayIsFolderHeader: false,
+                hasSelectedAsset: true,
+                selectedIsFolderHeader: false,
+                hasSelectionLast: true,
+                selectionLastIsFolderHeader: false));
+    }
+
+    [Fact]
     public void Pop_out_hand_off_uses_start_item_before_gallery_surface_loads()
     {
         const string path = @"C:\models\hero.fbx";

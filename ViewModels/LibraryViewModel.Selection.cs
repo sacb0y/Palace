@@ -598,6 +598,27 @@ public partial class LibraryViewModel
     private static int IndexInOrdered(IReadOnlyList<AssetItem> ordered, AssetItem item) =>
         MosaicSelection.IndexInOrdered(ordered, item);
 
+    private async Task<IReadOnlyList<Asset>> SelectedAssetsForExplorerAsync()
+    {
+        if (IsGalleryOverlayOpen && OverlayGallery is not null)
+        {
+            var overlayItem = OverlayGalleryStartItem.Resolve(
+                commandParameter: null,
+                overlayOpen: true,
+                OverlayGallery.Current,
+                OverlayGallery.ItemAt(OverlayGallery.CurrentIndex),
+                SelectedAsset,
+                _selection.LastOrDefault(asset => !asset.IsFolderHeader));
+            if (overlayItem is not null)
+            {
+                var one = await _catalog.GetAssetByIdAsync(overlayItem.Id);
+                return one is null ? [] : [one];
+            }
+        }
+
+        return await SelectedAssetsAsync();
+    }
+
     /// <summary>Resolved selection for Move dialog title and file ops (Library page + VM).</summary>
     internal async Task<IReadOnlyList<Asset>> SelectedAssetsAsync()
     {

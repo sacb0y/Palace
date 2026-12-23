@@ -72,12 +72,19 @@ public partial class LibraryViewModel
     /// <summary>Library page closes a popped-out mesh window before inline open.</summary>
     public Action? BeforeMeshInlineOpen { get; set; }
 
+    private AssetItem? ResolveGalleryStartItem(AssetItem? item) =>
+        OverlayGalleryStartItem.Resolve(
+            item,
+            IsGalleryOverlayOpen,
+            OverlayGallery?.Current,
+            OverlayGallery?.ItemAt(OverlayGallery.CurrentIndex),
+            SelectedAsset,
+            _selection.LastOrDefault(asset => !asset.IsFolderHeader));
+
     private bool TryCreateGallery(AssetItem? item, out GalleryViewModel gallery)
     {
         gallery = null!;
-        var start = item is { IsFolderHeader: false } ? item
-            : SelectedAsset is { IsFolderHeader: false } ? SelectedAsset
-            : _selection.LastOrDefault(asset => !asset.IsFolderHeader);
+        var start = ResolveGalleryStartItem(item);
         var snapshot = Assets.Where(asset => !asset.IsFolderHeader).ToList();
         if (!GalleryMedia.CanOpen(snapshot.Count, start is not null))
         {

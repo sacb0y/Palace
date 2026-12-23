@@ -52,7 +52,7 @@ public partial class LibraryViewModel
     private Task ShowInExplorerAsync() =>
         ErrorReporter.RunAsync("Show in explorer", Notify, async () =>
         {
-            var targets = await SelectedAssetsAsync();
+            var targets = await SelectedAssetsForExplorerAsync();
             if (targets.Count == 0)
             {
                 Notify("Select assets first.");
