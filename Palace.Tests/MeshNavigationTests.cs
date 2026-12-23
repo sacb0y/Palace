@@ -1,4 +1,5 @@
 using Palace.Helpers;
+using Palace.Models;
 using Xunit;
 
 namespace Palace.Tests;
@@ -177,6 +178,25 @@ public sealed class MeshNavigationTests
         Assert.Equal(
             Mesh3dSlotPolicy.PopOutFromInline.WindowAlreadyShowingOther,
             Mesh3dSlotPolicy.ResolvePopOut(inlineOpen: false, sameModelInline: true));
+    }
+
+    [Fact]
+    public void Pop_out_hand_off_uses_start_item_before_gallery_surface_loads()
+    {
+        const string path = @"C:\models\hero.fbx";
+        Assert.True(Mesh3dSlotPolicy.ShouldHandOffPopOutFromInline(
+            inlineOverlayOpen: true,
+            inlineOverlayPath: path,
+            popOutItemKind: AssetKind.Model3D,
+            popOutItemPath: path));
+        Assert.False(Mesh3dSlotPolicy.ShouldHandOffPopOutFromInline(
+            true, path, AssetKind.Image, @"C:\still.png"));
+        Assert.False(Mesh3dSlotPolicy.ShouldHandOffPopOutFromInline(
+            true, path, AssetKind.Model3D, @"C:\other.fbx"));
+        Assert.False(Mesh3dSlotPolicy.ShouldHandOffPopOutFromInline(
+            false, path, AssetKind.Model3D, path));
+        Assert.False(Mesh3dSlotPolicy.ShouldHandOffPopOutFromInline(
+            true, null, AssetKind.Model3D, path));
     }
 
     [Fact]

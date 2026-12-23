@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Palace.Helpers;
+using Palace.Models;
 using Palace.ViewModels;
 using Windows.System;
 
@@ -165,14 +166,16 @@ public sealed partial class LibraryPage
     private void OpenGalleryWindowFromLibrary(GalleryViewModel gallery)
     {
         MeshCameraSnapshot? snapshot = null;
+        var target = gallery.ItemAt(gallery.CurrentIndex);
         var inlineMeshOpen = ViewModel.IsGalleryOverlayOpen && ViewModel.OverlayGallery is { IsMesh: true };
         var overlayPath = ViewModel.OverlayGallery?.CurrentPath;
-        var samePath = inlineMeshOpen
-            && gallery.IsMesh
-            && !string.IsNullOrEmpty(gallery.CurrentPath)
-            && string.Equals(overlayPath, gallery.CurrentPath, StringComparison.OrdinalIgnoreCase);
+        var handOff = Mesh3dSlotPolicy.ShouldHandOffPopOutFromInline(
+            inlineMeshOpen,
+            overlayPath,
+            target?.Kind ?? AssetKind.Other,
+            target?.Path);
 
-        if (Mesh3dSlotPolicy.ResolvePopOut(inlineMeshOpen, samePath) == Mesh3dSlotPolicy.PopOutFromInline.HandOffToWindow)
+        if (handOff)
         {
             snapshot = SrfViewer.Mesh.ExportSnapshot();
             ViewModel.CloseOverlayCommand.Execute(null);
