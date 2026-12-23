@@ -80,6 +80,36 @@ public sealed class MeshCamera
         PitchDeg = Math.Clamp(PitchDeg + pitchDelta, -PitchLimitDeg, PitchLimitDeg);
     }
 
+    /// <summary>Precision touchpad scroll orbit — 0.40°/DIP of scroll (WWAS-20 §2.1).</summary>
+    public void OrbitTouchpadScroll(float horizontalDip, float verticalDip, bool invertDirection)
+    {
+        const float degreesPerDip = 0.40f;
+        if (invertDirection)
+        {
+            horizontalDip = -horizontalDip;
+            verticalDip = -verticalDip;
+        }
+
+        OrbitDegrees(-horizontalDip * degreesPerDip, verticalDip * degreesPerDip);
+    }
+
+    public void ApplySnapshot(MeshCameraSnapshot snapshot, bool resetOrientation)
+    {
+        if (resetOrientation)
+        {
+            ResetView();
+            return;
+        }
+
+        YawDeg = snapshot.YawDeg;
+        PitchDeg = snapshot.PitchDeg;
+        Distance = snapshot.Distance;
+        PivotX = snapshot.PivotX;
+        PivotY = snapshot.PivotY;
+        PivotZ = snapshot.PivotZ;
+        ClampDistance();
+    }
+
     /// <summary>Pan 1:1 under the pointer on the plane through the pivot facing the camera.</summary>
     public void Pan(float dxDip, float dyDip, float viewportH)
     {

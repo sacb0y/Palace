@@ -28,6 +28,11 @@ public partial class LibraryViewModel
             return;
         }
 
+        if (gallery.IsMesh)
+        {
+            BeforeMeshInlineOpen?.Invoke();
+        }
+
         OverlayGallery = gallery;
         IsGalleryOverlayOpen = true;
         HydrateAfterLibraryOpen(item is { IsFolderHeader: true } ? gallery.Current : item ?? gallery.Current);
@@ -61,6 +66,9 @@ public partial class LibraryViewModel
 
     internal bool TryCreateGalleryForWindow(AssetItem? item, out GalleryViewModel gallery) =>
         TryCreateGallery(item, out gallery);
+
+    /// <summary>Library page closes a popped-out mesh window before inline open.</summary>
+    public Action? BeforeMeshInlineOpen { get; set; }
 
     private bool TryCreateGallery(AssetItem? item, out GalleryViewModel gallery)
     {
