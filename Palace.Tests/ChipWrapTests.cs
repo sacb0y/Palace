@@ -30,6 +30,36 @@ public sealed class ChipWrapTests
     }
 
     [Fact]
+    public void Overlay_image_toolbar_stays_one_row_when_channels_are_content_sized()
+    {
+        // Info, Heatmap, 1:1, Fit, Fill, RGB — content / MinWidth floor, not a stretched UserControl.
+        var sizes = new (double Width, double Height)[]
+        {
+            (120, 32), (120, 32), (120, 32), (120, 32), (120, 32), (120, 40),
+        };
+        foreach (var overlay in new[] { 1300d, 1800d })
+        {
+            var available = ViewerOverlayChrome.LeftChromeMaxWidth(overlay);
+            Assert.True(ChipWrap.NaturalContentWidth(sizes, 8) <= available);
+            var slots = ChipWrap.Layout(sizes, available, horizontalSpacing: 8, verticalSpacing: 8);
+            Assert.All(slots, slot => Assert.Equal(0, slot.Y));
+        }
+    }
+
+    [Fact]
+    public void Overlay_image_toolbar_wraps_rgb_alone_when_channels_measure_as_the_full_row()
+    {
+        var chrome = ViewerOverlayChrome.LeftChromeMaxWidth(1800);
+        var sizes = new (double Width, double Height)[]
+        {
+            (120, 32), (120, 32), (120, 32), (120, 32), (120, 32), (chrome, 40),
+        };
+        var slots = ChipWrap.Layout(sizes, chrome, horizontalSpacing: 8, verticalSpacing: 8);
+        Assert.Equal(0, slots[4].Y);
+        Assert.True(slots[5].Y > 0, "A stretch-measured Channels control wraps alone");
+    }
+
+    [Fact]
     public void Overlay_mesh_toolbar_wraps_materials_when_the_row_exceeds_chrome_width()
     {
         // Info + Frame/Reset/Shading/Wireframe/Lighting/Background/Turntable + divider + Materials.

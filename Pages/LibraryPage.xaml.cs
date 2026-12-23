@@ -200,6 +200,7 @@ public sealed partial class LibraryPage : Page
                 HookOverlayGallery();
                 UpdateOverlayMedia();
                 SyncViewerOverlayAutoHide();
+                SyncOverlayToolbarMaxWidth();
                 if (ViewModel.IsGalleryOverlayOpen)
                 {
                     RequestGalleryOverlayFocus();

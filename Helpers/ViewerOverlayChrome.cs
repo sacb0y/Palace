@@ -24,12 +24,22 @@ public static class ViewerOverlayChrome
     /// </summary>
     public const double RightChromeReserveDip = EdgeInsetDip + NavPlateDip + 8 + ClosePlateDip + 8;
 
+    /// <summary>Open Materials panel: 360 px card + 16 px right margin.</summary>
+    public const double MaterialsPanelReserveDip = 376;
+
     /// <summary>
     /// Max width for the left overlay chrome so the toolbar cannot run under
-    /// More / Close or past the overlay edge.
+    /// More / Close or past the overlay edge. When Materials is open, also
+    /// keep wrapped rows and the Details card left of that panel.
     /// </summary>
-    public static double LeftChromeMaxWidth(double overlayWidth, double leftMarginDip = EdgeInsetDip) =>
-        Math.Max(160, overlayWidth - leftMarginDip - RightChromeReserveDip);
+    public static double LeftChromeMaxWidth(
+        double overlayWidth,
+        double leftMarginDip = EdgeInsetDip,
+        bool materialsPanelOpen = false)
+    {
+        var right = materialsPanelOpen ? MaterialsPanelReserveDip : RightChromeReserveDip;
+        return Math.Max(160, overlayWidth - leftMarginDip - right);
+    }
 
     /// <summary>Rest plate fill alpha (#000).</summary>
     public const double PlateRestOpacity = 0.50;

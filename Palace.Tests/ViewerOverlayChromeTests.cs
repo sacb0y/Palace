@@ -12,6 +12,8 @@ public sealed class ViewerOverlayChromeTests
         Assert.Equal(108, ViewerOverlayChrome.RightChromeReserveDip);
         Assert.Equal(676, ViewerOverlayChrome.LeftChromeMaxWidth(800));
         Assert.True(ViewerOverlayChrome.LeftChromeMaxWidth(1800) > 1200);
+        Assert.Equal(376, ViewerOverlayChrome.MaterialsPanelReserveDip);
+        Assert.Equal(908, ViewerOverlayChrome.LeftChromeMaxWidth(1300, materialsPanelOpen: true));
         Assert.Equal(200, ViewerOverlayChrome.FadeOutMs);
         Assert.Equal(100, ViewerOverlayChrome.FadeInMs);
         Assert.Equal(40, ViewerOverlayChrome.NavPlateDip);

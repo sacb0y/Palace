@@ -45,6 +45,14 @@ public sealed class WrapStackPanel : Panel
         var sizes = new (double Width, double Height)[visible.Count];
         for (var i = 0; i < visible.Count; i++)
         {
+            // Stretch children (UserControl / DropDownButton) fill a finite slot.
+            // Measure unconstrained and keep them content-sized so RGB does not
+            // claim the whole toolbar row and wrap alone.
+            if (visible[i] is FrameworkElement element)
+            {
+                element.HorizontalAlignment = HorizontalAlignment.Left;
+            }
+
             visible[i].Measure(unconstrained);
             var desired = visible[i].DesiredSize;
             sizes[i] = (Math.Max(1, desired.Width), Math.Max(1, desired.Height));

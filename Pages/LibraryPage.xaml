@@ -3778,6 +3778,7 @@
                             </Button>
                             <controls:ImageChannelDropdown
                                 ChannelsAutomationId="BtnGalleryChannels"
+                                HorizontalAlignment="Left"
                                 Gallery="{x:Bind ViewModel.OverlayGallery, Mode=OneWay}"
                                 Visibility="{x:Bind helpers:BindHelpers.InvertBoolToVisibility(ViewModel.OverlayGallery.IsMesh), Mode=OneWay, FallbackValue=Visible}" />
 <Border

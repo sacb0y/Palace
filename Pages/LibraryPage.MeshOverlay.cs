@@ -62,17 +62,20 @@ public sealed partial class LibraryPage
     }
 
     private void OverlayGallery_SizeChanged(object sender, SizeChangedEventArgs e) =>
-        SyncOverlayToolbarMaxWidth();
+        SyncOverlayToolbarMaxWidth(e.NewSize.Width);
 
-    private void SyncOverlayToolbarMaxWidth()
+    private void SyncOverlayToolbarMaxWidth(double overlayWidth = 0)
     {
-        var width = GrdGalleryOverlay.ActualWidth;
+        var width = overlayWidth > 0 ? overlayWidth : GrdGalleryOverlay.ActualWidth;
         if (width <= 0)
         {
             return;
         }
 
-        GrdViewerLeftChrome.MaxWidth = ViewerOverlayChrome.LeftChromeMaxWidth(width);
+        var materialsOpen = PnlOverlayMeshMaterials.Visibility == Visibility.Visible;
+        GrdViewerLeftChrome.MaxWidth = ViewerOverlayChrome.LeftChromeMaxWidth(
+            width,
+            materialsPanelOpen: materialsOpen);
     }
 
     private void OnMeshNavigationSettingsChanged(object? sender, EventArgs e) =>
@@ -202,6 +205,7 @@ public sealed partial class LibraryPage
         BtnGalleryMeshMaterials.IsChecked = true;
         BtnGalleryNext.Visibility = Visibility.Collapsed;
         SrfViewer.Margin = new Thickness(0, 0, 376, 0);
+        SyncOverlayToolbarMaxWidth();
         await PnlOverlayMeshMaterials.BindAsync(SrfViewer.Mesh, gallery.Current?.Id, gallery.CurrentPath);
         if (!IsLoaded || ViewModel.OverlayGallery is not { IsMesh: true })
         {
@@ -226,6 +230,7 @@ public sealed partial class LibraryPage
         BtnGalleryMeshMaterials.IsChecked = false;
         BtnGalleryNext.ClearValue(UIElement.VisibilityProperty);
         SrfViewer.Margin = new Thickness(0);
+        SyncOverlayToolbarMaxWidth();
         if (wasOpen && ViewModel.OverlayGallery is { IsMesh: true })
         {
             BtnGalleryMeshMaterials.Focus(FocusState.Programmatic);
