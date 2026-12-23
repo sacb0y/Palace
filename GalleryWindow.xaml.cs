@@ -53,9 +53,12 @@ public sealed partial class GalleryWindow : Window
     private bool _smoothDecodeFailed;
     private string? _smoothFailedPath;
 
-    public GalleryWindow(GalleryViewModel gallery)
+    private MeshCameraSnapshot? _meshCameraHandoff;
+
+    public GalleryWindow(GalleryViewModel gallery, MeshCameraSnapshot? meshCameraHandoff = null)
     {
         Gallery = gallery;
+        _meshCameraHandoff = meshCameraHandoff;
         InitializeComponent();
 
         ExtendsContentIntoTitleBar = true;
@@ -137,11 +140,27 @@ public sealed partial class GalleryWindow : Window
         UpdateMedia();
     }
 
-    public static void Show(GalleryViewModel gallery)
+    public static void Show(GalleryViewModel gallery) => Show(gallery, null);
+
+    public static void Show(GalleryViewModel gallery, MeshCameraSnapshot? cameraHandoff)
     {
-        var window = new GalleryWindow(gallery);
+        var window = new GalleryWindow(gallery, cameraHandoff);
         window.Activate();
     }
+
+    public static void CloseAllMeshWindows()
+    {
+        foreach (var window in OpenWindows.ToArray())
+        {
+            if (window.Gallery.IsMesh)
+            {
+                window.Close();
+            }
+        }
+    }
+
+    public void ApplyMeshCameraHandoff(MeshCameraSnapshot snapshot) =>
+        SrfViewer.Mesh.ApplyCameraSnapshot(snapshot);
 
     public static GalleryWindow? FindShowingModel(string? path)
     {
@@ -191,8 +210,9 @@ public sealed partial class GalleryWindow : Window
     /// window's list, retarget the live view model so title, position, and paging
     /// stay bound. Otherwise rebuild, refresh bindings, and release the old model.
     /// </summary>
-    public bool ShowFromLibrary(string assetId, Func<GalleryViewModel?> rebuild)
+    public bool ShowFromLibrary(string assetId, Func<GalleryViewModel?> rebuild, MeshCameraSnapshot? cameraHandoff = null)
     {
+        _meshCameraHandoff = cameraHandoff;
         if (Gallery.ContainsAsset(assetId)
             && Gallery.TryShowAsset(assetId))
         {
@@ -716,7 +736,9 @@ public sealed partial class GalleryWindow : Window
 
         if (Gallery.IsMesh)
         {
-            SrfViewer.Mesh.ShowModel(Gallery.CurrentPath, Gallery.Current?.ThumbPath, Gallery.Current?.Id);
+            var handoff = _meshCameraHandoff;
+            _meshCameraHandoff = null;
+            SrfViewer.Mesh.ShowModel(Gallery.CurrentPath, Gallery.Current?.ThumbPath, Gallery.Current?.Id, handoff);
             if (MeshViewerSession.MaterialsOpen)
             {
                 OpenMeshMaterials();

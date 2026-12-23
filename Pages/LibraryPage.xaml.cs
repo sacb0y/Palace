@@ -150,7 +150,8 @@ public sealed partial class LibraryPage : Page
         ViewModel.RequestBarRemoveConfirm = AskBarRemoveConfirmAsync;
         ViewModel.RequestRestoreMosaicSelection = () =>
             DispatcherQueue.TryEnqueue(RestoreMosaicSelectionHighlights);
-        ViewModel.RequestOpenGalleryWindow = GalleryWindow.Show;
+        ViewModel.RequestOpenGalleryWindow = OpenGalleryWindowFromLibrary;
+        ViewModel.BeforeMeshInlineOpen = GalleryWindow.CloseAllMeshWindows;
         // Still gestures hooked from Loaded (both first-load and Settings return) —
         // avoid ctor + Loaded double-subscribe on first entry.
         // Same ContextFlyout for long-press, right-click, and … (Select is a menu item).
@@ -198,7 +199,6 @@ public sealed partial class LibraryPage : Page
             {
                 HookOverlayGallery();
                 UpdateOverlayMedia();
-                SyncLibraryMeshCard();
                 SyncViewerOverlayAutoHide();
                 if (ViewModel.IsGalleryOverlayOpen)
                 {
@@ -299,7 +299,7 @@ public sealed partial class LibraryPage : Page
                 CardViewerDetails.AttachInFlow(GrdGalleryOverlay);
                 ViewerMediaElement.SuppressFullWindow(MpeOverlay);
                 HookOverlayGallery();
-                HookLibraryMeshCard();
+                HookLibraryMeshOverlay();
                 TryHookMosaicScroll();
                 LogLibraryShow(pageReused: true);
                 _thumbsMayUpgrade = true;
@@ -336,7 +336,7 @@ public sealed partial class LibraryPage : Page
             HookGpuMosaic();
             ApplyGpuMosaicHost();
             HookOverlayGallery();
-            HookLibraryMeshCard();
+            HookLibraryMeshOverlay();
             RefreshRealizedTiles();
             HookFolderTreeExpansion();
             HookModifierSuppressLifetime();
@@ -390,7 +390,7 @@ public sealed partial class LibraryPage : Page
             OwnedDelegate.ClearIfOurs(ref sectionEnded, OnSectionToggleEnded);
             ViewModel.SectionToggleEnded = sectionEnded;
 
-            UnhookLibraryMeshCard();
+            UnhookLibraryMeshOverlay();
             if (_hookedOverlay is not null)
             {
                 _hookedOverlay.PropertyChanged -= OverlayGallery_PropertyChanged;
@@ -3684,6 +3684,9 @@ public sealed partial class LibraryPage : Page
 
         // Commands act on Library selection — keep overlay current selected.
         EnsureSelectedForContext(current);
+        var isMesh = ViewModel.OverlayGallery is { IsMesh: true };
+        MnuOverlayOpenInNewWindow.Visibility = isMesh ? Visibility.Visible : Visibility.Collapsed;
+        SepOverlayBeforePopOut.Visibility = isMesh ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private bool ShowOverlayAssetContextFlyout(FrameworkElement anchor)
@@ -3742,7 +3745,7 @@ public sealed partial class LibraryPage : Page
             .HasFlag(CoreVirtualKeyStates.Down);
         var alt = InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Menu)
             .HasFlag(CoreVirtualKeyStates.Down);
-        if (TryHandleLibraryMeshOpenKey(e, control))
+        if (TryHandleOverlayMeshKey(e, shift, control))
         {
             e.Handled = true;
             return;
@@ -5135,7 +5138,8 @@ public sealed partial class LibraryPage : Page
     {
         if (e.PropertyName is nameof(GalleryViewModel.StillRevision)
             or nameof(GalleryViewModel.IsVideo)
-            or nameof(GalleryViewModel.IsImage))
+            or nameof(GalleryViewModel.IsImage)
+            or nameof(GalleryViewModel.Surface))
         {
             UpdateOverlayMedia();
         }
@@ -5305,7 +5309,7 @@ public sealed partial class LibraryPage : Page
         var gallery = ViewModel.OverlayGallery;
         SrfOverlayStill.IsReviewMode = ViewModel.IsReviewMode;
         SrfOverlayStill.Bind(ViewModel.IsGalleryOverlayOpen && gallery is { IsImage: true } ? gallery : null);
-        SyncLibraryMeshCard();
+        SyncOverlayMesh();
 
         if (gallery is { IsVideo: true, CurrentPath: not null } video
             && !AccessService.WouldHydrateOnOpen(video.CurrentPath))

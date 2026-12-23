@@ -1184,6 +1184,57 @@
                                     Style="{StaticResource PalaceSettingsCardStyle}" />
                             </controls:SettingsExpander.Items>
                         </controls:SettingsExpander>
+                        <TextBlock
+                            Margin="0,12,0,4"
+                            Style="{StaticResource CaptionTextBlockStyle}"
+                            Text="3D viewer" />
+                        <TextBlock
+                            Margin="0,0,0,8"
+                            Style="{StaticResource CaptionTextBlockStyle}"
+                            Text="Navigation" />
+                        <controls:SettingsCard
+                            x:Name="CardMeshTouchpadStyle"
+                            AutomationProperties.AutomationId="CardMeshTouchpadStyle"
+                            Description="{x:Bind ViewModel.MeshNavigationStyleDescription, Mode=OneWay}"
+                            Header="Touchpad navigation style"
+                            Style="{StaticResource PalaceSettingsCardStyle}">
+                            <ComboBox
+                                x:Name="CmbMeshTouchpadStyle"
+                                MinWidth="240"
+                                AutomationProperties.AutomationId="CmbMeshTouchpadStyle"
+                                AutomationProperties.Name="Touchpad navigation style"
+                                ItemsSource="{x:Bind ViewModel.MeshNavigationStyleOptions, Mode=OneWay}"
+                                SelectedItem="{x:Bind ViewModel.SelectedMeshNavigationStyle, Mode=TwoWay}" />
+                        </controls:SettingsCard>
+                        <controls:SettingsCard
+                            x:Name="CardMeshDoubleTapPan"
+                            AutomationProperties.AutomationId="CardMeshDoubleTapPan"
+                            Description="{x:Bind ViewModel.MeshDoubleTapPanDescription, Mode=OneWay}"
+                            Header="Two-finger double-tap and drag to pan"
+                            Style="{StaticResource PalaceSettingsCardStyle}"
+                            Visibility="{x:Bind helpers:BindHelpers.BoolToVisibility(ViewModel.ShowMeshDoubleTapPanSetting), Mode=OneWay}">
+                            <ToggleSwitch
+                                x:Name="TglMeshDoubleTapPan"
+                                AutomationProperties.AutomationId="TglMeshDoubleTapPan"
+                                AutomationProperties.Name="Two-finger double-tap and drag to pan"
+                                IsOn="{x:Bind ViewModel.MeshDoubleTapPanEnabled, Mode=TwoWay}"
+                                OffContent="Off"
+                                OnContent="On" />
+                        </controls:SettingsCard>
+                        <controls:SettingsCard
+                            x:Name="CardMeshInvertOrbit"
+                            AutomationProperties.AutomationId="CardMeshInvertOrbit"
+                            Description="{x:Bind ViewModel.MeshInvertOrbitDescription, Mode=OneWay}"
+                            Header="Invert orbit direction"
+                            Style="{StaticResource PalaceSettingsCardStyle}">
+                            <ToggleSwitch
+                                x:Name="TglMeshInvertOrbit"
+                                AutomationProperties.AutomationId="TglMeshInvertOrbit"
+                                AutomationProperties.Name="Invert orbit direction"
+                                IsOn="{x:Bind ViewModel.MeshInvertTouchpadOrbit, Mode=TwoWay}"
+                                OffContent="Off"
+                                OnContent="On" />
+                        </controls:SettingsCard>
                         <controls:SettingsCard
                             x:Name="CardShowDetails"
                             HorizontalAlignment="Stretch"

@@ -319,6 +319,16 @@ public static class AppServices
             ViewerSettings.ParseBool(
                 values[ViewerSettings.KeepZoomBetweenImagesKey],
                 ViewerSettings.DefaultKeepZoomBetweenImages));
+        LoadMeshNavigationSettings();
+    }
+
+    internal static void LoadMeshNavigationSettings()
+    {
+        var values = ApplicationData.Current.LocalSettings.Values;
+        MeshNavigationSettings.Apply(
+            MeshNavigationSettings.ParseStyle(values[MeshNavigationSettings.StyleKey]),
+            ViewerSettings.ParseBool(values[MeshNavigationSettings.DoubleTapPanKey], MeshNavigationSettings.DefaultDoubleTapPan),
+            ViewerSettings.ParseBool(values[MeshNavigationSettings.InvertOrbitKey], MeshNavigationSettings.DefaultInvertOrbit));
     }
 
     internal static void LoadPerformanceSettings()

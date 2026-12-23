@@ -2360,6 +2360,15 @@
                         </ToggleButton>
                     </Grid>
                 </Border>
+                <ScrollBar
+                    x:Name="ScrGpuMosaic"
+                    Width="16"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Stretch"
+                    AutomationProperties.AutomationId="ScrGpuMosaic"
+                    IndicatorMode="None"
+                    Orientation="Vertical"
+                    Visibility="Collapsed" />
             </Grid>
         </Grid>
 
@@ -3478,86 +3487,6 @@
                         MediaAutomationId="MpeGalleryOverlay"
                         MeshAutomationId="BrdLibraryOverlayMesh"
                         Surface="{x:Bind ViewModel.OverlayGallery.Surface, Mode=OneWay}" />
-                    <Grid
-                        x:Name="GrdLibraryMeshStage"
-                        AutomationProperties.AutomationId="GrdLibraryMeshStage"
-                        PointerCanceled="LibraryMeshStage_PointerCanceled"
-                        PointerMoved="LibraryMeshStage_PointerMoved"
-                        PointerPressed="LibraryMeshStage_PointerPressed"
-                        PointerReleased="LibraryMeshStage_PointerReleased"
-                        SizeChanged="LibraryMeshStage_SizeChanged"
-                        Visibility="Collapsed">
-                        <Border
-                            x:Name="BrdLibraryMeshCard"
-                            Width="320"
-                            Padding="24"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center"
-                            AutomationProperties.AutomationId="BrdLibraryMeshCard"
-                            Background="{ThemeResource ViewerDetailsSurfaceBrush}"
-                            BorderBrush="{ThemeResource ViewerDetailsBorderBrush}"
-                            BorderThickness="1"
-                            CornerRadius="8">
-                            <StackPanel HorizontalAlignment="Center" Spacing="8">
-                                <Border
-                                    Width="160"
-                                    Height="160"
-                                    HorizontalAlignment="Center"
-                                    CornerRadius="4">
-                                    <Grid>
-                                        <Image
-                                            x:Name="ImgLibraryMeshThumb"
-                                            MaxWidth="160"
-                                            MaxHeight="160"
-                                            HorizontalAlignment="Center"
-                                            VerticalAlignment="Center"
-                                            Stretch="Uniform" />
-                                        <ic:FluentIcon
-                                            x:Name="IcnLibraryMeshPlaceholder"
-                                            HorizontalAlignment="Center"
-                                            VerticalAlignment="Center"
-                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                            Icon="Cube"
-                                            IconSize="Size48"
-                                            IconVariant="Regular" />
-                                    </Grid>
-                                </Border>
-                                <TextBlock
-                                    x:Name="TxtLibraryMeshName"
-                                    HorizontalAlignment="Center"
-                                    Foreground="{ThemeResource ViewerOverlayButtonGlyphBrush}"
-                                    Style="{StaticResource BodyStrongTextBlockStyle}"
-                                    TextAlignment="Center"
-                                    TextTrimming="None"
-                                    TextWrapping="NoWrap" />
-                                <TextBlock
-                                    x:Name="TxtLibraryMeshMeta"
-                                    HorizontalAlignment="Center"
-                                    Foreground="{ThemeResource ViewerOverlayButtonGlyphBrush}"
-                                    Style="{StaticResource CaptionTextBlockStyle}"
-                                    TextAlignment="Center" />
-                                <Button
-                                    x:Name="BtnLibraryMeshOpen"
-                                    MinWidth="160"
-                                    Height="40"
-                                    Margin="0,8,0,0"
-                                    HorizontalAlignment="Center"
-                                    AutomationProperties.AutomationId="BtnLibraryMeshOpen"
-                                    AutomationProperties.Name="Open in window"
-                                    Click="BtnLibraryMeshOpen_Click"
-                                    Style="{StaticResource AccentButtonStyle}"
-                                    UseSystemFocusVisuals="True">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <ic:FluentIcon Icon="Open" IconSize="Size16" IconVariant="Regular" />
-                                        <TextBlock
-                                            x:Name="TxtLibraryMeshOpen"
-                                            VerticalAlignment="Center"
-                                            Text="Open in window" />
-                                    </StackPanel>
-                                </Button>
-                            </StackPanel>
-                        </Border>
-                    </Grid>
                     <!-- Paused browse swipe: AddHandler on MpeOverlay (touch only) so mouse/pen reach transport + ContextFlyout. -->
                     <controls:VolumeControl
                         x:Name="VolOverlay"
@@ -3633,6 +3562,116 @@
                                     <TextBlock VerticalAlignment="Center" Text="Info" />
                                 </StackPanel>
                             </ToggleButton>
+                            <Button
+                                x:Name="BtnGalleryMeshFrame"
+                                Padding="8,4"
+                                AutomationProperties.AutomationId="BtnGalleryMeshFrame"
+                                AutomationProperties.Name="Frame model"
+                                Click="BtnGalleryMeshFrame_Click"
+                                ToolTipService.ToolTip="Frame (F)"
+                                Visibility="{x:Bind helpers:BindHelpers.BoolToVisibility(ViewModel.OverlayGallery.IsMesh), Mode=OneWay, FallbackValue=Collapsed}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <ic:FluentIcon Icon="ScaleFit" IconSize="Size20" IconVariant="Regular" />
+                                    <TextBlock VerticalAlignment="Center" Text="Frame" />
+                                </StackPanel>
+                            </Button>
+                            <Button
+                                x:Name="BtnGalleryMeshReset"
+                                Padding="8,4"
+                                AutomationProperties.AutomationId="BtnGalleryMeshReset"
+                                AutomationProperties.Name="Reset view"
+                                Click="BtnGalleryMeshReset_Click"
+                                ToolTipService.ToolTip="Reset (R)"
+                                Visibility="{x:Bind helpers:BindHelpers.BoolToVisibility(ViewModel.OverlayGallery.IsMesh), Mode=OneWay, FallbackValue=Collapsed}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <ic:FluentIcon Icon="ArrowReset" IconSize="Size20" IconVariant="Regular" />
+                                    <TextBlock VerticalAlignment="Center" Text="Reset" />
+                                </StackPanel>
+                            </Button>
+                            <DropDownButton
+                                x:Name="BtnGalleryMeshShading"
+                                Padding="8,4"
+                                AutomationProperties.AutomationId="BtnGalleryMeshShading"
+                                AutomationProperties.Name="Shading"
+                                ToolTipService.ToolTip="Shading (Shift+S)"
+                                Visibility="{x:Bind helpers:BindHelpers.BoolToVisibility(ViewModel.OverlayGallery.IsMesh), Mode=OneWay, FallbackValue=Collapsed}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <ic:FluentIcon Icon="CircleHalfFill" IconSize="Size16" IconVariant="Regular" />
+                                    <TextBlock VerticalAlignment="Center" Text="Shading" />
+                                </StackPanel>
+                                <DropDownButton.Flyout>
+                                    <MenuFlyout>
+                                        <MenuFlyoutItem Click="OverlayMeshShadingLit_Click" Text="Lit" />
+                                        <MenuFlyoutItem Click="OverlayMeshShadingBase_Click" Text="Base colour (Unlit)" />
+                                        <MenuFlyoutItem Click="OverlayMeshShadingToon_Click" Text="Toon" />
+                                    </MenuFlyout>
+                                </DropDownButton.Flyout>
+                            </DropDownButton>
+                            <ToggleButton
+                                x:Name="BtnGalleryMeshWireframe"
+                                Padding="8,4"
+                                AutomationProperties.AutomationId="BtnGalleryMeshWireframe"
+                                AutomationProperties.Name="Wireframe overlay"
+                                Click="BtnGalleryMeshWireframe_Click"
+                                ToolTipService.ToolTip="Wireframe (W)"
+                                Visibility="{x:Bind helpers:BindHelpers.BoolToVisibility(ViewModel.OverlayGallery.IsMesh), Mode=OneWay, FallbackValue=Collapsed}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <ic:FluentIcon Icon="Cube" IconSize="Size16" IconVariant="Regular" />
+                                    <TextBlock VerticalAlignment="Center" Text="Wireframe" />
+                                </StackPanel>
+                            </ToggleButton>
+                            <DropDownButton
+                                x:Name="BtnGalleryMeshLighting"
+                                Padding="8,4"
+                                AutomationProperties.AutomationId="BtnGalleryMeshLighting"
+                                AutomationProperties.Name="Lighting"
+                                ToolTipService.ToolTip="Lighting (L)"
+                                Visibility="{x:Bind helpers:BindHelpers.BoolToVisibility(ViewModel.OverlayGallery.IsMesh), Mode=OneWay, FallbackValue=Collapsed}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <ic:FluentIcon Icon="BrightnessHigh" IconSize="Size16" IconVariant="Regular" />
+                                    <TextBlock VerticalAlignment="Center" Text="Lighting" />
+                                </StackPanel>
+                                <DropDownButton.Flyout>
+                                    <MenuFlyout>
+                                        <MenuFlyoutItem IsEnabled="False" Text="Studio neutral" />
+                                        <MenuFlyoutItem IsEnabled="False" Text="Environments arrive with HDRI lighting" />
+                                    </MenuFlyout>
+                                </DropDownButton.Flyout>
+                            </DropDownButton>
+                            <DropDownButton
+                                x:Name="BtnGalleryMeshBackground"
+                                Padding="8,4"
+                                AutomationProperties.AutomationId="BtnGalleryMeshBackground"
+                                AutomationProperties.Name="Background"
+                                ToolTipService.ToolTip="Background (B)"
+                                Visibility="{x:Bind helpers:BindHelpers.BoolToVisibility(ViewModel.OverlayGallery.IsMesh), Mode=OneWay, FallbackValue=Collapsed}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <ic:FluentIcon Icon="ColorBackground" IconSize="Size20" IconVariant="Regular" />
+                                    <TextBlock VerticalAlignment="Center" Text="Background" />
+                                </StackPanel>
+                                <DropDownButton.Flyout>
+                                    <MenuFlyout>
+                                        <MenuFlyoutItem Click="OverlayMeshBackgroundTheme_Click" Text="Theme gradient" />
+                                        <MenuFlyoutItem Click="OverlayMeshBackgroundNeutral_Click" Text="Neutral grey" />
+                                        <MenuFlyoutItem Click="OverlayMeshBackgroundDark_Click" Text="Dark" />
+                                        <MenuFlyoutItem Click="OverlayMeshBackgroundLight_Click" Text="Light" />
+                                        <MenuFlyoutItem Click="OverlayMeshBackgroundChecker_Click" Text="Checker" />
+                                    </MenuFlyout>
+                                </DropDownButton.Flyout>
+                            </DropDownButton>
+                            <ToggleButton
+                                x:Name="BtnGalleryMeshTurntable"
+                                Padding="8,4"
+                                AutomationProperties.AutomationId="BtnGalleryMeshTurntable"
+                                AutomationProperties.Name="Turntable"
+                                Click="BtnGalleryMeshTurntable_Click"
+                                ToolTipService.ToolTip="Turntable (T)"
+                                Visibility="{x:Bind helpers:BindHelpers.BoolToVisibility(ViewModel.OverlayGallery.IsMesh), Mode=OneWay, FallbackValue=Collapsed}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <ic:FluentIcon Icon="ArrowSync" IconSize="Size16" IconVariant="Regular" />
+                                    <TextBlock VerticalAlignment="Center" Text="Turntable" />
+                                </StackPanel>
+                            </ToggleButton>
                             <ToggleButton
                                 x:Name="BtnGalleryHeatmap"
                                 Padding="8,4"
@@ -3681,7 +3720,8 @@
                                 AutomationProperties.Name="Actual size"
                                 Command="{x:Bind ViewModel.OverlayGallery.SetScaleActualCommand, Mode=OneWay, FallbackValue={x:Null}}"
                                 IsEnabled="{x:Bind ViewModel.OverlayGallery.CanScale, Mode=OneWay, FallbackValue=True}"
-                                ToolTipService.ToolTip="1:1 (Ctrl+1)">
+                                ToolTipService.ToolTip="1:1 (Ctrl+1)"
+                                Visibility="{x:Bind helpers:BindHelpers.InvertBoolToVisibility(ViewModel.OverlayGallery.IsMesh), Mode=OneWay, FallbackValue=Visible}">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <!-- Size20: Size16 font omits ratio_one_to_one (and scale_fill). -->
                                     <ic:FluentIcon Icon="RatioOneToOne" IconSize="Size20" IconVariant="Regular" />
@@ -3695,7 +3735,8 @@
                                 AutomationProperties.Name="Fit"
                                 Command="{x:Bind ViewModel.OverlayGallery.SetScaleFitCommand, Mode=OneWay, FallbackValue={x:Null}}"
                                 IsEnabled="{x:Bind ViewModel.OverlayGallery.CanScale, Mode=OneWay, FallbackValue=True}"
-                                ToolTipService.ToolTip="Fit (Ctrl+2)">
+                                ToolTipService.ToolTip="Fit (Ctrl+2)"
+                                Visibility="{x:Bind helpers:BindHelpers.InvertBoolToVisibility(ViewModel.OverlayGallery.IsMesh), Mode=OneWay, FallbackValue=Visible}">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <ic:FluentIcon Icon="ScaleFit" IconSize="Size20" IconVariant="Regular" />
                                     <TextBlock VerticalAlignment="Center" Text="Fit" />
@@ -3708,7 +3749,8 @@
                                 AutomationProperties.Name="Fill"
                                 Command="{x:Bind ViewModel.OverlayGallery.SetScaleFillCommand, Mode=OneWay, FallbackValue={x:Null}}"
                                 IsEnabled="{x:Bind ViewModel.OverlayGallery.CanScale, Mode=OneWay, FallbackValue=True}"
-                                ToolTipService.ToolTip="Fill (Ctrl+3)">
+                                ToolTipService.ToolTip="Fill (Ctrl+3)"
+                                Visibility="{x:Bind helpers:BindHelpers.InvertBoolToVisibility(ViewModel.OverlayGallery.IsMesh), Mode=OneWay, FallbackValue=Visible}">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <ic:FluentIcon Icon="ScaleFill" IconSize="Size20" IconVariant="Regular" />
                                     <TextBlock VerticalAlignment="Center" Text="Fill" />
@@ -3716,7 +3758,8 @@
                             </Button>
                             <controls:ImageChannelDropdown
                                 ChannelsAutomationId="BtnGalleryChannels"
-                                Gallery="{x:Bind ViewModel.OverlayGallery, Mode=OneWay}" />
+                                Gallery="{x:Bind ViewModel.OverlayGallery, Mode=OneWay}"
+                                Visibility="{x:Bind helpers:BindHelpers.InvertBoolToVisibility(ViewModel.OverlayGallery.IsMesh), Mode=OneWay, FallbackValue=Visible}" />
 <Border
                                 Padding="8,5"
                                 VerticalAlignment="Center"
@@ -3819,7 +3862,16 @@
                                             <ic:FluentIcon Icon="Checkmark" IconSize="Size16" IconVariant="Regular" />
                                         </MenuFlyoutItem.Icon>
                                     </MenuFlyoutItem>
-                                    <MenuFlyoutSeparator />
+                                    <MenuFlyoutSeparator x:Name="SepOverlayBeforePopOut" />
+                                    <MenuFlyoutItem
+                                        x:Name="MnuOverlayOpenInNewWindow"
+                                        AutomationProperties.AutomationId="MnuOverlayOpenInNewWindow"
+                                        Command="{x:Bind pages:LibraryPage.GetOpenInNewWindowCommand()}"
+                                        Text="Open in new window">
+                                        <MenuFlyoutItem.Icon>
+                                            <ic:FluentIcon Icon="WindowNew" IconSize="Size16" IconVariant="Regular" />
+                                        </MenuFlyoutItem.Icon>
+                                    </MenuFlyoutItem>
                                     <MenuFlyoutItem
                                         AutomationProperties.AutomationId="MnuOverlayShowInExplorer"
                                         Command="{x:Bind pages:LibraryPage.GetShowInExplorerCommand()}"

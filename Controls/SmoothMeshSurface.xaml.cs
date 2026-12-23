@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Palace.Helpers;
 using Palace.Services;
@@ -33,6 +34,8 @@ public sealed partial class SmoothMeshSurface : UserControl
     private DateTime _lastTick = DateTime.UtcNow;
     private bool _attached;
     private readonly MeshSlotClient _slot = new();
+    private readonly MeshModelViewState _viewState = new();
+    private readonly MeshLoadRefCount _meshLoads = new();
 
     public SmoothMeshSurface()
     {
@@ -101,11 +104,62 @@ public sealed partial class SmoothMeshSurface : UserControl
         return SlotsReady ? MeshPresenterNative.HostSlotThumb(_native, index, out width, out height) : null;
     }
 
-    public void ShowModel(string? path, string? thumbPath = null, string? assetId = null)
+    public MeshCameraSnapshot ExportSnapshot() => MeshCameraSnapshot.From(_camera);
+
+    public void ApplyCameraSnapshot(MeshCameraSnapshot snapshot)
+    {
+        _camera.ApplySnapshot(snapshot, resetOrientation: false);
+        RequestDraw();
+    }
+
+    private bool MeshDeviceLive()
+    {
+        if (_native == 0 || !_attached)
+        {
+            return false;
+        }
+
+        try
+        {
+            return MeshPresenterNative.IsHealthy(_native);
+        }
+        catch (DllNotFoundException)
+        {
+            return false;
+        }
+        catch (EntryPointNotFoundException)
+        {
+            return false;
+        }
+    }
+
+    public void ShowModel(
+        string? path,
+        string? thumbPath = null,
+        string? assetId = null,
+        MeshCameraSnapshot? cameraHandoff = null)
     {
         _path = path;
         _thumbPath = thumbPath;
         _assetId = assetId;
+        var deviceLive = MeshDeviceLive();
+        var skipReload = _viewState.ShowModel(
+            path,
+            cameraHandoff,
+            deviceLive,
+            _meshLoads.InFlight,
+            IsLoaded);
+        if (skipReload && cameraHandoff is { } liveHandoff && deviceLive)
+        {
+            ApplyCameraSnapshot(liveHandoff);
+            return;
+        }
+
+        if (skipReload)
+        {
+            return;
+        }
+
         if (!IsLoaded)
         {
             return;
@@ -171,6 +225,7 @@ public sealed partial class SmoothMeshSurface : UserControl
         _drawDirty = false;
         _timer?.Stop();
         BrdMeshWarning.Visibility = Visibility.Collapsed;
+        _viewState.ResetHandoffState();
     }
 
     private void ReleaseNativeOnly()
@@ -199,6 +254,7 @@ public sealed partial class SmoothMeshSurface : UserControl
     public void Detach()
     {
         MeshGpuSlot.Released -= OnGpuSlotReleased;
+        MeshNavigationSettings.Changed -= OnMeshNavigationSettingsChanged;
         if (_timer is not null)
         {
             _timer.Stop();
@@ -412,6 +468,9 @@ public sealed partial class SmoothMeshSurface : UserControl
 
         MeshGpuSlot.Released -= OnGpuSlotReleased;
         MeshGpuSlot.Released += OnGpuSlotReleased;
+        MeshNavigationSettings.Changed -= OnMeshNavigationSettingsChanged;
+        MeshNavigationSettings.Changed += OnMeshNavigationSettingsChanged;
+        RefreshMeshNarratorHelp();
         _timer = DispatcherQueue.CreateTimer();
         _timer.Interval = TimeSpan.FromMilliseconds(16);
         _timer.Tick += MeshTimer_Tick;
@@ -453,6 +512,7 @@ public sealed partial class SmoothMeshSurface : UserControl
         }
 
         MeshGpuSlot.Released -= OnGpuSlotReleased;
+        MeshNavigationSettings.Changed -= OnMeshNavigationSettingsChanged;
         _slot.CancelWait();
         ImgMeshThumb.Source = null;
         UnsubscribeAppTheme();
@@ -466,6 +526,15 @@ public sealed partial class SmoothMeshSurface : UserControl
             LoadCurrent();
         }
     }
+
+    private void OnMeshNavigationSettingsChanged(object? sender, EventArgs e)
+    {
+        RefreshMeshNarratorHelp();
+        RequestDraw();
+    }
+
+    private void RefreshMeshNarratorHelp() =>
+        AutomationProperties.SetHelpText(GrdMeshRoot, MeshTouchpadCaption.NarratorHelp());
 
     private void MeshTimer_Tick(DispatcherQueueTimer sender, object args)
     {
@@ -511,8 +580,21 @@ public sealed partial class SmoothMeshSurface : UserControl
 
     private async void LoadCurrent()
     {
+        _meshLoads.Enter();
         var epoch = ++_loadEpoch;
         _attachedEpoch = 0;
+        try
+        {
+            await LoadCurrentCore(epoch);
+        }
+        finally
+        {
+            _meshLoads.Exit();
+        }
+    }
+
+    private async Task LoadCurrentCore(int epoch)
+    {
         var dllAvailable = false;
         var live = false;
         try
@@ -643,7 +725,22 @@ public sealed partial class SmoothMeshSurface : UserControl
             if (MeshPresenterNative.TryBounds(_native, out var min, out var max))
             {
                 _camera.Aspect = (float)(Math.Max(1, ActualWidth) / Math.Max(1, ActualHeight));
-                _camera.Frame(min[0], min[1], min[2], max[0], max[1], max[2], resetOrientation: true);
+                if (_viewState.PendingHandoff is { } handoff)
+                {
+                    _camera.Frame(min[0], min[1], min[2], max[0], max[1], max[2], resetOrientation: false);
+                    _camera.ApplySnapshot(handoff, resetOrientation: false);
+                    _viewState.OnHandoffAppliedAfterFrame();
+                }
+                else
+                {
+                    var reset = _viewState.ShouldResetOrientationOnFrame;
+                    _camera.Frame(min[0], min[1], min[2], max[0], max[1], max[2], resetOrientation: reset);
+                    _viewState.OnFramedWithoutHandoff();
+                }
+            }
+            else
+            {
+                _viewState.ResetHandoffState();
             }
 
             if (MeshPresenterNative.TryInfo(_native, out var loaded))
@@ -951,9 +1048,73 @@ public sealed partial class SmoothMeshSurface : UserControl
 
     private void Mesh_PointerWheelChanged(object sender, PointerRoutedEventArgs e)
     {
-        var delta = e.GetCurrentPoint(this).Properties.MouseWheelDelta;
+        var point = e.GetCurrentPoint(this);
+        var props = point.Properties;
+        var delta = props.MouseWheelDelta;
+        if (delta == 0)
+        {
+            return;
+        }
+
+        var control = InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Control)
+            .HasFlag(CoreVirtualKeyStates.Down);
+        var shift = InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Shift)
+            .HasFlag(CoreVirtualKeyStates.Down);
+        var isTouchpad = MeshWheelInput.IsTouchpadScroll(
+            e.Pointer.PointerDeviceType == PointerDeviceType.Touchpad,
+            control);
+
         PauseTurntable();
-        _camera.ZoomNotches(delta / 120f);
+
+        if (control || MeshWheelInput.IsCtrlPinch(delta, control))
+        {
+            _camera.ZoomNotches(MeshWheelInput.WheelNotches(delta));
+        }
+        else if (isTouchpad)
+        {
+            var scrollDip = (float)delta / 120f * 12f;
+
+            if (shift)
+            {
+                var panDx = props.IsHorizontalMouseWheel ? scrollDip : 0f;
+                var panDy = props.IsHorizontalMouseWheel ? 0f : -scrollDip;
+                _camera.Pan(panDx, panDy, (float)Math.Max(1, ActualHeight));
+            }
+            else if (MeshNavigationSettings.Style == TouchpadNavigationStyle.Blender)
+            {
+                var h = props.IsHorizontalMouseWheel ? scrollDip : 0f;
+                var v = props.IsHorizontalMouseWheel ? 0f : -scrollDip;
+                _camera.OrbitTouchpadScroll(h, v, MeshNavigationSettings.InvertOrbit);
+            }
+            else
+            {
+                _camera.ZoomNotches(MeshWheelInput.WheelNotches(delta));
+            }
+        }
+        else
+        {
+            _camera.ZoomNotches(MeshWheelInput.WheelNotches(delta));
+        }
+
+        RequestDraw();
+        e.Handled = true;
+    }
+
+    private void Mesh_ManipulationDelta(object sender, ManipulationDeltaRoutedEventArgs e)
+    {
+        if (e.IsInertial)
+        {
+            return;
+        }
+
+        var scale = e.Delta.Scale;
+        if (Math.Abs(scale - 1.0) <= 0.001)
+        {
+            return;
+        }
+
+        PauseTurntable();
+        _camera.ZoomByFactor((float)scale);
         RequestDraw();
         e.Handled = true;
     }

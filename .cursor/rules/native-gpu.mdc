@@ -6,7 +6,7 @@ alwaysApply: false
 
 ## Native/gpu — one Diligent runtime
 
-`palace_gpu.dll` is the **only** native GPU DLL Palace ships. It links Smooth still presenter, **MeshGpuSlot** (gallery 3D + inline Library viewer card), and the GPU mosaic grid into one `GpuRuntime` / Diligent device stack.
+`palace_gpu.dll` is the **only** native GPU DLL Palace ships. It links Smooth still presenter, **MeshGpuSlot** (gallery 3D + inline Library viewer overlay), and the GPU mosaic grid into one `GpuRuntime` / Diligent device stack.
 
 | Piece | Location |
 |---|---|
@@ -43,3 +43,9 @@ No separate `palace_smooth.dll` or `palace_mesh3d.dll` Content entries.
 - **Release** builds must **not** define `PSV_TEST_HOOKS` (Debug cmake may set it for smooth test hooks).
 
 MeshGpuSlot reserves GPU slots so still Smooth, 3D, and GPU mosaic can coexist without separate native runtimes.
+
+## Inline Library 3D (WWAS-20)
+
+- One live mesh slot: inline overlay **or** `GalleryWindow`, never both (`GalleryWindow.CloseAllMeshWindows` on inline open; `Mesh3dSlotPolicy` for hand-off).
+- `SmoothMeshSurface` is shared by gallery window and Library overlay (`Pages/LibraryPage.MeshOverlay.cs`).
+- Touchpad navigation settings: `MeshNavigationSettings` / `MeshWheelInput` (device-type-first wheel classification).

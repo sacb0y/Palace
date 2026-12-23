@@ -264,6 +264,7 @@ public sealed partial class ViewerDetailsCard : UserControl
         {
             card.SubscribeGallery(e.NewValue as GalleryViewModel);
             card.UpdateModuleVisibility();
+            card.RefreshMeshTouchpadCaption();
             card.UpdateLandmark();
             card.ResetScroll();
             card.AnnounceFileChange();
@@ -507,6 +508,16 @@ public sealed partial class ViewerDetailsCard : UserControl
         {
             return false;
         }
+    }
+
+    public void RefreshMeshTouchpadCaption()
+    {
+        var isMesh = Gallery?.IsMesh == true;
+        var caption = MeshTouchpadCaption.ForDetails(isMesh);
+        TxtMeshTouchpadCaption.Text = caption;
+        TxtMeshTouchpadCaption.Visibility = string.IsNullOrEmpty(caption)
+            ? Visibility.Collapsed
+            : Visibility.Visible;
     }
 
     private void UpdateModuleVisibility()
