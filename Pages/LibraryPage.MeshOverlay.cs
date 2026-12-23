@@ -76,6 +76,18 @@ public sealed partial class LibraryPage
         GrdViewerLeftChrome.MaxWidth = ViewerOverlayChrome.LeftChromeMaxWidth(
             width,
             materialsPanelOpen: materialsOpen);
+        SyncOverlayDetailsBesideMaterials(width, materialsOpen);
+    }
+
+    private void SyncOverlayDetailsBesideMaterials(double overlayWidth, bool materialsOpen)
+    {
+        var detailsOpen = ViewModel.OverlayGallery?.ShowDetails == true;
+        var hide = ViewerOverlayChrome.HideDetailsBesideMaterials(
+            overlayWidth,
+            materialsOpen,
+            detailsOpen,
+            ViewerDetailsLayout.PanelMinWidth);
+        CardViewerDetails.Visibility = hide ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private void OnMeshNavigationSettingsChanged(object? sender, EventArgs e) =>

@@ -45,17 +45,8 @@ public sealed class WrapStackPanel : Panel
         var sizes = new (double Width, double Height)[visible.Count];
         for (var i = 0; i < visible.Count; i++)
         {
-            // Stretch children (UserControl / DropDownButton) fill a finite slot.
-            // Measure unconstrained and keep them content-sized so RGB does not
-            // claim the whole toolbar row and wrap alone.
-            if (visible[i] is FrameworkElement element)
-            {
-                element.HorizontalAlignment = HorizontalAlignment.Left;
-            }
-
             visible[i].Measure(unconstrained);
-            var desired = visible[i].DesiredSize;
-            sizes[i] = (Math.Max(1, desired.Width), Math.Max(1, desired.Height));
+            sizes[i] = WrapMeasureSize(visible[i]);
         }
 
         foreach (var child in Children)
@@ -79,8 +70,7 @@ public sealed class WrapStackPanel : Panel
         var sizes = new (double Width, double Height)[visible.Count];
         for (var i = 0; i < visible.Count; i++)
         {
-            var desired = visible[i].DesiredSize;
-            sizes[i] = (Math.Max(1, desired.Width), Math.Max(1, desired.Height));
+            sizes[i] = WrapMeasureSize(visible[i]);
         }
 
         var slots = ChipWrap.Layout(sizes, innerWidth, Spacing, Spacing);
@@ -99,6 +89,33 @@ public sealed class WrapStackPanel : Panel
         }
 
         return finalSize;
+    }
+
+    /// <summary>
+    /// WinUI UserControl DesiredSize can follow the ContentPresenter slot rather
+    /// than the DropDownButton. Wrap with the content size when it is available.
+    /// </summary>
+    private static (double Width, double Height) WrapMeasureSize(UIElement child)
+    {
+        var desired = child.DesiredSize;
+        FrameworkElement? content = child switch
+        {
+            UserControl user => user.Content as FrameworkElement,
+            ContentControl control => control.Content as FrameworkElement,
+            _ => null
+        };
+        if (content is null || content.Visibility == Visibility.Collapsed)
+        {
+            return ViewerOverlayChrome.ToolbarChildWrapSize(desired.Width, desired.Height, null, null);
+        }
+
+        return ViewerOverlayChrome.ToolbarChildWrapSize(
+            desired.Width,
+            desired.Height,
+            content.DesiredSize.Width,
+            content.DesiredSize.Height,
+            content.Margin.Left + content.Margin.Right,
+            content.Margin.Top + content.Margin.Bottom);
     }
 
     private List<UIElement> VisibleChildren()

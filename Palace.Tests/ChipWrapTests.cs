@@ -44,6 +44,19 @@ public sealed class ChipWrapTests
             var slots = ChipWrap.Layout(sizes, available, horizontalSpacing: 8, verticalSpacing: 8);
             Assert.All(slots, slot => Assert.Equal(0, slot.Y));
         }
+
+        // Laptop pixels: Info..Fill ~383 DIP, RGB pill ~91 DIP. Content wrap size keeps one row.
+        var laptop = new (double Width, double Height)[]
+        {
+            (383, 32),
+            ViewerOverlayChrome.ToolbarChildWrapSize(1676, 40, 91, 40),
+        };
+        var laptopSlots = ChipWrap.Layout(
+            laptop,
+            ViewerOverlayChrome.LeftChromeMaxWidth(1800),
+            horizontalSpacing: 8,
+            verticalSpacing: 8);
+        Assert.All(laptopSlots, slot => Assert.Equal(0, slot.Y));
     }
 
     [Fact]

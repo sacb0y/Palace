@@ -5171,6 +5171,11 @@ public sealed partial class LibraryPage : Page
         {
             ApplyOverlayLoop();
         }
+
+        if (e.PropertyName is nameof(GalleryViewModel.ShowDetails))
+        {
+            SyncOverlayToolbarMaxWidth();
+        }
     }
 
     private async Task AssignPreviewAsync(

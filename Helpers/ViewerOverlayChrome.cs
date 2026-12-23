@@ -41,6 +41,56 @@ public static class ViewerOverlayChrome
         return Math.Max(160, overlayWidth - leftMarginDip - right);
     }
 
+    /// <summary>Small gap between the Details card and an open Materials panel.</summary>
+    public const double DetailsBesideMaterialsGapDip = 8;
+
+    /// <summary>
+    /// Overlay width left of an open Materials panel, after the 16 DIP left inset
+    /// and the 376 DIP panel reserve.
+    /// </summary>
+    public static double SpaceLeftOfMaterialsPanel(double overlayWidth) =>
+        overlayWidth - EdgeInsetDip - MaterialsPanelReserveDip;
+
+    /// <summary>
+    /// Hide the Details card while Materials is open when the remaining space
+    /// cannot fit Details at MinWidth 240 plus a small gap. Does not change
+    /// ShowDetails.
+    /// </summary>
+    public static bool HideDetailsBesideMaterials(
+        double overlayWidth,
+        bool materialsOpen,
+        bool detailsOpen,
+        double detailsMinWidth = 240,
+        double gapDip = DetailsBesideMaterialsGapDip)
+    {
+        if (!materialsOpen || !detailsOpen || overlayWidth <= 0)
+        {
+            return false;
+        }
+
+        return SpaceLeftOfMaterialsPanel(overlayWidth) < detailsMinWidth + gapDip;
+    }
+
+    /// <summary>
+    /// Wrap width for a toolbar child. A UserControl / ContentPresenter can
+    /// report a wide DesiredSize; prefer the content's DesiredSize plus margin.
+    /// </summary>
+    public static (double Width, double Height) ToolbarChildWrapSize(
+        double controlWidth,
+        double controlHeight,
+        double? contentWidth,
+        double? contentHeight,
+        double contentMarginWidth = 0,
+        double contentMarginHeight = 0)
+    {
+        if (contentWidth is > 0 && contentHeight is > 0)
+        {
+            return (contentWidth.Value + contentMarginWidth, contentHeight.Value + contentMarginHeight);
+        }
+
+        return (Math.Max(1, controlWidth), Math.Max(1, controlHeight));
+    }
+
     /// <summary>Rest plate fill alpha (#000).</summary>
     public const double PlateRestOpacity = 0.50;
 
