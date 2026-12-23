@@ -92,19 +92,18 @@ public sealed class WrapStackPanel : Panel
     }
 
     /// <summary>
-    /// WinUI UserControl DesiredSize can follow the ContentPresenter slot rather
-    /// than the DropDownButton. Wrap with the content size when it is available.
+    /// Only UserControl children use content size. In WinUI, Button,
+    /// ToggleButton, and DropDownButton derive from ContentControl, and
+    /// UserControl derives from Control. Matching ContentControl would wrap
+    /// those buttons from inner content and drop Padding 8,4 plus template
+    /// chrome. ImageChannelDropdown is the only UserControl on this toolbar.
     /// </summary>
     private static (double Width, double Height) WrapMeasureSize(UIElement child)
     {
         var desired = child.DesiredSize;
-        FrameworkElement? content = child switch
-        {
-            UserControl user => user.Content as FrameworkElement,
-            ContentControl control => control.Content as FrameworkElement,
-            _ => null
-        };
-        if (content is null || content.Visibility == Visibility.Collapsed)
+        if (child is not UserControl user
+            || user.Content is not FrameworkElement content
+            || content.Visibility == Visibility.Collapsed)
         {
             return ViewerOverlayChrome.ToolbarChildWrapSize(desired.Width, desired.Height, null, null);
         }

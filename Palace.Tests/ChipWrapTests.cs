@@ -57,6 +57,31 @@ public sealed class ChipWrapTests
             horizontalSpacing: 8,
             verticalSpacing: 8);
         Assert.All(laptopSlots, slot => Assert.Equal(0, slot.Y));
+
+        // Plain buttons keep DesiredSize (Padding 8,4 + chrome). Only a
+        // UserControl such as ImageChannelDropdown substitutes content size.
+        var button = ViewerOverlayChrome.ToolbarChildWrapSize(120, 40, null, null);
+        Assert.Equal(120, button.Width);
+        Assert.Equal(40, button.Height);
+        var wrap = File.ReadAllText(Path.Combine(RepoRoot(), "Controls", "WrapStackPanel.cs"));
+        Assert.Contains("child is not UserControl user", wrap, StringComparison.Ordinal);
+        Assert.DoesNotContain("ContentControl control", wrap, StringComparison.Ordinal);
+    }
+
+    private static string RepoRoot()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null)
+        {
+            if (File.Exists(Path.Combine(dir.FullName, "Palace.Tests", "Palace.Tests.csproj")))
+            {
+                return dir.FullName;
+            }
+
+            dir = dir.Parent;
+        }
+
+        throw new DirectoryNotFoundException("Palace repo root not found.");
     }
 
     [Fact]

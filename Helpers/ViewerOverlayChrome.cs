@@ -72,8 +72,9 @@ public static class ViewerOverlayChrome
     }
 
     /// <summary>
-    /// Wrap width for a toolbar child. A UserControl / ContentPresenter can
-    /// report a wide DesiredSize; prefer the content's DesiredSize plus margin.
+    /// Wrap width for a toolbar child. Only UserControl children should pass
+    /// content size. Button / ToggleButton / DropDownButton keep their own
+    /// DesiredSize so Padding and template chrome stay in the slot.
     /// </summary>
     public static (double Width, double Height) ToolbarChildWrapSize(
         double controlWidth,
