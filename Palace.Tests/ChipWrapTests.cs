@@ -48,6 +48,27 @@ public sealed class ChipWrapTests
     }
 
     [Fact]
+    public void Overlay_toolbar_wraps_when_materials_closed_chrome_is_short_by_about_5_dip()
+    {
+        var sizes = new (double Width, double Height)[]
+        {
+            (69.33333587646484, 30.7),
+            (101.33333587646484, 30.7),
+            (58.66666793823242, 30.7),
+            (60, 30.7),
+            (62, 30.7),
+            (90.66666412353516, 40),
+        };
+        var natural = ChipWrap.NaturalContentWidth(sizes, 8);
+        // Materials closed: inner = overlay - 16 - 108 + 1.5 - 12.
+        var overlay = natural - 5 + 16 + 108 - 1.5 + 12;
+        var inner = ViewerOverlayChrome.LeftChromeMaxWidth(overlay) - 12;
+        Assert.InRange(natural - inner, 4.5, 5.5);
+        var slots = ChipWrap.Layout(sizes, inner, horizontalSpacing: 8, verticalSpacing: 8);
+        Assert.True(slots[^1].Y > 0, "A toolbar about 5 DIP too narrow must still wrap");
+    }
+
+    [Fact]
     public void Overlay_toolbar_still_wraps_when_inner_width_is_short_by_more_than_20_dip()
     {
         var sizes = new (double Width, double Height)[]

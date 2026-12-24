@@ -28,10 +28,12 @@ public static class ViewerOverlayChrome
     public const double MaterialsPanelReserveDip = 376;
 
     /// <summary>
-    /// Extra DIP on the overlay toolbar max width so one device pixel of
-    /// layout rounding cannot wrap the last button. Stays inside the 8 DIP
-    /// gaps before More / Close and the Materials panel. Details hide uses
-    /// <see cref="SpaceLeftOfMaterialsPanel"/> and does not include this slack.
+    /// Extra DIP on the overlay toolbar max width, only while Materials is
+    /// closed, so one device pixel of layout rounding cannot wrap the last
+    /// button. Stays inside the 8 DIP gaps before More and Close. An open
+    /// Materials panel starts at the reserve edge, so that path gets no slack.
+    /// Details hide uses <see cref="SpaceLeftOfMaterialsPanel"/> and does not
+    /// include this slack.
     /// </summary>
     public const double PixelRoundingSlackDip = 1.5;
 
@@ -46,7 +48,8 @@ public static class ViewerOverlayChrome
         bool materialsPanelOpen = false)
     {
         var right = materialsPanelOpen ? MaterialsPanelReserveDip : RightChromeReserveDip;
-        return Math.Max(160, overlayWidth - leftMarginDip - right + PixelRoundingSlackDip);
+        var slack = materialsPanelOpen ? 0 : PixelRoundingSlackDip;
+        return Math.Max(160, overlayWidth - leftMarginDip - right + slack);
     }
 
     /// <summary>Small gap between the Details card and an open Materials panel.</summary>
