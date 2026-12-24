@@ -10,10 +10,11 @@ public sealed class ViewerOverlayChromeTests
     {
         Assert.Equal(2500, ViewerOverlayChrome.IdleHideMs);
         Assert.Equal(108, ViewerOverlayChrome.RightChromeReserveDip);
-        Assert.Equal(676, ViewerOverlayChrome.LeftChromeMaxWidth(800));
+        Assert.Equal(1.5, ViewerOverlayChrome.PixelRoundingSlackDip);
+        Assert.Equal(677.5, ViewerOverlayChrome.LeftChromeMaxWidth(800));
         Assert.True(ViewerOverlayChrome.LeftChromeMaxWidth(1800) > 1200);
         Assert.Equal(376, ViewerOverlayChrome.MaterialsPanelReserveDip);
-        Assert.Equal(908, ViewerOverlayChrome.LeftChromeMaxWidth(1300, materialsPanelOpen: true));
+        Assert.Equal(909.5, ViewerOverlayChrome.LeftChromeMaxWidth(1300, materialsPanelOpen: true));
         Assert.Equal(218, ViewerOverlayChrome.SpaceLeftOfMaterialsPanel(610));
         Assert.Equal(548, ViewerOverlayChrome.SpaceLeftOfMaterialsPanel(940));
         Assert.True(ViewerOverlayChrome.HideDetailsBesideMaterials(610, materialsOpen: true, detailsOpen: true));

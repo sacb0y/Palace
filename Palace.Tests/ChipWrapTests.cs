@@ -25,6 +25,46 @@ public sealed class ChipWrapTests
     }
 
     [Fact]
+    public void Overlay_narrow_acceptance_toolbar_fits_one_row_with_chrome_slack()
+    {
+        const double overlayWidth = 617.3333129882812;
+        const double toolbarPadding = 12;
+        const double naturalWidth = 482.0000038;
+        var inner = ViewerOverlayChrome.LeftChromeMaxWidth(overlayWidth) - toolbarPadding;
+        Assert.True(inner >= naturalWidth);
+
+        var sizes = new (double Width, double Height)[]
+        {
+            (69.33333587646484, 30.7),
+            (101.33333587646484, 30.7),
+            (58.66666793823242, 30.7),
+            (60, 30.7),
+            (62, 30.7),
+            (90.66666412353516, 40),
+        };
+        var slots = ChipWrap.Layout(sizes, inner, horizontalSpacing: 8, verticalSpacing: 8);
+        Assert.Equal(sizes.Length, slots.Count);
+        Assert.All(slots, slot => Assert.Equal(0, slot.Y));
+    }
+
+    [Fact]
+    public void Overlay_toolbar_still_wraps_when_inner_width_is_short_by_more_than_20_dip()
+    {
+        var sizes = new (double Width, double Height)[]
+        {
+            (69.33333587646484, 30.7),
+            (101.33333587646484, 30.7),
+            (58.66666793823242, 30.7),
+            (60, 30.7),
+            (62, 30.7),
+            (90.66666412353516, 40),
+        };
+        var natural = ChipWrap.NaturalContentWidth(sizes, 8);
+        var slots = ChipWrap.Layout(sizes, natural - 21, horizontalSpacing: 8, verticalSpacing: 8);
+        Assert.True(slots[^1].Y > 0, "A toolbar more than 20 DIP too narrow must still wrap");
+    }
+
+    [Fact]
     public void Layout_ItemExceedingWidthByOneDipStillWraps()
     {
         var slots = ChipWrap.Layout(
