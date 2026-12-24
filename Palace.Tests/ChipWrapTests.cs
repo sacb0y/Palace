@@ -6,6 +6,39 @@ namespace Palace.Tests;
 public sealed class ChipWrapTests
 {
     [Fact]
+    public void Layout_LoggedOverlayToolbarFitsOneRowDespiteRounding()
+    {
+        // Laptop 150% DIPs: arrange inner width 482 vs natural 482.00000381469727.
+        var sizes = new (double Width, double Height)[]
+        {
+            (69.33333587646484, 30.7),
+            (101.33333587646484, 30.7),
+            (58.66666793823242, 30.7),
+            (60, 30.7),
+            (62, 30.7),
+            (90.66666412353516, 40),
+        };
+        Assert.True(ChipWrap.NaturalContentWidth(sizes, 8) > 482);
+        var slots = ChipWrap.Layout(sizes, width: 482, horizontalSpacing: 8, verticalSpacing: 8);
+        Assert.Equal(sizes.Length, slots.Count);
+        Assert.All(slots, slot => Assert.Equal(0, slot.Y));
+    }
+
+    [Fact]
+    public void Layout_ItemExceedingWidthByOneDipStillWraps()
+    {
+        var slots = ChipWrap.Layout(
+            [(100, 24), (100, 24)],
+            width: 207,
+            horizontalSpacing: 8,
+            verticalSpacing: 6);
+        // 100 + 8 + 100 = 208, which exceeds 207 by 1 DIP.
+        Assert.Equal(0, slots[0].Y);
+        Assert.True(slots[1].Y > 0);
+        Assert.Equal(0, slots[1].X);
+    }
+
+    [Fact]
     public void Layout_WrapsWhenRowWouldOverflow()
     {
         var slots = ChipWrap.Layout(
