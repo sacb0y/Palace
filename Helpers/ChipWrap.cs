@@ -6,6 +6,12 @@ namespace Palace.Helpers;
 /// </summary>
 public static class ChipWrap
 {
+    /// <summary>
+    /// DIP slack for the wrap test. Far below a pixel, and above the ~4e-6
+    /// rounding error when a one-row natural width is arranged at that width.
+    /// </summary>
+    public const double FitToleranceDip = 0.01;
+
     public static IReadOnlyList<MosaicSlot> Layout(
         IReadOnlyList<(double Width, double Height)> sizes,
         double width,
@@ -32,7 +38,7 @@ public static class ChipWrap
             // that gap in the wrap test so the last chip's star is not clamped
             // onto the face (x + w + gap would otherwise equal final − x ≈ w).
             var need = reserveTrailingGap ? w + gap : w;
-            if (x > 0 && x + need > usable)
+            if (x > 0 && x + need > usable + FitToleranceDip)
             {
                 y += rowHeight + verticalSpacing;
                 x = 0;

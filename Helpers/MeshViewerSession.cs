@@ -10,4 +10,5 @@ public static class MeshViewerSession
     public static bool Wireframe { get; set; }
     public static MeshBackgroundMode Background { get; set; } = MeshBackgroundMode.ThemeGradient;
     public static MeshTurntable Turntable { get; } = new();
+    public static bool MaterialsOpen { get; set; }
 }

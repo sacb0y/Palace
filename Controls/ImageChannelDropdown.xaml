@@ -4,7 +4,9 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:helpers="using:Palace.Helpers"
-    xmlns:ic="using:FluentIcons.WinUI">
+    xmlns:ic="using:FluentIcons.WinUI"
+    HorizontalAlignment="Left"
+    HorizontalContentAlignment="Left">
     <UserControl.Resources>
         <SolidColorBrush x:Key="ChannelAccentBrush" Color="#FF4CC2FF" />
         <SolidColorBrush x:Key="ChannelRedDotBrush" Color="#FFFF5A5A" />
@@ -14,6 +16,7 @@
     <DropDownButton
         x:Name="BtnChannels"
         MinHeight="40"
+        HorizontalAlignment="Left"
         Padding="8,4"
         AutomationProperties.Name="Channels"
         Background="{x:Bind helpers:BindHelpers.ChannelDropdownBackground(Gallery.ChannelToolbarUsesAccent), Mode=OneWay}"

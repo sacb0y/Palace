@@ -300,6 +300,77 @@ public sealed class PalaceDb : IDisposable
             CREATE INDEX IF NOT EXISTS IX_SourceFolder_Project ON SourceFolder(ProjectId);
             CREATE INDEX IF NOT EXISTS IX_CloudAccount_Provider ON CloudAccount(Provider);
             CREATE INDEX IF NOT EXISTS IX_FileOpBatch_Project ON FileOpBatch(ProjectId, IsUndone, CreatedAt);
+
+            -- 3D material slots. Assignments live only in this catalog.
+            -- VariantSetId '' is the Default look. PR 2 fills named sets
+            -- without changing these tables. Outfit pieces later key by
+            -- OwnerAssetId / AssetId (a piece is a model).
+            CREATE TABLE IF NOT EXISTS Model3DTextureRef (
+                Id TEXT PRIMARY KEY,
+                AssetId TEXT NOT NULL,
+                Path TEXT,
+                EmbeddedIndex INTEGER,
+                ContentHash TEXT,
+                Width INTEGER,
+                Height INTEGER,
+                IsMissing INTEGER NOT NULL DEFAULT 0,
+                LastSeen TEXT,
+                FOREIGN KEY (AssetId) REFERENCES Asset(Id) ON DELETE CASCADE
+            );
+
+            CREATE TABLE IF NOT EXISTS Model3DMaterialSlot (
+                Id TEXT PRIMARY KEY,
+                AssetId TEXT NOT NULL,
+                SlotKey TEXT NOT NULL,
+                MaterialName TEXT NOT NULL,
+                MeshNames TEXT,
+                Channel TEXT NOT NULL,
+                DefaultSource TEXT NOT NULL,
+                DefaultTextureRefId TEXT,
+                OriginalPath TEXT,
+                Packing TEXT,
+                BaseR REAL,
+                BaseG REAL,
+                BaseB REAL,
+                MaterialIndex INTEGER NOT NULL DEFAULT 0,
+                UNIQUE (AssetId, SlotKey),
+                FOREIGN KEY (AssetId) REFERENCES Asset(Id) ON DELETE CASCADE,
+                FOREIGN KEY (DefaultTextureRefId) REFERENCES Model3DTextureRef(Id)
+            );
+
+            CREATE TABLE IF NOT EXISTS Model3DSlotOverride (
+                Id TEXT PRIMARY KEY,
+                AssetId TEXT NOT NULL,
+                SlotId TEXT NOT NULL,
+                Channel TEXT NOT NULL,
+                TextureRefId TEXT NOT NULL,
+                VariantSetId TEXT NOT NULL DEFAULT '',
+                UpdatedAt TEXT NOT NULL,
+                UNIQUE (AssetId, SlotId, Channel, VariantSetId),
+                FOREIGN KEY (AssetId) REFERENCES Asset(Id) ON DELETE CASCADE,
+                FOREIGN KEY (SlotId) REFERENCES Model3DMaterialSlot(Id) ON DELETE CASCADE,
+                FOREIGN KEY (TextureRefId) REFERENCES Model3DTextureRef(Id)
+            );
+
+            CREATE TABLE IF NOT EXISTS Model3DVariantSet (
+                Id TEXT PRIMARY KEY,
+                OwnerAssetId TEXT NOT NULL,
+                Name TEXT NOT NULL,
+                Source TEXT NOT NULL DEFAULT 'user',
+                SortOrder INTEGER NOT NULL DEFAULT 0,
+                FOREIGN KEY (OwnerAssetId) REFERENCES Asset(Id) ON DELETE CASCADE
+            );
+
+            CREATE TABLE IF NOT EXISTS Model3DModelState (
+                AssetId TEXT PRIMARY KEY,
+                LastVariantSetId TEXT,
+                ContentHash TEXT,
+                FOREIGN KEY (AssetId) REFERENCES Asset(Id) ON DELETE CASCADE
+            );
+
+            CREATE INDEX IF NOT EXISTS IX_Model3DSlot_Asset ON Model3DMaterialSlot(AssetId);
+            CREATE INDEX IF NOT EXISTS IX_Model3DOverride_Asset ON Model3DSlotOverride(AssetId);
+            CREATE INDEX IF NOT EXISTS IX_Model3DTexture_Asset ON Model3DTextureRef(AssetId);
             """;
         cmd.ExecuteNonQuery();
         MigrateLegacyFacets();

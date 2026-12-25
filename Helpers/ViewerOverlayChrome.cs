@@ -18,6 +18,98 @@ public static class ViewerOverlayChrome
     public const double EdgeInsetDip = 16;
     public const double GlyphDip = 16;
 
+    /// <summary>
+    /// Overlay toolbar must stop before More + Close on the top-right.
+    /// Right stack margin 16 + More plate 40 + gap 8 + Close plate 36 + gap 8.
+    /// </summary>
+    public const double RightChromeReserveDip = EdgeInsetDip + NavPlateDip + 8 + ClosePlateDip + 8;
+
+    /// <summary>Open Materials panel: 360 px card + 16 px right margin.</summary>
+    public const double MaterialsPanelReserveDip = 376;
+
+    /// <summary>
+    /// Extra DIP on the overlay toolbar max width, only while Materials is
+    /// closed, so one device pixel of layout rounding cannot wrap the last
+    /// button. Stays inside the 8 DIP gaps before More and Close. An open
+    /// Materials panel starts at the reserve edge, so that path gets no slack.
+    /// Details hide uses <see cref="SpaceLeftOfMaterialsPanel"/> and does not
+    /// include this slack.
+    /// </summary>
+    public const double PixelRoundingSlackDip = 1.5;
+
+    /// <summary>
+    /// Max width for the left overlay chrome so the toolbar cannot run under
+    /// More / Close or past the overlay edge. When Materials is open, also
+    /// keep wrapped rows and the Details card left of that panel.
+    /// </summary>
+    public static double LeftChromeMaxWidth(
+        double overlayWidth,
+        double leftMarginDip = EdgeInsetDip,
+        bool materialsPanelOpen = false)
+    {
+        var right = materialsPanelOpen ? MaterialsPanelReserveDip : RightChromeReserveDip;
+        var slack = materialsPanelOpen ? 0 : PixelRoundingSlackDip;
+        return Math.Max(160, overlayWidth - leftMarginDip - right + slack);
+    }
+
+    /// <summary>Small gap between the Details card and an open Materials panel.</summary>
+    public const double DetailsBesideMaterialsGapDip = 8;
+
+    /// <summary>
+    /// Overlay width left of an open Materials panel, after the 16 DIP left inset
+    /// and the 376 DIP panel reserve.
+    /// </summary>
+    public static double SpaceLeftOfMaterialsPanel(double overlayWidth) =>
+        overlayWidth - EdgeInsetDip - MaterialsPanelReserveDip;
+
+    /// <summary>
+    /// Hide the Details card while Materials is open when the remaining space
+    /// cannot fit the drawn card at PanelWidth 270 plus a small gap. Does not
+    /// change ShowDetails.
+    /// </summary>
+    public static bool HideDetailsBesideMaterials(
+        double overlayWidth,
+        bool materialsOpen,
+        bool detailsOpen,
+        double detailsWidth = 270,
+        double gapDip = DetailsBesideMaterialsGapDip)
+    {
+        if (!materialsOpen || !detailsOpen || overlayWidth <= 0)
+        {
+            return false;
+        }
+
+        return SpaceLeftOfMaterialsPanel(overlayWidth) < detailsWidth + gapDip;
+    }
+
+    /// <summary>
+    /// Previous-button chrome follows the card that is actually on screen.
+    /// ShowDetails can stay true while the card is collapsed beside Materials.
+    /// </summary>
+    public static bool DetailsChromeVisible(bool showDetails, bool detailsCardCollapsed) =>
+        showDetails && !detailsCardCollapsed;
+
+    /// <summary>
+    /// Wrap width for a toolbar child. Only UserControl children should pass
+    /// content size. Button / ToggleButton / DropDownButton keep their own
+    /// DesiredSize so Padding and template chrome stay in the slot.
+    /// </summary>
+    public static (double Width, double Height) ToolbarChildWrapSize(
+        double controlWidth,
+        double controlHeight,
+        double? contentWidth,
+        double? contentHeight,
+        double contentMarginWidth = 0,
+        double contentMarginHeight = 0)
+    {
+        if (contentWidth is > 0 && contentHeight is > 0)
+        {
+            return (contentWidth.Value + contentMarginWidth, contentHeight.Value + contentMarginHeight);
+        }
+
+        return (Math.Max(1, controlWidth), Math.Max(1, controlHeight));
+    }
+
     /// <summary>Rest plate fill alpha (#000).</summary>
     public const double PlateRestOpacity = 0.50;
 

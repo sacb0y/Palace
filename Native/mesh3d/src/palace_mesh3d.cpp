@@ -234,11 +234,13 @@ bool MeshCreatePipelines(MeshHost* host)
         pso.GraphicsPipeline.InputLayout.NumElements = 3;
         pso.PSODesc.ResourceLayout.DefaultVariableType = SHADER_RESOURCE_VARIABLE_TYPE_STATIC;
         ShaderResourceVariableDesc vars[] = {
-            {SHADER_TYPE_PIXEL, "g_Albedo", SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE},
+            // DYNAMIC: MeshRender rebinds g_Albedo for every draw and after a
+            // live slot override. MUTABLE may be set only once on the SRB.
+            {SHADER_TYPE_PIXEL, "g_Albedo", SHADER_RESOURCE_VARIABLE_TYPE_DYNAMIC},
         };
         ImmutableSamplerDesc samp{};
         samp.ShaderStages = SHADER_TYPE_PIXEL;
-        samp.SamplerOrTextureName = "g_Albedo";
+        samp.SamplerOrTextureName = "g_Albedo_sampler";
         samp.Desc.MinFilter = FILTER_TYPE_LINEAR;
         samp.Desc.MagFilter = FILTER_TYPE_LINEAR;
         samp.Desc.MipFilter = FILTER_TYPE_LINEAR;
@@ -992,6 +994,78 @@ PM3_API int pm3_bounds(void* raw, float* minXyz, float* maxXyz)
         maxXyz[i] = host->cpu.info.bounds_max[i];
     }
     return PM3_OK;
+}
+
+PM3_API int pm3_parsed_slot_count(void* parsed)
+{
+    auto* mesh = static_cast<MeshParsed*>(parsed);
+    return mesh ? MeshSlotCount(mesh->cpu) : 0;
+}
+
+PM3_API int pm3_parsed_slot_get(void* parsed, int index, pm3_material_slot* out)
+{
+    auto* mesh = static_cast<MeshParsed*>(parsed);
+    if (!mesh || !out) return PM3_BAD_ARGUMENT;
+    return MeshSlotGet(mesh->cpu, index, out) ? PM3_OK : PM3_BAD_ARGUMENT;
+}
+
+PM3_API int pm3_host_slot_count(void* raw)
+{
+    auto* host = static_cast<MeshHost*>(raw);
+    return host ? MeshSlotCount(host->cpu) : 0;
+}
+
+PM3_API int pm3_host_slot_get(void* raw, int index, pm3_material_slot* out)
+{
+    auto* host = static_cast<MeshHost*>(raw);
+    if (!host || !out) return PM3_BAD_ARGUMENT;
+    return MeshSlotGet(host->cpu, index, out) ? PM3_OK : PM3_BAD_ARGUMENT;
+}
+
+PM3_API int pm3_parsed_slot_thumb(void* parsed, int index, unsigned char* rgba, int rgbaBytes, int* width, int* height)
+{
+    auto* mesh = static_cast<MeshParsed*>(parsed);
+    return mesh ? MeshSlotThumb(mesh->cpu, index, rgba, rgbaBytes, width, height) : 0;
+}
+
+PM3_API int pm3_host_slot_thumb(void* raw, int index, unsigned char* rgba, int rgbaBytes, int* width, int* height)
+{
+    auto* host = static_cast<MeshHost*>(raw);
+    return host ? MeshSlotThumb(host->cpu, index, rgba, rgbaBytes, width, height) : 0;
+}
+
+PM3_API int pm3_set_slot_texture(void* raw, int materialIndex, int channel, const char* utf8Path)
+{
+    auto* host = static_cast<MeshHost*>(raw);
+    if (!host) return PM3_BAD_ARGUMENT;
+    GpuLock();
+    const bool ok = MeshSetSlotTexture(host, materialIndex, channel, utf8Path);
+    GpuUnlock();
+    return ok ? PM3_OK : PM3_FAILED;
+}
+
+PM3_API int pm3_clear_slot_texture(void* raw, int materialIndex, int channel)
+{
+    auto* host = static_cast<MeshHost*>(raw);
+    if (!host) return PM3_BAD_ARGUMENT;
+    GpuLock();
+    const bool ok = MeshClearSlotTexture(host, materialIndex, channel);
+    GpuUnlock();
+    return ok ? PM3_OK : PM3_FAILED;
+}
+
+PM3_API int pm3_parsed_set_slot_texture(void* parsed, int materialIndex, int channel, const char* utf8Path)
+{
+    auto* mesh = static_cast<MeshParsed*>(parsed);
+    if (!mesh) return PM3_BAD_ARGUMENT;
+    return MeshSetParsedSlotTexture(mesh, materialIndex, channel, utf8Path) ? PM3_OK : PM3_FAILED;
+}
+
+PM3_API int pm3_parsed_clear_slot_texture(void* parsed, int materialIndex, int channel)
+{
+    auto* mesh = static_cast<MeshParsed*>(parsed);
+    if (!mesh) return PM3_BAD_ARGUMENT;
+    return MeshClearParsedSlotTexture(mesh, materialIndex, channel) ? PM3_OK : PM3_FAILED;
 }
 
 }

@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Palace.Helpers;
+using Palace.Services;
 using Windows.Storage;
 using Windows.System;
 using Windows.UI.Core;
@@ -45,6 +46,64 @@ public sealed partial class SmoothMeshSurface : UserControl
 
     public string? LoadedPath => _path;
 
+    public nint NativeHost => _native;
+
+    public int LoadEpoch => _loadEpoch;
+
+    public int AttachedEpoch => _attachedEpoch;
+
+    public string? AssetId => _assetId;
+
+    public bool SlotsReady => MeshMaterialCatalog.SlotsReady(_loadEpoch, _attachedEpoch, _native != 0);
+
+    public event Action? MaterialsChipRequested;
+
+    public IReadOnlyList<MeshMaterialSlotRecord> ListMaterialSlots()
+    {
+        if (!SlotsReady)
+        {
+            return [];
+        }
+
+        var count = MeshPresenterNative.HostSlotCount(_native);
+        var slots = new List<MeshMaterialSlotRecord>(count);
+        for (var i = 0; i < count; i++)
+        {
+            if (MeshPresenterNative.TryHostSlot(_native, i, out var slot))
+            {
+                slots.Add(MeshMaterialCatalog.FromNative(slot));
+            }
+        }
+
+        return slots;
+    }
+
+    public bool ApplyMaterialTexture(int materialIndex, int channel, string? path)
+    {
+        if (!SlotsReady)
+        {
+            return false;
+        }
+
+        var status = string.IsNullOrWhiteSpace(path)
+            ? MeshPresenterNative.ClearSlotTexture(_native, materialIndex, channel)
+            : MeshPresenterNative.SetSlotTexture(_native, materialIndex, channel, path);
+        if (status == 0)
+        {
+            RequestDraw();
+            return true;
+        }
+
+        return false;
+    }
+
+    public byte[]? MaterialSlotThumb(int index, out int width, out int height)
+    {
+        width = 0;
+        height = 0;
+        return SlotsReady ? MeshPresenterNative.HostSlotThumb(_native, index, out width, out height) : null;
+    }
+
     public MeshCameraSnapshot ExportSnapshot() => MeshCameraSnapshot.From(_camera);
 
     public void ApplyCameraSnapshot(MeshCameraSnapshot snapshot)
@@ -74,10 +133,15 @@ public sealed partial class SmoothMeshSurface : UserControl
         }
     }
 
-    public void ShowModel(string? path, string? thumbPath = null, MeshCameraSnapshot? cameraHandoff = null)
+    public void ShowModel(
+        string? path,
+        string? thumbPath = null,
+        string? assetId = null,
+        MeshCameraSnapshot? cameraHandoff = null)
     {
         _path = path;
         _thumbPath = thumbPath;
+        _assetId = assetId;
         var deviceLive = MeshDeviceLive();
         var skipReload = _viewState.ShowModel(
             path,
@@ -103,6 +167,50 @@ public sealed partial class SmoothMeshSurface : UserControl
 
         LoadCurrent();
     }
+
+    public async Task ApplyDefaultOverridesAsync()
+    {
+        var epoch = _loadEpoch;
+        var assetId = _assetId;
+        if (!SlotsReady || string.IsNullOrWhiteSpace(assetId))
+        {
+            return;
+        }
+
+        var native = ListMaterialSlots();
+        await AppServices.Catalog.SyncMeshMaterialSlotsAsync(assetId, native);
+        if (!ApplyStillCurrent(epoch, assetId))
+        {
+            return;
+        }
+
+        var overrides = await AppServices.Catalog.GetMeshMaterialOverridesAsync(assetId);
+        if (!ApplyStillCurrent(epoch, assetId))
+        {
+            return;
+        }
+
+        foreach (var decision in MeshMaterialCatalog.PlanDefaultApplies(native, overrides, CloudFile.IsOnlineOnly))
+        {
+            if (!ApplyStillCurrent(epoch, assetId))
+            {
+                return;
+            }
+
+            if (decision.Kind == MeshMaterialApplyKind.Skip)
+            {
+                continue;
+            }
+
+            ApplyMaterialTexture(
+                decision.MaterialIndex,
+                (int)decision.Channel,
+                decision.Kind == MeshMaterialApplyKind.Apply ? decision.Path : null);
+        }
+    }
+
+    private bool ApplyStillCurrent(int epoch, string? assetId) =>
+        MeshMaterialCatalog.ApplyStillCurrent(epoch, _loadEpoch, assetId, _assetId, _native != 0, _attachedEpoch);
 
     public void ReleaseDevice()
     {
@@ -133,6 +241,7 @@ public sealed partial class SmoothMeshSurface : UserControl
         }
 
         _attached = false;
+        _attachedEpoch = 0;
     }
 
     private void AbandonLoad(string message)
@@ -160,8 +269,10 @@ public sealed partial class SmoothMeshSurface : UserControl
     }
 
     private string? _thumbPath;
+    private string? _assetId;
     private bool _deviceLostRetried;
     private int _loadEpoch;
+    private int _attachedEpoch;
     private uint _drawW;
     private uint _drawH;
     private bool _drawDirty;
@@ -471,6 +582,7 @@ public sealed partial class SmoothMeshSurface : UserControl
     {
         _meshLoads.Enter();
         var epoch = ++_loadEpoch;
+        _attachedEpoch = 0;
         try
         {
             await LoadCurrentCore(epoch);
@@ -595,6 +707,21 @@ public sealed partial class SmoothMeshSurface : UserControl
                 return;
             }
 
+            _attachedEpoch = epoch;
+            try
+            {
+                await ApplyDefaultOverridesAsync();
+            }
+            catch (Exception ex)
+            {
+                Helpers.ErrorReporter.LogOnly("mesh-materials", ex);
+            }
+
+            if (epoch != _loadEpoch || !IsLoaded || _native == 0)
+            {
+                return;
+            }
+
             if (MeshPresenterNative.TryBounds(_native, out var min, out var max))
             {
                 _camera.Aspect = (float)(Math.Max(1, ActualWidth) / Math.Max(1, ActualHeight));
@@ -681,7 +808,21 @@ public sealed partial class SmoothMeshSurface : UserControl
     {
         TxtMeshWarning.Text = text;
         BrdMeshWarning.Visibility = Visibility.Visible;
+        BtnMeshWarningMaterials.Visibility = text.Contains("missing", StringComparison.OrdinalIgnoreCase)
+            ? Visibility.Visible
+            : Visibility.Collapsed;
     }
+
+    private void MeshWarning_Tapped(object sender, TappedRoutedEventArgs e)
+    {
+        if (BtnMeshWarningMaterials.Visibility == Visibility.Visible)
+        {
+            MaterialsChipRequested?.Invoke();
+        }
+    }
+
+    private void MeshWarningMaterials_Click(object sender, RoutedEventArgs e) =>
+        MaterialsChipRequested?.Invoke();
 
     private void ShowPlaceholder(string message)
     {

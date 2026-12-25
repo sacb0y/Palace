@@ -66,6 +66,7 @@ public sealed partial class GalleryWindow : Window
         AppWindow.SetIcon("Assets/AppIcon.ico");
 
         var hwnd = Win32Interop.GetWindowFromWindowId(AppWindow.Id);
+        PnlMeshMaterials.OwnerHwnd = hwnd;
         var scale = GetDpiForWindow(hwnd) / 96.0;
         var desiredW = (int)(1280 * scale);
         var desiredH = (int)(840 * scale);
@@ -90,6 +91,9 @@ public sealed partial class GalleryWindow : Window
         SrfSmoothStill.PreviewZoomChromeChanged += OnSmoothPreviewZoomChromeChanged;
         MeshGpuSlot.Released += OnGpuSlotReleasedForStill;
         SrfViewer.Mesh.ToolbarChanged += SyncMeshToolbar;
+        SrfViewer.Mesh.MaterialsChipRequested += OnMeshMaterialsChipRequested;
+        PnlMeshMaterials.CloseRequested += CloseMeshMaterials;
+        PnlMeshMaterials.Notify += OnMeshMaterialsNotify;
         SrfViewer.Mesh.DetailsReady += OnMeshDetailsReady;
         SrfViewer.Mesh.MeshSectionsReady += OnMeshSectionsReady;
         SrfViewer.Mesh.MeshDetailsCleared += OnMeshDetailsCleared;
@@ -116,6 +120,9 @@ public sealed partial class GalleryWindow : Window
             SrfWindowStill.Bind(null);
             SrfSmoothStill.Bind(null);
             SrfViewer.Mesh.ToolbarChanged -= SyncMeshToolbar;
+            SrfViewer.Mesh.MaterialsChipRequested -= OnMeshMaterialsChipRequested;
+            PnlMeshMaterials.CloseRequested -= CloseMeshMaterials;
+            PnlMeshMaterials.Notify -= OnMeshMaterialsNotify;
             SrfViewer.Mesh.DetailsReady -= OnMeshDetailsReady;
             SrfViewer.Mesh.MeshSectionsReady -= OnMeshSectionsReady;
             SrfViewer.Mesh.MeshDetailsCleared -= OnMeshDetailsCleared;
@@ -309,6 +316,64 @@ public sealed partial class GalleryWindow : Window
         SyncMeshToolbar();
     }
 
+    private void BtnGalleryWindowMeshMaterials_Click(object sender, RoutedEventArgs e) =>
+        ToggleMeshMaterials();
+
+    private void OnMeshMaterialsChipRequested() => OpenMeshMaterials(focusMissing: true);
+
+    private void OnMeshMaterialsNotify(string message)
+    {
+        Helpers.ErrorReporter.LogOnly("mesh-materials", new InvalidOperationException(message));
+    }
+
+    private void ToggleMeshMaterials()
+    {
+        if (PnlMeshMaterials.Visibility == Visibility.Visible)
+        {
+            CloseMeshMaterials();
+        }
+        else
+        {
+            OpenMeshMaterials();
+        }
+    }
+
+    private async void OpenMeshMaterials(bool focusMissing = false)
+    {
+        if (!Gallery.IsMesh)
+        {
+            return;
+        }
+
+        MeshViewerSession.MaterialsOpen = true;
+        PnlMeshMaterials.Visibility = Visibility.Visible;
+        BtnGalleryWindowMeshMaterials.IsChecked = true;
+        BtnGalleryWindowNext.Visibility = Visibility.Collapsed;
+        SrfViewer.Margin = new Thickness(0, 0, 376, 0);
+        await PnlMeshMaterials.BindAsync(SrfViewer.Mesh, Gallery.Current?.Id, Gallery.CurrentPath);
+        if (focusMissing)
+        {
+            PnlMeshMaterials.FocusFirstMissing();
+        }
+        else
+        {
+            BtnGalleryWindowMeshMaterials.Focus(FocusState.Programmatic);
+        }
+    }
+
+    private void CloseMeshMaterials()
+    {
+        MeshViewerSession.MaterialsOpen = false;
+        PnlMeshMaterials.Visibility = Visibility.Collapsed;
+        BtnGalleryWindowMeshMaterials.IsChecked = false;
+        BtnGalleryWindowNext.Visibility = Visibility.Visible;
+        SrfViewer.Margin = new Thickness(0);
+        if (Gallery.IsMesh)
+        {
+            BtnGalleryWindowMeshMaterials.Focus(FocusState.Programmatic);
+        }
+    }
+
     private void MeshShadingLit_Click(object sender, RoutedEventArgs e) =>
         SrfViewer.Mesh.SetShading(MeshShadingMode.Lit);
 
@@ -417,6 +482,13 @@ public sealed partial class GalleryWindow : Window
             return;
         }
 
+        if (Gallery.IsMesh && !FocusIsTextInput(e.OriginalSource) && e.Key == VirtualKey.M && !shift && !control)
+        {
+            ToggleMeshMaterials();
+            e.Handled = true;
+            return;
+        }
+
         if (Gallery.IsMesh && !FocusIsTextInput(e.OriginalSource) && SrfViewer.Mesh.HandleKey(e.Key, shift, control))
         {
             SyncMeshToolbar();
@@ -442,6 +514,13 @@ public sealed partial class GalleryWindow : Window
         switch (e.Key)
         {
             case VirtualKey.Escape:
+                if (PnlMeshMaterials.Visibility == Visibility.Visible)
+                {
+                    CloseMeshMaterials();
+                    e.Handled = true;
+                    break;
+                }
+
                 if (Gallery.TryCloseDetailsFirst())
                 {
                     BtnGalleryWindowImageInfo.Focus(Microsoft.UI.Xaml.FocusState.Programmatic);
@@ -553,8 +632,14 @@ public sealed partial class GalleryWindow : Window
 
     private void OnMeshDetailsReady(string text) => Gallery.DetailsText = text;
 
-    private void OnMeshSectionsReady(string geometry, string materials, string textures, string animation) =>
+    private void OnMeshSectionsReady(string geometry, string materials, string textures, string animation)
+    {
         Gallery.ApplyMeshDetails(geometry, materials, textures, animation);
+        if (PnlMeshMaterials.Visibility == Visibility.Visible)
+        {
+            _ = PnlMeshMaterials.BindAsync(SrfViewer.Mesh, Gallery.Current?.Id, Gallery.CurrentPath);
+        }
+    }
 
     private void OnMeshDetailsCleared() => Gallery.ClearMeshDetailsForRefusal();
 
@@ -644,11 +729,24 @@ public sealed partial class GalleryWindow : Window
     {
         var epoch = Interlocked.Increment(ref _mediaEpoch);
         RebindStillSurfaces();
+        if (!Gallery.IsMesh && PnlMeshMaterials.Visibility == Visibility.Visible)
+        {
+            CloseMeshMaterials();
+        }
+
         if (Gallery.IsMesh)
         {
             var handoff = _meshCameraHandoff;
             _meshCameraHandoff = null;
-            SrfViewer.Mesh.ShowModel(Gallery.CurrentPath, Gallery.Current?.ThumbPath, handoff);
+            SrfViewer.Mesh.ShowModel(Gallery.CurrentPath, Gallery.Current?.ThumbPath, Gallery.Current?.Id, handoff);
+            if (MeshViewerSession.MaterialsOpen)
+            {
+                OpenMeshMaterials();
+            }
+            else if (PnlMeshMaterials.Visibility == Visibility.Visible)
+            {
+                CloseMeshMaterials();
+            }
             BtnGalleryWindowPrev.MinWidth = MeshPaging.ModelNavHitDip;
             BtnGalleryWindowPrev.MinHeight = MeshPaging.ModelNavHitDip;
             BtnGalleryWindowNext.MinWidth = MeshPaging.ModelNavHitDip;

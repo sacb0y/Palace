@@ -3549,7 +3549,7 @@
                             BorderThickness="1"
                             CornerRadius="{StaticResource OverlayCornerRadius}"
                             IsHitTestVisible="False" />
-                        <StackPanel Padding="6,4" Orientation="Horizontal" Spacing="8">
+                        <controls:WrapStackPanel Padding="6,4" Spacing="8">
                             <ToggleButton
                                 x:Name="BtnGalleryImageInfo"
                                 Padding="8,4"
@@ -3672,6 +3672,26 @@
                                     <TextBlock VerticalAlignment="Center" Text="Turntable" />
                                 </StackPanel>
                             </ToggleButton>
+                            <Border
+                                x:Name="BrdGalleryMeshMaterialsDivider"
+                                Width="1"
+                                Height="20"
+                                VerticalAlignment="Center"
+                                Background="{ThemeResource CardStrokeColorDefaultBrush}"
+                                Visibility="{x:Bind helpers:BindHelpers.BoolToVisibility(ViewModel.OverlayGallery.IsMesh), Mode=OneWay, FallbackValue=Collapsed}" />
+                            <ToggleButton
+                                x:Name="BtnGalleryMeshMaterials"
+                                Padding="8,4"
+                                AutomationProperties.AutomationId="BtnGalleryMeshMaterials"
+                                AutomationProperties.Name="Materials"
+                                Click="BtnGalleryMeshMaterials_Click"
+                                ToolTipService.ToolTip="Materials (M)"
+                                Visibility="{x:Bind helpers:BindHelpers.BoolToVisibility(ViewModel.OverlayGallery.IsMesh), Mode=OneWay, FallbackValue=Collapsed}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <ic:FluentIcon Icon="Color" IconSize="Size16" IconVariant="Regular" />
+                                    <TextBlock VerticalAlignment="Center" Text="Materials" />
+                                </StackPanel>
+                            </ToggleButton>
                             <ToggleButton
                                 x:Name="BtnGalleryHeatmap"
                                 Padding="8,4"
@@ -3758,6 +3778,7 @@
                             </Button>
                             <controls:ImageChannelDropdown
                                 ChannelsAutomationId="BtnGalleryChannels"
+                                HorizontalAlignment="Left"
                                 Gallery="{x:Bind ViewModel.OverlayGallery, Mode=OneWay}"
                                 Visibility="{x:Bind helpers:BindHelpers.InvertBoolToVisibility(ViewModel.OverlayGallery.IsMesh), Mode=OneWay, FallbackValue=Visible}" />
 <Border
@@ -3782,7 +3803,7 @@
                                         Text="HDR" />
                                 </StackPanel>
                             </Border>
-                        </StackPanel>
+                        </controls:WrapStackPanel>
                         </Grid>
                         <Button
                             x:Name="BtnGalleryChannelPill"
@@ -3804,12 +3825,20 @@
                             Gallery="{x:Bind ViewModel.OverlayGallery, Mode=OneWay}"
                             IsOpen="{x:Bind ViewModel.OverlayGallery.ShowDetails, Mode=OneWay, FallbackValue=False}" />
                     </Grid>
+                    <controls:MeshMaterialsPanel
+                        x:Name="PnlOverlayMeshMaterials"
+                        Canvas.ZIndex="2"
+                        Margin="0,64,16,40"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Stretch"
+                        Visibility="Collapsed" />
                     <Grid
                         x:Name="GrdViewerOverlayNav"
+                        Canvas.ZIndex="3"
                         AutomationProperties.AutomationId="GrdViewerOverlayNav">
                         <Button
                             x:Name="BtnGalleryPrev"
-                            Margin="{x:Bind helpers:BindHelpers.GalleryPrevMargin(ViewModel.OverlayGallery.ShowDetails, ViewModel.OverlayGallery.DetailsUsesBottomSheet, ViewModel.OverlayGallery.DetailsPanelWidth), Mode=OneWay, FallbackValue='16,0,0,0'}"
+                            Margin="{x:Bind helpers:BindHelpers.GalleryPrevMargin(OverlayDetailsChromeVisible, ViewModel.OverlayGallery.DetailsUsesBottomSheet, ViewModel.OverlayGallery.DetailsPanelWidth), Mode=OneWay, FallbackValue='16,0,0,0'}"
                             HorizontalAlignment="Left"
                             VerticalAlignment="Center"
                             AutomationProperties.AutomationId="BtnGalleryPrev"

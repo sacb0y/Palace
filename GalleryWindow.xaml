@@ -220,6 +220,26 @@
                                 <TextBlock VerticalAlignment="Center" Text="Turntable" />
                             </StackPanel>
                         </ToggleButton>
+                        <Border
+                            x:Name="BrdGalleryWindowMeshMaterialsDivider"
+                            Width="1"
+                            Height="20"
+                            VerticalAlignment="Center"
+                            Background="{ThemeResource CardStrokeColorDefaultBrush}"
+                            Visibility="{x:Bind helpers:BindHelpers.BoolToVisibility(Gallery.IsMesh), Mode=OneWay}" />
+                        <ToggleButton
+                            x:Name="BtnGalleryWindowMeshMaterials"
+                            Padding="8,4"
+                            AutomationProperties.AutomationId="BtnGalleryWindowMeshMaterials"
+                            AutomationProperties.Name="Materials"
+                            Click="BtnGalleryWindowMeshMaterials_Click"
+                            ToolTipService.ToolTip="Materials (M)"
+                            Visibility="{x:Bind helpers:BindHelpers.BoolToVisibility(Gallery.IsMesh), Mode=OneWay}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <ic:FluentIcon Icon="Color" IconSize="Size16" IconVariant="Regular" />
+                                <TextBlock VerticalAlignment="Center" Text="Materials" />
+                            </StackPanel>
+                        </ToggleButton>
                         <ToggleButton
                             x:Name="BtnGalleryWindowHeatmap"
                             Padding="8,4"
@@ -318,6 +338,13 @@
                     ToolTipService.ToolTip="Previous (Left)">
                     <ic:FluentIcon Icon="ChevronLeft" IconSize="Size16" IconVariant="Regular" />
                 </Button>
+                <controls:MeshMaterialsPanel
+                    x:Name="PnlMeshMaterials"
+                    Canvas.ZIndex="2"
+                    Margin="0,64,16,40"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Stretch"
+                    Visibility="Collapsed" />
                 <Button
                     x:Name="BtnGalleryWindowNext"
                     Margin="{x:Bind helpers:BindHelpers.GalleryNextMargin(Gallery.ShowDetails, Gallery.DetailsUsesBottomSheet, Gallery.DetailsPanelWidth), Mode=OneWay, FallbackValue='0,0,16,0'}"

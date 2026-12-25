@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Palace.ViewModels;
+using Windows.Foundation;
 
 namespace Palace.Controls;
 
@@ -44,5 +45,21 @@ public sealed partial class ImageChannelDropdown : UserControl
         {
             AutomationProperties.SetAutomationId(ctrl.BtnChannels, id);
         }
+    }
+
+    /// <summary>
+    /// UserControl / ContentPresenter can report the slot width. Size to the
+    /// Channels button so a wrap host does not treat RGB as a full toolbar row.
+    /// </summary>
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        _ = base.MeasureOverride(availableSize);
+        if (Content is FrameworkElement content)
+        {
+            content.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            return content.DesiredSize;
+        }
+
+        return new Size(0, 0);
     }
 }

@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="Palace.Controls.MeshMaterialsPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ic="using:FluentIcons.WinUI"
+    Width="360"
+    RequestedTheme="Dark">
+    <Border
+        x:Name="BrdMaterialsPanel"
+        AutomationProperties.AutomationId="BrdMeshMaterialsPanel"
+        AutomationProperties.Name="Materials"
+        Background="#E01C1C1C"
+        BorderBrush="#1AFFFFFF"
+        BorderThickness="1"
+        CornerRadius="8"
+        Padding="12">
+        <Grid RowSpacing="8">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="40" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Grid>
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <TextBlock
+                        Text="Materials"
+                        FontSize="14"
+                        FontWeight="SemiBold"
+                        Foreground="#FFFFFFFF"
+                        VerticalAlignment="Center" />
+                    <TextBlock
+                        x:Name="TxtMaterialsSubtitle"
+                        AutomationProperties.AutomationId="TxtMeshMaterialsSubtitle"
+                        Foreground="#99FFFFFF"
+                        VerticalAlignment="Center"
+                        TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <Button
+                    x:Name="BtnMaterialsClose"
+                    Width="28"
+                    Height="28"
+                    Padding="0"
+                    HorizontalAlignment="Right"
+                    AutomationProperties.AutomationId="BtnMeshMaterialsClose"
+                    AutomationProperties.Name="Close Materials"
+                    Click="BtnMaterialsClose_Click">
+                    <ic:FluentIcon Icon="Dismiss" IconSize="Size16" IconVariant="Regular" />
+                </Button>
+            </Grid>
+            <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="Variant" Width="46" VerticalAlignment="Center" Foreground="#99FFFFFF" />
+                <Border
+                    Height="32"
+                    Padding="8,0"
+                    CornerRadius="4"
+                    Background="#22FFFFFF"
+                    VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <TextBlock Text="Default" Foreground="#FFFFFFFF" VerticalAlignment="Center" />
+                        <TextBlock Text="from file" Foreground="#99FFFFFF" VerticalAlignment="Center" FontSize="12" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+            <StackPanel Grid.Row="2" Spacing="4">
+                <TextBlock
+                    x:Name="TxtMaterialsSummary"
+                    AutomationProperties.AutomationId="TxtMeshMaterialsSummary"
+                    Foreground="#CCFFFFFF"
+                    TextWrapping="Wrap" />
+                <TextBlock
+                    x:Name="TxtMaterialsNotice"
+                    AutomationProperties.AutomationId="TxtMeshMaterialsNotice"
+                    Foreground="#FFFFD166"
+                    TextWrapping="Wrap"
+                    Visibility="Collapsed" />
+            </StackPanel>
+            <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto">
+                <StackPanel x:Name="PnlMaterialsList" AutomationProperties.AutomationId="PnlMeshMaterialsList" Spacing="6" />
+            </ScrollViewer>
+            <Button
+                x:Name="BtnMaterialsReset"
+                Grid.Row="4"
+                Height="32"
+                HorizontalAlignment="Stretch"
+                AutomationProperties.AutomationId="BtnMeshMaterialsReset"
+                AutomationProperties.Name="Reset to file"
+                Content="Reset to file"
+                Click="BtnMaterialsReset_Click" />
+        </Grid>
+    </Border>
+</UserControl>

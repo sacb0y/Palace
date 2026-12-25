@@ -52,6 +52,32 @@ struct MeshDraw {
     float metallic = 0.f;
     float roughness = 0.55f;
     int textureIndex = -1;
+    int originalTextureIndex = -1;
+    int materialIndex = -1;
+    float originalBaseColor[4] = {0.72f, 0.74f, 0.78f, 1.f};
+};
+
+struct MeshSlotCpu {
+    int materialIndex = -1;
+    int channel = PM3_CHANNEL_BASE_COLOR;
+    int source = PM3_SOURCE_NONE;
+    int embeddedIndex = -1;
+    int resolved = 0;
+    int width = 0;
+    int height = 0;
+    int textureIndex = -1;
+    int originalTextureIndex = -1;
+    int originalResolved = 0;
+    int originalWidth = 0;
+    int originalHeight = 0;
+    float baseColor[3] = {0.72f, 0.74f, 0.78f};
+    std::string materialName;
+    std::string meshNames;
+    std::string slotKey;
+    std::string originalPath;
+    std::string resolvedPath;
+    std::string originalResolvedPath;
+    std::string packing;
 };
 
 struct MeshCpu {
@@ -60,6 +86,7 @@ struct MeshCpu {
     std::vector<MeshDraw> draws;
     std::vector<MeshTextureCpu> textures;
     std::vector<std::string> textureKeys;
+    std::vector<MeshSlotCpu> slots;
     pm3_mesh_info info{};
 };
 
@@ -117,6 +144,14 @@ struct MeshHost {
 void MeshSetError(MeshHost* host, const char* msg);
 bool MeshParseFbx(const char* utf8Path, MeshParsed& out);
 bool MeshLoadFbx(MeshHost* host, const char* utf8Path);
+bool MeshDecodeTextureFile(const std::string& path, MeshTextureCpu& out);
+int MeshSlotCount(const MeshCpu& cpu);
+bool MeshSlotGet(const MeshCpu& cpu, int index, pm3_material_slot* out);
+int MeshSlotThumb(const MeshCpu& cpu, int index, unsigned char* rgba, int rgbaBytes, int* width, int* height);
+bool MeshSetSlotTexture(MeshHost* host, int materialIndex, int channel, const char* utf8Path);
+bool MeshClearSlotTexture(MeshHost* host, int materialIndex, int channel);
+bool MeshSetParsedSlotTexture(MeshParsed* parsed, int materialIndex, int channel, const char* utf8Path);
+bool MeshClearParsedSlotTexture(MeshParsed* parsed, int materialIndex, int channel);
 bool MeshDeviceRemoved(MeshHost* host);
 void MeshUnbindAndIdle(MeshHost* host);
 bool MeshInitDevice(MeshHost* host, int prefer);

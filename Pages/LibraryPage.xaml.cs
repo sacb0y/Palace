@@ -28,6 +28,12 @@ public sealed partial class LibraryPage : Page
     private GalleryStillSurface SrfOverlayStill => SrfViewer.Still;
     private MediaPlayerElement MpeOverlay => SrfViewer.Player;
 
+    /// <summary>
+    /// True when Details is open and the card is not collapsed beside Materials.
+    /// Previous margin and Details focus use this, not ShowDetails alone.
+    /// </summary>
+    public bool OverlayDetailsChromeVisible { get; private set; }
+
     private GalleryViewModel? _hookedOverlay;
     private int _mosaicGeneration;
     private bool _thumbsMayUpgrade;
@@ -200,6 +206,7 @@ public sealed partial class LibraryPage : Page
                 HookOverlayGallery();
                 UpdateOverlayMedia();
                 SyncViewerOverlayAutoHide();
+                SyncOverlayToolbarMaxWidth();
                 if (ViewModel.IsGalleryOverlayOpen)
                 {
                     RequestGalleryOverlayFocus();
@@ -2443,6 +2450,14 @@ public sealed partial class LibraryPage : Page
             return;
         }
 
+        if (GalleryScale.ClosesOverlay(ViewModel.IsGalleryOverlayOpen, (int)e.Key)
+            && OverlayMeshMaterialsOpen)
+        {
+            CloseOverlayMeshMaterials();
+            e.Handled = true;
+            return;
+        }
+
         if (GalleryScale.ClosesOverlay(ViewModel.IsGalleryOverlayOpen, (int)e.Key))
         {
             ViewModel.CloseOverlayCommand.Execute(null);
@@ -3776,7 +3791,7 @@ public sealed partial class LibraryPage : Page
         {
             if (GalleryScale.TogglesDetails(control, alt, (int)e.Key))
             {
-                if (ViewModel.OverlayGallery.ShowDetails)
+                if (OverlayDetailsChromeVisible)
                 {
                     CardViewerDetails.FocusCard();
                     _viewerFocusZone = ViewerFocusZone.Details;
@@ -3827,6 +3842,13 @@ public sealed partial class LibraryPage : Page
         switch (e.Key)
         {
             case VirtualKey.Escape:
+                if (OverlayMeshMaterialsOpen)
+                {
+                    CloseOverlayMeshMaterials();
+                    e.Handled = true;
+                    break;
+                }
+
                 if (ViewModel.OverlayGallery.TryCloseDetailsFirst())
                 {
                     BtnGalleryImageInfo.Focus(FocusState.Programmatic);
@@ -3943,7 +3965,7 @@ public sealed partial class LibraryPage : Page
     {
         _viewerFocusZone = ViewerFocusCycle.Next(
             _viewerFocusZone,
-            ViewModel.OverlayGallery?.ShowDetails == true);
+            OverlayDetailsChromeVisible);
         switch (_viewerFocusZone)
         {
             case ViewerFocusZone.Controls:
@@ -5154,6 +5176,11 @@ public sealed partial class LibraryPage : Page
         if (e.PropertyName is nameof(GalleryViewModel.LoopVideo))
         {
             ApplyOverlayLoop();
+        }
+
+        if (e.PropertyName is nameof(GalleryViewModel.ShowDetails))
+        {
+            SyncOverlayToolbarMaxWidth();
         }
     }
 
