@@ -513,7 +513,7 @@ public sealed partial class ViewerDetailsCard : UserControl
     public void RefreshMeshTouchpadCaption()
     {
         var isMesh = Gallery?.IsMesh == true;
-        var caption = MeshTouchpadCaption.ForDetails(isMesh);
+        var caption = MeshTouchpadCaption.ForDetails(isMesh, MeshViewerSession.LastInputWasTouch);
         TxtMeshTouchpadCaption.Text = caption;
         TxtMeshTouchpadCaption.Visibility = string.IsNullOrEmpty(caption)
             ? Visibility.Collapsed

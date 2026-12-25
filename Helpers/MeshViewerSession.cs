@@ -11,4 +11,6 @@ public static class MeshViewerSession
     public static MeshBackgroundMode Background { get; set; } = MeshBackgroundMode.ThemeGradient;
     public static MeshTurntable Turntable { get; } = new();
     public static bool MaterialsOpen { get; set; }
+
+    public static bool LastInputWasTouch { get; set; }
 }

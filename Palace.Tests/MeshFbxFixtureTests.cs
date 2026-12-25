@@ -39,6 +39,29 @@ public sealed class MeshFbxFixtureTests
     }
 
     [WindowsMeshFact]
+    public void Native_parsed_raycast_hits_the_centimetre_box_and_misses_beside_it()
+    {
+        Assert.True(MeshPresenterNative.IsAvailable, "palace_gpu.dll must load on Windows CI.");
+        var parsed = MeshPresenterNative.ParseFbx(Fixture("z-up-cm-box.fbx"), out var info, out var error);
+        Assert.True(parsed != 0, error);
+        try
+        {
+            var cx = (info.MinX + info.MaxX) * 0.5f;
+            var cy = (info.MinY + info.MaxY) * 0.5f;
+            var cz = (info.MinZ + info.MaxZ) * 0.5f;
+            Assert.True(MeshPresenterNative.TryParsedRaycast(
+                parsed, cx, cy, info.MaxZ + 2f, 0f, 0f, -1f, out _, out _, out var hz));
+            Assert.InRange(hz, info.MinZ - 0.05f, info.MaxZ + 0.05f);
+            Assert.False(MeshPresenterNative.TryParsedRaycast(
+                parsed, info.MaxX + 4f, cy, info.MaxZ + 2f, 0f, 0f, -1f, out _, out _, out _));
+        }
+        finally
+        {
+            MeshPresenterNative.FreeParsed(parsed);
+        }
+    }
+
+    [WindowsMeshFact]
     public void Shipping_loader_opens_the_cc0_binary_character()
     {
         Assert.True(MeshPresenterNative.IsAvailable, "palace_gpu.dll must load on Windows CI.");

@@ -92,6 +92,7 @@ public sealed partial class GalleryWindow : Window
         MeshGpuSlot.Released += OnGpuSlotReleasedForStill;
         SrfViewer.Mesh.ToolbarChanged += SyncMeshToolbar;
         SrfViewer.Mesh.MaterialsChipRequested += OnMeshMaterialsChipRequested;
+        SrfViewer.Mesh.InputModalityChanged += OnMeshInputModalityChanged;
         PnlMeshMaterials.CloseRequested += CloseMeshMaterials;
         PnlMeshMaterials.Notify += OnMeshMaterialsNotify;
         SrfViewer.Mesh.DetailsReady += OnMeshDetailsReady;
@@ -121,6 +122,7 @@ public sealed partial class GalleryWindow : Window
             SrfSmoothStill.Bind(null);
             SrfViewer.Mesh.ToolbarChanged -= SyncMeshToolbar;
             SrfViewer.Mesh.MaterialsChipRequested -= OnMeshMaterialsChipRequested;
+            SrfViewer.Mesh.InputModalityChanged -= OnMeshInputModalityChanged;
             PnlMeshMaterials.CloseRequested -= CloseMeshMaterials;
             PnlMeshMaterials.Notify -= OnMeshMaterialsNotify;
             SrfViewer.Mesh.DetailsReady -= OnMeshDetailsReady;
@@ -489,6 +491,12 @@ public sealed partial class GalleryWindow : Window
             return;
         }
 
+        if (Gallery.IsMesh && MeshViewerSession.LastInputWasTouch)
+        {
+            MeshViewerSession.LastInputWasTouch = false;
+            CardViewerDetails.RefreshMeshTouchpadCaption();
+        }
+
         if (Gallery.IsMesh && !FocusIsTextInput(e.OriginalSource) && SrfViewer.Mesh.HandleKey(e.Key, shift, control))
         {
             SyncMeshToolbar();
@@ -645,6 +653,8 @@ public sealed partial class GalleryWindow : Window
 
     private void OnMeshDetailsFailed() => Gallery.ClearMeshDetailsForFailure();
 
+    private void OnMeshInputModalityChanged() => CardViewerDetails.RefreshMeshTouchpadCaption();
+
     private void SyncMeshToolbar()
     {
         BtnGalleryWindowMeshWireframe.IsChecked = MeshViewerSession.Wireframe;
@@ -751,6 +761,7 @@ public sealed partial class GalleryWindow : Window
             BtnGalleryWindowPrev.MinHeight = MeshPaging.ModelNavHitDip;
             BtnGalleryWindowNext.MinWidth = MeshPaging.ModelNavHitDip;
             BtnGalleryWindowNext.MinHeight = MeshPaging.ModelNavHitDip;
+            CardViewerDetails.RefreshMeshTouchpadCaption();
         }
 
         if (Gallery.IsVideo && Gallery.CurrentPath is not null)

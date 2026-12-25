@@ -3488,6 +3488,12 @@ public sealed partial class LibraryPage : Page
     {
         _lastPressWasTouch = e.Pointer.PointerDeviceType == PointerDeviceType.Touch;
         _lastPressWasMouse = e.Pointer.PointerDeviceType == PointerDeviceType.Mouse;
+        if (ViewModel.OverlayGallery is { IsMesh: true })
+        {
+            MeshViewerSession.LastInputWasTouch = _lastPressWasTouch;
+            SyncOverlayMeshTouchChrome();
+            CardViewerDetails.RefreshMeshTouchpadCaption();
+        }
         // New press starts a new long-press gesture (flyout once per hold).
         _overlayHoldFlyoutShown = false;
     }
@@ -3664,6 +3670,13 @@ public sealed partial class LibraryPage : Page
             return;
         }
 
+        if (ViewModel.OverlayGallery is { IsMesh: true })
+        {
+            // SmoothMeshSurface owns model long-press so a hold on the mesh
+            // does not also bubble a second flyout from the overlay chrome.
+            return;
+        }
+
         if (ShowOverlayAssetContextFlyout(BtnGalleryMore))
         {
             e.Handled = true;
@@ -3735,6 +3748,7 @@ public sealed partial class LibraryPage : Page
                 BtnGalleryClose,
                 BtnGalleryImageInfo);
             _viewerOverlayAutoHide.Attach();
+            SyncOverlayMeshTouchChrome();
         }
         else
         {
@@ -3753,6 +3767,12 @@ public sealed partial class LibraryPage : Page
         }
 
         _viewerOverlayAutoHide?.Show(resetIdle: true);
+        if (ViewModel.OverlayGallery is { IsMesh: true } && MeshViewerSession.LastInputWasTouch)
+        {
+            MeshViewerSession.LastInputWasTouch = false;
+            SyncOverlayMeshTouchChrome();
+            CardViewerDetails.RefreshMeshTouchpadCaption();
+        }
 
         var control = InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Control)
             .HasFlag(CoreVirtualKeyStates.Down);

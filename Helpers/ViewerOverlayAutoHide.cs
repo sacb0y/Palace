@@ -22,7 +22,21 @@ public sealed class ViewerOverlayAutoHide
     private bool _visible = true;
     private bool _hooked;
     private bool _chromePointerOver;
+    private bool _keepVisibleAtRest;
     private Storyboard? _fade;
+
+    public void SetKeepVisibleAtRest(bool keep)
+    {
+        _keepVisibleAtRest = keep;
+        if (keep)
+        {
+            Show(resetIdle: false);
+        }
+        else
+        {
+            RestartIdle();
+        }
+    }
 
     public ViewerOverlayAutoHide(
         UIElement root,
@@ -121,7 +135,8 @@ public sealed class ViewerOverlayAutoHide
                 isHovered: blocked,
                 isFocused: false,
                 animationsEnabled: AnimationsEnabled(),
-                screenReaderRunning: ScreenReaderRunning()))
+                screenReaderRunning: ScreenReaderRunning(),
+                keepVisibleAtRest: _keepVisibleAtRest))
         {
             if (blocked || !ViewerOverlayChrome.AllowsAutoHide(AnimationsEnabled(), ScreenReaderRunning()))
             {

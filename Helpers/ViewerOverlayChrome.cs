@@ -173,6 +173,20 @@ public static class ViewerOverlayChrome
         idleMs >= IdleHideMs
         && MayHide(isHovered, isFocused, animationsEnabled, screenReaderRunning);
 
+    /// <summary>
+    /// Touch on a model keeps Prev/Next at rest; mouse or keyboard restores
+    /// the 2.5 s idle hide.
+    /// </summary>
+    public static bool ShouldHideAfterIdle(
+        int idleMs,
+        bool isHovered,
+        bool isFocused,
+        bool animationsEnabled,
+        bool screenReaderRunning,
+        bool keepVisibleAtRest) =>
+        !keepVisibleAtRest
+        && ShouldHideAfterIdle(idleMs, isHovered, isFocused, animationsEnabled, screenReaderRunning);
+
     /// <summary>Target opacity for the chrome host (faded keeps tab order).</summary>
     public static double ChromeOpacity(bool visible) => visible ? 1.0 : 0.0;
 
