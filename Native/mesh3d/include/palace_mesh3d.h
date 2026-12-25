@@ -135,6 +135,9 @@ PM3_API int pm3_render(void* host);
 PM3_API int pm3_mesh_info_get(void* host, pm3_mesh_info* out);
 PM3_API int pm3_last_error(void* host, char* buffer, int buffer_bytes);
 PM3_API int pm3_bounds(void* host, float* min_xyz, float* max_xyz);
+/* Closest triangle hit along a world ray. Returns PM3_OK on hit. */
+PM3_API int pm3_raycast(void* host, const float* origin_xyz, const float* dir_xyz, float* hit_xyz, float* out_t);
+PM3_API int pm3_parsed_raycast(void* parsed, const float* origin_xyz, const float* dir_xyz, float* hit_xyz, float* out_t);
 
 /* Slot listing. Parsed meshes work without a GPU host. Host listing is
  * valid after pm3_attach_mesh / pm3_load_fbx. */

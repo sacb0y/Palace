@@ -156,6 +156,125 @@ public sealed class MeshCamera
         YawDeg = WrapYaw(YawDeg + degrees);
     }
 
+    /// <summary>
+    /// Focus a world point: it becomes the pivot and the camera dollies so a
+    /// local neighbourhood fills about 40% of viewport height.
+    /// </summary>
+    public void FocusPoint(float x, float y, float z)
+    {
+        PivotX = x;
+        PivotY = y;
+        PivotZ = z;
+        Distance = MeshHitTest.FocusDistance(BoundsRadius);
+        ClampDistance();
+    }
+
+    /// <summary>
+    /// Zoom so <paramref name="factor"/> &gt; 1 dollies in, keeping the world
+    /// target on the same view ray (pinch / wheel toward cursor).
+    /// </summary>
+    public void ZoomToward(float factor, float targetX, float targetY, float targetZ)
+    {
+        if (factor <= 0f)
+        {
+            return;
+        }
+
+        var old = Distance;
+        Distance /= factor;
+        ClampDistance();
+        if (old <= 0.0001f)
+        {
+            return;
+        }
+
+        var scale = Distance / old;
+        PivotX = targetX + (PivotX - targetX) * scale;
+        PivotY = targetY + (PivotY - targetY) * scale;
+        PivotZ = targetZ + (PivotZ - targetZ) * scale;
+    }
+
+    /// <summary>
+    /// Unproject a viewport DIP point to a world ray. Origin is the camera eye.
+    /// </summary>
+    public void ScreenRay(
+        float xDip,
+        float yDip,
+        float viewportW,
+        float viewportH,
+        out float ox, out float oy, out float oz,
+        out float dx, out float dy, out float dz)
+    {
+        Eye(out ox, out oy, out oz);
+        dx = 0f;
+        dy = 0f;
+        dz = 1f;
+        if (viewportW < 1f || viewportH < 1f)
+        {
+            return;
+        }
+
+        var fx = PivotX - ox;
+        var fy = PivotY - oy;
+        var fz = PivotZ - oz;
+        Normalize(ref fx, ref fy, ref fz);
+
+        var yaw = YawDeg * MathF.PI / 180f;
+        var rx = MathF.Cos(yaw);
+        var ry = 0f;
+        var rz = -MathF.Sin(yaw);
+        Normalize(ref rx, ref ry, ref rz);
+
+        // right × forward so +ndcY points toward the top of the viewport.
+        var ux = ry * fz - rz * fy;
+        var uy = rz * fx - rx * fz;
+        var uz = rx * fy - ry * fx;
+        Normalize(ref ux, ref uy, ref uz);
+
+        var ndcX = xDip / viewportW * 2f - 1f;
+        var ndcY = 1f - yDip / viewportH * 2f;
+        var tanHalf = MathF.Tan(VerticalFovDeg * MathF.PI / 360f);
+        var aspect = Math.Max(0.05f, Aspect);
+        dx = fx + rx * ndcX * tanHalf * aspect + ux * ndcY * tanHalf;
+        dy = fy + ry * ndcX * tanHalf * aspect + uy * ndcY * tanHalf;
+        dz = fz + rz * ndcX * tanHalf * aspect + uz * ndcY * tanHalf;
+        Normalize(ref dx, ref dy, ref dz);
+    }
+
+    /// <summary>World point on the plane through the pivot facing the camera.</summary>
+    public void PivotPlanePoint(
+        float xDip,
+        float yDip,
+        float viewportW,
+        float viewportH,
+        out float x, out float y, out float z)
+    {
+        ScreenRay(xDip, yDip, viewportW, viewportH, out var ox, out var oy, out var oz, out var dx, out var dy, out var dz);
+        Eye(out var ex, out var ey, out var ez);
+        var nx = PivotX - ex;
+        var ny = PivotY - ey;
+        var nz = PivotZ - ez;
+        Normalize(ref nx, ref ny, ref nz);
+        var denom = dx * nx + dy * ny + dz * nz;
+        x = PivotX;
+        y = PivotY;
+        z = PivotZ;
+        if (MathF.Abs(denom) < 1e-6f)
+        {
+            return;
+        }
+
+        var t = ((PivotX - ox) * nx + (PivotY - oy) * ny + (PivotZ - oz) * nz) / denom;
+        if (t < 0f)
+        {
+            return;
+        }
+
+        x = ox + dx * t;
+        y = oy + dy * t;
+        z = oz + dz * t;
+    }
+
     public float ZoomPercent => FramedDistance <= 0.001f ? 100f : Distance <= 0.001f ? 100f : FramedDistance / Distance * 100f;
 
     public void Eye(out float x, out float y, out float z)

@@ -162,6 +162,9 @@
     <Compile Include="..\Helpers\MeshLoadRefCount.cs" Link="MeshLoadRefCount.cs" />
     <Compile Include="..\Helpers\OverlayGalleryStartItemPolicy.cs" Link="OverlayGalleryStartItemPolicy.cs" />
     <Compile Include="..\Helpers\MeshTouchpadCaption.cs" Link="MeshTouchpadCaption.cs" />
+    <Compile Include="..\Helpers\MeshTouchNavigation.cs" Link="MeshTouchNavigation.cs" />
+    <Compile Include="..\Helpers\MeshHitTest.cs" Link="MeshHitTest.cs" />
+    <Compile Include="..\Helpers\MeshCameraMotion.cs" Link="MeshCameraMotion.cs" />
     <Compile Include="..\Helpers\Mesh3dSlotPolicy.cs" Link="Mesh3dSlotPolicy.cs" />
     <Compile Include="..\Helpers\GpuCompositionPolicy.cs" Link="GpuCompositionPolicy.cs" />
     <Compile Include="..\Helpers\GpuCompositionHold.cs" Link="GpuCompositionHold.cs" />

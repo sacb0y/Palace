@@ -996,6 +996,97 @@ PM3_API int pm3_bounds(void* raw, float* minXyz, float* maxXyz)
     return PM3_OK;
 }
 
+static bool MeshRayTriangle(
+    float ox, float oy, float oz,
+    float dx, float dy, float dz,
+    float ax, float ay, float az,
+    float bx, float by, float bz,
+    float cx, float cy, float cz,
+    float* tHit)
+{
+    const float eps = 1e-7f;
+    const float e1x = bx - ax, e1y = by - ay, e1z = bz - az;
+    const float e2x = cx - ax, e2y = cy - ay, e2z = cz - az;
+    const float px = dy * e2z - dz * e2y;
+    const float py = dz * e2x - dx * e2z;
+    const float pz = dx * e2y - dy * e2x;
+    const float det = e1x * px + e1y * py + e1z * pz;
+    if (std::fabs(det) < eps) return false;
+    const float inv = 1.f / det;
+    const float tx = ox - ax, ty = oy - ay, tz = oz - az;
+    const float u = (tx * px + ty * py + tz * pz) * inv;
+    if (u < 0.f || u > 1.f) return false;
+    const float qx = ty * e1z - tz * e1y;
+    const float qy = tz * e1x - tx * e1z;
+    const float qz = tx * e1y - ty * e1x;
+    const float v = (dx * qx + dy * qy + dz * qz) * inv;
+    if (v < 0.f || u + v > 1.f) return false;
+    const float t = (e2x * qx + e2y * qy + e2z * qz) * inv;
+    if (t < eps) return false;
+    *tHit = t;
+    return true;
+}
+
+static bool MeshFinite3(const float* xyz)
+{
+    return xyz
+        && std::isfinite(xyz[0])
+        && std::isfinite(xyz[1])
+        && std::isfinite(xyz[2]);
+}
+
+static int MeshCpuRaycast(const MeshCpu& cpu, const float* originXyz, const float* dirXyz, float* hitXyz, float* outT)
+{
+    if (!MeshFinite3(originXyz) || !MeshFinite3(dirXyz)) return PM3_BAD_ARGUMENT;
+    const auto& verts = cpu.vertices;
+    const auto& indices = cpu.indices;
+    if (verts.empty() || indices.size() < 3) return PM3_FAILED;
+
+    float best = 1e30f;
+    bool hit = false;
+    for (size_t i = 0; i + 2 < indices.size(); i += 3) {
+        const unsigned ia = indices[i];
+        const unsigned ib = indices[i + 1];
+        const unsigned ic = indices[i + 2];
+        if (ia >= verts.size() || ib >= verts.size() || ic >= verts.size()) continue;
+        const MeshVertex& a = verts[ia];
+        const MeshVertex& b = verts[ib];
+        const MeshVertex& c = verts[ic];
+        float t = 0.f;
+        if (!MeshRayTriangle(
+                originXyz[0], originXyz[1], originXyz[2],
+                dirXyz[0], dirXyz[1], dirXyz[2],
+                a.px, a.py, a.pz, b.px, b.py, b.pz, c.px, c.py, c.pz, &t)
+            || t >= best)
+        {
+            continue;
+        }
+        best = t;
+        hit = true;
+    }
+
+    if (!hit) return PM3_FAILED;
+    hitXyz[0] = originXyz[0] + dirXyz[0] * best;
+    hitXyz[1] = originXyz[1] + dirXyz[1] * best;
+    hitXyz[2] = originXyz[2] + dirXyz[2] * best;
+    if (outT) *outT = best;
+    return PM3_OK;
+}
+
+PM3_API int pm3_raycast(void* raw, const float* originXyz, const float* dirXyz, float* hitXyz, float* outT)
+{
+    auto* host = static_cast<MeshHost*>(raw);
+    if (!host || !originXyz || !dirXyz || !hitXyz) return PM3_BAD_ARGUMENT;
+    return MeshCpuRaycast(host->cpu, originXyz, dirXyz, hitXyz, outT);
+}
+
+PM3_API int pm3_parsed_raycast(void* parsed, const float* originXyz, const float* dirXyz, float* hitXyz, float* outT)
+{
+    auto* mesh = static_cast<MeshParsed*>(parsed);
+    if (!mesh || !originXyz || !dirXyz || !hitXyz) return PM3_BAD_ARGUMENT;
+    return MeshCpuRaycast(mesh->cpu, originXyz, dirXyz, hitXyz, outT);
+}
+
 PM3_API int pm3_parsed_slot_count(void* parsed)
 {
     auto* mesh = static_cast<MeshParsed*>(parsed);

@@ -9,4 +9,11 @@ namespace Palace.Helpers;
 public static class MeshPaging
 {
     public const double ModelNavHitDip = 44;
+
+    /// <summary>
+    /// After touch on a model, Prev/Next discs stay visible at rest until
+    /// mouse or keyboard resumes the normal idle hide.
+    /// </summary>
+    public static bool KeepDiscsVisibleAtRest(bool isModel, bool lastInputWasTouch) =>
+        isModel && lastInputWasTouch;
 }

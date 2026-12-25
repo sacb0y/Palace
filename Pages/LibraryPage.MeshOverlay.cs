@@ -28,6 +28,10 @@ public sealed partial class LibraryPage
         SrfViewer.Mesh.MeshDetailsCleared += OnOverlayMeshDetailsCleared;
         SrfViewer.Mesh.MeshDetailsFailed += OnOverlayMeshDetailsFailed;
         SrfViewer.Mesh.MaterialsChipRequested += OnOverlayMeshMaterialsChipRequested;
+        SrfViewer.Mesh.ContextMenuRequested += OnOverlayMeshContextMenuRequested;
+        SrfViewer.Mesh.InputModalityChanged += OnOverlayMeshInputModalityChanged;
+        FlyOverlayAsset.Closed -= OverlayAssetFlyout_Closed;
+        FlyOverlayAsset.Closed += OverlayAssetFlyout_Closed;
         PnlOverlayMeshMaterials.CloseRequested += CloseOverlayMeshMaterials;
         PnlOverlayMeshMaterials.Notify += OnOverlayMeshMaterialsNotify;
         MeshNavigationSettings.Changed += OnMeshNavigationSettingsChanged;
@@ -54,6 +58,9 @@ public sealed partial class LibraryPage
         SrfViewer.Mesh.MeshDetailsCleared -= OnOverlayMeshDetailsCleared;
         SrfViewer.Mesh.MeshDetailsFailed -= OnOverlayMeshDetailsFailed;
         SrfViewer.Mesh.MaterialsChipRequested -= OnOverlayMeshMaterialsChipRequested;
+        SrfViewer.Mesh.ContextMenuRequested -= OnOverlayMeshContextMenuRequested;
+        SrfViewer.Mesh.InputModalityChanged -= OnOverlayMeshInputModalityChanged;
+        FlyOverlayAsset.Closed -= OverlayAssetFlyout_Closed;
         PnlOverlayMeshMaterials.CloseRequested -= CloseOverlayMeshMaterials;
         PnlOverlayMeshMaterials.Notify -= OnOverlayMeshMaterialsNotify;
         MeshNavigationSettings.Changed -= OnMeshNavigationSettingsChanged;
@@ -152,6 +159,7 @@ public sealed partial class LibraryPage
         BtnGalleryPrev.MinHeight = MeshPaging.ModelNavHitDip;
         BtnGalleryNext.MinWidth = MeshPaging.ModelNavHitDip;
         BtnGalleryNext.MinHeight = MeshPaging.ModelNavHitDip;
+        SyncOverlayMeshTouchChrome();
         SyncOverlayMeshToolbar();
         if (epoch == _overlayMeshEpoch)
         {
@@ -215,6 +223,34 @@ public sealed partial class LibraryPage
 
     private void BtnGalleryMeshMaterials_Click(object sender, RoutedEventArgs e) =>
         ToggleOverlayMeshMaterials();
+
+    private void OnOverlayMeshContextMenuRequested(float x, float y)
+    {
+        if (!SelectMode.ViewerHoldOpensContext(
+                ViewModel.IsGalleryOverlayOpen, ViewModel.IsReviewMode))
+        {
+            return;
+        }
+
+        ShowOverlayAssetContextFlyout(SrfViewer.Mesh, new Windows.Foundation.Point(x, y));
+    }
+
+    private void OverlayAssetFlyout_Closed(object? sender, object e) =>
+        _overlayHoldFlyoutShown = false;
+
+    private void OnOverlayMeshInputModalityChanged()
+    {
+        CardViewerDetails.RefreshMeshTouchpadCaption();
+        SyncOverlayMeshTouchChrome();
+    }
+
+    private void SyncOverlayMeshTouchChrome()
+    {
+        var keep = MeshPaging.KeepDiscsVisibleAtRest(
+            ViewModel.OverlayGallery is { IsMesh: true },
+            MeshViewerSession.LastInputWasTouch);
+        _viewerOverlayAutoHide?.SetKeepVisibleAtRest(keep);
+    }
 
     private void OnOverlayMeshMaterialsChipRequested() => OpenOverlayMeshMaterials(focusMissing: true);
 

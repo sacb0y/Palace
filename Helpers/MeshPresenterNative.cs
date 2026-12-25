@@ -135,6 +135,72 @@ public static class MeshPresenterNative
         return pm3_bounds(host, min, max) == 0;
     }
 
+    public static bool TryRaycast(
+        nint host,
+        float ox, float oy, float oz,
+        float dx, float dy, float dz,
+        out float hitX, out float hitY, out float hitZ)
+    {
+        hitX = hitY = hitZ = 0f;
+        if (host == 0)
+        {
+            return false;
+        }
+
+        var origin = new[] { ox, oy, oz };
+        var dir = new[] { dx, dy, dz };
+        var hit = new float[3];
+        try
+        {
+            if (pm3_raycast(host, origin, dir, hit, out _) != 0)
+            {
+                return false;
+            }
+        }
+        catch (EntryPointNotFoundException)
+        {
+            return false;
+        }
+
+        hitX = hit[0];
+        hitY = hit[1];
+        hitZ = hit[2];
+        return true;
+    }
+
+    public static bool TryParsedRaycast(
+        nint parsed,
+        float ox, float oy, float oz,
+        float dx, float dy, float dz,
+        out float hitX, out float hitY, out float hitZ)
+    {
+        hitX = hitY = hitZ = 0f;
+        if (parsed == 0)
+        {
+            return false;
+        }
+
+        var origin = new[] { ox, oy, oz };
+        var dir = new[] { dx, dy, dz };
+        var hit = new float[3];
+        try
+        {
+            if (pm3_parsed_raycast(parsed, origin, dir, hit, out _) != 0)
+            {
+                return false;
+            }
+        }
+        catch (EntryPointNotFoundException)
+        {
+            return false;
+        }
+
+        hitX = hit[0];
+        hitY = hit[1];
+        hitZ = hit[2];
+        return true;
+    }
+
     public static int ParsedSlotCount(nint parsed) => parsed == 0 ? 0 : pm3_parsed_slot_count(parsed);
 
     public static int HostSlotCount(nint host) => host == 0 ? 0 : pm3_host_slot_count(host);
@@ -360,6 +426,12 @@ public static class MeshPresenterNative
 
     [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
     private static extern int pm3_bounds(nint host, float[] minXyz, float[] maxXyz);
+
+    [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+    private static extern int pm3_raycast(nint host, float[] originXyz, float[] dirXyz, float[] hitXyz, out float t);
+
+    [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+    private static extern int pm3_parsed_raycast(nint parsed, float[] originXyz, float[] dirXyz, float[] hitXyz, out float t);
 
     [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
     private static extern int pm3_parsed_slot_count(nint parsed);
