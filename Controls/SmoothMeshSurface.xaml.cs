@@ -48,6 +48,11 @@ public sealed partial class SmoothMeshSurface : UserControl
     public SmoothMeshSurface()
     {
         InitializeComponent();
+        // SmoothSwapChainHost keeps Translate/Scale for stills. The mesh
+        // surface owns touch itself, so the child panel must not start a
+        // WinUI Manipulation and cancel the pointer.
+        HostSmooth.ManipulationMode = ManipulationModes.None;
+        HostSmooth.Panel.ManipulationMode = ManipulationModes.None;
         Loaded += SmoothMeshSurface_Loaded;
         Unloaded += SmoothMeshSurface_Unloaded;
     }
@@ -1032,7 +1037,7 @@ public sealed partial class SmoothMeshSurface : UserControl
             return;
         }
 
-        CapturePointer(e.Pointer);
+        GrdMeshRoot.CapturePointer(e.Pointer);
         if (_nav.Phase == MeshNavPhase.PanZoom)
         {
             LockPinchTarget(output.PinchCenterX, output.PinchCenterY);
@@ -1061,7 +1066,7 @@ public sealed partial class SmoothMeshSurface : UserControl
     private void Mesh_PointerReleased(object sender, PointerRoutedEventArgs e)
     {
         var output = _nav.PointerUp(SampleFrom(e), NavOptions());
-        ReleasePointerCapture(e.Pointer);
+        GrdMeshRoot.ReleasePointerCapture(e.Pointer);
         if (!output.Consumed)
         {
             return;
