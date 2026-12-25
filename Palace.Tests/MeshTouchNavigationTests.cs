@@ -124,9 +124,30 @@ public sealed class MeshTouchNavigationTests
         Assert.Equal(0f, under.OrbitDxDip);
         Assert.Equal(MeshNavPhase.ResumeOrbitWait, nav.Phase);
 
-        var orbit = nav.PointerMove(Touch(1, 122, 100, 56), opt);
+        var crossed = nav.PointerMove(Touch(1, 122, 100, 56), opt);
         Assert.Equal(MeshNavPhase.Orbit, nav.Phase);
-        Assert.True(Math.Abs(orbit.OrbitDxDip) > 0.1f);
+        Assert.Equal(0f, crossed.OrbitDxDip);
+        Assert.Equal(0f, crossed.OrbitDyDip);
+
+        var orbit = nav.PointerMove(Touch(1, 130, 100, 72), opt);
+        Assert.Equal(8f, orbit.OrbitDxDip, 3);
+        Assert.Equal(0f, orbit.OrbitDyDip, 3);
+    }
+
+    [Fact]
+    public void Two_to_one_resume_does_not_jump_on_the_first_orbit_delta()
+    {
+        var nav = new MeshTouchNavigation();
+        var opt = Options();
+        nav.PointerDown(Touch(1, 100, 100, 0), opt);
+        nav.PointerDown(Touch(2, 180, 100, 8), opt);
+        nav.PointerUp(Touch(2, 180, 100, 16), opt);
+        var crossed = nav.PointerMove(Touch(1, 109, 100, 32), opt);
+        Assert.Equal(MeshNavPhase.Orbit, nav.Phase);
+        Assert.Equal(0f, crossed.OrbitDxDip);
+        var next = nav.PointerMove(Touch(1, 113, 104, 48), opt);
+        Assert.Equal(4f, next.OrbitDxDip, 3);
+        Assert.Equal(4f, next.OrbitDyDip, 3);
     }
 
     [Fact]
@@ -184,8 +205,56 @@ public sealed class MeshTouchNavigationTests
         Assert.Equal(MeshNavPhase.Inertia, nav.Phase);
         var mid = nav.Tick(80, opt);
         Assert.True(mid.ZoomFactor == 0f || Math.Abs(mid.ZoomFactor - 1f) > 0.0001f || mid.PanDxDip != 0f);
+        if (Math.Abs(mid.ZoomFactor - 1f) > 0.0001f && mid.ZoomFactor != 0f)
+        {
+            Assert.Equal(140f, mid.PinchCenterX, 3);
+            Assert.Equal(100f, mid.PinchCenterY, 3);
+        }
+
         nav.Tick(2000, opt);
         Assert.Equal(MeshNavPhase.Idle, nav.Phase);
+    }
+
+    [Fact]
+    public void Pinch_inertia_preserves_the_last_pinch_center()
+    {
+        var nav = new MeshTouchNavigation();
+        var opt = Options();
+        nav.PointerDown(Touch(1, 120, 80, 0), opt);
+        nav.PointerDown(Touch(2, 200, 160, 8), opt);
+        nav.PointerMove(Touch(1, 100, 70, 24), opt);
+        nav.PointerMove(Touch(2, 220, 170, 24), opt);
+        nav.PointerUp(Touch(1, 100, 70, 28), opt);
+        nav.PointerUp(Touch(2, 220, 170, 28), opt);
+        Assert.Equal(MeshNavPhase.Inertia, nav.Phase);
+        var tick = nav.Tick(48, opt);
+        Assert.True(tick.HasCameraDelta);
+        Assert.Equal(160f, tick.PinchCenterX, 3);
+        Assert.Equal(120f, tick.PinchCenterY, 3);
+        Assert.NotEqual(0f, tick.PinchCenterX);
+        Assert.NotEqual(0f, tick.PinchCenterY);
+    }
+
+    [Fact]
+    public void Reset_cancels_release_inertia_but_pointer_up_leaves_it_running()
+    {
+        var nav = new MeshTouchNavigation();
+        var opt = Options();
+        nav.PointerDown(Touch(1, 100, 100, 0), opt);
+        nav.PointerMove(Touch(1, 140, 100, 16), opt);
+        nav.PointerUp(Touch(1, 140, 100, 20), opt);
+        Assert.Equal(MeshNavPhase.Inertia, nav.Phase);
+        Assert.True(nav.HasInertia);
+        Assert.Equal(0, nav.ContactCount);
+
+        nav.CancelActiveContacts();
+        Assert.Equal(MeshNavPhase.Inertia, nav.Phase);
+        var tick = nav.Tick(36, opt);
+        Assert.True(Math.Abs(tick.OrbitDxDip) > 0.01f);
+
+        nav.Reset();
+        Assert.Equal(MeshNavPhase.Idle, nav.Phase);
+        Assert.False(nav.HasInertia);
     }
 
     [Fact]
@@ -350,6 +419,31 @@ public sealed class MeshTouchNavigationTests
         Assert.Equal(tx / len, dx, 2);
         Assert.Equal(ty / len, dy, 2);
         Assert.Equal(tz / len, dz, 2);
+    }
+
+    [Theory]
+    [InlineData(800f, 200f)]
+    [InlineData(1200f, 300f)]
+    [InlineData(800f, 700f)]
+    public void Off_centre_screen_ray_round_trips_through_project(float x, float y)
+    {
+        const float width = 1600f;
+        const float height = 900f;
+        var cam = new MeshCamera { Aspect = width / height };
+        cam.Frame(-1, 0, -1, 1, 2, 1, resetOrientation: true);
+        cam.PivotPlanePoint(x, y, width, height, out var wx, out var wy, out var wz);
+        cam.Project(wx, wy, wz, out var clipX, out var clipY, out _, out var clipW);
+        Assert.True(Math.Abs(clipW) > 1e-5f);
+        var screenX = (clipX / clipW + 1f) * 0.5f * width;
+        var screenY = (1f - clipY / clipW) * 0.5f * height;
+        Assert.Equal(x, screenX, 1);
+        Assert.Equal(y, screenY, 1);
+
+        cam.PivotPlanePoint(x, height - y, width, height, out var mx, out var my, out var mz);
+        cam.Project(mx, my, mz, out var mClipX, out var mClipY, out _, out var mClipW);
+        var mirroredY = (1f - mClipY / mClipW) * 0.5f * height;
+        Assert.NotEqual(y, mirroredY, 1);
+        _ = mClipX;
     }
 
     [Fact]

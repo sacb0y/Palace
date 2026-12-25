@@ -30,6 +30,8 @@ public sealed partial class LibraryPage
         SrfViewer.Mesh.MaterialsChipRequested += OnOverlayMeshMaterialsChipRequested;
         SrfViewer.Mesh.ContextMenuRequested += OnOverlayMeshContextMenuRequested;
         SrfViewer.Mesh.InputModalityChanged += OnOverlayMeshInputModalityChanged;
+        FlyOverlayAsset.Closed -= OverlayAssetFlyout_Closed;
+        FlyOverlayAsset.Closed += OverlayAssetFlyout_Closed;
         PnlOverlayMeshMaterials.CloseRequested += CloseOverlayMeshMaterials;
         PnlOverlayMeshMaterials.Notify += OnOverlayMeshMaterialsNotify;
         MeshNavigationSettings.Changed += OnMeshNavigationSettingsChanged;
@@ -58,6 +60,7 @@ public sealed partial class LibraryPage
         SrfViewer.Mesh.MaterialsChipRequested -= OnOverlayMeshMaterialsChipRequested;
         SrfViewer.Mesh.ContextMenuRequested -= OnOverlayMeshContextMenuRequested;
         SrfViewer.Mesh.InputModalityChanged -= OnOverlayMeshInputModalityChanged;
+        FlyOverlayAsset.Closed -= OverlayAssetFlyout_Closed;
         PnlOverlayMeshMaterials.CloseRequested -= CloseOverlayMeshMaterials;
         PnlOverlayMeshMaterials.Notify -= OnOverlayMeshMaterialsNotify;
         MeshNavigationSettings.Changed -= OnMeshNavigationSettingsChanged;
@@ -221,7 +224,7 @@ public sealed partial class LibraryPage
     private void BtnGalleryMeshMaterials_Click(object sender, RoutedEventArgs e) =>
         ToggleOverlayMeshMaterials();
 
-    private void OnOverlayMeshContextMenuRequested()
+    private void OnOverlayMeshContextMenuRequested(float x, float y)
     {
         if (!SelectMode.ViewerHoldOpensContext(
                 ViewModel.IsGalleryOverlayOpen, ViewModel.IsReviewMode))
@@ -229,8 +232,11 @@ public sealed partial class LibraryPage
             return;
         }
 
-        ShowOverlayAssetContextFlyout(SrfViewer.Mesh);
+        ShowOverlayAssetContextFlyout(SrfViewer.Mesh, new Windows.Foundation.Point(x, y));
     }
+
+    private void OverlayAssetFlyout_Closed(object? sender, object e) =>
+        _overlayHoldFlyoutShown = false;
 
     private void OnOverlayMeshInputModalityChanged()
     {

@@ -3717,7 +3717,7 @@ public sealed partial class LibraryPage : Page
         SepOverlayBeforePopOut.Visibility = isMesh ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    private bool ShowOverlayAssetContextFlyout(FrameworkElement anchor)
+    private bool ShowOverlayAssetContextFlyout(FrameworkElement anchor, Windows.Foundation.Point? position = null)
     {
         if (ViewModel.OverlayGallery?.Current is not { IsFolderHeader: false } current)
         {
@@ -3725,14 +3725,22 @@ public sealed partial class LibraryPage : Page
         }
 
         // Holding + LongPressCommitted can both fire — one flyout per gesture.
-        if (_overlayHoldFlyoutShown)
+        if (_overlayHoldFlyoutShown && FlyOverlayAsset.IsOpen)
         {
             return false;
         }
 
         _overlayHoldFlyoutShown = true;
         EnsureSelectedForContext(current);
-        FlyOverlayAsset.ShowAt(anchor);
+        if (position is { } pt)
+        {
+            FlyOverlayAsset.ShowAt(anchor, new FlyoutShowOptions { Position = pt });
+        }
+        else
+        {
+            FlyOverlayAsset.ShowAt(anchor);
+        }
+
         return true;
     }
 

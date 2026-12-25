@@ -33,6 +33,12 @@ public sealed partial class SmoothMeshSurface : UserControl
     private float _focusX;
     private float _focusY;
     private float _focusZ;
+    private bool _pinchTargetLocked;
+    private float _pinchTargetX;
+    private float _pinchTargetY;
+    private float _pinchTargetZ;
+    private float _lastPointerX;
+    private float _lastPointerY;
     private bool _reducedMotion;
     private bool _attached;
     private readonly MeshSlotClient _slot = new();
@@ -60,7 +66,7 @@ public sealed partial class SmoothMeshSurface : UserControl
 
     public event Action? MaterialsChipRequested;
 
-    public event Action? ContextMenuRequested;
+    public event Action<float, float>? ContextMenuRequested;
 
     public event Action? InputModalityChanged;
 
@@ -147,9 +153,15 @@ public sealed partial class SmoothMeshSurface : UserControl
         string? assetId = null,
         MeshCameraSnapshot? cameraHandoff = null)
     {
+        var swapping = !string.Equals(_path, path, StringComparison.OrdinalIgnoreCase);
         _path = path;
         _thumbPath = thumbPath;
         _assetId = assetId;
+        if (swapping)
+        {
+            ClearInteractionState();
+        }
+
         var deviceLive = MeshDeviceLive();
         var skipReload = _viewState.ShowModel(
             path,
@@ -531,8 +543,7 @@ public sealed partial class SmoothMeshSurface : UserControl
         _slot.CancelWait();
         ImgMeshThumb.Source = null;
         UnsubscribeAppTheme();
-        _nav.Reset();
-        _cameraMotion.Cancel();
+        ClearInteractionState();
         ReleaseDevice();
     }
 
@@ -1012,6 +1023,8 @@ public sealed partial class SmoothMeshSurface : UserControl
         }
 
         var sample = SampleFrom(e);
+        _lastPointerX = sample.X;
+        _lastPointerY = sample.Y;
         NoteInputModality(sample.Kind);
         var output = _nav.PointerDown(sample, NavOptions());
         if (!output.Consumed)
@@ -1020,6 +1033,11 @@ public sealed partial class SmoothMeshSurface : UserControl
         }
 
         CapturePointer(e.Pointer);
+        if (_nav.Phase == MeshNavPhase.PanZoom)
+        {
+            LockPinchTarget(output.PinchCenterX, output.PinchCenterY);
+        }
+
         ApplyNavOutput(output);
         e.Handled = true;
         SyncTimer();
@@ -1027,7 +1045,10 @@ public sealed partial class SmoothMeshSurface : UserControl
 
     private void Mesh_PointerMoved(object sender, PointerRoutedEventArgs e)
     {
-        var output = _nav.PointerMove(SampleFrom(e), NavOptions());
+        var sample = SampleFrom(e);
+        _lastPointerX = sample.X;
+        _lastPointerY = sample.Y;
+        var output = _nav.PointerMove(sample, NavOptions());
         if (!output.Consumed)
         {
             return;
@@ -1053,15 +1074,17 @@ public sealed partial class SmoothMeshSurface : UserControl
 
     private void Mesh_PointerCanceled(object sender, PointerRoutedEventArgs e)
     {
-        _nav.Reset();
-        _cameraMotion.Cancel();
+        ClearInteractionState();
     }
 
     private void Mesh_PointerCaptureLost(object sender, PointerRoutedEventArgs e)
     {
-        if (_nav.ContactCount == 0)
+        // Intentional ReleasePointerCapture after the last finger lifts must
+        // not cancel release inertia. Only drop contacts that are still live.
+        if (_nav.ContactCount > 0)
         {
-            _nav.Reset();
+            _nav.CancelActiveContacts();
+            ClearPinchTarget();
         }
     }
 
@@ -1074,6 +1097,10 @@ public sealed partial class SmoothMeshSurface : UserControl
         {
             return;
         }
+
+        _nav.CancelInertia();
+        _cameraMotion.Cancel();
+        ClearPinchTarget();
 
         var control = InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Control)
             .HasFlag(CoreVirtualKeyStates.Down);
@@ -1139,23 +1166,14 @@ public sealed partial class SmoothMeshSurface : UserControl
             return;
         }
 
-        ContextMenuRequested.Invoke();
+        ContextMenuRequested.Invoke(_lastPointerX, _lastPointerY);
         e.Handled = true;
     }
 
     private void Mesh_Holding(object sender, HoldingRoutedEventArgs e)
     {
-        if (e.HoldingState != HoldingState.Started || ContextMenuRequested is null)
-        {
-            return;
-        }
-
-        if (_nav.LastKind == MeshPointerKind.Touch && !ViewerSettings.TouchGesturesEnabled)
-        {
-            return;
-        }
-
-        ContextMenuRequested.Invoke();
+        // MeshTouchNavigation owns the 500 ms / 8 DIP long-press. System
+        // Holding can fire during a slow orbit or a two-finger hold.
         e.Handled = true;
     }
 
@@ -1238,7 +1256,12 @@ public sealed partial class SmoothMeshSurface : UserControl
 
         if (output.OpenContextMenu)
         {
-            ContextMenuRequested?.Invoke();
+            ContextMenuRequested?.Invoke(_lastPointerX, _lastPointerY);
+        }
+
+        if (_nav.Phase is MeshNavPhase.Idle && !_nav.HasInertia)
+        {
+            ClearPinchTarget();
         }
 
         if (!output.HasCameraDelta)
@@ -1262,9 +1285,14 @@ public sealed partial class SmoothMeshSurface : UserControl
         var zoom = output.ZoomFactor == 0f ? 1f : output.ZoomFactor;
         if (MathF.Abs(zoom - 1f) > 0.0001f)
         {
-            if (TryHitOrPlane(output.PinchCenterX, output.PinchCenterY, out var tx, out var ty, out var tz))
+            if (!_pinchTargetLocked)
             {
-                _camera.ZoomToward(zoom, tx, ty, tz);
+                LockPinchTarget(output.PinchCenterX, output.PinchCenterY);
+            }
+
+            if (_pinchTargetLocked)
+            {
+                _camera.ZoomToward(zoom, _pinchTargetX, _pinchTargetY, _pinchTargetZ);
             }
             else
             {
@@ -1342,5 +1370,29 @@ public sealed partial class SmoothMeshSurface : UserControl
         _camera.ApplySnapshot(from, resetOrientation: false);
         _cameraMotion.Begin(from, to, reducedMotion: false);
         SyncTimer();
+    }
+
+    private void ClearInteractionState()
+    {
+        _nav.Reset();
+        _cameraMotion.Cancel();
+        _hasFocusPoint = false;
+        ClearPinchTarget();
+    }
+
+    private void LockPinchTarget(float x, float y)
+    {
+        if (TryHitOrPlane(x, y, out _pinchTargetX, out _pinchTargetY, out _pinchTargetZ))
+        {
+            _pinchTargetLocked = true;
+        }
+    }
+
+    private void ClearPinchTarget()
+    {
+        _pinchTargetLocked = false;
+        _pinchTargetX = 0f;
+        _pinchTargetY = 0f;
+        _pinchTargetZ = 0f;
     }
 }

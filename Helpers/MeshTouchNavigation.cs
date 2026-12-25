@@ -57,6 +57,8 @@ public sealed class MeshTouchNavigation
 
     public MeshPointerKind LastKind => _lastKind;
 
+    public bool HasInertia => _orbitInertia || _panInertia || _pinchInertia;
+
     public void Reset()
     {
         _contacts.Clear();
@@ -67,6 +69,26 @@ public sealed class MeshTouchNavigation
         _longPressFired = false;
         _suppressTap = false;
         _penDown = false;
+    }
+
+    /// <summary>Drop live contacts after an unexpected capture loss. Leave release inertia running.</summary>
+    public void CancelActiveContacts()
+    {
+        _contacts.Clear();
+        _penDown = false;
+        if (_phase != MeshNavPhase.Inertia)
+        {
+            _phase = MeshNavPhase.Idle;
+        }
+    }
+
+    public void CancelInertia()
+    {
+        StopInertia();
+        if (_phase == MeshNavPhase.Inertia)
+        {
+            _phase = MeshNavPhase.Idle;
+        }
     }
 
     public MeshNavOutput PointerDown(in MeshPointerSample sample, in MeshNavOptions options)
@@ -244,6 +266,8 @@ public sealed class MeshTouchNavigation
                 else
                 {
                     output.ZoomFactor = MathF.Max(0.05f, 1f + _pinchVel * dt);
+                    output.PinchCenterX = _refMidX;
+                    output.PinchCenterY = _refMidY;
                     output.PauseTurntable = true;
                     output.Consumed = true;
                 }
@@ -303,7 +327,14 @@ public sealed class MeshTouchNavigation
         if (touches.Count >= 2)
         {
             BeginPanZoom(touches);
-            return new MeshNavOutput { Consumed = true, PauseTurntable = true, StopInertia = true };
+            return new MeshNavOutput
+            {
+                Consumed = true,
+                PauseTurntable = true,
+                StopInertia = true,
+                PinchCenterX = _refMidX,
+                PinchCenterY = _refMidY
+            };
         }
 
         BeginPending(sample);
@@ -338,7 +369,12 @@ public sealed class MeshTouchNavigation
             _movedPastSlop = true;
             _lastX = sample.X;
             _lastY = sample.Y;
-            return OrbitDelta(dx, dy, sample.TimeMs, options);
+            _resumeX = sample.X;
+            _resumeY = sample.Y;
+            _ = dx;
+            _ = dy;
+            _ = options;
+            return new MeshNavOutput { Consumed = true };
         }
 
         if (_phase is MeshNavPhase.Pending or MeshNavPhase.LongPress or MeshNavPhase.Orbit)

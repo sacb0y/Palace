@@ -1027,8 +1027,17 @@ static bool MeshRayTriangle(
     return true;
 }
 
+static bool MeshFinite3(const float* xyz)
+{
+    return xyz
+        && std::isfinite(xyz[0])
+        && std::isfinite(xyz[1])
+        && std::isfinite(xyz[2]);
+}
+
 static int MeshCpuRaycast(const MeshCpu& cpu, const float* originXyz, const float* dirXyz, float* hitXyz, float* outT)
 {
+    if (!MeshFinite3(originXyz) || !MeshFinite3(dirXyz)) return PM3_BAD_ARGUMENT;
     const auto& verts = cpu.vertices;
     const auto& indices = cpu.indices;
     if (verts.empty() || indices.size() < 3) return PM3_FAILED;

@@ -225,9 +225,10 @@ public sealed class MeshCamera
         var rz = -MathF.Sin(yaw);
         Normalize(ref rx, ref ry, ref rz);
 
-        var ux = fy * rz - fz * ry;
-        var uy = fz * rx - fx * rz;
-        var uz = fx * ry - fy * rx;
+        // right × forward so +ndcY points toward the top of the viewport.
+        var ux = ry * fz - rz * fy;
+        var uy = rz * fx - rx * fz;
+        var uz = rx * fy - ry * fx;
         Normalize(ref ux, ref uy, ref uz);
 
         var ndcX = xDip / viewportW * 2f - 1f;
