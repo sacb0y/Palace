@@ -57,10 +57,44 @@ public sealed class MeshTouchNavigationTests
         Assert.Equal(0f, under.OrbitDxDip);
         var orbit = nav.PointerMove(Touch(1, 120, 108, 32), opt);
         Assert.Equal(MeshNavPhase.Orbit, nav.Phase);
-        Assert.Equal(15f, orbit.OrbitDxDip, 3);
+        Assert.Equal(-15f, orbit.OrbitDxDip, 3);
         Assert.Equal(8f, orbit.OrbitDyDip, 3);
         Assert.Equal(0f, orbit.PanDxDip);
         Assert.True(orbit.PauseTurntable);
+    }
+
+    [Fact]
+    public void Rightward_touch_orbit_and_release_inertia_decrease_yaw()
+    {
+        var nav = new MeshTouchNavigation();
+        var opt = Options();
+        nav.PointerDown(Touch(1, 100, 100, 0), opt);
+        nav.PointerMove(Touch(1, 120, 100, 16), opt);
+        var orbit = nav.PointerMove(Touch(1, 140, 100, 32), opt);
+        Assert.True(orbit.OrbitDxDip < 0f);
+
+        var cam = new MeshCamera();
+        cam.Frame(-1, 0, -1, 1, 2, 1, resetOrientation: true);
+        var yaw0 = cam.YawDeg;
+        cam.Orbit(orbit.OrbitDxDip, orbit.OrbitDyDip, 400f, 300f);
+        Assert.True(cam.YawDeg < yaw0);
+
+        nav.PointerUp(Touch(1, 140, 100, 36), opt);
+        Assert.Equal(MeshNavPhase.Inertia, nav.Phase);
+        var flick = nav.Tick(52, opt);
+        Assert.True(flick.OrbitDxDip < 0f);
+    }
+
+    [Fact]
+    public void Vertical_touch_orbit_keeps_pitch_sign()
+    {
+        var nav = new MeshTouchNavigation();
+        var opt = Options();
+        nav.PointerDown(Touch(1, 100, 100, 0), opt);
+        nav.PointerMove(Touch(1, 100, 120, 16), opt);
+        var orbit = nav.PointerMove(Touch(1, 100, 140, 32), opt);
+        Assert.Equal(0f, orbit.OrbitDxDip, 3);
+        Assert.True(orbit.OrbitDyDip > 0f);
     }
 
     [Fact]
@@ -130,7 +164,7 @@ public sealed class MeshTouchNavigationTests
         Assert.Equal(0f, crossed.OrbitDyDip);
 
         var orbit = nav.PointerMove(Touch(1, 130, 100, 72), opt);
-        Assert.Equal(8f, orbit.OrbitDxDip, 3);
+        Assert.Equal(-8f, orbit.OrbitDxDip, 3);
         Assert.Equal(0f, orbit.OrbitDyDip, 3);
     }
 
@@ -146,7 +180,7 @@ public sealed class MeshTouchNavigationTests
         Assert.Equal(MeshNavPhase.Orbit, nav.Phase);
         Assert.Equal(0f, crossed.OrbitDxDip);
         var next = nav.PointerMove(Touch(1, 113, 104, 48), opt);
-        Assert.Equal(4f, next.OrbitDxDip, 3);
+        Assert.Equal(-4f, next.OrbitDxDip, 3);
         Assert.Equal(4f, next.OrbitDyDip, 3);
     }
 
@@ -484,7 +518,7 @@ public sealed class MeshTouchNavigationTests
         var under = nav.PointerMove(Mouse(1, 13, 10, 16), opt);
         Assert.Equal(0f, under.OrbitDxDip);
         var orbit = nav.PointerMove(Mouse(1, 20, 10, 32), opt);
-        Assert.True(Math.Abs(orbit.OrbitDxDip) > 0.1f);
+        Assert.True(orbit.OrbitDxDip > 0.1f);
 
         var panNav = new MeshTouchNavigation();
         panNav.PointerDown(Mouse(2, 10, 10, 0, right: true), opt);

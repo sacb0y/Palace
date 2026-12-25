@@ -580,10 +580,10 @@ public sealed class MeshTouchNavigation
         var dy = sample.Y - previous.Y;
         _lastX = sample.X;
         _lastY = sample.Y;
-        TrackVelocity(dx, dy, sample.TimeMs, pan, zoomRatio: 0f);
         _ = options;
         if (pan)
         {
+            TrackVelocity(dx, dy, sample.TimeMs, pan: true, zoomRatio: 0f);
             return new MeshNavOutput
             {
                 Consumed = true,
@@ -593,24 +593,30 @@ public sealed class MeshTouchNavigation
             };
         }
 
+        // Touch yaw is grab-the-model: a rightward finger spins the front right.
+        // Mouse and pen keep the existing MeshCamera.Orbit sign.
+        var orbitDx = sample.Kind == MeshPointerKind.Touch ? -dx : dx;
+        TrackVelocity(orbitDx, dy, sample.TimeMs, pan: false, zoomRatio: 0f);
         return new MeshNavOutput
         {
             Consumed = true,
             PauseTurntable = true,
-            OrbitDxDip = dx,
+            OrbitDxDip = orbitDx,
             OrbitDyDip = dy
         };
     }
 
     private MeshNavOutput OrbitDelta(float dx, float dy, long timeMs, in MeshNavOptions options)
     {
-        TrackVelocity(dx, dy, timeMs, pan: false, zoomRatio: 0f);
+        // Resume-orbit after a two-finger lift is still a one-finger touch drag.
+        var orbitDx = -dx;
+        TrackVelocity(orbitDx, dy, timeMs, pan: false, zoomRatio: 0f);
         _ = options;
         return new MeshNavOutput
         {
             Consumed = true,
             PauseTurntable = true,
-            OrbitDxDip = dx,
+            OrbitDxDip = orbitDx,
             OrbitDyDip = dy
         };
     }
